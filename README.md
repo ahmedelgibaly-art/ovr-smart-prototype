@@ -14,6 +14,10 @@ v1.3 (see `SPEC-v1.3.md`), Arabic RTL first with complete English LTR.
 - `db/schema.sql` — PostgreSQL/Supabase equivalent with row-level security,
   reporter-identity separation, and append-only audit triggers.
 - `docs/DEPLOYMENT.md` — step-by-step Arabic deployment guide.
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — approved design system
+  (TCC identity, colors, fonts, header title, hero rule, OVR 360 wheel,
+  no-duplication rule, Arabic terminology). Live site:
+  https://ahmedelgibaly-art.github.io/ovr-smart-prototype/
 - `SPEC-v1.3.md` — governing specification including cybersecurity section.
 - Project governance docs in `docs/`: [DECISION-LOG.md](docs/DECISION-LOG.md),
   [DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md),

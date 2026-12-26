@@ -31,8 +31,9 @@ button{cursor:pointer}
 .demo-banner .tag{background:#FDBA74;color:#7A2E0E;border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
 header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
 .top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.brand{font-weight:700;font-size:19px;color:var(--ink)}
-.brand small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.brand{font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:24px;letter-spacing:.02em;color:var(--act);line-height:1.15}
+.brand small{display:block;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);margin-top:2px}
+@media(max-width:520px){.brand{font-size:20px}}
 .top-tools{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;border-radius:8px;padding:8px 14px;min-height:48px;font-weight:600;color:var(--muted)}
@@ -248,7 +249,7 @@ function renderChrome(){
  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  document.getElementById("demoBanner").innerHTML="⚠ "+esc(L("بيئة تجريبية — بيانات افتراضية فقط، ليست للاستخدام السريري","Demo environment — hypothetical data only, not for clinical use"))+
   '<span class="tag">'+esc(L("تجريبي","DEMO"))+"</span>";
- document.getElementById("brandSub").textContent=L("الإبلاغ عن الوقائع وسلامة المرضى — نموذج MVP","Occurrence reporting & patient safety — MVP prototype");
+ document.getElementById("brandSub").textContent=L("مركز أورام طنطا · قسم الجودة — الإبلاغ عن الوقائع وسلامة المرضى","Tanta Cancer Center · Quality Department — occurrence reporting & patient safety");
  document.getElementById("roleSeg").innerHTML=ROLES.map(function(r){
   return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+esc(L(r[1],r[2]))+"</button>"}).join("");
  var tt=document.getElementById("testToggle");
