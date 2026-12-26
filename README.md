@@ -1,11 +1,24 @@
-# OVR Smart — Prototype
+# OVR Smart — Tanta Cancer Center, Quality Department
 
-Interactive dummy-data prototype for occurrence / patient-safety reporting, built to specification v1.3 (see `SPEC-v1.3.md`).
+Complete occurrence / patient-safety reporting program built to specification
+v1.3 (see `SPEC-v1.3.md`), Arabic RTL first with complete English LTR.
 
-- Arabic RTL first, complete English LTR
-- Reporter, quality-management, and management environments in one system
-- Ten functional areas plus a cybersecurity / program-protection area
-- Fictitious data only, session-only state, no real database
-- Not clinically approved and not authorized for production use
+## Contents
 
-Open `index.html` in a browser to run the prototype.
+- `index.html` — redesigned interface with TCC identity (visual base)
+- `server/server.mjs` — zero-dependency Node server: accounts, five roles
+  enforced server-side, report lifecycle (triage → RCA → CAPA →
+  effectiveness check → closure), notifications, indicators, CSV export,
+  append-only audit with hash chain, security headers, atomic JSON storage
+  with backups. Tested 60/60 API scenarios.
+- `db/schema.sql` — PostgreSQL/Supabase equivalent with row-level security,
+  reporter-identity separation, and append-only audit triggers.
+- `docs/DEPLOYMENT.md` — step-by-step Arabic deployment guide.
+- `SPEC-v1.3.md` — governing specification including cybersecurity section.
+
+## Status
+
+Draft — pending institutional clinical & quality approval. Taxonomy,
+severity scale, sentinel list, and escalation deadlines are drafts until
+approved by quality management. No real patient data before institutional
+approval, hosting/retention decisions, and security testing.
