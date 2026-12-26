@@ -66,6 +66,26 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 .foot{max-width:1180px;margin:auto;padding:2rem 1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
 .foot img{height:46px;background:#fff;border-radius:10px;padding:4px}
 .foot .note{font-size:.85rem;color:#9fc3b4;width:100%}
+
+.wheel-wrap{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:2rem;align-items:center;max-width:1020px;margin:auto}
+.wheel{width:100%;height:auto;display:block}
+.wheel .seg{cursor:pointer;outline:none}
+.wheel .seg path{stroke:#fff;stroke-width:3;transition:fill .25s}
+.wheel .seg text{text-anchor:middle;dominant-baseline:middle;font-weight:700;font-size:19px;fill:var(--deep);pointer-events:none;font-family:inherit}
+.wheel .seg:hover path,.wheel .seg:focus path{fill:#b7dcc9}
+.wheel .seg:focus-visible path{stroke:var(--act);stroke-width:5}
+.wheel .seg.sel path{fill:var(--deep)}
+.wheel .seg.sel text{fill:#fff}
+html[lang=en] .wheel .seg text{font-size:15px}
+.wheel .hub{fill:var(--deep)}
+.wheel .hub-t{fill:#fff;text-anchor:middle;font-weight:700}
+.wheel-panel{background:#eef6f1;border:1px solid var(--line);border-radius:22px;padding:1.6rem}
+.wheel-panel h3{font-size:1.35rem;color:var(--deep);margin-bottom:.4rem}
+.wheel-panel p{color:#234b58;margin-bottom:1rem}
+.wheel-panel ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem 1.2rem;margin-bottom:1.3rem}
+.wheel-panel li{padding-inline-start:1.7rem;position:relative;font-weight:600}
+.wheel-panel li::before{content:"✓";position:absolute;inset-inline-start:0;top:.05rem;width:1.25rem;height:1.25rem;border-radius:50%;background:#7d9b8a;color:#fff;display:grid;place-items:center;font-size:.8rem}
+@media(max-width:820px){.wheel-wrap{grid-template-columns:1fr;gap:1rem}.wheel{max-width:358px;margin:auto}.wheel .seg text{font-size:20px}.wheel-panel ul{grid-template-columns:1fr}}
 @media(max-width:820px){.steps,.band .grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.hero-box{min-height:0;flex-direction:column;align-items:stretch}.hero-box img.bg{position:relative;height:230px;object-position:88% center}.hero-box::after{display:none}.hero-txt{padding:1.4rem}nav.links{display:none}}
 </style>
 </head>
@@ -102,6 +122,27 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <div class="step"><div class="n">1</div><h3 data-ar="بلّغ" data-en="Report">بلّغ</h3><p data-ar="نموذج قصير موجّه حسب نوع الحدث، وتصنيف مشتق تلقائيًا من إجاباتك." data-en="A short guided form by event type, with classification derived automatically from your answers.">نموذج قصير موجّه حسب نوع الحدث، وتصنيف مشتق تلقائيًا من إجاباتك.</p></div>
 <div class="step"><div class="n">2</div><h3 data-ar="راجع وعالج" data-en="Review & Act">راجع وعالج</h3><p data-ar="فرز بمهلة واضحة، تحقيق RCA موجّه، وإجراءات CAPA بمالك وموعد ودليل تنفيذ." data-en="Triage with clear deadlines, guided RCA, and CAPA actions with owner, due date and evidence.">فرز بمهلة واضحة، تحقيق RCA موجّه، وإجراءات CAPA بمالك وموعد ودليل تنفيذ.</p></div>
 <div class="step"><div class="n">3</div><h3 data-ar="تعلّم وامنع التكرار" data-en="Learn & Prevent">تعلّم وامنع التكرار</h3><p data-ar="فحص فعالية قبل أي إغلاق، ومؤشرات تفصل الضرر عن نشاط الإبلاغ عن التعلّم." data-en="Effectiveness check before any closure, and indicators separating harm, reporting and learning.">فحص فعالية قبل أي إغلاق، ومؤشرات تفصل الضرر عن نشاط الإبلاغ عن التعلّم.</p></div>
+</div>
+</section>
+
+
+<section id="wheel">
+<h2 data-ar="منصة واحدة… من كل الجهات" data-en="One platform… from every angle">منصة واحدة… من كل الجهات</h2>
+<p class="sub" data-ar="خمسة أقسام مترابطة في عجلة واحدة: كل بلاغ يدور حتى يصبح إجراءً أو تعلّمًا. اضغط أي قطاع." data-en="Five connected areas in one wheel: every report travels until it becomes action or learning. Tap any segment.">خمسة أقسام مترابطة في عجلة واحدة: كل بلاغ يدور حتى يصبح إجراءً أو تعلّمًا. اضغط أي قطاع.</p>
+<div class="wheel-wrap">
+<svg class="wheel" viewBox="0 0 400 400" role="tablist" aria-label="OVR 360">
+<circle cx="200" cy="200" r="196" fill="#f0f7f3"/>
+<g class="seg sel" data-i="0" tabindex="0" role="tab" aria-selected="true" aria-label="بلّغ"><path d="M203.9,12.0 A188,188 0 0 1 377.5,138.2 L288.8,169.1 A94,94 0 0 0 202.0,106.0 Z" fill="#d9ede2"/><text x="283" y="86" data-ar="بلّغ" data-en="Report">بلّغ</text></g><g class="seg" data-i="1" tabindex="0" role="tab" aria-selected="false" aria-label="مهامي"><path d="M380.0,145.7 A188,188 0 0 1 313.7,349.7 L256.8,274.9 A94,94 0 0 0 290.0,172.8 Z" fill="#cfe7dc"/><text x="334" y="244" data-ar="مهامي" data-en="My Tasks">مهامي</text></g><g class="seg" data-i="2" tabindex="0" role="tab" aria-selected="false" aria-label="تحقيق RCA"><path d="M307.3,354.4 A188,188 0 0 1 92.7,354.4 L146.4,277.2 A94,94 0 0 0 253.6,277.2 Z" fill="#e3f1e9"/><text x="200" y="341" data-ar="تحقيق RCA" data-en="RCA">تحقيق RCA</text></g><g class="seg" data-i="3" tabindex="0" role="tab" aria-selected="false" aria-label="مؤشرات"><path d="M86.3,349.7 A188,188 0 0 1 20.0,145.7 L110.0,172.8 A94,94 0 0 0 143.2,274.9 Z" fill="#d2e9de"/><text x="66" y="244" data-ar="مؤشرات" data-en="Indicators">مؤشرات</text></g><g class="seg" data-i="4" tabindex="0" role="tab" aria-selected="false" aria-label="إرشاد"><path d="M22.5,138.2 A188,188 0 0 1 196.1,12.0 L198.0,106.0 A94,94 0 0 0 111.2,169.1 Z" fill="#e8f4ef"/><text x="117" y="86" data-ar="إرشاد" data-en="Guidance">إرشاد</text></g>
+<circle class="hub" cx="200" cy="200" r="78"/>
+<path d="M152,168 A56,56 0 0 1 238,158" fill="none" stroke="#9fd4ba" stroke-width="4" stroke-linecap="round"/><path d="M240,146 l0,16 l-14,-6z" fill="#9fd4ba"/>
+<path d="M248,232 A56,56 0 0 1 162,242" fill="none" stroke="#9fd4ba" stroke-width="4" stroke-linecap="round"/><path d="M160,254 l0,-16 l14,6z" fill="#9fd4ba"/>
+<text class="hub-t" x="200" y="196" font-size="30">OVR</text>
+<text class="hub-t" x="200" y="232" font-size="34">360</text>
+</svg>
+<div class="wheel-panel" aria-live="polite">
+<h3 id="wpTitle"></h3><p id="wpDesc"></p><ul id="wpList"></ul>
+<a class="btn" href="prototype.html" id="wpBtn"></a>
+</div>
 </div>
 </section>
 
@@ -155,6 +196,40 @@ document.getElementById('langBtn').addEventListener('click',function(){
  document.querySelectorAll('[data-ar]').forEach(function(el){el.textContent=en?el.dataset.en:el.dataset.ar;});
  this.textContent=en?'عربي':'English';
 });
+</script>
+
+<script>
+(function(){
+var D=[
+{ar:{t:"بلّغ — بداية الحلقة",d:"نموذج قصير موجّه حسب نوع الحدث، بلا لوم وبلا تعقيد، وتصنيف يُشتق من إجاباتك لا من تخمينك.",l:["نموذج حسب نوع الحدث","تصنيف مشتق تلقائيًا","رقم مرجعي فوري","متابعة حالة البلاغ"],b:"ابدأ بلاغًا جديدًا"},
+ en:{t:"Report — where the loop starts",d:"A short guided form by event type, without blame or complexity, with classification derived from your answers.",l:["Form by event type","Derived classification","Instant reference number","Track your report"],b:"Start a new report"}},
+{ar:{t:"مهامي — لا شيء يضيع",d:"كل بلاغ يصل لمسؤول معروف بمهلة واضحة، وقائمة عمل واحدة تظهر الخطوة التالية دائمًا.",l:["فرز بمهلة ٢٤ ساعة","تصعيد فوري للخطر","مالك وموعد لكل إجراء","تنبيهات برقم الحالة"],b:"افتح مهامي"},
+ en:{t:"My Tasks — nothing is lost",d:"Every report reaches a known owner with a clear deadline, and one work list always shows the next step.",l:["24-hour triage","Immediate danger escalation","Owner & due date","Alerts by case number"],b:"Open my tasks"}},
+{ar:{t:"تحقيق RCA — لماذا حدث؟",d:"تحقيق موجّه بخط زمني وعوامل مساهمة وسبب جذري، لا بحث عن مذنب.",l:["خط زمني للأحداث","عوامل مساهمة","سبب جذري موثق","إجراءات CAPA مرتبطة"],b:"ابدأ تحقيقًا"},
+ en:{t:"RCA — why did it happen?",d:"Guided investigation with timeline, contributory factors and root cause — not a search for someone to blame.",l:["Event timeline","Contributory factors","Documented root cause","Linked CAPA actions"],b:"Start an investigation"}},
+{ar:{t:"مؤشرات — صورة صادقة",d:"مؤشرات تفصل الضرر عن نشاط الإبلاغ عن التعلّم، بأعداد ومقامات واضحة لا ترتيب للأقسام.",l:["ضرر وإبلاغ وتعلّم","مقامات معلنة دائمًا","إجراءات متأخرة ظاهرة","لا ترتيب بعدد البلاغات"],b:"شاهد المؤشرات"},
+ en:{t:"Indicators — an honest picture",d:"Indicators that separate harm from reporting activity and learning, with clear numerators and denominators.",l:["Harm, reporting, learning","Denominators always shown","Overdue actions visible","No ranking by report count"],b:"View indicators"}},
+{ar:{t:"إرشاد — بجانبك دائمًا",d:"نماذج ومراجع وتدريب ومنسقو جودة داخل البرنامج نفسه، لا ملفات ضائعة.",l:["ما البلاغ الجيد؟","تسعة نماذج ومراجع","تدريب لكل دور","منسق جودة بقسمك"],b:"افتح الإرشاد"},
+ en:{t:"Guidance — always beside you",d:"Templates, references, training and quality coordinators inside the program itself.",l:["What is a good report?","Nine templates & references","Training for every role","A coordinator in your department"],b:"Open guidance"}}
+];
+var segs=[].slice.call(document.querySelectorAll('.wheel .seg')),cur=0;
+function render(i){cur=i;var lang=document.documentElement.lang==='en'?'en':'ar',x=D[i][lang];
+ segs.forEach(function(g,j){g.classList.toggle('sel',j===i);g.setAttribute('aria-selected',j===i?'true':'false');});
+ document.getElementById('wpTitle').textContent=x.t;
+ document.getElementById('wpDesc').textContent=x.d;
+ document.getElementById('wpList').innerHTML=x.l.map(function(v){return '<li>'+v+'</li>';}).join('');
+ document.getElementById('wpBtn').textContent=x.b;}
+segs.forEach(function(g,i){
+ g.addEventListener('click',function(){render(i);});
+ g.addEventListener('focus',function(){render(i);});
+ g.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();render(i);}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();segs[(i+1)%5].focus();}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();segs[(i+4)%5].focus();}
+ });});
+document.getElementById('langBtn').addEventListener('click',function(){setTimeout(function(){render(cur);},0);});
+render(0);
+})();
 </script>
 </body>
 </html>
