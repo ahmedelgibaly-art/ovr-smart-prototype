@@ -15,6 +15,13 @@ v1.3 (see `SPEC-v1.3.md`), Arabic RTL first with complete English LTR.
   reporter-identity separation, and append-only audit triggers.
 - `docs/DEPLOYMENT.md` — step-by-step Arabic deployment guide.
 - `SPEC-v1.3.md` — governing specification including cybersecurity section.
+- Project governance docs in `docs/`: [DECISION-LOG.md](docs/DECISION-LOG.md),
+  [DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md),
+  [TEST-PLAN.md](docs/TEST-PLAN.md), [PILOT-PLAN.md](docs/PILOT-PLAN.md),
+  [TRAINING-AND-SUPPORT.md](docs/TRAINING-AND-SUPPORT.md),
+  [GO-LIVE-CHECKLIST.md](docs/GO-LIVE-CHECKLIST.md),
+  [FIRST-MONTH-REPORT.md](docs/FIRST-MONTH-REPORT.md),
+  [APPROVAL-PACKET.md](docs/APPROVAL-PACKET.md).
 
 ## Interface polish
 
