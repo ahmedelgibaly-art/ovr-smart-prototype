@@ -1,6 +1,6 @@
 # OVR Smart — Prototype
 
-Interactive dummy-data prototype for occurrence / patient-safety reporting, built to specification v1.3 (see `docs/SPEC-v1.3.md`).
+Interactive dummy-data prototype for occurrence / patient-safety reporting, built to specification v1.3 (see `SPEC-v1.3.md`).
 
 - Arabic RTL first, complete English LTR
 - Reporter, quality-management, and management environments in one system
