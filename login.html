@@ -138,6 +138,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 
 .reassure{background:#e9f6ef;border:2px solid var(--green);border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;color:var(--deep);font-weight:700;font-size:1.05rem}
 .reassure small{display:block;font-weight:600;color:var(--mut);font-size:.88rem;margin-top:.35rem}
+@media(max-width:520px){.reassure{padding:.75rem .9rem;font-size:.98rem;margin-bottom:.9rem}}
 </style>
 </head>
 <body>
@@ -194,10 +195,10 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <h1 id="quickTitle"></h1>
 <p class="sub" id="quickSub"></p>
 <div class="reassure" id="reassureQuick"></div>
-<div class="success" id="quickSuccess"></div>
+<div class="success" id="quickSuccess" aria-live="polite"></div>
 <form id="quickForm" novalidate>
 <div class="field" id="qDangerField"><label id="qDangerLabel"></label>
-<div class="choices" id="qDangerChoices"></div><p class="err" id="qDangerErr"></p></div>
+<div class="choices" id="qDangerChoices"></div><p class="err" id="qDangerErr"></p><p class="conf-note" id="urgentAlert" role="alert" style="display:none;border-color:var(--red);background:#fdf0ef;color:var(--red)"></p></div>
 <div class="field" id="qCatField"><label for="qCat" id="qCatLabel"></label>
 <select id="qCat"></select><p class="err" id="qCatErr"></p></div>
 <div class="field" id="qDeptField"><label for="qDept" id="qDeptLabel"></label>
@@ -205,7 +206,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <div class="field" id="qInvField"><label id="qInvLabel"></label>
 <div class="choices" id="qInvChoices"></div><p class="err" id="qInvErr"></p></div>
 <div class="field" id="qDescField"><label for="qDesc" id="qDescLabel"></label>
-<textarea id="qDesc" rows="3"></textarea><p class="err" id="qDescErr"></p></div>
+<p class="sub" id="qDescHint" style="margin-bottom:.4rem"></p><textarea id="qDesc" rows="3"></textarea><p class="err" id="qDescErr"></p></div>
 <div class="field"><label for="qAction" id="qActionLabel"></label>
 <textarea id="qAction" rows="2"></textarea></div>
 <button class="btn w-full" id="quickSend" type="submit"></button>
@@ -221,7 +222,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <p class="err" id="trackErr"></p></div>
 <button class="btn w-full" id="trackBtn" type="submit"></button>
 </form>
-<div id="trackResult"></div>
+<div id="trackResult" aria-live="polite"></div>
 </div>
 </div>
 </section>
@@ -402,7 +403,7 @@ var T={
    needDanger:"اختر: هل الخطر قائم الآن؟",needCat:"اختر فئة البلاغ.",needDept:"اختر القسم.",needInv:"اختر: هل المريض طرف في الحدث؟",
    choose:"— اختر —",depts:["الصيدلية الإكلينيكية","التمريض","الأشعة","المعمل","العلاج الإشعاعي","أخرى"],
    qSent:"أُرسل بلاغك السريع التجريبي. رقم المتابعة:",qSent2:"احفظ الرقم لمتابعة الحالة. بيانات وهمية — لم يصل لجهة حقيقية.",
-   urgentNote:"خطر قائم الآن: في التشغيل الحقيقي اتصل فورًا بمشرف الوردية/الجودة هاتفيًا ولا تنتظر النموذج.",
+   descHint:"لا تكتب اسم مريض ولا رقم ملف ولا اسم زميل — صف الحدث فقط.",urgentNote:"خطر قائم الآن: في التشغيل الحقيقي اتصل فورًا بمشرف الوردية/الجودة هاتفيًا ولا تنتظر النموذج.",
    trackTitle:"متابعة بلاغ برقمه",trackSub:"اكتب رقم المتابعة اللي أخدته عند الإرسال. جرّب الرقم التجريبي OVR-DEMO-1001.",
    trackLabel:"رقم المتابعة",trackBtn:"عرض الحالة",needCode:"اكتب رقم المتابعة.",badCode:"الرقم غير موجود. تأكد من الرقم وحاول تاني.",
    stReceived:"استُلم البلاغ",stTriage:"الفرز عند قسم الجودة",stReview:"المراجعة والتحقيق",stAction:"إجراء تحسيني CAPA",stClosed:"الإغلاق بعد فحص الفعالية",
@@ -428,7 +429,7 @@ var T={
    needDanger:"Choose: is the danger present right now?",needCat:"Choose the report category.",needDept:"Choose the department.",needInv:"Choose: was the patient involved?",
    choose:"— Choose —",depts:["Clinical Pharmacy","Nursing","Radiology","Laboratory","Radiotherapy","Other"],
    qSent:"Your demo quick report was sent. Tracking number:",qSent2:"Keep the number to follow the status. Dummy data — it reached no real party.",
-   urgentNote:"Danger present now: in real operation call the shift supervisor / Quality immediately; do not wait for the form.",
+   descHint:"Do not write a patient name, file number, or colleague name — describe the event only.",urgentNote:"Danger present now: in real operation call the shift supervisor / Quality immediately; do not wait for the form.",
    trackTitle:"Track a report by number",trackSub:"Enter the tracking number you received. Try the demo number OVR-DEMO-1001.",
    trackLabel:"Tracking number",trackBtn:"Show status",needCode:"Enter the tracking number.",badCode:"Number not found. Check it and try again.",
    stReceived:"Report received",stTriage:"Triage at the Quality Department",stReview:"Review and investigation",stAction:"Improvement action (CAPA)",stClosed:"Closure after effectiveness check",
@@ -450,6 +451,7 @@ function applyLang(){
   $("loginBtn").textContent=t.login;$("accTitle").textContent=t.accTitle;$("accSub").textContent=t.accSub;
   $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("reassureQuick").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
   renderQuickTexts();
+  if($("trackCode").value.trim())renderTrack($("trackCode").value.trim().toUpperCase());
   renderAccounts();
   if(currentRole)renderApp();
 }
@@ -574,7 +576,7 @@ function renderQuickTexts(){
   var t=T[lang];
   $("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;
   $("qDangerLabel").textContent=t.qDanger;$("qCatLabel").textContent=t.newCat;$("qDeptLabel").textContent=t.qDept;
-  $("qInvLabel").textContent=t.newInvolved;$("qDescLabel").textContent=t.newDesc;$("qActionLabel").textContent=t.newAction;
+  $("qInvLabel").textContent=t.newInvolved;$("qDescHint").textContent=t.descHint;$("urgentAlert").textContent=t.urgentNote;$("qDescLabel").textContent=t.newDesc;$("qActionLabel").textContent=t.newAction;
   $("quickSend").textContent=t.qSend;$("quickBack").textContent=t.backLogin;
   $("trackTitle").textContent=t.trackTitle;$("trackSub").textContent=t.trackSub;
   $("trackLabel").textContent=t.trackLabel;$("trackBtn").textContent=t.trackBtn;
@@ -628,6 +630,9 @@ $("trackForm").addEventListener("submit",function(ev){
   var code=$("trackCode").value.trim().toUpperCase();
   if(!code){qErr("trackField","trackErr",t.needCode);$("trackCode").focus();return;}
   if(!renderTrack(code)){qErr("trackField","trackErr",t.badCode);$("trackCode").focus();}
+});
+document.addEventListener("change",function(ev){
+  if(ev.target&&ev.target.name==="qDanger"){$("urgentAlert").style.display=(ev.target.value!=="1"?"block":"none");}
 });
 if(location.hash==="#quick")showQuick();
 </script>
