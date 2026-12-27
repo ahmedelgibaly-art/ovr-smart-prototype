@@ -112,5 +112,6 @@ T('V31-fold','completed question folded with edit/reopen', login.includes('qdone
 T('V31-valid','validation not early, cleared on typing', login.includes('de.textContent=""') && login.includes('id="qStepErr" role="alert"></p>'));
 T('V31-track','unified tracking path openTrack', (login.match(/openTrack\(/g)||[]).length>=3 && login.includes('trackToggle'));
 T('V31-height','compact heights 48px choices', login.includes('.qbig button{min-height:48px') && login.includes('V3.1 compact heights'));
+T('V31-home','homepage less duplication, shorter cards, role strip', index.includes('id="roleHome"') && index.includes('min-height:84px') && (index.match(/data-ar="بلاغ جديد"/g)||[]).length<=2);
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
