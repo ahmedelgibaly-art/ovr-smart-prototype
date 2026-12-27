@@ -88,7 +88,7 @@ T('V3-01-03','P0 submission/classification/engine verified', login.includes('!ma
 const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
 T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
 T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if((o===0||o===2)&&!qCritical())qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
-T('V3-05b','signed-in department prefill (0 clicks)', login.includes('prefillDept') && login.includes('reporter:[0,4]'));
+T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('sess.profileDept')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
 T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=4);
 T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
@@ -129,8 +129,14 @@ T('V32-clicks','signed-in near miss 8 clicks incl entry', clicksV32===8 && login
 T('V33-fold-all','all completed choices fold to edit rows', login.includes('qDoneRow(t.newCat')&&login.includes('qDoneRow(t.subCat')&&login.includes('qDoneRow(t.qDept')&&login.includes('qDoneRow(t.qDegree')&&login.includes('"outcome",ar)')&&login.includes('"intercept",ar)')&&login.includes('"affected",ar)'));
 T('V33-track-separate','tracking clears success screen', login.includes('tracking fully separate from success screen')&&login.includes('sc.innerHTML=""'));
 T('V33-simple','simple outcome text, no technical draft phrase in form', login.includes('اختر الوصف الأقرب لما حدث، وسيراجع فريق الجودة التصنيف')&&!login.includes('اختصار وصفي مسودة'));
-T('V33-prefill','signed-in dept prefilled editable row', login.includes('qDeptPrefilled=true')&&login.includes('قسمك — قابل للتعديل'));
+T('V33-prefill','signed-in dept prefilled editable row', login.includes('qDeptPrefilled=true')&&login.includes('من ملفك الوظيفي — قابل للتعديل'));
 T('V33-height','V3.3 compact form heights', login.includes('V3.3 compact form heights'));
 T('V33-quality-admin','quality workspace quality-only; admin/director excluded', login.includes('currentRole==="quality"&&["dash","triage","cases","sentinel"]')&&login.includes('محتوى أي بلاغ أو تفاصيله'));
+
+T('V35-wheel','wheel every button own destination + login return', index.includes("DEST=['login.html#quick','login.html#go/tasks','login.html#go/rca','login.html#go/indicators','support.html']")&&index.includes('wpNote')&&login.includes('ovrPendingIntent')&&login.includes('wheelReturn')&&login.includes('resolveIntent'));
+T('V35-indicators','one record source + one period for all indicators', login.includes('DEMO_RECORDS')&&login.includes('indicatorSummary(+anaState.period)')&&login.includes('roleStats(currentRole)')&&!login.includes('factor=anaState.period'));
+T('V35-profile','dept from employee profile not role', login.includes('PROFILES={reporter')&&login.includes('never inferred from role')&&!login.includes('map={reporter:[0,4]')&&index.includes('profileDept'));
+T('V35-step3','step3 compressed + sticky mobile submit in nav', login.includes('.qnav #quickSend')&&login.includes('safe-area-inset-bottom')&&login.includes('rows="2"')&&login.includes('V3.5 P1: compact step 3'));
+T('V35-unified','one reporting experience signed-in = quick form', login.includes('openUnifiedReport')&&login.includes('data-unified-report')&&!login.includes('html+=newReportForm()')&&login.includes('backFromQuick'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

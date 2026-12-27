@@ -508,7 +508,7 @@ img,svg,video,canvas{max-width:100%}
 </svg>
 <div class="wheel-panel" aria-live="polite">
 <h3 id="wpTitle">بلّغ</h3><p id="wpDesc">الإبلاغ عن الوقائع أو الخطر المحتمل بسهولة، دون لوم.</p><ul id="wpList"></ul>
-<a class="btn" href="login.html#quick" id="wpBtn">ابدأ بلاغًا</a>
+<a class="btn" href="login.html#quick" id="wpBtn">ابدأ بلاغًا</a><p class="sub" id="wpNote" style="margin:.6rem 0 0"></p>
 </div>
 </div>
 
@@ -589,13 +589,18 @@ var D=[
 {ar:{t:"إرشاد — بجانبك دائمًا",d:"نماذج ومراجع وتدريب ومنسقو جودة داخل البرنامج نفسه، لا ملفات ضائعة.",l:["ما البلاغ الجيد؟","تسعة نماذج ومراجع","تدريب لكل دور","منسق جودة بقسمك"],b:"افتح الإرشاد"},
  en:{t:"Guidance — always beside you",d:"Templates, references, training and quality coordinators inside the program itself.",l:["What is a good report?","Nine templates & references","Training for every role","A coordinator in your department"],b:"Open guidance"}}
 ];
+/* V3.5 P0: every wheel button has its own destination; tasks/RCA/indicators
+   go through sign-in and return to the requested screen, report/guidance open directly */
+var DEST=['login.html#quick','login.html#go/tasks','login.html#go/rca','login.html#go/indicators','support.html'];
+var DEST_NOTE={ar:['يفتح نموذج البلاغ مباشرة — بدون حساب.','يتطلب تسجيل الدخول، ثم يفتح مهامك مباشرة.','يتطلب تسجيل الدخول بفريق الجودة، ثم يفتح التحقيق.','يتطلب تسجيل الدخول، ثم يفتح مؤشرات دورك.','يفتح دليل الدعم مباشرة — بدون حساب.'],
+ en:['Opens the report form directly — no account needed.','Sign-in required, then opens your tasks directly.','Quality-team sign-in required, then opens investigation.','Sign-in required, then opens your role indicators.','Opens the support guide directly — no account needed.']};
 var segs=[].slice.call(document.querySelectorAll('.wheel .seg')),cur=0;
 function render(i){cur=i;var lang=document.documentElement.lang==='en'?'en':'ar',x=D[i][lang];
  segs.forEach(function(g,j){g.classList.toggle('sel',j===i);g.setAttribute('aria-selected',j===i?'true':'false');});
  document.getElementById('wpTitle').textContent=x.t;
  document.getElementById('wpDesc').textContent=x.d;
  document.getElementById('wpList').innerHTML=x.l.map(function(v){return '<li>'+v+'</li>';}).join('');
- document.getElementById('wpBtn').textContent=x.b;}
+ var wb=document.getElementById('wpBtn');wb.textContent=x.b;wb.setAttribute('href',DEST[i]);document.getElementById('wpNote').textContent=DEST_NOTE[lang][i];}
 segs.forEach(function(g,i){
  g.addEventListener('click',function(){render(i);});
  g.addEventListener('focus',function(){render(i);});
@@ -665,7 +670,7 @@ util.replaceWith(wrap);}catch(e){}})();
 </dialog>
 <script>
 (function(){
-var ACCOUNTS={"admin":{role:"admin",nameAr:"أحمد الجبالي (تجريبي)",nameEn:"Ahmed Elgibaly (demo)",roleAr:"Admin — مصمم البرنامج",deptAr:"إدارة تقنية البرنامج",deptEn:"Program Technical Administration",roleEn:"Admin — Program Designer"},"director":{role:"director",nameAr:"مدير المركز (تجريبي)",nameEn:"Center Director (demo)",roleAr:"مدير المركز",deptAr:"إدارة المركز",deptEn:"Center Management",roleEn:"Center Director"},"quality":{role:"quality",nameAr:"مديرة الجودة (تجريبي)",nameEn:"Quality Manager (demo)",roleAr:"مديرة الجودة",deptAr:"قسم الجودة",deptEn:"Quality Department",roleEn:"Quality Manager"},"assistant":{role:"assistant",nameAr:"مساعد جودة ١ (تجريبي)",nameEn:"Quality Assistant 1 (demo)",roleAr:"مساعد جودة",deptAr:"الصيدلية الإكلينيكية والمعمل",deptEn:"Clinical Pharmacy & Laboratory",roleEn:"Quality Assistant"},"employee":{role:"employee",nameAr:"موظف تنفيذي (تجريبي)",nameEn:"Executive Employee (demo)",roleAr:"موظف تنفيذي",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Executive Employee"},"reporter":{role:"reporter",nameAr:"صيدلي إكلينيكي (تجريبي)",nameEn:"Clinical Pharmacist (demo)",roleAr:"موظف — مُبلّغ",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Employee — Reporter"},"supervisor":{role:"supervisor",nameAr:"مشرف الصيدلية (تجريبي)",nameEn:"Pharmacy Supervisor (demo)",roleAr:"موظف — مشرف قسم",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Employee — Department Supervisor"}};
+var ACCOUNTS={"admin":{role:"admin",nameAr:"أحمد الجبالي (تجريبي)",nameEn:"Ahmed Elgibaly (demo)",roleAr:"Admin — مصمم البرنامج",deptAr:"إدارة تقنية البرنامج",deptEn:"Program Technical Administration",roleEn:"Admin — Program Designer"},"director":{role:"director",nameAr:"مدير المركز (تجريبي)",nameEn:"Center Director (demo)",roleAr:"مدير المركز",deptAr:"إدارة المركز",deptEn:"Center Management",roleEn:"Center Director"},"quality":{profileDept:10,profileSubDept:1,role:"quality",nameAr:"مديرة الجودة (تجريبي)",nameEn:"Quality Manager (demo)",roleAr:"مديرة الجودة",deptAr:"قسم الجودة",deptEn:"Quality Department",roleEn:"Quality Manager"},"assistant":{profileDept:10,profileSubDept:1,role:"assistant",nameAr:"مساعد جودة ١ (تجريبي)",nameEn:"Quality Assistant 1 (demo)",roleAr:"مساعد جودة",deptAr:"الصيدلية الإكلينيكية والمعمل",deptEn:"Clinical Pharmacy & Laboratory",roleEn:"Quality Assistant"},"employee":{profileDept:0,profileSubDept:6,role:"employee",nameAr:"موظف تنفيذي (تجريبي)",nameEn:"Executive Employee (demo)",roleAr:"موظف تنفيذي",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Executive Employee"},"reporter":{profileDept:0,profileSubDept:4,role:"reporter",nameAr:"صيدلي إكلينيكي (تجريبي)",nameEn:"Clinical Pharmacist (demo)",roleAr:"موظف — مُبلّغ",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Employee — Reporter"},"supervisor":{profileDept:0,profileSubDept:4,role:"supervisor",nameAr:"مشرف الصيدلية (تجريبي)",nameEn:"Pharmacy Supervisor (demo)",roleAr:"موظف — مشرف قسم",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",roleEn:"Employee — Department Supervisor"}};
 var dlg=document.getElementById("loginDlg"),open=document.getElementById("loginOpen");
 if(!dlg||!open)return;
 var user=document.getElementById("loginUser"),pass=document.getElementById("loginPass"),show=document.getElementById("loginShow");
@@ -698,7 +703,7 @@ document.getElementById("loginForm").addEventListener("submit",function(ev){
  attempts[u]=0;
  var a=ACCOUNTS[u],save=document.getElementById("loginSave").checked;
  try{var prev=localStorage.getItem("ovrLastLogin:"+u);
-  var sess={user:u,role:a.role,nameAr:a.nameAr,nameEn:a.nameEn,roleAr:a.roleAr,roleEn:a.roleEn,deptAr:a.deptAr||"",deptEn:a.deptEn||"",lastLogin:prev||new Date().toISOString(),loginAt:new Date().toISOString(),deviceMode:save?"private":"shared"};
+  var sess={user:u,role:a.role,nameAr:a.nameAr,nameEn:a.nameEn,roleAr:a.roleAr,roleEn:a.roleEn,deptAr:a.deptAr||"",deptEn:a.deptEn||"",profileDept:(a.profileDept===undefined?null:a.profileDept),profileSubDept:(a.profileSubDept===undefined?null:a.profileSubDept),lastLogin:prev||new Date().toISOString(),loginAt:new Date().toISOString(),deviceMode:save?"private":"shared"};
   sessionStorage.setItem("ovrSession",JSON.stringify(sess));
   localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);
  }catch(e){}
