@@ -139,6 +139,19 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 .reassure{background:#e9f6ef;border:2px solid var(--green);border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;color:var(--deep);font-weight:700;font-size:1.05rem}
 .reassure small{display:block;font-weight:600;color:var(--mut);font-size:.88rem;margin-top:.35rem}
 @media(max-width:520px){.reassure{padding:.75rem .9rem;font-size:.98rem;margin-bottom:.9rem}}
+
+.qprog{height:8px;background:var(--mint);border-radius:99px;overflow:hidden;margin:.4rem 0 1rem}
+.qprog i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .25s}
+.qstep-label{font-weight:700;color:var(--mut);font-size:.92rem}
+.qbig{display:grid;gap:.7rem;margin-top:.8rem}
+.qbig button{min-height:60px;border:1.5px solid var(--line);background:#fff;border-radius:14px;font-weight:800;font-size:1.05rem;color:var(--deep);padding:.7rem 1rem;text-align:start}
+.qbig button:hover,.qbig button.sel{background:var(--deep);color:#fff;border-color:var(--deep)}
+.qsearch{width:100%;font:inherit;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;min-height:52px;margin-top:.8rem}
+.qsummary{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.qsummary button{border:1.5px solid var(--line);background:var(--mint);border-radius:999px;padding:.45rem 1rem;font-weight:700;min-height:44px;color:var(--deep)}
+.qnav{display:flex;gap:.7rem;margin-top:1rem}
+.qnav .btn{flex:1}
+@media(prefers-reduced-motion:reduce){.qprog i{transition:none}}
 </style>
 </head>
 <body>
@@ -196,21 +209,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <p class="sub" id="quickSub"></p>
 <div class="reassure" id="reassureQuick"></div>
 <div class="success" id="quickSuccess" aria-live="polite"></div>
-<form id="quickForm" novalidate>
-<div class="field" id="qDangerField"><label id="qDangerLabel"></label>
-<div class="choices" id="qDangerChoices"></div><p class="err" id="qDangerErr"></p><p class="conf-note" id="urgentAlert" role="alert" style="display:none;border-color:var(--red);background:#fdf0ef;color:var(--red)"></p></div>
-<div class="field" id="qCatField"><label for="qCat" id="qCatLabel"></label>
-<select id="qCat"></select><p class="err" id="qCatErr"></p></div>
-<div class="field" id="qDeptField"><label for="qDept" id="qDeptLabel"></label>
-<select id="qDept"></select><p class="err" id="qDeptErr"></p></div>
-<div class="field" id="qInvField"><label id="qInvLabel"></label>
-<div class="choices" id="qInvChoices"></div><p class="err" id="qInvErr"></p></div>
-<div class="field" id="qDescField"><label for="qDesc" id="qDescLabel"></label>
-<p class="sub" id="qDescHint" style="margin-bottom:.4rem"></p><textarea id="qDesc" rows="3"></textarea><p class="err" id="qDescErr"></p></div>
-<div class="field"><label for="qAction" id="qActionLabel"></label>
-<textarea id="qAction" rows="2"></textarea></div>
-<button class="btn w-full" id="quickSend" type="submit"></button>
-</form>
+<div id="quickSteps"></div>
 <button class="btn ghost small" id="quickBack" type="button" style="margin-top:1rem"></button>
 </div>
 <div class="card">
@@ -399,7 +398,11 @@ var T={
   reassure:"بلّغ بدون اسم وبدون حساب. لن نطلب اسمك، ولن تظهر هويتك لأحد. احتفظ برقم المتابعة لتعرف حالة بلاغك.",reassureLim:"حدود ذلك بصدق: هذا نموذج تجريبي ببيانات وهمية، وسياسة السرية ما زالت مسودة بانتظار الاعتماد المؤسسي قبل أي تشغيل حقيقي.",conf:"هوية المُبلّغ بحساب سرية عند قسم الجودة فقط، ولا تظهر لمشرف القسم.",or:"أو",
    quickBtn:"بلاغ سريع بدون حساب",quickHint:"من غير اسم ولا حساب — تاخد رقم متابعة وتتابع حالة بلاغك بيه.",
    quickTitle:"بلاغ سريع بدون حساب",quickSub:"نموذج تجريبي ببيانات وهمية موسومة — لا تكتب اسمك ولا بيانات مريض حقيقية.",
-   qDanger:"هل الخطر قائم الآن؟",qDept:"القسم",qSend:"إرسال البلاغ السريع التجريبي",backLogin:"العودة لتسجيل الدخول",
+   phrases:["لاحظت أن…","حدث أثناء…","اكتُشف قبل وصوله للمريض","تكرر أكثر من مرة"],
+   starters:["جرعة دواء…","سقوط مريض…","علامات عدوى…","عطل جهاز…","حالة غير آمنة…","حدث آخر…"],
+   actionChips:["أوقفت الإجراء فورًا","أبلغت المشرف","عزلت الدواء/الجهاز","راقبت المريض","لا إجراء بعد"],
+   suggestCat:"تصنيف مقترح من وصفك:",applyCat:"اضغط للتطبيق",autoTime:"وقت البلاغ (تلقائي): ",draftSaved:"مسودة محفوظة تلقائيًا على هذا الجهاز (تجريبي).",
+   stepOf:"خطوة {a} من {b}",back:"رجوع",searchCat:"ابحث عن فئة…",noCat:"لا فئة مطابقة — جرّب كلمة أخرى.",summary:"ملخص بلاغك (اضغط أي بند لتعديله):",qDanger:"هل الخطر قائم الآن؟",qDept:"القسم",qSend:"إرسال البلاغ السريع التجريبي",backLogin:"العودة لتسجيل الدخول",
    needDanger:"اختر: هل الخطر قائم الآن؟",needCat:"اختر فئة البلاغ.",needDept:"اختر القسم.",needInv:"اختر: هل المريض طرف في الحدث؟",
    choose:"— اختر —",depts:["الصيدلية الإكلينيكية","التمريض","الأشعة","المعمل","العلاج الإشعاعي","أخرى"],
    qSent:"أُرسل بلاغك السريع التجريبي. رقم المتابعة:",qSent2:"احفظ الرقم لمتابعة الحالة. بيانات وهمية — لم يصل لجهة حقيقية.",
@@ -425,7 +428,11 @@ var T={
   reassure:"Report with no name and no account. We will not ask for your name, and your identity will not be shown to anyone. Keep your tracking number to follow your report.",reassureLim:"Honest limits: this is a demo with dummy data, and the confidentiality policy is still a draft pending institutional approval before any real operation.",conf:"A reporter with an account stays confidential to the Quality Department only, and is never shown to the department supervisor.",or:"or",
    quickBtn:"Quick report — no account",quickHint:"No name and no account — you get a tracking number and follow your report with it.",
    quickTitle:"Quick report — no account",quickSub:"Demo form with labeled dummy data — do not write your name or any real patient data.",
-   qDanger:"Is the danger present right now?",qDept:"Department",qSend:"Send demo quick report",backLogin:"Back to sign-in",
+   phrases:["I noticed that…","It happened during…","Caught before reaching the patient","It happened more than once"],
+   starters:["A medication dose…","A patient fall…","Signs of infection…","A device fault…","An unsafe condition…","Another event…"],
+   actionChips:["Stopped the procedure at once","Informed the supervisor","Isolated the drug/device","Monitored the patient","No action yet"],
+   suggestCat:"Suggested category from your description:",applyCat:"Tap to apply",autoTime:"Report time (automatic): ",draftSaved:"Draft auto-saved on this device (demo).",
+   stepOf:"Step {a} of {b}",back:"Back",searchCat:"Search categories…",noCat:"No matching category — try another word.",summary:"Your report summary (tap any item to change it):",qDanger:"Is the danger present right now?",qDept:"Department",qSend:"Send demo quick report",backLogin:"Back to sign-in",
    needDanger:"Choose: is the danger present right now?",needCat:"Choose the report category.",needDept:"Choose the department.",needInv:"Choose: was the patient involved?",
    choose:"— Choose —",depts:["Clinical Pharmacy","Nursing","Radiology","Laboratory","Radiotherapy","Other"],
    qSent:"Your demo quick report was sent. Tracking number:",qSent2:"Keep the number to follow the status. Dummy data — it reached no real party.",
@@ -566,29 +573,108 @@ function newReportForm(){
    +"<div class='field'><label for='nrAction'>"+esc(t.newAction)+"</label><textarea id='nrAction' rows='2'></textarea></div>"
    +"<button class='btn' type='submit'>"+esc(t.send)+"</button></form>";
 }
-applyLang();
 
 /* ===== Quick report without account (demo, dummy data) ===== */
 var quickReports={"OVR-DEMO-1001":{cat:0,dept:0,stage:1}};
 try{var savedQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");Object.keys(savedQ).forEach(function(k){quickReports[k]=savedQ[k];});}catch(e){}
-function radioChoices(name,labels){return labels.map(function(l,i){return '<label><input type="radio" name="'+name+'" value="'+i+'"><span>'+esc(l)+'</span></label>';}).join("");}
+
+var qState={danger:null,cat:null,dept:null,inv:null,desc:"",action:""},qStep=0;
+try{var draft=JSON.parse(sessionStorage.getItem("ovrQuickDraft")||"null");
+ if(draft&&draft.q){qState=draft.q;qStep=Math.min(4,draft.step||0);}}catch(e){}
+function saveDraft(){try{sessionStorage.setItem("ovrQuickDraft",JSON.stringify({q:qState,step:qStep}));}catch(e){}}
 function renderQuickTexts(){
   var t=T[lang];
   $("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;
-  $("qDangerLabel").textContent=t.qDanger;$("qCatLabel").textContent=t.newCat;$("qDeptLabel").textContent=t.qDept;
-  $("qInvLabel").textContent=t.newInvolved;$("qDescHint").textContent=t.descHint;$("urgentAlert").textContent=t.urgentNote;$("qDescLabel").textContent=t.newDesc;$("qActionLabel").textContent=t.newAction;
-  $("quickSend").textContent=t.qSend;$("quickBack").textContent=t.backLogin;
+  $("quickBack").textContent=t.backLogin;
   $("trackTitle").textContent=t.trackTitle;$("trackSub").textContent=t.trackSub;
   $("trackLabel").textContent=t.trackLabel;$("trackBtn").textContent=t.trackBtn;
-  var dSel=document.querySelector('input[name=qDanger]:checked'),iSel=document.querySelector('input[name=qInv]:checked');
-  $("qDangerChoices").innerHTML=radioChoices("qDanger",[t.yes,t.no,t.unsure]);
-  $("qInvChoices").innerHTML=radioChoices("qInv",[t.yes,t.no,t.unsure]);
-  if(dSel)document.querySelectorAll('input[name=qDanger]')[+dSel.value].checked=true;
-  if(iSel)document.querySelectorAll('input[name=qInv]')[+iSel.value].checked=true;
-  var catV=$("qCat").value,deptV=$("qDept").value;
-  $("qCat").innerHTML='<option value="">'+esc(t.choose)+'</option>'+t.cats.map(function(c,i){return '<option value="'+i+'">'+esc(c)+'</option>';}).join("");
-  $("qDept").innerHTML='<option value="">'+esc(t.choose)+'</option>'+t.depts.map(function(c,i){return '<option value="'+i+'">'+esc(c)+'</option>';}).join("");
-  $("qCat").value=catV;$("qDept").value=deptV;
+  renderStep();
+}
+var CAT_KEYS=[["دواء","جرعة","صيدل","medication","dose","drug"],["سقوط","وقع","fall"],["عدوى","التهاب","infection"],["جهاز","مضخة","device","pump"],["خطر","غير آمن","unsafe","hazard"],[]];
+function suggestCat(text){
+  var low=(text||"").toLowerCase(),best=-1,bestScore=0;
+  CAT_KEYS.forEach(function(keys,i){var sc=0;keys.forEach(function(k){if(low.indexOf(k)>-1)sc++;});
+    if(sc>bestScore){bestScore=sc;best=i;}});
+  return bestScore?best:-1;
+}
+function qChoices(items,sel,attr){
+  return '<div class="qbig">'+items.map(function(l,i){
+    return '<button type="button" data-'+attr+'="'+i+'" class="'+(sel===i?"sel":"")+'" aria-pressed="'+(sel===i)+'">'+esc(l)+'</button>';
+  }).join("")+"</div>";
+}
+function renderStep(){
+  var t=T[lang],box=$("quickSteps");if(!box)return;
+  var head='<p class="qstep-label">'+esc(t.stepOf.replace("{a}",qStep+1).replace("{b}",5))+'</p><div class="qprog"><i style="width:'+((qStep+1)*20)+'%"></i></div>';
+  var urgent=(qState.danger!==null&&qState.danger!==1&&qStep>0)?'<p class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef;color:var(--red)">'+esc(t.urgentNote)+'</p>':"";
+  var back=qStep>0?'<div class="qnav"><button class="btn ghost" id="qBackBtn" type="button">'+esc(t.back)+'</button></div>':"";
+  var html=head+urgent;
+  if(qStep===0){html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.danger,"danger");}
+  else if(qStep===1){html+='<h2>'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList">'+qChoices(t.cats,qState.cat,"cat")+'</div>'+back;}
+  else if(qStep===2){html+='<h2>'+esc(t.qDept)+'</h2>'+qChoices(t.depts,qState.dept,"dept")+back;}
+  else if(qStep===3){html+='<h2>'+esc(t.newInvolved)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.inv,"inv")+back;}
+  else{
+    var sum=[t.qDanger+": "+[t.yes,t.no,t.unsure][qState.danger],t.newCat+": "+t.cats[qState.cat],t.qDept+": "+t.depts[qState.dept],t.newInvolved+": "+[t.yes,t.no,t.unsure][qState.inv]];
+    var chips=[t.starters[qState.cat]].concat(t.phrases);
+    html+='<h2>'+esc(t.newDesc)+'</h2><p class="sub" style="margin:.4rem 0">'+esc(t.descHint)+'</p>'
+      +'<div class="qsummary" id="qPhraseChips">'+chips.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
+      +'<div class="field" id="qDescField"><textarea id="qDesc" rows="3" aria-label="'+esc(t.newDesc)+'">'+esc(qState.desc)+'</textarea><p class="err" id="qDescErr"></p></div>'
+      +'<div id="qSuggest"></div>'
+      +'<div class="field"><label for="qAction">'+esc(t.newAction)+'</label>'
+      +'<div class="qsummary">'+t.actionChips.map(function(c){return '<button type="button" data-actionchip="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
+      +'<textarea id="qAction" rows="2">'+esc(qState.action)+'</textarea></div>'
+      +'<p class="qstep-label">'+esc(t.autoTime)+esc(new Date().toLocaleString(lang==="ar"?"ar-EG":"en-GB"))+' · '+esc(t.draftSaved)+'</p>'
+      +'<p class="qstep-label">'+esc(t.summary)+'</p><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+i+'">'+esc(x)+'</button>';}).join("")+'</div>'
+      +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+back;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("[data-danger]").forEach(function(b){b.addEventListener("click",function(){qState.danger=+b.getAttribute("data-danger");qStep=1;renderStep();});});
+  box.querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qStep=2;renderStep();});});
+  box.querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){qState.dept=+b.getAttribute("data-dept");qStep=3;renderStep();});});
+  box.querySelectorAll("[data-inv]").forEach(function(b){b.addEventListener("click",function(){qState.inv=+b.getAttribute("data-inv");qStep=4;renderStep();var d=$("qDesc");if(d)d.focus();});});
+  box.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){saveText();qStep=+b.getAttribute("data-goto");renderStep();});});
+  var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){saveText();qStep=Math.max(0,qStep-1);renderStep();});
+  var search=$("qCatSearch");
+  if(search)search.addEventListener("input",function(){
+    var q=search.value.trim().toLowerCase();
+    var items=t.cats.map(function(c,i){return{c:c,i:i};}).filter(function(x){return !q||x.c.toLowerCase().indexOf(q)>-1;});
+    $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
+    $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qStep=2;renderStep();});});
+  });
+  box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
+    var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");qState.desc=d.value;saveDraft();d.focus();updateSuggest();});});
+  box.querySelectorAll("[data-actionchip]").forEach(function(b){b.addEventListener("click",function(){
+    var a=$("qAction");a.value=b.getAttribute("data-actionchip");qState.action=a.value;saveDraft();});});
+  var descEl=$("qDesc");
+  if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;saveDraft();updateSuggest();});
+  var actEl=$("qAction");
+  if(actEl)actEl.addEventListener("input",function(){qState.action=actEl.value;saveDraft();});
+  updateSuggest();
+  saveDraft();
+  var send=$("quickSend");if(send)send.addEventListener("click",submitQuick);
+}
+function updateSuggest(){
+  var box=$("qSuggest");if(!box)return;var t=T[lang];
+  var sug=suggestCat(qState.desc);
+  if(sug>-1&&sug!==qState.cat){
+    box.innerHTML='<p class="conf-note">'+esc(t.suggestCat)+' <b>'+esc(t.cats[sug])+'</b> — <button type="button" class="btn ghost small" id="qApplyCat">'+esc(t.applyCat)+'</button></p>';
+    $("qApplyCat").addEventListener("click",function(){qState.cat=sug;saveDraft();renderStep();});
+  }else box.innerHTML="";
+}
+function saveText(){var d=$("qDesc"),a=$("qAction");if(d)qState.desc=d.value;if(a)qState.action=a.value;}
+function submitQuick(){
+  saveText();var t=T[lang];
+  if(!qState.desc.trim()){qErr("qDescField","qDescErr",t.needDesc);$("qDesc").focus();return;}
+  var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
+  while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
+  quickReports[code]={cat:qState.cat,dept:qState.dept,stage:0,time:new Date().toISOString()};
+  try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(quickReports));}catch(e){}
+  var urgent=(qState.danger!==1);
+  var box=$("quickSuccess");
+  box.innerHTML=esc(t.qSent)+'<div class="track-code">'+code+'</div>'+esc(t.qSent2)+(urgent?'<br><b>'+esc(t.urgentNote)+'</b>':"");
+  box.classList.add("on");
+  $("trackCode").value=code;renderTrack(code);
+  qState={danger:null,cat:null,dept:null,inv:null,desc:"",action:""};qStep=0;try{sessionStorage.removeItem("ovrQuickDraft");}catch(e){}renderStep();
+  window.scrollTo(0,0);
 }
 function showQuick(){$("loginView").style.display="none";$("appView").style.display="none";$("quickView").style.display="block";window.scrollTo(0,0);}
 function showLogin(){$("quickView").style.display="none";$("appView").style.display="none";$("loginView").style.display="block";window.scrollTo(0,0);}
@@ -596,26 +682,6 @@ $("quickBtn").addEventListener("click",showQuick);
 $("quickBack").addEventListener("click",showLogin);
 function qErr(field,err,msg){$(field).classList.add("bad");$(err).textContent=msg;}
 function qClear(){["qDangerField","qCatField","qDeptField","qInvField","qDescField","trackField"].forEach(function(f){$(f).classList.remove("bad");});}
-$("quickForm").addEventListener("submit",function(ev){
-  ev.preventDefault();qClear();var t=T[lang];
-  var danger=document.querySelector('input[name=qDanger]:checked');
-  var inv=document.querySelector('input[name=qInv]:checked');
-  if(!danger){qErr("qDangerField","qDangerErr",t.needDanger);return;}
-  if($("qCat").value===""){qErr("qCatField","qCatErr",t.needCat);$("qCat").focus();return;}
-  if($("qDept").value===""){qErr("qDeptField","qDeptErr",t.needDept);$("qDept").focus();return;}
-  if(!inv){qErr("qInvField","qInvErr",t.needInv);return;}
-  if(!$("qDesc").value.trim()){qErr("qDescField","qDescErr",t.needDesc);$("qDesc").focus();return;}
-  var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
-  while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
-  quickReports[code]={cat:+$("qCat").value,dept:+$("qDept").value,stage:0};
-  try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(quickReports));}catch(e){}
-  var urgent=(danger.value!=="1");
-  var box=$("quickSuccess");
-  box.innerHTML=esc(t.qSent)+'<div class="track-code">'+code+'</div>'+esc(t.qSent2)+(urgent?'<br><b>'+esc(t.urgentNote)+'</b>':"");
-  box.classList.add("on");
-  $("trackCode").value=code;renderTrack(code);
-  ev.target.reset();window.scrollTo(0,0);
-});
 function renderTrack(code){
   var t=T[lang],r=quickReports[code];
   if(!r){$("trackResult").innerHTML="";return false;}
@@ -631,9 +697,7 @@ $("trackForm").addEventListener("submit",function(ev){
   if(!code){qErr("trackField","trackErr",t.needCode);$("trackCode").focus();return;}
   if(!renderTrack(code)){qErr("trackField","trackErr",t.badCode);$("trackCode").focus();}
 });
-document.addEventListener("change",function(ev){
-  if(ev.target&&ev.target.name==="qDanger"){$("urgentAlert").style.display=(ev.target.value!=="1"?"block":"none");}
-});
+applyLang();
 if(location.hash==="#quick")showQuick();
 </script>
 </body>
