@@ -19,4 +19,7 @@ const sw=readFileSync(new URL('sw.js',root),'utf8');
 const okSw=/ovr-shell-v(1[7-9]|[2-9]\d)/.test(sw);
 console.log(okSw?'PASS':'FAIL','service worker cache bumped past v16');
 if(!okSw)fail++;
+const okDept=login.includes('مخازن الصيدلية')&&login.includes('صيدلية تحضير IV الداخلي')&&login.includes('qDeptSearch')&&login.includes('subDept');
+console.log(okDept?'PASS':'FAIL','departments with sub-departments + search');
+if(!okDept)fail++;
 process.exit(fail?1:0);
