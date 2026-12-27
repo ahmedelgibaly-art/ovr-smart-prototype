@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="OVR Smart — صفحة دخول تجريبية بالأدوار الخمسة، مركز أورام طنطا، قسم الجودة">
+<title>تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b3b4a;--deep:#07303d;--act:#1668a0;--green:#1d8a5f;--mint:#e8f4ef;--bg:#f4f8f6;--mut:#4d6570;--line:#d7e5de;--card:#fff;--red:#b42318;--amber:#b54708}
+*{box-sizing:border-box;margin:0}
+body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+html[lang=en] body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:Cairo,Oswald,"IBM Plex Sans Arabic",sans-serif;font-weight:800;color:var(--deep)}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] h3{font-family:Oswald,Cairo,sans-serif;font-weight:600}
+.topbar{background:var(--deep);color:#dff2e9;text-align:center;padding:.45rem 1rem;font-size:.9rem}
+.topbar b{color:#fff}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.7rem;margin-inline-end:auto}
+.brand img{height:52px;width:auto}
+.brand .t1{font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.12rem;line-height:1.25;color:var(--deep);display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.brand .dept{background:#dff0e5;color:#14663f;font-size:.72rem;font-weight:700;border-radius:999px;padding:.08rem .6rem;white-space:nowrap}
+.brand .t2{font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.28rem;letter-spacing:.02em;color:var(--act);line-height:1.15}
+@media(max-width:520px){.brand img{height:42px}.brand .t1{font-size:.98rem}.brand .t2{font-size:1.08rem}.brand{gap:.5rem}}
+.lang{background:none;border:1.5px solid var(--line);border-radius:999px;padding:.45rem 1rem;font-weight:600;color:var(--ink);min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--deep);color:#fff;font-weight:700;border-radius:999px;padding:.65rem 1.5rem;min-height:52px;border:2px solid var(--deep);font-size:1rem}
+.btn:hover{background:var(--act);border-color:var(--act)}
+.btn.ghost{background:transparent;color:var(--deep)}
+.btn.ghost:hover{background:var(--mint)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.small{min-height:44px;padding:.4rem 1.1rem;font-size:.92rem}
+main{max-width:1180px;margin:auto;padding:1.4rem 1rem 3rem}
+.demo-note{background:#fff7e8;border:1.5px solid #f0d9a8;border-radius:16px;padding:.9rem 1.1rem;margin-bottom:1.4rem;color:#6b4a08;font-weight:600}
+.demo-note b{color:var(--amber)}
+.login-grid{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:1.6rem;align-items:start}
+@media(max-width:860px){.login-grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.6rem}
+.card h1{font-size:1.55rem;margin-bottom:.3rem}
+.card .sub{color:var(--mut);margin-bottom:1.2rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-weight:700;margin-bottom:.35rem;color:var(--deep)}
+.field input,.field select,.field textarea{width:100%;font:inherit;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:52px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(22,104,160,.35);border-color:var(--act)}
+.field .err{display:none;color:var(--red);font-weight:600;font-size:.9rem;margin-top:.3rem}
+.field.bad input{border-color:var(--red)}
+.field.bad .err{display:block}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-inline-end:5.2rem}
+.show-pass{position:absolute;inset-inline-end:.35rem;top:50%;transform:translateY(-50%);background:var(--mint);border:0;border-radius:999px;padding:.35rem .9rem;font-weight:700;color:var(--deep);min-height:40px;font-size:.88rem}
+.form-err{display:none;background:#fdf0ef;border:1.5px solid #f3c6c1;color:var(--red);border-radius:12px;padding:.7rem 1rem;font-weight:700;margin-bottom:1rem}
+.form-err.on{display:block}
+.w-full{width:100%}
+.accounts h2{font-size:1.25rem;margin-bottom:.3rem}
+.accounts .sub{color:var(--mut);margin-bottom:1rem}
+.acc{display:flex;align-items:center;gap:.9rem;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;margin-bottom:.7rem;min-height:64px}
+.acc:hover{border-color:var(--act);background:var(--mint)}
+.acc .ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--mint);color:var(--act);display:grid;place-items:center}
+.acc .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acc b{display:block;color:var(--deep);line-height:1.4}
+.acc span{color:var(--mut);font-size:.9rem}
+.acc code{margin-inline-start:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.15rem .55rem;font-size:.85rem;direction:ltr;color:var(--deep);white-space:nowrap}
+@media(max-width:520px){.acc{flex-wrap:wrap}.acc code{margin-inline-start:0}}
+/* app view */
+#appView{display:none}
+.app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.app-head .who{display:flex;align-items:center;gap:.8rem;margin-inline-end:auto}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.2rem}
+.app-head h1{font-size:1.45rem;line-height:1.35}
+.role-chip{display:inline-block;background:#dff0e5;color:#14663f;font-weight:700;font-size:.82rem;border-radius:999px;padding:.12rem .8rem}
+.demo-chip{display:inline-block;background:#fff7e8;color:var(--amber);border:1px solid #f0d9a8;font-weight:700;font-size:.82rem;border-radius:999px;padding:.12rem .8rem}
+.app-grid{display:grid;grid-template-columns:250px 1fr;gap:1.4rem;align-items:start}
+@media(max-width:860px){.app-grid{grid-template-columns:1fr}}
+.side{background:#fff;border:1px solid var(--line);border-radius:20px;padding:.8rem}
+.side button{display:flex;align-items:center;gap:.6rem;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:.7rem .9rem;font-weight:700;color:var(--ink);min-height:52px}
+.side button svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side button:hover{background:var(--mint)}
+.side button.on{background:var(--deep);color:#fff}
+.side button.on svg{stroke:#7fd1c0}
+@media(max-width:860px){.side{display:flex;overflow-x:auto;gap:.4rem;padding:.6rem}.side button{width:auto;white-space:nowrap}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.6rem}
+.panel h2{font-size:1.35rem;margin-bottom:.3rem}
+.panel .desc{color:var(--mut);margin-bottom:1.2rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;margin-bottom:1.3rem}
+.stat{background:var(--mint);border:1px solid var(--line);border-radius:16px;padding:1rem;text-align:center}
+.stat b{display:block;font-family:Cairo,Oswald,sans-serif;font-size:1.7rem;color:var(--deep);line-height:1.3}
+.stat span{color:var(--mut);font-size:.9rem;font-weight:600}
+.rows{display:grid;gap:.7rem}
+.row{display:flex;align-items:center;gap:.9rem;border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;flex-wrap:wrap}
+.row b{color:var(--deep)}
+.row p{color:var(--mut);font-size:.92rem;flex-basis:100%}
+.chip{background:#dff0e5;color:#14663f;font-weight:700;font-size:.8rem;border-radius:999px;padding:.12rem .75rem;white-space:nowrap}
+.chip.warn{background:#fff1e0;color:var(--amber)}
+.chip.danger{background:#fdf0ef;color:var(--red)}
+.chip.info{background:#e3eef7;color:var(--act)}
+.row .act{margin-inline-start:auto}
+.funcs{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.4rem;margin-bottom:1.3rem}
+@media(max-width:640px){.funcs{grid-template-columns:1fr}}
+.funcs li{padding-inline-start:1.7rem;position:relative;font-weight:600}
+.funcs li::before{content:"✓";position:absolute;inset-inline-start:0;top:.05rem;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.cannot{background:#fdf6f5;border:1.5px solid #f0d5d1;border-radius:16px;padding:1.1rem 1.3rem;margin-top:1.3rem}
+.cannot h3{color:var(--red);font-size:1.05rem;margin-bottom:.4rem}
+.cannot ul{padding-inline-start:1.2rem;color:#7a3a34}
+.success{display:none;background:#e9f6ef;border:1.5px solid #bfe3cf;color:#14663f;border-radius:12px;padding:.8rem 1.1rem;font-weight:700;margin-bottom:1rem}
+.success.on{display:block}
+.toast{position:fixed;inset-inline:1rem;bottom:1.2rem;max-width:520px;margin:auto;background:var(--deep);color:#fff;border-radius:16px;padding:.9rem 1.2rem;font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(7,48,61,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.on{opacity:1}
+footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
+.foot{max-width:1180px;margin:auto;padding:1.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;align-items:center;font-size:.92rem}
+.foot .copy{font-weight:800;color:#fff}
+.foot .note{flex-basis:100%;color:#8fb3a4;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="topbar"><span data-ar="نظام بلاغات الحوادث وسلامة المرضى" data-en="Occurrence reporting &amp; patient safety system">نظام بلاغات الحوادث وسلامة المرضى</span> · <b>OVR Smart</b></div>
+<header><div class="nav">
+<a class="brand" href="index.html"><img src="data:image/png;base64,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" alt="شعار مركز أورام طنطا"><span><span class="t1"><span data-ar="مركز أورام طنطا" data-en="Tanta Cancer Center">مركز أورام طنطا</span><span class="dept" data-ar="قسم الجودة" data-en="Quality Department">قسم الجودة</span></span><span class="t2">OVR Smart</span></span></a>
+<button class="lang" id="langBtn" type="button">English</button>
+<a class="btn ghost small" href="index.html" data-ar="العودة للرئيسية" data-en="Back to home">العودة للرئيسية</a>
+</div></header>
+
+<main>
+<div class="demo-note" id="demoNote"></div>
+
+<section id="loginView">
+<div class="login-grid">
+<div class="card">
+<h1 id="loginTitle"></h1>
+<p class="sub" id="loginSub"></p>
+<div class="form-err" id="formErr" role="alert"></div>
+<form id="loginForm" novalidate>
+<div class="field" id="userField">
+<label for="username" id="userLabel"></label>
+<input id="username" name="username" autocomplete="username" dir="ltr" style="text-align:start">
+<p class="err" id="userErr"></p>
+</div>
+<div class="field" id="passField">
+<label for="password" id="passLabel"></label>
+<div class="pass-wrap">
+<input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" style="text-align:start">
+<button class="show-pass" id="showPass" type="button"></button>
+</div>
+<p class="err" id="passErr"></p>
+</div>
+<button class="btn w-full" id="loginBtn" type="submit"></button>
+</form>
+</div>
+<div class="accounts">
+<h2 id="accTitle"></h2>
+<p class="sub" id="accSub"></p>
+<div id="accList"></div>
+</div>
+</div>
+</section>
+
+<section id="appView" aria-live="polite">
+<div class="app-head">
+<div class="who"><div class="avatar" id="avatar"></div>
+<div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span></div></div>
+<button class="btn ghost small" id="logoutBtn" type="button"></button>
+</div>
+<div class="app-grid">
+<nav class="side" id="sideNav" aria-label="screens"></nav>
+<div class="panel" id="panel"></div>
+</div>
+</section>
+</main>
+
+<footer><div class="foot">
+<span class="copy" data-ar="© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة" data-en="© 2026 Tanta Cancer Center — Quality Department. All rights reserved">© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة</span>
+<span>Version 1</span>
+<span class="note" data-ar="صفحة دخول تجريبية ببيانات وهمية للمراجعة فقط — ليست دخولًا حقيقيًا، ولا بيانات مرضى. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي." data-en="Demo login page with dummy data for review only — not a real sign-in, and no patient data. The real program with its server accounts is separate and pending institutional approval.">صفحة دخول تجريبية ببيانات وهمية للمراجعة فقط — ليست دخولًا حقيقيًا، ولا بيانات مرضى. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي.</span>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
+var DEMO_PASSWORD = "demo1234";
+var ICONS = {
+  report:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  reply:'<svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h9a7 7 0 017 7v1"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/></svg>',
+  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5M16 5a3.5 3.5 0 010 7M21 20c0-2.8-1.9-4.4-4.5-4.8"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  doc:'<svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6zM14 2v4h4M9 12h6M9 16h6"/></svg>'
+};
+function S(id,icon,ar,en,dar,den,funcs,rows){return{id:id,icon:icon,ar:ar,en:en,dar:dar,den:den,funcs:funcs||[],rows:rows||[]};}
+function R(ar,en,chip,cls,dar,den,actAr,actEn){return{ar:ar,en:en,chip:chip,cls:cls||"",dar:dar||"",den:den||"",actAr:actAr||"",actEn:actEn||""};}
+var ROLES = {
+reporter:{user:"reporter",ar:"مُبلّغ",en:"Reporter",nameAr:"صيدلي إكلينيكي (تجريبي)",nameEn:"Clinical Pharmacist (demo)",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",
+ stats:[[3,"بلاغاتي هذا الشهر","My reports this month"],[1,"قيد المراجعة","Under review"],[2,"أُغلقت بنتيجة","Closed with outcome"]],
+ cannotAr:["بلاغات زملائه أو أي قسم آخر","فرز البلاغات أو التحقيق أو إغلاقها","مؤشرات الأقسام أو تقارير الإدارة","إدارة المستخدمين أو إعدادات النظام"],
+ cannotEn:["Colleagues' reports or any other department","Triage, investigation, or closing reports","Department indicators or management reports","User management or system settings"],
+ screens:[
+  S("dash","home","لوحتي","My Dashboard","بلاغاتك وحالتها في مكان واحد، وزر واحد لبلاغ جديد.","Your reports and their status in one place, with one button for a new report.",
+   [["إرسال بلاغ جديد في دقائق","Submit a new report in minutes"],["متابعة حالة كل بلاغ خطوة بخطوة","Follow each report step by step"],["الرد على أسئلة الجودة عن بلاغك","Reply to quality questions about your report"],["قراءة نماذج ومراجع وتدريب قصير","Read templates, references, and short training"]],
+   [R("OVR-DEMO-1009 — جرعة دواء كادت تصل لمريض","OVR-DEMO-1009 — Medication dose nearly reached a patient",["قيد المراجعة","Under review"],"warn","اكتُشفت قبل الإعطاء — Near Miss (بيانات وهمية)","Caught before administration — Near Miss (dummy data)","متابعة","Follow up"),
+    R("OVR-DEMO-1004 — ملصق محلول غير واضح","OVR-DEMO-1004 — Unclear IV bag label",["أُغلق بنتيجة","Closed with outcome"],"","حُدّث قالب الملصق في القسم (بيانات وهمية)","Label template updated in the department (dummy data)","عرض النتيجة","View outcome")]),
+  S("new","report","بلاغ جديد","New Report","بلاغ قصير موجّه: الفئة، هل المريض طرف في الحدث؟، وصف الخطر أو الحدث، الإجراء الأولي المتخذ.","A short guided report: category, was the patient involved?, description of the hazard or event, immediate action taken.",[],[]),
+  S("mine","list","بلاغاتي","My Reports","كل بلاغاتك فقط، بحالتها والخطوة التالية.","Only your own reports, with status and next step.",[],
+   [R("OVR-DEMO-1009 — أدوية","OVR-DEMO-1009 — Medication",["قيد المراجعة","Under review"],"warn","الخطوة التالية: فرز مسؤول الجودة","Next step: quality officer triage","فتح","Open"),
+    R("OVR-DEMO-1004 — ملصقات","OVR-DEMO-1004 — Labels",["أُغلق","Closed"],"","أُغلق بعد فحص فعالية الإجراء","Closed after effectiveness check","فتح","Open"),
+    R("OVR-DEMO-0997 — حالة غير آمنة","OVR-DEMO-0997 — Unsafe condition",["تم الرد عليك","Replied to you"],"info","ردّ مسؤول الجودة على بلاغك","The quality officer replied to your report","قراءة الرد","Read reply")]),
+  S("replies","reply","الرد على بلاغاتك","Replies to Your Reports","ردود قسم الجودة على بلاغاتك، بلا لوم.","Quality department replies to your reports, without blame.",[],
+   [R("شكرًا لبلاغك — تم تحديث قالب الملصق","Thank you — the label template was updated",["جديد","New"],"info","تعلّم بلا لوم: كل بلاغ له متابعة ونتيجة","Learning, not blame: every report has follow-up and an outcome","قراءة","Read")]),
+  S("guide","book","إرشاد وتدريب","Guidance & Training","ما البلاغ الجيد؟ ونماذج ومراجع ووحدات تدريب قصيرة لدورك.","What makes a good report? Templates, references, and short training units for your role.",[],
+   [R("ما البلاغ الجيد؟","What makes a good report?",["دليل","Guide"],"info","وصف واضح، إجراء أولي، بلا أسماء لوم","Clear description, immediate action, no blame names","فتح","Open"),
+    R("تدريب: الإبلاغ عن Near Miss","Training: Reporting a Near Miss",["5 دقائق","5 minutes"],"","وحدة قصيرة لدور المُبلّغ","Short unit for the reporter role","ابدأ","Start")])
+ ]},
+supervisor:{user:"supervisor",ar:"مشرف قسم",en:"Department Supervisor",nameAr:"مشرف الصيدلية (تجريبي)",nameEn:"Pharmacy Supervisor (demo)",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",
+ stats:[[7,"بلاغات قسمي هذا الشهر","My department reports this month"],[3,"مهام بانتظارك","Tasks waiting for you"],[1,"متأخرة عن موعدها","Overdue"]],
+ cannotAr:["هوية المُبلّغ أو رقم ملف المريض","بلاغات الأقسام الأخرى","إغلاق إجراءات CAPA أو اعتماد فعاليتها","إدارة المستخدمين أو إعدادات النظام"],
+ cannotEn:["Reporter identity or patient file number","Other departments' reports","Closing CAPA actions or approving their effectiveness","User management or system settings"],
+ screens:[
+  S("dash","home","لوحة القسم","Department Dashboard","بلاغات قسمك ومهامك، بلا هوية مُبلّغ وبلا رقم ملف.","Your department's reports and tasks, with no reporter identity and no file number.",
+   [["متابعة بلاغات قسمك فقط","Follow only your department's reports"],["تنفيذ مهام CAPA المسندة لقسمك بمواعيدها","Complete CAPA tasks assigned to your department on time"],["إرسال بلاغ جديد كأي مُبلّغ","Submit a new report like any reporter"],["مؤشرات قسمك بمقامات معلنة","Your department indicators with declared denominators"]],
+   [R("مهمة CAPA — تحديث قالب ملصق المحاليل","CAPA task — Update IV label template",["تستحق غدًا","Due tomorrow"],"warn","المالك: مشرف القسم (بيانات وهمية)","Owner: department supervisor (dummy data)","تنفيذ","Complete"),
+    R("بلاغ جديد في قسمك — أدوية","New report in your department — Medication",["جديد","New"],"info","بلا هوية مُبلّغ وبلا رقم ملف","No reporter identity, no file number","عرض","View")]),
+  S("dept","list","بلاغات قسمي","My Department Reports","بلاغات قسمك فقط، مجردة من الهوية.","Only your department's reports, de-identified.",[],
+   [R("OVR-DEMO-1009 — أدوية — Near Miss","OVR-DEMO-1009 — Medication — Near Miss",["قيد المراجعة","Under review"],"warn","الصيدلية الإكلينيكية (بيانات وهمية)","Clinical Pharmacy (dummy data)","فتح","Open"),
+    R("OVR-DEMO-1012 — سقوط بلا ضرر","OVR-DEMO-1012 — Fall, no harm",["فرز","Triage"],"info","وحدة الإقامة (بيانات وهمية)","Inpatient unit (dummy data)","فتح","Open")]),
+  S("tasks","check","مهامي","My Tasks","إجراءات CAPA المسندة إليك بمالك وموعد ودليل تنفيذ.","CAPA actions assigned to you, with owner, due date, and implementation evidence.",[],
+   [R("تحديث قالب ملصق المحاليل","Update IV label template",["تستحق غدًا","Due tomorrow"],"warn","يلزم دليل تنفيذ قبل الاعتماد","Implementation evidence required before approval","رفع دليل","Upload evidence"),
+    R("تدريب الفريق على فحص الجرعة المزدوج","Train team on double dose check",["بعد 5 أيام","In 5 days"],"","قائمة حضور الفريق (بيانات وهمية)","Team attendance list (dummy data)","تنفيذ","Complete")]),
+  S("ind","chart","مؤشرات القسم","Department Indicators","مؤشرات قسمك فقط، ولا ترتيب للأقسام بعدد البلاغات.","Your department indicators only; departments are never ranked by report count.",[],
+   [R("بلاغات Near Miss — 4 هذا الشهر","Near Miss reports — 4 this month",["تعلّم","Learning"],"info","ارتفاع الإبلاغ علامة ثقة لا فشل","More reporting signals trust, not failure","عرض","View"),
+    R("مهام CAPA في موعدها — 5 من 6","CAPA tasks on time — 5 of 6",["جيد","Good"],"","بمقام معلن: 6 مهام مستحقة","Declared denominator: 6 due tasks","عرض","View")]),
+  S("new","report","بلاغ جديد","New Report","بلاغ قصير موجّه كأي مُبلّغ.","A short guided report, like any reporter.",[],[])
+ ]},
+quality:{user:"quality",ar:"مسؤول جودة",en:"Quality Officer",nameAr:"مسؤول الجودة (تجريبي)",nameEn:"Quality Officer (demo)",deptAr:"قسم الجودة",deptEn:"Quality Department",
+ stats:[[12,"بانتظار الفرز","Awaiting triage"],[5,"تحقيقات جارية","Open investigations"],[9,"إجراءات CAPA نشطة","Active CAPA actions"],[2,"فحص فعالية مستحق","Effectiveness checks due"]],
+ cannotAr:["كلمات مرور المستخدمين","حذف سجل التدقيق أو تعديله","إغلاق بلاغ يستلزم CAPA دون فحص فعالية","اعتماد مؤسسي بدل إدارة الجودة"],
+ cannotEn:["User passwords","Deleting or editing the audit log","Closing a CAPA-mandatory report without an effectiveness check","Institutional approval on behalf of quality management"],
+ screens:[
+  S("dash","home","لوحة الجودة","Quality Dashboard","الفرز والتحقيق وCAPA والمؤشرات في مكان واحد.","Triage, investigation, CAPA, and indicators in one place.",
+   [["فرز كل بلاغ بموعد وتصعيد للخطر الفوري","Triage every report with deadlines and immediate-danger escalation"],["تحقيق RCA كامل قبل CAPA عند الاستلزام","Complete RCA before CAPA when mandatory"],["CAPA بمالك وموعد ودليل وفحص فعالية قبل الإغلاق","CAPA with owner, due date, evidence, and effectiveness check before closure"],["مؤشرات بمقامات معلنة وبلا ترتيب أقسام","Indicators with declared denominators, no department ranking"]],
+   [R("بلاغ خطر فوري — بانتظار الفرز الآن","Immediate-danger report — triage now",["عاجل","Urgent"],"danger","تصعيد فوري حتى يثبت العكس (بيانات وهمية)","Urgent until proven otherwise (dummy data)","فرز الآن","Triage now"),
+    R("فحصا فعالية مستحقان هذا الأسبوع","Two effectiveness checks due this week",["مستحق","Due"],"warn","لا إغلاق دون فحص فعالية","No closure without an effectiveness check","عرض","View")]),
+  S("triage","search","فرز البلاغات","Report Triage","قائمة الفرز بمواعيد ومالك وخطوة تالية لكل بلاغ.","Triage queue with deadline, owner, and next step for each report.",[],
+   [R("OVR-DEMO-1015 — أدوية — خطر فوري؟","OVR-DEMO-1015 — Medication — immediate danger?",["عاجل","Urgent"],"danger","الموعد: اليوم — المالك: مسؤول الجودة","Due: today — Owner: quality officer","فرز","Triage"),
+    R("OVR-DEMO-1009 — أدوية — Near Miss","OVR-DEMO-1009 — Medication — Near Miss",["قيد المراجعة","Under review"],"warn","الخطوة التالية: تحقيق RCA","Next step: RCA investigation","فتح","Open"),
+    R("OVR-DEMO-1012 — سقوط بلا ضرر","OVR-DEMO-1012 — Fall, no harm",["جديد","New"],"info","بانتظار الفرز","Awaiting triage","فرز","Triage")]),
+  S("rca","search","تحقيق RCA","RCA Investigation","خط زمني وعوامل مساهمة وسبب جذري موثق قبل CAPA.","Timeline, contributory factors, and documented root cause before CAPA.",[],
+   [R("تحقيق OVR-DEMO-1009","Investigation OVR-DEMO-1009",["جارٍ","In progress"],"warn","الخط الزمني مكتمل — العوامل المساهمة قيد التوثيق","Timeline complete — contributory factors being documented","استكمال","Continue")]),
+  S("capa","check","إجراءات CAPA","CAPA Actions","كل إجراء بمالك حساب نشط وموعد مستقبلي ودليل تنفيذ.","Every action has an active-account owner, a future due date, and implementation evidence.",[],
+   [R("تحديث قالب ملصق المحاليل","Update IV label template",["تنفيذ","Implementing"],"warn","المالك: مشرف الصيدلية — يستحق غدًا","Owner: pharmacy supervisor — due tomorrow","متابعة","Follow up"),
+    R("فحص مزدوج لجرعات عالية الخطورة","Double check for high-alert doses",["فحص فعالية","Effectiveness check"],"info","يستحق هذا الأسبوع","Due this week","فحص","Check")]),
+  S("ind","chart","مؤشرات وتقارير","Indicators & Reports","ضرر وإبلاغ وتعلّم منفصلة، بمقامات معلنة وخلايا صغيرة محجوبة.","Harm, reporting, and learning kept separate, with declared denominators and small cells suppressed.",[],
+   [R("معدل الإبلاغ لكل 1000 يوم مريض","Reporting rate per 1000 patient-days",["مؤشر","Indicator"],"info","مقام معلن دائمًا","Denominator always declared","عرض","View"),
+    R("تقرير الشهر الأول للتجربة","Pilot first-month report",["مسودة","Draft"],"warn","بانتظار اعتماد إدارة الجودة","Pending quality management approval","فتح","Open")]),
+  S("ready","shield","جاهزية وتجربة","Readiness & Pilot","بوابة قرارات الاعتماد وتجربة قسم واحد بمعايير واضحة.","Approval decision gate and a one-department pilot with clear criteria.",[],
+   [R("قرارات الاعتماد — 10 من 13","Approval decisions — 10 of 13",["بوابة","Gate"],"warn","لا إطلاق قبل اكتمال القرارات الحرجة","No launch before critical decisions complete","عرض","View"),
+    R("تجربة قسم واحد — 14 يومًا على الأقل","One-department pilot — at least 14 days",["مخططة","Planned"],"info","بمعايير إيقاف ونجاح وتوسع مكتوبة","With written stop, success, and expansion criteria","عرض","View")])
+ ]},
+management:{user:"management",ar:"إدارة",en:"Management",nameAr:"إدارة المركز (تجريبي)",nameEn:"Center Management (demo)",deptAr:"إدارة المركز",deptEn:"Center Management",
+ stats:[[26,"بلاغات هذا الشهر (مجمع)","Reports this month (aggregate)"],[4,"إجراءات متأخرة","Overdue actions"],[10,"قرارات اعتماد مكتملة من 13","Approval decisions complete of 13"]],
+ cannotAr:["محتوى أي بلاغ أو تفاصيله","هوية المُبلّغ أو رقم ملف المريض","فرز أو تحقيق أو إغلاق بلاغات","إدارة المستخدمين أو إعدادات النظام"],
+ cannotEn:["Any report content or details","Reporter identity or patient file number","Triaging, investigating, or closing reports","User management or system settings"],
+ screens:[
+  S("dash","home","لوحة الإدارة","Management Dashboard","صورة مجمعة فقط: مؤشرات وحالة جاهزية، بلا محتوى بلاغات.","Aggregate picture only: indicators and readiness status, no report content.",
+   [["مؤشرات مجمعة بمقامات معلنة","Aggregate indicators with declared denominators"],["حالة بوابة الاعتماد والتجربة","Approval gate and pilot status"],["تقارير دورية معتمدة من الجودة","Periodic reports approved by quality"],["لا محتوى بلاغ ولا هوية ولا رقم ملف","No report content, identity, or file number"]],
+   [R("إجراءات CAPA متأخرة — 4","Overdue CAPA actions — 4",["انتباه","Attention"],"warn","مجمع فقط، بلا تفاصيل بلاغات","Aggregate only, no report details","عرض المجمع","View aggregate"),
+    R("بوابة الاعتماد — 10 من 13","Approval gate — 10 of 13",["جارية","In progress"],"info","ثلاثة قرارات حرجة متبقية","Three critical decisions remain","عرض الحالة","View status")]),
+  S("ind","chart","مؤشرات مجمعة","Aggregate Indicators","ضرر وإبلاغ وتعلّم منفصلة، ولا ترتيب للأقسام بعدد البلاغات.","Harm, reporting, and learning separate; departments never ranked by report count.",[],
+   [R("بلاغات Near Miss — اتجاه صاعد","Near Miss reports — rising trend",["تعلّم","Learning"],"info","علامة ثقة في الإبلاغ","A sign of trust in reporting","عرض","View"),
+    R("إغلاق بفحص فعالية — 8 من 9","Closed with effectiveness check — 8 of 9",["جيد","Good"],"","بمقام معلن","Declared denominator","عرض","View")]),
+  S("reports","doc","تقارير دورية","Periodic Reports","تقارير معتمدة من قسم الجودة فقط.","Reports approved by the quality department only.",[],
+   [R("تقرير سلامة المرضى — شهري","Patient safety report — monthly",["معتمد","Approved"],"","مجمع بلا هويات (بيانات وهمية)","Aggregate, no identities (dummy data)","فتح","Open")]),
+  S("ready","shield","حالة الجاهزية","Readiness Status","قرارات الاعتماد المؤسسي والتجربة المحدودة.","Institutional approval decisions and the limited pilot.",[],
+   [R("قرارات حرجة متبقية — 3","Critical decisions remaining — 3",["بوابة","Gate"],"warn","هوية المُبلّغ، الاستضافة، التصنيف الرسمي","Reporter identity, hosting, official taxonomy","عرض","View")])
+ ]},
+admin:{user:"admin",ar:"مسؤول نظام",en:"System Administrator",nameAr:"مسؤول النظام (تجريبي)",nameEn:"System Administrator (demo)",deptAr:"تقنية المعلومات",deptEn:"Information Technology",
+ stats:[[42,"حساب نشط","Active accounts"],[5,"أدوار مفروضة خادميًا","Server-enforced roles"],[0,"تنبيهات أمان اليوم","Security alerts today"]],
+ cannotAr:["محتوى أي بلاغ أو تفاصيله","إنشاء حساب جودة أو إعادة تعيين كلمة مرور مسؤول جودة","حذف سجل التدقيق أو تعديله","هوية المُبلّغ أو رقم ملف المريض"],
+ cannotEn:["Any report content or details","Creating a quality account or resetting a quality officer password","Deleting or editing the audit log","Reporter identity or patient file number"],
+ screens:[
+  S("dash","home","لوحة النظام","System Dashboard","حسابات وإعدادات وأمان، بلا محتوى بلاغات إطلاقًا.","Accounts, settings, and security — never any report content.",
+   [["إدارة الحسابات والأدوار عدا حسابات الجودة","Manage accounts and roles except quality accounts"],["إعدادات النظام والجلسات والقفل","System, session, and lockout settings"],["سجل تدقيق بسلسلة تجزئة لا تُعدّل","Hash-chained audit log that cannot be edited"],["نسخ احتياطي واستعادة بفحص سلامة","Backup and restore with integrity check"]],
+   [R("اختبارات أمان ذاتية — ناجحة","Security self-tests — passing",["سليم","Healthy"],"","بيانات وهمية للمراجعة","Dummy data for review","عرض","View"),
+    R("قفل بعد 5 محاولات فاشلة — مفعّل","Lockout after 5 failed attempts — on",["مفعّل","On"],"info","15 دقيقة في البرنامج الحقيقي","15 minutes in the real program","عرض","View")]),
+  S("users","users","المستخدمون والأدوار","Users & Roles","خمسة أدوار مفروضة خادميًا؛ حسابات الجودة يديرها قسم الجودة فقط.","Five server-enforced roles; quality accounts are managed by quality only.",[],
+   [R("مُبلّغ — 30 حسابًا","Reporter — 30 accounts",["نشط","Active"],"","بيانات وهمية","Dummy data","إدارة","Manage"),
+    R("مشرف قسم — 6 حسابات","Department Supervisor — 6 accounts",["نشط","Active"],"","بيانات وهمية","Dummy data","إدارة","Manage"),
+    R("مسؤول جودة — يديره قسم الجودة","Quality Officer — managed by quality",["محمي","Protected"],"warn","لا ينشئه مسؤول النظام ولا يعيد كلمة مروره","System admin cannot create it or reset its password","عرض","View")]),
+  S("settings","gear","إعدادات النظام","System Settings","جلسات وقفل وسياسة كلمة مرور.","Sessions, lockout, and password policy.",[],
+   [R("انتهاء جلسة خاملة وحد أقصى 12 ساعة","Idle timeout and 12-hour absolute limit",["مفعّل","On"],"info","في البرنامج الحقيقي","In the real program","عرض","View"),
+    R("كلمة مرور 10 أحرف بحرف ورقم","Password: 10 characters with letter and digit",["سياسة","Policy"],"","في البرنامج الحقيقي","In the real program","عرض","View")]),
+  S("audit","shield","سجل التدقيق","Audit Log","سجل إلحاقي بسلسلة تجزئة SHA-256 يكشف أي عبث.","Append-only SHA-256 hash-chained log that detects any tampering.",[],
+   [R("سلسلة التجزئة سليمة","Hash chain intact",["سليم","Healthy"],"","آخر فحص اليوم (بيانات وهمية)","Last checked today (dummy data)","فحص","Verify")]),
+  S("backup","doc","النسخ الاحتياطي","Backup & Restore","نسخ واستعادة بفحص سلامة يرفض أي نسخة معدّلة.","Backup and restore with integrity check rejecting any tampered copy.",[],
+   [R("آخر نسخة احتياطية — سليمة","Last backup — valid",["سليم","Healthy"],"","بيانات وهمية","Dummy data","عرض","View")])
+ ]}
+};
+var ACCOUNTS = {}; Object.keys(ROLES).forEach(function(k){ACCOUNTS[ROLES[k].user]=k;});
+function authenticate(username,password){
+  var u=(username||"").trim().toLowerCase();
+  if(!u) return {ok:false,code:"empty-user"};
+  if(!password) return {ok:false,code:"empty-pass"};
+  if(!ACCOUNTS[u] || password!==DEMO_PASSWORD) return {ok:false,code:"bad-credentials"};
+  return {ok:true,role:ACCOUNTS[u]};
+}
+if(typeof module!=="undefined" && module.exports){module.exports={authenticate:authenticate,ROLES:ROLES,ACCOUNTS:ACCOUNTS,DEMO_PASSWORD:DEMO_PASSWORD};}
+
+/* ===== UI ===== */
+var lang="ar", currentRole=null, currentScreen=null, attempts={}, lockedUntil={}, myReports=[];
+var T={
+ ar:{note:"<b>نموذج تجريبي ببيانات وهمية:</b> الحسابات وكلمات المرور التالية معلنة للمراجعة فقط، وليست دخولًا حقيقيًا ولا بيانات مرضى. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي.",
+  title:"تسجيل الدخول التجريبي",sub:"ادخل بحساب تجريبي لترى واجهة كل دور ووظائفه وما يفتح له.",
+  user:"اسم المستخدم",pass:"كلمة المرور",show:"إظهار",hide:"إخفاء",login:"دخول",
+  accTitle:"الحسابات التجريبية الخمسة",accSub:"اضغط أي حساب لملء بياناته، ثم اضغط «دخول». كلمة المرور واحدة للجميع في النموذج التجريبي.",
+  emptyUser:"اكتب اسم المستخدم.",emptyPass:"اكتب كلمة المرور.",
+  bad:"اسم المستخدم أو كلمة المرور غير صحيحة. جرّب أحد الحسابات التجريبية المعلنة.",
+  locked:"الحساب مقفل مؤقتًا بعد محاولات خاطئة متكررة. حاول بعد ",seconds:" ثانية.",
+  welcome:"أهلًا، ",demo:"بيانات وهمية",logout:"تسجيل خروج",cannot:"ما لا يراه هذا الدور",
+  funcs:"وظائف هذا الدور",screensNote:"شاشات تجريبية ببيانات وهمية موسومة.",
+  toast:"تم (تجريبي) — بيانات وهمية، لم يُحفظ شيء حقيقي.",
+  newCat:"الفئة",newInvolved:"هل المريض طرف في الحدث؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
+  newDesc:"وصف الخطر أو الحدث",newAction:"الإجراء الأولي المتخذ",send:"إرسال البلاغ التجريبي",
+  needDesc:"اكتب وصفًا قصيرًا للخطر أو الحدث.",sent:"أُرسل بلاغك التجريبي برقم ",sent2:" — بيانات وهمية، لم يصل لجهة حقيقية.",
+  cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
+ en:{note:"<b>Demo with dummy data:</b> the accounts and passwords below are published for review only. This is not a real sign-in and holds no patient data. The real program with its server accounts is separate and pending institutional approval.",
+  title:"Demo Sign-In",sub:"Sign in with a demo account to see each role's interface, functions, and screens.",
+  user:"Username",pass:"Password",show:"Show",hide:"Hide",login:"Sign in",
+  accTitle:"The five demo accounts",accSub:"Tap any account to fill its details, then press Sign in. One shared password in this demo.",
+  emptyUser:"Enter the username.",emptyPass:"Enter the password.",
+  bad:"Incorrect username or password. Try one of the published demo accounts.",
+  locked:"Account temporarily locked after repeated failed attempts. Try again in ",seconds:" seconds.",
+  welcome:"Welcome, ",demo:"Dummy data",logout:"Sign out",cannot:"What this role cannot see",
+  funcs:"This role's functions",screensNote:"Demo screens with labeled dummy data.",
+  toast:"Done (demo) — dummy data, nothing real was saved.",
+  newCat:"Category",newInvolved:"Was the patient involved in the event?",yes:"Yes",no:"No",unsure:"Not sure",
+  newDesc:"Description of the hazard or event",newAction:"Immediate action taken",send:"Send demo report",
+  needDesc:"Write a short description of the hazard or event.",sent:"Your demo report was sent as ",sent2:" — dummy data, it reached no real party.",
+  cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
+};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},3200);}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"?"rtl":"ltr");
+  document.title=(lang==="ar"?"تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا":"Demo Sign-In — OVR Smart | Tanta Cancer Center");
+  document.querySelectorAll("[data-ar]").forEach(function(el){el.textContent=el.getAttribute("data-"+lang);});
+  $("langBtn").textContent=(lang==="ar"?"English":"عربي");
+  var t=T[lang];
+  $("demoNote").innerHTML=t.note;$("loginTitle").textContent=t.title;$("loginSub").textContent=t.sub;
+  $("userLabel").textContent=t.user;$("passLabel").textContent=t.pass;
+  $("showPass").textContent=($("password").type==="password"?t.show:t.hide);
+  $("loginBtn").textContent=t.login;$("accTitle").textContent=t.accTitle;$("accSub").textContent=t.accSub;
+  renderAccounts();
+  if(currentRole)renderApp();
+}
+function renderAccounts(){
+  var html="";
+  Object.keys(ROLES).forEach(function(k){var r=ROLES[k];
+    html+='<button class="acc" type="button" data-user="'+r.user+'"><span class="ic">'+ICONS.users+'</span><span><b>'+esc(lang==="ar"?r.ar:r.en)+'</b><span>'+esc(lang==="ar"?r.nameAr:r.nameEn)+' · '+esc(lang==="ar"?r.deptAr:r.deptEn)+'</span></span><code>'+r.user+' / '+DEMO_PASSWORD+'</code></button>';
+  });
+  $("accList").innerHTML=html;
+  $("accList").querySelectorAll(".acc").forEach(function(b){b.addEventListener("click",function(){
+    $("username").value=b.getAttribute("data-user");$("password").value=DEMO_PASSWORD;
+    clearErrors();$("loginBtn").focus();
+  });});
+}
+function clearErrors(){
+  $("userField").classList.remove("bad");$("passField").classList.remove("bad");
+  $("formErr").classList.remove("on");$("formErr").textContent="";
+}
+function fieldError(field,err,msg){$(field).classList.add("bad");$(err).textContent=msg;}
+function formError(msg){var e=$("formErr");e.textContent=msg;e.classList.add("on");}
+$("showPass").addEventListener("click",function(){
+  var p=$("password");p.type=(p.type==="password"?"text":"password");
+  this.textContent=(p.type==="password"?T[lang].show:T[lang].hide);p.focus();
+});
+$("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();});
+$("loginForm").addEventListener("submit",function(ev){
+  ev.preventDefault();clearErrors();
+  var u=$("username").value.trim().toLowerCase(),p=$("password").value,t=T[lang];
+  var now=Date.now();
+  if(lockedUntil[u]&&lockedUntil[u]>now){formError(t.locked+Math.ceil((lockedUntil[u]-now)/1000)+t.seconds);return;}
+  var res=authenticate(u,p);
+  if(!res.ok){
+    if(res.code==="empty-user"){fieldError("userField","userErr",t.emptyUser);$("username").focus();return;}
+    if(res.code==="empty-pass"){fieldError("passField","passErr",t.emptyPass);$("password").focus();return;}
+    attempts[u]=(attempts[u]||0)+1;
+    if(attempts[u]>=5){lockedUntil[u]=now+60000;attempts[u]=0;formError(t.locked+"60"+t.seconds);}
+    else formError(t.bad);
+    return;
+  }
+  attempts[u]=0;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;
+  $("loginView").style.display="none";$("appView").style.display="block";
+  renderApp();window.scrollTo(0,0);
+});
+$("logoutBtn").addEventListener("click",function(){
+  currentRole=null;currentScreen=null;$("password").value="";
+  $("appView").style.display="none";$("loginView").style.display="block";
+  clearErrors();window.scrollTo(0,0);
+});
+function renderApp(){
+  var r=ROLES[currentRole],t=T[lang];
+  $("avatar").textContent=(lang==="ar"?r.ar:r.en).charAt(0);
+  $("welcome").textContent=t.welcome+(lang==="ar"?r.nameAr:r.nameEn);
+  $("roleChip").textContent=(lang==="ar"?r.ar:r.en)+" · "+(lang==="ar"?r.deptAr:r.deptEn);
+  $("demoChip").textContent=t.demo;$("logoutBtn").textContent=t.logout;
+  var nav="";
+  r.screens.forEach(function(s){nav+='<button type="button" data-screen="'+s.id+'" class="'+(s.id===currentScreen?"on":"")+'">'+ICONS[s.icon]+esc(lang==="ar"?s.ar:s.en)+'</button>';});
+  $("sideNav").innerHTML=nav;
+  $("sideNav").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
+    currentScreen=b.getAttribute("data-screen");renderApp();
+  });});
+  renderPanel();
+}
+function renderPanel(){
+  var r=ROLES[currentRole],t=T[lang],s=null;
+  r.screens.forEach(function(x){if(x.id===currentScreen)s=x;});
+  var html="<h2>"+esc(lang==="ar"?s.ar:s.en)+"</h2><p class='desc'>"+esc(lang==="ar"?s.dar:s.den)+" "+esc(t.screensNote)+"</p>";
+  if(s.id==="dash"){
+    html+="<div class='stats'>";
+    r.stats.forEach(function(st){html+="<div class='stat'><b>"+st[0]+"</b><span>"+esc(lang==="ar"?st[1]:st[2])+"</span></div>";});
+    html+="</div><h3 style='margin-bottom:.6rem'>"+esc(t.funcs)+"</h3><ul class='funcs'>";
+    s.funcs.forEach(function(f){html+="<li>"+esc(lang==="ar"?f[0]:f[1])+"</li>";});
+    html+="</ul>";
+  }
+  if(s.id==="new"){html+=newReportForm();}
+  var rows=s.rows.slice();
+  if(s.id==="mine"&&myReports.length)rows=myReports.concat(rows);
+  if(rows.length){
+    html+="<div class='rows'>";
+    rows.forEach(function(row){
+      html+="<div class='row'><b>"+esc(lang==="ar"?row.ar:row.en)+"</b><span class='chip "+row.cls+"'>"+esc(lang==="ar"?row.chip[0]:row.chip[1])+"</span>";
+      if(row.actAr)html+="<button class='btn ghost small act' type='button' data-act='1'>"+esc(lang==="ar"?row.actAr:row.actEn)+"</button>";
+      if(row.dar)html+="<p>"+esc(lang==="ar"?row.dar:row.den)+"</p>";
+      html+="</div>";
+    });
+    html+="</div>";
+  }
+  if(s.id==="dash"){
+    html+="<div class='cannot'><h3>"+esc(t.cannot)+"</h3><ul>";
+    (lang==="ar"?r.cannotAr:r.cannotEn).forEach(function(c){html+="<li>"+esc(c)+"</li>";});
+    html+="</ul></div>";
+  }
+  $("panel").innerHTML=html;
+  $("panel").querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){toast(T[lang].toast);});});
+  var form=$("newReportForm");
+  if(form)form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var desc=$("nrDesc").value.trim();
+    if(!desc){$("nrField").classList.add("bad");$("nrErr").textContent=T[lang].needDesc;$("nrDesc").focus();return;}
+    var ref="OVR-DEMO-"+(1020+myReports.length);
+    myReports.unshift(R(ref+" — "+$("nrCat").value,ref+" — "+$("nrCat").value,["قيد المراجعة","Under review"],"warn",desc,desc,"متابعة","Follow up"));
+    var ok=$("nrOk");ok.textContent=T[lang].sent+ref+T[lang].sent2;ok.classList.add("on");
+    form.reset();
+  });
+}
+function newReportForm(){
+  var t=T[lang],opts="";
+  t.cats.forEach(function(c){opts+="<option>"+esc(c)+"</option>";});
+  return "<div class='success' id='nrOk' role='status'></div><form id='newReportForm' novalidate>"
+   +"<div class='field'><label for='nrCat'>"+esc(t.newCat)+"</label><select id='nrCat'>"+opts+"</select></div>"
+   +"<div class='field'><label for='nrInv'>"+esc(t.newInvolved)+"</label><select id='nrInv'><option>"+esc(t.yes)+"</option><option>"+esc(t.no)+"</option><option>"+esc(t.unsure)+"</option></select></div>"
+   +"<div class='field' id='nrField'><label for='nrDesc'>"+esc(t.newDesc)+"</label><textarea id='nrDesc' rows='3'></textarea><p class='err' id='nrErr'></p></div>"
+   +"<div class='field'><label for='nrAction'>"+esc(t.newAction)+"</label><textarea id='nrAction' rows='2'></textarea></div>"
+   +"<button class='btn' type='submit'>"+esc(t.send)+"</button></form>";
+}
+applyLang();
+</script>
+</body>
+</html>
