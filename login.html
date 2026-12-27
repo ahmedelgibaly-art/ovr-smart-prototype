@@ -293,6 +293,32 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 .bar-track{height:14px;background:var(--mint);border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:var(--green);border-radius:99px}
 @media(max-width:520px){.ana-table{font-size:.85rem}.bar-row{grid-template-columns:84px 1fr 44px}}
 [id]{scroll-margin-top:110px}
+
+/* clean global-style sign-in */
+main{padding-top:1.2rem}
+.demo-note{max-width:1040px;margin:0 auto .8rem;padding:.55rem .9rem;font-size:.86rem;text-align:center}
+#loginView{max-width:1040px;margin:auto}
+.login-shell{display:grid;grid-template-columns:1.05fr .95fr;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(7,48,61,.10)}
+.login-visual{position:relative;min-height:620px;background:var(--mint)}
+.login-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.login-visual-copy{position:absolute;inset-inline-start:1.4rem;bottom:1.4rem;max-width:78%;background:rgba(255,255,255,.92);border-radius:18px;padding:1rem 1.15rem;box-shadow:0 10px 28px rgba(7,48,61,.14)}
+.login-visual-copy h2{font-size:1.45rem;line-height:1.45}.login-visual-copy p{color:var(--mut);font-weight:600}
+.login-panel{padding:2rem;display:flex;flex-direction:column;justify-content:center}
+.login-panel h1{font-size:1.8rem}.login-panel .sub{margin-bottom:1.35rem}
+.login-panel .field{margin-bottom:1rem}.login-panel .field input{min-height:56px;border-radius:14px;font-size:1.02rem}
+#loginBtn{min-height:56px;font-size:1.08rem;margin-top:.25rem}
+.save-row{display:flex;align-items:center;gap:.55rem;font-weight:700;color:var(--deep);margin:.15rem 0 1rem;cursor:pointer}
+.save-row input{width:22px;height:22px;accent-color:var(--green)}
+.quick-box{margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid var(--line);text-align:center}
+.quick-box .btn{min-height:52px}.quick-box p{color:var(--mut);font-size:.9rem;margin-top:.55rem}
+.demo-accounts{margin-top:1rem;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:.35rem .9rem}
+.demo-accounts summary{cursor:pointer;font-weight:800;color:var(--deep);padding:.65rem 0;min-height:48px}
+.demo-accounts .sub{margin:.2rem 0 .8rem}.demo-accounts .acc{min-height:56px;padding:.65rem .8rem}
+.role-details{max-width:1040px;margin:1rem auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:.4rem 1rem}
+.role-details>summary{cursor:pointer;font-weight:800;color:var(--deep);padding:.75rem 0;min-height:52px}
+.role-details .tree-card{margin:0;border:0;padding:.4rem 0 1rem}
+#reassureLogin{display:none}.conf-note{font-size:.86rem;color:var(--mut);text-align:center;margin-top:.8rem}
+@media(max-width:860px){main{padding:.7rem .7rem 1.2rem}.demo-note{font-size:.8rem}.login-shell{grid-template-columns:1fr;border-radius:20px}.login-visual{min-height:190px}.login-visual-copy{inset-inline-start:.8rem;bottom:.8rem;max-width:72%;padding:.65rem .8rem}.login-visual-copy h2{font-size:1.05rem}.login-visual-copy p{display:none}.login-panel{padding:1.25rem}.login-panel h1{font-size:1.55rem}.login-panel .sub{margin-bottom:1rem}.links{display:none}.nav{padding:.45rem .7rem}.util-links .btn{display:none}}
 </style>
 </head>
 <body>
@@ -315,49 +341,44 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 <div class="demo-note" id="demoNote"></div>
 
 <section id="loginView">
-<div class="reassure" id="reassureLogin"></div>
-<div class="login-grid">
-<div class="card">
+<div class="reassure" id="reassureLogin" hidden></div>
+<div class="login-shell">
+<div class="login-visual" aria-hidden="true"><img src="assets/hero.webp" alt=""><div class="login-visual-copy"><h2 data-ar="هنا لنرفع مستوى الرعاية… في كل قسم" data-en="Here to raise the level of care… in every department">هنا لنرفع مستوى الرعاية… في كل قسم</h2><p data-ar="مركز أورام طنطا — قسم الجودة" data-en="Tanta Cancer Center — Quality Department">مركز أورام طنطا — قسم الجودة</p></div></div>
+<div class="login-panel">
 <h1 id="loginTitle"></h1>
 <p class="sub" id="loginSub"></p>
 <div class="form-err" id="formErr" role="alert"></div>
 <form id="loginForm" novalidate>
 <div class="field" id="userField">
 <label for="username" id="userLabel"></label>
-<input id="username" name="username" autocomplete="username" dir="ltr" style="text-align:start">
-<p class="err" id="userErr"></p>
+<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" style="text-align:start" aria-describedby="userErr">
+<p class="err" id="userErr" role="alert"></p>
 </div>
 <div class="field" id="passField">
 <label for="password" id="passLabel"></label>
 <div class="pass-wrap">
-<input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" style="text-align:start">
-<button class="show-pass" id="showPass" type="button"></button>
+<input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" style="text-align:start" aria-describedby="passErr">
+<button class="show-pass" id="showPass" type="button" aria-controls="password"></button>
 </div>
-<p class="err" id="passErr"></p>
+<p class="err" id="passErr" role="alert"></p>
 </div>
-<fieldset class="field" id="deviceField" style="border:0;padding:0;margin:0 0 1rem">
-<legend id="deviceLegend" style="font-weight:800;color:var(--deep);margin-bottom:.5rem"></legend>
-<div class="choices" style="flex-direction:column">
-<label><input type="radio" name="deviceMode" value="private"><span id="devicePrivate" style="justify-content:flex-start;text-align:start"></span></label>
-<label><input type="radio" name="deviceMode" value="shared" checked><span id="deviceShared" style="justify-content:flex-start;text-align:start"></span></label>
-</div>
-<p class="sub" id="deviceHint" style="margin-top:.5rem"></p>
-</fieldset>
+<label class="save-row" for="saveSettings"><input id="saveSettings" type="checkbox"><span id="saveSettingsLabel"></span></label>
 <button class="btn w-full" id="loginBtn" type="submit"></button>
-<button class="btn ghost w-full" id="wipeBtn" type="button" style="margin-top:.6rem"></button>
 </form>
 <p class="conf-note" id="confNote"></p>
+<div class="quick-box">
 <div class="or-line" id="orLine"></div>
 <button class="btn ghost w-full" id="quickBtn" type="button"></button>
-<p class="sub" id="quickHint" style="margin-top:.6rem"></p>
+<p id="quickHint"></p>
 </div>
-<div class="accounts">
-<h2 id="accTitle"></h2>
+<details class="demo-accounts" id="demoAccounts">
+<summary id="accTitle"></summary>
 <p class="sub" id="accSub"></p>
 <div id="accList"></div>
+</details>
 </div>
 </div>
-
+<details class="role-details" id="roleDetails"><summary data-ar="شجرة الأدوار ووظائف كل مستوى" data-en="Role tree and each level's functions">شجرة الأدوار ووظائف كل مستوى</summary>
 <section class="tree-card" id="roleTree" aria-labelledby="treeTitle">
 <h2 id="treeTitle" data-ar="شجرة أدوار OVR Smart" data-en="OVR Smart Role Tree">شجرة أدوار OVR Smart</h2>
 <p class="sub" data-ar="أربعة مستويات واضحة: كل مستوى يرى وظائفه فقط، والبلاغ السريع بدون حساب يبقى متاحًا للجميع خارج الشجرة." data-en="Four clear levels: each level sees only its own functions, and the no-account quick report stays available to everyone outside the tree.">أربعة مستويات واضحة: كل مستوى يرى وظائفه فقط، والبلاغ السريع بدون حساب يبقى متاحًا للجميع خارج الشجرة.</p>
@@ -645,9 +666,11 @@ var ROLE_ORDER=["admin","director","quality","assistant","employee","reporter","
 var ACCOUNTS = {}; Object.keys(ROLES).forEach(function(k){ACCOUNTS[ROLES[k].user]=k;});
 function authenticate(username,password){
   var u=(username||"").trim().toLowerCase();
+  var p=(password||"").trim();
   if(!u) return {ok:false,code:"empty-user"};
-  if(!password) return {ok:false,code:"empty-pass"};
-  if(!ACCOUNTS[u] || password!==DEMO_PASSWORD) return {ok:false,code:"bad-credentials"};
+  if(!p) return {ok:false,code:"empty-pass"};
+  if(!ACCOUNTS[u]) return {ok:false,code:"unknown-user"};
+  if(p!==DEMO_PASSWORD) return {ok:false,code:"bad-password"};
   return {ok:true,role:ACCOUNTS[u]};
 }
 if(typeof module!=="undefined" && module.exports){module.exports={authenticate:authenticate,ROLES:ROLES,ACCOUNTS:ACCOUNTS,DEMO_PASSWORD:DEMO_PASSWORD};}
@@ -656,11 +679,11 @@ if(typeof module!=="undefined" && module.exports){module.exports={authenticate:a
 var lang="ar", currentRole=null, currentScreen=null, attempts={}, lockedUntil={}, myReports=[];
 var T={
  ar:{note:"<b>نموذج تجريبي ببيانات وهمية:</b> الحسابات وكلمات المرور التالية معلنة للمراجعة فقط، وليست دخولًا حقيقيًا ولا بيانات مرضى. حساب العرض admin وكلمة مروره admin للتجربة فقط ويجب تغييرها قبل أي إنتاج. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي.",
-  title:"تسجيل الدخول التجريبي",sub:"ادخل بحساب تجريبي لترى واجهة كل دور ووظائفه وما يفتح له.",
+  title:"تسجيل الدخول",sub:"ادخل بحسابك لتصل إلى واجهتك ووظائف دورك.",
   user:"اسم المستخدم",pass:"كلمة المرور",show:"إظهار",hide:"إخفاء",login:"دخول",
-  accTitle:"الحسابات التجريبية حسب شجرة الأدوار",accSub:"اضغط أي حساب لملء بياناته، ثم اضغط «دخول». المُبلّغ ومشرف القسم داخل مستوى الموظفين. كلمة المرور واحدة للجميع في النموذج التجريبي.",
+  accTitle:"حسابات العرض التجريبية",accSub:"اضغط أي حساب لملء بياناته تلقائيًا، ثم اضغط «دخول».",
   emptyUser:"اكتب اسم المستخدم.",emptyPass:"اكتب كلمة المرور.",
-  bad:"اسم المستخدم أو كلمة المرور غير صحيحة. جرّب أحد الحسابات التجريبية المعلنة.",
+  bad:"كلمة المرور غير صحيحة لهذا الحساب. تأكد منها وحاول مرة أخرى.",unknownUser:"اسم المستخدم غير موجود في حسابات العرض. اختر حسابًا من القائمة المطوية بالأسفل.",saveSettings:"حفظ إعداداتي على هذا الجهاز",
   locked:"الحساب مقفل مؤقتًا بعد محاولات خاطئة متكررة. حاول بعد ",seconds:" ثانية.",
   welcome:"أهلًا، ",demo:"بيانات وهمية",logout:"تسجيل خروج",cannot:"ما لا يراه هذا الدور",
   funcs:"وظائف هذا الدور",screensNote:"شاشات تجريبية ببيانات وهمية موسومة.",
@@ -688,11 +711,11 @@ var T={
    attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
    cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
  en:{note:"<b>Demo with dummy data:</b> the accounts and passwords below are published for review only. This is not a real sign-in and holds no patient data. The presentation account is admin with password admin, for demo only, and it must be changed before any production use. The real program with its server accounts is separate and pending institutional approval.",
-  title:"Demo Sign-In",sub:"Sign in with a demo account to see each role's interface, functions, and screens.",
+  title:"Sign in",sub:"Sign in to reach your interface and your role functions.",
   user:"Username",pass:"Password",show:"Show",hide:"Hide",login:"Sign in",
-  accTitle:"Demo accounts by role tree",accSub:"Tap any account to fill its details, then press Sign in. Reporter and Department Supervisor sit inside the Employees level. One shared password in this demo.",
+  accTitle:"Demo presentation accounts",accSub:"Tap any account to fill its details automatically, then press Sign in.",
   emptyUser:"Enter the username.",emptyPass:"Enter the password.",
-  bad:"Incorrect username or password. Try one of the published demo accounts.",
+  bad:"Incorrect password for this account. Check it and try again.",unknownUser:"This username is not in the demo accounts. Choose one from the folded list below.",saveSettings:"Save my settings on this device",
   locked:"Account temporarily locked after repeated failed attempts. Try again in ",seconds:" seconds.",
   welcome:"Welcome, ",demo:"Dummy data",logout:"Sign out",cannot:"What this role cannot see",
   funcs:"This role's functions",screensNote:"Demo screens with labeled dummy data.",
@@ -732,7 +755,7 @@ function applyLang(){
   $("demoNote").innerHTML=t.note;$("loginTitle").textContent=t.title;$("loginSub").textContent=t.sub;
   $("userLabel").textContent=t.user;$("passLabel").textContent=t.pass;
   $("showPass").textContent=($("password").type==="password"?t.show:t.hide);
-  $("loginBtn").textContent=t.login;$("accTitle").textContent=t.accTitle;$("accSub").textContent=t.accSub;
+  $("loginBtn").textContent=t.login;$("saveSettingsLabel").textContent=t.saveSettings;$("accTitle").textContent=t.accTitle;$("accSub").textContent=t.accSub;
   $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("reassureQuick").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
   renderQuickTexts();
   if($("trackCode").value.trim())renderTrack($("trackCode").value.trim().toUpperCase());
@@ -747,7 +770,7 @@ function renderAccounts(){
   $("accList").innerHTML=html;
   $("accList").querySelectorAll(".acc").forEach(function(b){b.addEventListener("click",function(){
     $("username").value=b.getAttribute("data-user");$("password").value=DEMO_PASSWORD;
-    clearErrors();$("loginBtn").focus();
+    clearErrors();$("demoAccounts").open=false;$("loginBtn").focus();
   });});
 }
 function clearErrors(){
@@ -760,29 +783,32 @@ $("showPass").addEventListener("click",function(){
   var p=$("password");p.type=(p.type==="password"?"text":"password");
   this.textContent=(p.type==="password"?T[lang].show:T[lang].hide);p.focus();
 });
+["username","password"].forEach(function(id){$(id).addEventListener("input",clearErrors);});
 $("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();deviceTexts();saveUserSettings();});
 $("loginForm").addEventListener("submit",function(ev){
   ev.preventDefault();clearErrors();
-  var u=$("username").value.trim().toLowerCase(),p=$("password").value,t=T[lang];
+  var u=$("username").value.trim().toLowerCase(),p=$("password").value.trim(),t=T[lang];$("username").value=u;$("password").value=p;
   var now=Date.now();
   if(lockedUntil[u]&&lockedUntil[u]>now){formError(t.locked+Math.ceil((lockedUntil[u]-now)/1000)+t.seconds);return;}
   var res=authenticate(u,p);
   if(!res.ok){
     if(res.code==="empty-user"){fieldError("userField","userErr",t.emptyUser);$("username").focus();return;}
     if(res.code==="empty-pass"){fieldError("passField","passErr",t.emptyPass);$("password").focus();return;}
+    if(res.code==="unknown-user"){fieldError("userField","userErr",t.unknownUser);$("username").focus();$("username").select();return;}
     attempts[u]=(attempts[u]||0)+1;
-    if(attempts[u]>=5){lockedUntil[u]=now+60000;attempts[u]=0;formError(t.locked+"60"+t.seconds);}
-    else formError(t.bad);
+    if(attempts[u]>=5){lockedUntil[u]=now+60000;attempts[u]=0;fieldError("passField","passErr",t.locked+"60"+t.seconds);}
+    else fieldError("passField","passErr",t.bad);
+    $("password").focus();$("password").select();
     return;
   }
-  attempts[u]=0;var dm=document.querySelector("input[name=deviceMode]:checked");deviceMode=dm?dm.value:"shared";currentUser=u;currentRole=res.role;
+  attempts[u]=0;deviceMode=$("saveSettings").checked?"private":"shared";currentUser=u;currentRole=res.role;
   try{var prevLogin=localStorage.getItem("ovrLastLogin:"+u);var sess={user:u,role:res.role,nameAr:ROLES[res.role].nameAr,nameEn:ROLES[res.role].nameEn,roleAr:ROLES[res.role].ar,roleEn:ROLES[res.role].en,lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString()};sessionStorage.setItem("ovrSession",JSON.stringify(sess));localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
   $("loginView").style.display="none";$("appView").style.display="block";
   renderApp();window.scrollTo(0,0);
 });
 $("logoutBtn").addEventListener("click",function(){doLogout(false);});
 $("idleStay").addEventListener("click",function(){armIdleTimers();});
-$("wipeBtn").addEventListener("click",wipeDeviceData);
+if($("wipeBtn"))$("wipeBtn").addEventListener("click",wipeDeviceData);
 $("wipeAppBtn").addEventListener("click",wipeDeviceData);
 $("saveNowBtn").addEventListener("click",function(){
   if(deviceMode==="shared"){netBanner(lang==="ar"?"جهاز مشترك: لا يُحفظ شيء على الجهاز":"Shared device: nothing is saved on this device",true);return;}
@@ -795,13 +821,7 @@ $("saveNowBtn").addEventListener("click",function(){
 var deviceMode="shared";
 function deviceTexts(){
   var ar=lang==="ar";
-  if($("deviceLegend"))$("deviceLegend").textContent=ar?"هذا الجهاز:":"This device:";
-  if($("devicePrivate"))$("devicePrivate").textContent=ar?"جهازي الخاص — احفظ إعداداتي ومسوداتي على صفحتي":"My private device — save my settings and drafts";
-  if($("deviceShared"))$("deviceShared").textContent=ar?"جهاز مشترك — لا تحفظ شيئًا وامسح عند الخروج":"Shared device — save nothing, wipe on sign-out";
-  if($("deviceHint"))$("deviceHint").textContent=ar
-    ?"الخاص: تلاقي لغتك وشاشتك ومسوداتك كما تركتها. المشترك: يعمل عليه عدة أشخاص، فلا يُحفظ شيء ويُمسح عملك عند الخروج حتى لا يراه غيرك."
-    :"Private: your language, screen and drafts are as you left them. Shared: several people use it, so nothing is saved and your work is wiped on sign-out so no one else sees it.";
-  if($("wipeBtn"))$("wipeBtn").textContent=ar?"مسح بيانات هذا الجهاز":"Wipe this device's data";
+  if($("saveSettingsLabel"))$("saveSettingsLabel").textContent=ar?"حفظ إعداداتي على هذا الجهاز":"Save my settings on this device";
   if($("saveNowBtn"))$("saveNowBtn").textContent=ar?"حفظ الآن":"Save now";
   if($("wipeAppBtn"))$("wipeAppBtn").textContent=ar?"مسح بيانات الجهاز":"Wipe device data";
 }
@@ -1716,8 +1736,8 @@ $("footLang").addEventListener("click",function(){$("langBtn").click();});})();
 applyLang();
 deviceTexts();
 updateNetBanner();
-if(location.hash==="#quick")showQuick();
-window.addEventListener("hashchange",function(){if(location.hash==="#quick")showQuick();});
+if(location.hash==="#quick")showQuick();if(location.hash==="#roleTree"){$("roleDetails").open=true;setTimeout(function(){$("roleDetails").scrollIntoView();},50);}
+window.addEventListener("hashchange",function(){if(location.hash==="#quick")showQuick();if(location.hash==="#roleTree"){$("roleDetails").open=true;setTimeout(function(){$("roleDetails").scrollIntoView();},50);}});
 </script>
 </body>
 </html>
