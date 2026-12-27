@@ -320,27 +320,9 @@ main{padding-top:1.2rem}
 #reassureLogin{display:none}.conf-note{font-size:.86rem;color:var(--mut);text-align:center;margin-top:.8rem}
 @media(max-width:860px){main{padding:.7rem .7rem 1.2rem}.demo-note{font-size:.8rem}.login-shell{grid-template-columns:1fr;border-radius:20px}.login-visual{min-height:190px}.login-visual-copy{inset-inline-start:.8rem;bottom:.8rem;max-width:72%;padding:.65rem .8rem}.login-visual-copy h2{font-size:1.05rem}.login-visual-copy p{display:none}.login-panel{padding:1.25rem}.login-panel h1{font-size:1.55rem}.login-panel .sub{margin-bottom:1rem}.links{display:none}.nav{padding:.45rem .7rem}.util-links .btn{display:none}}
 
-/* login portals directory, RLDatix-inspired layout, OVR identity */
-.portals{max-width:1040px;margin:2rem auto 0}
-.portals h2{font-size:1.65rem}.portals>p{color:var(--mut);margin:.25rem 0 1.1rem}
-.portal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-.portal{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.15rem;display:flex;flex-direction:column;gap:.45rem;min-height:168px}
-.portal h3{font-size:1.08rem}.portal p{color:var(--mut);font-size:.92rem;flex:1}
-.portal button{align-self:flex-start;background:var(--deep);color:#fff;border:0;border-radius:999px;padding:.55rem 1.5rem;font-weight:800;min-height:48px}
-.portal button:hover{background:var(--act)}
-.portal.quick{border-color:var(--green);background:var(--mint)}
-.help-strip{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
-.help-card{background:var(--deep);color:#e8f4ef;border-radius:18px;padding:1.2rem}.help-card h3{color:#fff}.help-card p{color:#cfe6da;margin:.3rem 0 .8rem}
-.help-card a{display:inline-block;background:#fff;color:var(--deep);font-weight:800;border-radius:999px;padding:.55rem 1.4rem;min-height:48px}
-@media(max-width:860px){.portal-grid{grid-template-columns:1fr 1fr}.help-strip{grid-template-columns:1fr}}
-@media(max-width:560px){.portal-grid{grid-template-columns:1fr}.portal{min-height:0}}
-
-/* login polish 2026-12-27: compact, one-glance, RLDatix-spirit portals */
+/* login polish 2026-12-27: one clean sign-in card + quick report only; role assigned by Quality Manager, no role portals */
 .login-visual{min-height:460px}
-.portal{min-height:0;padding:.95rem 1.05rem}
-.portal p{font-size:.88rem;line-height:1.55}
-.portals{margin-top:1.6rem}
-@media(max-width:860px){.login-visual{min-height:150px}.login-visual-copy{display:none}.login-panel{padding:1.15rem 1.1rem 1.3rem}.portal-grid{gap:.65rem}.portal{flex-direction:row;align-items:center}.portal p{display:none}.portal h3{flex:1;font-size:1rem}.portal button{min-height:44px;padding:.45rem 1.2rem}}
+@media(max-width:860px){.login-visual{min-height:150px}.login-visual-copy{display:none}.login-panel{padding:1.15rem 1.1rem 1.3rem}}
 </style>
 </head>
 <body>
@@ -395,15 +377,6 @@ main{padding-top:1.2rem}
 </div>
 </div>
 </div>
-<section class="portals" aria-labelledby="portalsTitle">
-<h2 id="portalsTitle" data-ar="بوابات الدخول" data-en="Logins">بوابات الدخول</h2>
-<p data-ar="اختر بوابة دورك، وسيتم ملء بيانات العرض في بطاقة الدخول بالأعلى." data-en="Choose your role portal and the demo details will fill the sign-in card above.">اختر بوابة دورك، وسيتم ملء بيانات العرض في بطاقة الدخول بالأعلى.</p>
-<div class="portal-grid" id="portalGrid"></div>
-<div class="help-strip">
-<div class="help-card"><h3 data-ar="تحتاج مساعدة؟" data-en="Need help?">تحتاج مساعدة؟</h3><p data-ar="دليل الاستخدام والأسئلة الشائعة لفرق الجودة والسلامة." data-en="Usage guide and FAQs for quality and safety teams.">دليل الاستخدام والأسئلة الشائعة لفرق الجودة والسلامة.</p><a href="index.html#faq" data-ar="الدعم والدليل" data-en="Support & guide">الدعم والدليل</a></div>
-<div class="help-card"><h3 data-ar="شريككم الموثوق لرعاية أكثر أمانًا وجودة" data-en="Your trusted partner for safer, better care">شريككم الموثوق لرعاية أكثر أمانًا وجودة</h3><p data-ar="قسم الجودة — مركز أورام طنطا" data-en="Quality Department — Tanta Cancer Center">قسم الجودة — مركز أورام طنطا</p><a href="modules.html" data-ar="عرض كل الوحدات" data-en="View all modules">عرض كل الوحدات</a></div>
-</div>
-</section>
 <details class="role-details" id="roleDetails"><summary data-ar="شجرة الأدوار ووظائف كل مستوى" data-en="Role tree and each level's functions">شجرة الأدوار ووظائف كل مستوى</summary>
 <section class="tree-card" id="roleTree" aria-labelledby="treeTitle">
 <h2 id="treeTitle" data-ar="شجرة أدوار OVR Smart" data-en="OVR Smart Role Tree">شجرة أدوار OVR Smart</h2>
@@ -785,21 +758,7 @@ function applyLang(){
   $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("reassureQuick").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
   renderQuickTexts();
   if($("trackCode").value.trim())renderTrack($("trackCode").value.trim().toUpperCase());
-  renderAccounts();
   if(currentRole)renderApp();
-}
-function renderAccounts(){
-  var html="";
-  ROLE_ORDER.forEach(function(k){var r=ROLES[k];
-    html+='<article class="portal"><h3>'+esc(lang==="ar"?r.ar:r.en)+'</h3><p>'+esc(lang==="ar"?r.deptAr:r.deptEn)+'</p><button type="button" data-user="'+r.user+'">'+(lang==="ar"?"دخول":"Login")+'</button></article>';
-  });
-  html+='<article class="portal quick"><h3>'+esc(T[lang].quickBtn)+'</h3><p>'+esc(T[lang].quickHint)+'</p><button type="button" id="portalQuick">'+(lang==="ar"?"ابدأ البلاغ":"Start report")+'</button></article>';
-  $("portalGrid").innerHTML=html;
-  $("portalGrid").querySelectorAll("[data-user]").forEach(function(b){b.addEventListener("click",function(){
-    $("username").value=b.getAttribute("data-user");$("password").value=DEMO_PASSWORD;
-    clearErrors();window.scrollTo({top:0,behavior:"smooth"});$("loginBtn").focus();
-  });});
-  $("portalQuick").addEventListener("click",function(){showQuick();});
 }
 function clearErrors(){
   $("userField").classList.remove("bad");$("passField").classList.remove("bad");
