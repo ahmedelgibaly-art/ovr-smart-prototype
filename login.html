@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="OVR Smart — صفحة دخول تجريبية بشجرة أدوار OVR Smart، مركز أورام طنطا، قسم الجودة">
 <title>تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا</title>
@@ -116,6 +116,12 @@ html[dir=ltr] .tlink::after{transform:translateX(-50%)}
 .trend .tbar{flex:1;height:14px;background:var(--mint);border-radius:99px;overflow:hidden}
 .trend .tbar i{display:block;height:100%;background:var(--green);border-radius:99px}
 @media(max-width:640px){.rate10{grid-template-columns:repeat(5,1fr)}}
+.net-banner{position:fixed;inset-inline:1rem;bottom:1rem;z-index:60;max-width:560px;margin:auto;background:var(--deep);color:#fff;border-radius:16px;padding:.85rem 1.1rem;font-weight:800;text-align:center;box-shadow:0 16px 40px rgba(7,48,61,.35);display:none}
+.net-banner.on{display:block}
+.net-banner.queued{background:#6b4a08}
+.idle-warn{position:fixed;inset-inline:1rem;top:1rem;z-index:70;max-width:520px;margin:auto;background:#fff7e8;border:2px solid #f0d9a8;color:#6b4a08;border-radius:16px;padding:1rem 1.2rem;font-weight:800;text-align:center;box-shadow:0 16px 40px rgba(7,48,61,.3);display:none}
+.idle-warn.on{display:block}
+.idle-warn button{margin-top:.6rem}
 /* app view */
 #appView{display:none}
 .app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
@@ -419,6 +425,8 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 <button class="btn ghost" type="button" id="faceCancel"></button>
 </div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
+<div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -732,7 +740,7 @@ $("showPass").addEventListener("click",function(){
   var p=$("password");p.type=(p.type==="password"?"text":"password");
   this.textContent=(p.type==="password"?T[lang].show:T[lang].hide);p.focus();
 });
-$("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();});
+$("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();saveUserSettings();});
 $("loginForm").addEventListener("submit",function(ev){
   ev.preventDefault();clearErrors();
   var u=$("username").value.trim().toLowerCase(),p=$("password").value,t=T[lang];
@@ -747,15 +755,79 @@ $("loginForm").addEventListener("submit",function(ev){
     else formError(t.bad);
     return;
   }
-  attempts[u]=0;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;
+  attempts[u]=0;currentUser=u;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
   $("loginView").style.display="none";$("appView").style.display="block";
   renderApp();window.scrollTo(0,0);
 });
-$("logoutBtn").addEventListener("click",function(){
-  currentRole=null;currentScreen=null;$("password").value="";
-  $("appView").style.display="none";$("loginView").style.display="block";
-  clearErrors();window.scrollTo(0,0);
+$("logoutBtn").addEventListener("click",function(){doLogout(false);});
+$("idleStay").addEventListener("click",function(){armIdleTimers();});
+
+/* ===== Per-user saved settings + idle auto-logout (20 min) =====
+   Settings/drafts are stored per username on this device only, so the next
+   user on the same device never sees the previous user's work. */
+var currentUser=null;
+var IDLE_LIMIT_MS=20*60*1000, IDLE_WARN_MS=18*60*1000;
+var idleWarnTimer=null,idleOutTimer=null;
+function userKey(){return currentUser?("ovrUser:"+currentUser):null;}
+function loadUserSettings(){
+  if(!currentUser)return {};
+  try{return JSON.parse(localStorage.getItem(userKey())||"{}");}catch(e){return {};}
+}
+function saveUserSettings(extra){
+  if(!currentUser)return;
+  var st=loadUserSettings();
+  st.lang=lang;st.screen=currentScreen;st.savedAt=new Date().toISOString();
+  if(typeof inspState!=="undefined"){st.inspDept=inspState.dept;st.inspRatings=inspState.ratings;}
+  if(extra)Object.keys(extra).forEach(function(k){st[k]=extra[k];});
+  try{localStorage.setItem(userKey(),JSON.stringify(st));}catch(e){}
+}
+function applyUserSettings(){
+  var st=loadUserSettings();
+  if(st.lang==="ar"||st.lang==="en")lang=st.lang;
+  var screens=ROLES[currentRole].screens.map(function(x){return x.id;});
+  if(st.screen&&screens.indexOf(st.screen)>-1)currentScreen=st.screen;
+  if(typeof inspState!=="undefined"){
+    if(typeof st.inspDept==="number")inspState.dept=st.inspDept;
+    if(st.inspRatings)inspState.ratings=st.inspRatings;
+  }
+}
+function clearIdleTimers(){
+  if(idleWarnTimer)clearTimeout(idleWarnTimer);
+  if(idleOutTimer)clearTimeout(idleOutTimer);
+  idleWarnTimer=idleOutTimer=null;
+  var w=$("idleWarn");if(w)w.className="idle-warn";
+}
+function armIdleTimers(){
+  clearIdleTimers();
+  if(!currentUser)return;
+  idleWarnTimer=setTimeout(function(){
+    var w=$("idleWarn");if(!w)return;
+    $("idleWarnText").textContent=lang==="ar"
+      ?"ستخرج تلقائيًا بعد دقيقتين من الخمول. عملك وإعداداتك محفوظة على صفحتك."
+      :"You will be signed out automatically in 2 minutes of inactivity. Your work and settings are saved.";
+    $("idleStay").textContent=lang==="ar"?"أنا هنا — متابعة العمل":"I'm here — keep working";
+    w.className="idle-warn on";
+  },IDLE_WARN_MS);
+  idleOutTimer=setTimeout(function(){doLogout(true);},IDLE_LIMIT_MS);
+}
+["pointerdown","keydown","touchstart","input"].forEach(function(ev){
+  document.addEventListener(ev,function(){if(currentUser)armIdleTimers();},{passive:true});
 });
+function doLogout(auto){
+  saveUserSettings();           /* save this user's work/settings first */
+  clearIdleTimers();
+  currentUser=null;currentRole=null;currentScreen=null;
+  /* no data mixing: clear session-only work before the next user */
+  myReports=[];accountPhotos=[];inspectPhotos=[];
+  if(typeof inspState!=="undefined"){inspState.dept=null;inspState.ratings={};inspState.done=null;}
+  $("password").value="";$("username").value="";
+  $("appView").style.display="none";$("quickView").style.display="none";$("loginView").style.display="block";
+  clearErrors();renderAccounts();window.scrollTo(0,0);
+  if(auto)netBanner(lang==="ar"
+    ?"خرجت تلقائيًا بعد ٢٠ دقيقة خمول — عملك محفوظ، ويمكن لمستخدم آخر الدخول الآن"
+    :"Signed out automatically after 20 minutes idle — your work is saved; another user can sign in now",false);
+}
+
 function renderApp(){
   var r=ROLES[currentRole],t=T[lang];
   $("avatar").textContent=(lang==="ar"?r.ar:r.en).charAt(0);
@@ -766,7 +838,7 @@ function renderApp(){
   r.screens.forEach(function(s){nav+='<button type="button" data-screen="'+s.id+'" class="'+(s.id===currentScreen?"on":"")+'">'+ICONS[s.icon]+esc(lang==="ar"?s.ar:s.en)+'</button>';});
   $("sideNav").innerHTML=nav;
   $("sideNav").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
-    currentScreen=b.getAttribute("data-screen");renderApp();
+    currentScreen=b.getAttribute("data-screen");saveUserSettings();renderApp();
   });});
   renderPanel();
 }
@@ -816,6 +888,7 @@ function renderPanel(){
     var desc=$("nrDesc").value.trim();
     if(!desc){$("nrField").classList.add("bad");$("nrErr").textContent=T[lang].needDesc;$("nrDesc").focus();return;}
     var ref="OVR-DEMO-"+(1020+myReports.length);
+    if(!navigator.onLine){enqueueOffline("account-report",{ref:ref,cat:$("nrCat").value,desc:desc},accountPhotos.slice());}
     var photoNote=accountPhotos.length?(" · "+T[lang].attCount+accountPhotos.length):"";
     myReports.unshift(R(ref+" — "+$("nrCat").value,ref+" — "+$("nrCat").value,["قيد المراجعة","Under review"],"warn",desc+photoNote,desc+photoNote,"متابعة","Follow up"));
     var ok=$("nrOk");ok.innerHTML=esc(T[lang].sent+ref+T[lang].sent2)
@@ -973,7 +1046,7 @@ function coverFaces(file){
       $("faceCancel").onclick=function(){finish(null);};
       $("faceConfirm").onclick=function(){
         cv.toBlob(function(blob){
-          finish(blob?{name:file.name.replace(/\.[^.]+$/,"")+".jpg",size:blob.size,url:URL.createObjectURL(blob)}:null);
+          finish(blob?{name:file.name.replace(/\.[^.]+$/,"")+".jpg",size:blob.size,blob:blob,url:URL.createObjectURL(blob)}:null);
         },"image/jpeg",0.82);
       };
       dlg.showModal();
@@ -1001,6 +1074,83 @@ function addPhotos(kind,files){
 function clearPhotos(kind){
   photoStore(kind).forEach(function(p){URL.revokeObjectURL(p.url);});
   if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else accountPhotos=[];
+}
+
+
+/* ===== Offline-first: photo/report/inspection work with NO internet =====
+   Submissions + covered photos are saved in IndexedDB on this device and
+   queued; they flush automatically when connectivity returns. In this demo
+   there is no server endpoint, so a flush marks them sent on-device only —
+   production sends to the approved server. Nothing here needs the network:
+   camera/file reading, face covering, and storage are all local. */
+var OFFLINE_MSG={ar:"محفوظ على جهازك وسيُرسل عند عودة الإنترنت",en:"Saved on your device — will send when internet returns"};
+function netBanner(msg,queued){
+  var b=$("netBanner");if(!b)return;
+  b.textContent=msg;b.className="net-banner on"+(queued?" queued":"");
+}
+function idbOpen(){
+  return new Promise(function(res,rej){
+    if(!("indexedDB" in window)){rej(new Error("no-idb"));return;}
+    var r=indexedDB.open("ovr-offline",1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("queue",{keyPath:"id",autoIncrement:true});};
+    r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+  });
+}
+function idbTx(mode,fn){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction("queue",mode),st=tx.objectStore("queue"),out;
+      fn(st,function(v){out=v;});
+      tx.oncomplete=function(){db.close();res(out);};
+      tx.onerror=function(){db.close();rej(tx.error);};
+    });
+  });
+}
+function queueCount(){
+  var ls=0;try{ls=JSON.parse(localStorage.getItem("ovrQueue")||"[]").length;}catch(e){}
+  return idbTx("readonly",function(st,done){
+    var r=st.count();r.onsuccess=function(){done(r.result+ls);};
+  }).catch(function(){return ls;});
+}
+function enqueueOffline(type,payload,photos){
+  var item={type:type,payload:payload,when:new Date().toISOString(),
+    photos:(photos||[]).map(function(ph){return{name:ph.name,blob:ph.blob||null};})};
+  return idbTx("readwrite",function(st){st.add(item);}).then(function(){
+    netBanner(OFFLINE_MSG[lang]+" ✓",true);return true;
+  }).catch(function(){
+    /* IndexedDB unavailable: fall back to localStorage without photo blobs */
+    try{
+      var q=JSON.parse(localStorage.getItem("ovrQueue")||"[]");
+      q.push({type:type,payload:payload,when:item.when,photoCount:item.photos.length});
+      localStorage.setItem("ovrQueue",JSON.stringify(q));
+      netBanner(OFFLINE_MSG[lang]+" ✓",true);return true;
+    }catch(e){return false;}
+  });
+}
+function flushQueue(){
+  if(!navigator.onLine)return;
+  queueCount().then(function(n){
+    if(!n){var b=$("netBanner");if(b)b.className="net-banner";return;}
+    /* Demo: no server endpoint yet — mark sent on-device and clear queue.
+       Production: POST each item to the approved server, delete on 2xx. */
+    idbTx("readwrite",function(st){st.clear();}).catch(function(){}).then(function(){
+      try{localStorage.removeItem("ovrQueue");}catch(e){}
+      netBanner(lang==="ar"?("عاد الإنترنت — أُرسل "+n+" عنصر محفوظ (تجريبي على الجهاز)"):("Back online — sent "+n+" saved item(s) (demo, on-device)"),false);
+      setTimeout(function(){var b=$("netBanner");if(b)b.className="net-banner";},6000);
+    });
+  });
+}
+function updateNetBanner(){
+  if(!navigator.onLine){
+    queueCount().then(function(n){
+      netBanner((lang==="ar"?"أنت دون إنترنت — التصوير والإبلاغ والتفتيش يعملان ويُحفظان على جهازك":"You are offline — photos, reports and inspections work and save on your device")+(n?(" · "+n):""),true);
+    });
+  }else flushQueue();
+}
+window.addEventListener("offline",updateNetBanner);
+window.addEventListener("online",function(){flushQueue();});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
 }
 
 /* ===== Inspection & evaluation (demo): assistant visits assigned departments ===== */
@@ -1219,6 +1369,7 @@ function bindInspect(){
       if(!paperPhotos.length){inspError(ar?"ارفع صورة النموذج الورقي أولًا.":"Upload the paper form photo first.");return;}
       if(inspState.paperPct.trim()===""||isNaN(pct)||pct<0||pct>100){$("paperPctField").classList.add("bad");$("paperPctErr").textContent=ar?"اكتب نسبة من 0 إلى 100 كما في النموذج.":"Enter a percentage from 0 to 100 as on the form.";$("paperPct").focus();return;}
       var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.paperDept];
+      if(!navigator.onLine){enqueueOffline("paper-form",{ref:ref,dept:d[0],pct:Math.round(pct),note:inspState.paperNote},paperPhotos.slice());}
       inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:Math.round(pct),photos:paperPhotos.length,paper:true,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
       inspState.done=(ar?"أُرسل النموذج الورقي برقم ":"Paper form submitted as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
       inspState.paperDept=null;inspState.paperPct="";inspState.paperNote="";clearPhotos("paper");renderPanel();
@@ -1226,9 +1377,9 @@ function bindInspect(){
     return;
   }
   if($("inspectCam"))bindAttach("inspect",$("panel"));
-  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;inspState.ratings={};renderPanel();});
+  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;inspState.ratings={};saveUserSettings();renderPanel();});
   document.querySelectorAll("[data-crit]").forEach(function(b){b.addEventListener("click",function(){
-    inspState.ratings[b.getAttribute("data-crit")]=+b.getAttribute("data-val");inspState.done=null;renderPanel();
+    inspState.ratings[b.getAttribute("data-crit")]=+b.getAttribute("data-val");inspState.done=null;saveUserSettings();renderPanel();
   });});
   $("inspSend").addEventListener("click",function(){
     var sc=inspScore(),crit=inspCriteria();
@@ -1245,8 +1396,9 @@ function bindInspect(){
     var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.dept];
     crit.forEach(function(c,i){var v=inspState.ratings[i];
       if(v<=4)defectTasks.unshift({id:"DEF-DEMO-"+(defectTasks.length+1),deptAr:d[0],deptEn:d[1],critAr:c[2],critEn:c[3],rating:v,status:"open",before:1,after:0,when:new Date().toISOString().slice(0,10)});});
+    if(!navigator.onLine){enqueueOffline("inspection",{ref:ref,dept:d[0],pct:sc.pct,ratings:inspState.ratings},inspectPhotos.slice());}
     inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
-    inspState.done=(ar?"أُرسلت زيارة ":"Visit submitted: ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
+    inspState.done=(navigator.onLine?(ar?"أُرسلت زيارة ":"Visit submitted: "):OFFLINE_MSG[lang]+" — ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
     inspState.dept=null;inspState.ratings={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
   });
 }
@@ -1358,12 +1510,13 @@ function submitQuick(){
   var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
   while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
   var sentPhotos=quickPhotos.slice();
+  if(!navigator.onLine){enqueueOffline("quick-report",{code:code,cat:qState.cat,dept:qState.dept,desc:qState.desc,action:qState.action},sentPhotos);}
   quickReports[code]={cat:qState.cat,dept:qState.dept,stage:0,time:new Date().toISOString(),photoCount:sentPhotos.length,photos:sentPhotos};
   try{var persist={};Object.keys(quickReports).forEach(function(k){var r=quickReports[k];persist[k]={cat:r.cat,dept:r.dept,stage:r.stage,time:r.time,photoCount:r.photoCount||0};});
   sessionStorage.setItem("ovrQuickDemo",JSON.stringify(persist));}catch(e){}
   var urgent=(qState.danger!==1);
   var box=$("quickSuccess");
-  box.innerHTML=esc(t.qSent)+'<div class="track-code">'+code+'</div>'+esc(t.qSent2)
+  box.innerHTML=esc(navigator.onLine?t.qSent:OFFLINE_MSG[lang])+'<div class="track-code">'+code+'</div>'+esc(t.qSent2)
     +(sentPhotos.length?'<br>'+esc(t.attCount)+sentPhotos.length+' — '+esc(t.attOnDevice)+thumbsHTML(sentPhotos,false):"")
     +(urgent?'<br><b>'+esc(t.urgentNote)+'</b>':"");
   box.classList.add("on");
@@ -1406,6 +1559,7 @@ d.addEventListener("click",function(e){if(e.target===d)d.close();});
 $("footLang").addEventListener("click",function(){$("langBtn").click();});})();
 
 applyLang();
+updateNetBanner();
 if(location.hash==="#quick")showQuick();
 </script>
 </body>
