@@ -396,6 +396,9 @@ header .nav>.btn{min-height:44px;padding:.5rem 1.25rem;white-space:nowrap;displa
  header .dept{display:none}
 }
 @media(min-width:761px){header .nav:not(:has(>nav.links)){grid-template-columns:auto minmax(0,1fr) auto auto}header .nav:not(:has(>nav.links)) .util-links,header .nav:not(:has(>nav.links)) .user-chip{justify-self:end;grid-column:2}}
+.big-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.1rem}.big-card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:1.3rem 1.1rem;min-height:118px;text-align:start;cursor:pointer;font:inherit}.big-card b{display:block;color:var(--deep);font-size:1.25rem;margin-bottom:.35rem}.big-card span{color:#4d6570}.big-card:hover{border-color:var(--act);background:var(--mint)}
+@media(max-width:860px){.big-cards{grid-template-columns:1fr 1fr}}
+.acct-wrap{position:relative;margin-inline-end:auto}.acct-menu{position:absolute;inset-inline-start:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgba(7,48,61,.16);padding:.6rem;min-width:260px}.acct-menu[hidden]{display:none}.acct-menu button,.acct-menu a{display:flex;width:100%;align-items:center;min-height:44px;padding:.5rem .7rem;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-decoration:none;border-radius:10px;cursor:pointer;text-align:start}.acct-menu button:hover,.acct-menu a:hover{background:var(--mint)}
 </style>
 </head>
 <body>
@@ -468,11 +471,17 @@ header .nav>.btn{min-height:44px;padding:.5rem 1.25rem;white-space:nowrap;displa
 </section>
 <section id="appView" aria-live="polite">
 <div class="app-head">
-<button class="who-btn" id="whoBtn" type="button" title="إعدادات صفحتي"><div class="avatar" id="avatar"></div>
-<div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span><span class="last-login" id="lastLogin"></span></div></button>
-<button class="btn ghost small" id="saveNowBtn" type="button"></button>
-<button class="btn ghost small" id="wipeAppBtn" type="button"></button>
-<button class="btn ghost small" id="logoutBtn" type="button"></button>
+<div class="acct-wrap">
+<button class="who-btn" id="whoBtn" type="button" title="قائمة الحساب" aria-haspopup="menu" aria-expanded="false"><div class="avatar" id="avatar"></div>
+<div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span><span class="last-login" id="lastLogin"></span></div><span aria-hidden="true">▾</span></button>
+<div class="acct-menu" id="acctMenu" role="menu" hidden>
+<a role="menuitem" href="account.html" id="acctSettings">إعدادات الحساب</a>
+<button role="menuitem" type="button" id="acctLang">English</button>
+<button role="menuitem" type="button" id="saveNowBtn"></button>
+<button role="menuitem" type="button" id="wipeAppBtn"></button>
+<button role="menuitem" type="button" id="logoutBtn"></button>
+</div>
+</div>
 </div>
 <div class="app-grid">
 <nav class="side" id="sideNav" aria-label="screens"></nav>
@@ -569,7 +578,9 @@ reporter:{user:"reporter",ar:"موظف — مُبلّغ",en:"Employee — Report
    [R("OVR-DEMO-1009 — جرعة دواء كادت تصل لمريض","OVR-DEMO-1009 — Medication dose nearly reached a patient",["قيد المراجعة","Under review"],"warn","اكتُشفت قبل الإعطاء — Near Miss (بيانات وهمية)","Caught before administration — Near Miss (dummy data)","متابعة","Follow up"),
     R("OVR-DEMO-1004 — ملصق محلول غير واضح","OVR-DEMO-1004 — Unclear IV bag label",["أُغلق بنتيجة","Closed with outcome"],"","حُدّث قالب الملصق في القسم (بيانات وهمية)","Label template updated in the department (dummy data)","عرض النتيجة","View outcome")]),
   S("new","report","بلاغ جديد","New Report","بلاغ قصير موجّه: الفئة، هل المريض طرف في الحدث؟، وصف الخطر أو الحدث، الإجراء الأولي المتخذ.","A short guided report: category, was the patient involved?, description of the hazard or event, immediate action taken.",[],[]),
-  S("mine","list","بلاغاتي","My Reports","كل بلاغاتك فقط، بحالتها والخطوة التالية.","Only your own reports, with status and next step.",[],
+  S("drafts","doc","مسوداتي","My Drafts","بلاغات بدأتها ولم تُرسل بعد، محفوظة على جهازك حتى تكملها.","Reports you started but have not sent yet, saved on your device until you finish them.",[],
+    [R("مسودة — ملصق محلول غير واضح","Draft — Unclear IV bag label",["مسودة","Draft"],"info","آخر حفظ تلقائي على هذا الجهاز (بيانات وهمية)","Last autosaved on this device (dummy data)","إكمال","Continue")]),
+   S("mine","list","بلاغاتي","My Reports","كل بلاغاتك فقط، بحالتها والخطوة التالية.","Only your own reports, with status and next step.",[],
    [R("OVR-DEMO-1009 — أدوية","OVR-DEMO-1009 — Medication",["قيد المراجعة","Under review"],"warn","الخطوة التالية: فرز مديرة الجودة","Next step: Quality Manager triage","فتح","Open"),
     R("OVR-DEMO-1004 — ملصقات","OVR-DEMO-1004 — Labels",["أُغلق","Closed"],"","أُغلق بعد فحص فعالية الإجراء","Closed after effectiveness check","فتح","Open"),
     R("OVR-DEMO-0997 — حالة غير آمنة","OVR-DEMO-0997 — Unsafe condition",["تم الرد عليك","Replied to you"],"info","ردّ مديرة الجودة على بلاغك","The Quality Manager replied to your report","قراءة الرد","Read reply")]),
@@ -627,7 +638,12 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
    [R("OVR-DEMO-1015 — أدوية — خطر فوري؟","OVR-DEMO-1015 — Medication — immediate danger?",["عاجل","Urgent"],"danger","الموعد: اليوم — المالك: مديرة الجودة","Due: today — Owner: quality officer","فرز","Triage"),
     R("OVR-DEMO-1009 — أدوية — Near Miss","OVR-DEMO-1009 — Medication — Near Miss",["قيد المراجعة","Under review"],"warn","الخطوة التالية: تحقيق RCA","Next step: RCA investigation","فتح","Open"),
     R("OVR-DEMO-1012 — سقوط بلا ضرر","OVR-DEMO-1012 — Fall, no harm",["جديد","New"],"info","بانتظار الفرز","Awaiting triage","فرز","Triage")]),
-  S("rca","search","تحقيق RCA","RCA Investigation","خط زمني وعوامل مساهمة وسبب جذري موثق قبل CAPA.","Timeline, contributory factors, and documented root cause before CAPA.",[],
+  S("sentinel","shield","الأحداث الجسيمة","Sentinel Events","المشتبه بجسامته يُصعّد فورًا حتى تؤكده الجودة، بمهلة ومالك وخطوة تالية.","Suspected sentinel events escalate at once until Quality confirms them, with deadline, owner, and next step.",[],
+    [R("OVR-DEMO-1015 — مشتبه حدث جسيم","OVR-DEMO-1015 — Suspected sentinel",["عاجل","Urgent"],"danger","تصعيد فوري حتى يثبت العكس — بلا هوية مُبلّغ للمشرف","Urgent until proven otherwise — no reporter identity to the supervisor","فتح الحالة","Open case")]),
+   S("cases","list","مساحة الحالات","Case Workspace","كل حالة بمالك وموعد وحالة وخطوة تالية في مكان واحد.","Every case with owner, deadline, status, and next step in one place.",[],
+    [R("OVR-DEMO-1009 — أدوية — Near Miss","OVR-DEMO-1009 — Medication — Near Miss",["تحقيق","Investigation"],"warn","المالك: مديرة الجودة — الخطوة التالية: RCA","Owner: Quality Manager — Next step: RCA","فتح","Open"),
+     R("OVR-DEMO-1012 — سقوط بلا ضرر","OVR-DEMO-1012 — Fall, no harm",["فرز","Triage"],"info","بانتظار الفرز بمهلة معلنة","Awaiting triage with a declared deadline","فتح","Open")]),
+   S("rca","search","تحقيق RCA","RCA Investigation","خط زمني وعوامل مساهمة وسبب جذري موثق قبل CAPA.","Timeline, contributory factors, and documented root cause before CAPA.",[],
    [R("تحقيق OVR-DEMO-1009","Investigation OVR-DEMO-1009",["جارٍ","In progress"],"warn","الخط الزمني مكتمل — العوامل المساهمة قيد التوثيق","Timeline complete — contributory factors being documented","استكمال","Continue")]),
   S("capa","check","إجراءات CAPA","CAPA Actions","كل إجراء بمالك حساب نشط وموعد مستقبلي ودليل تنفيذ.","Every action has an active-account owner, a future due date, and implementation evidence.",[],
    [R("تحديث قالب ملصق المحاليل","Update IV label template",["تنفيذ","Implementing"],"warn","المالك: مشرف الصيدلية — يستحق غدًا","Owner: pharmacy supervisor — due tomorrow","متابعة","Follow up"),
@@ -824,7 +840,10 @@ $("loginForm").addEventListener("submit",function(ev){
   deviceTexts();renderApp();armIdleTimers();window.scrollTo(0,0);
 });
 $("logoutBtn").addEventListener("click",function(){doLogout(false);});
-$("whoBtn").addEventListener("click",function(){location.href="account.html";});
+$("whoBtn").addEventListener("click",function(){var m=$("acctMenu");var open=m.hidden;m.hidden=!open;$("whoBtn").setAttribute("aria-expanded",open?"true":"false");});
+document.addEventListener("click",function(e){var m=$("acctMenu");if(m&&!m.hidden&&!e.target.closest(".acct-wrap")){m.hidden=true;$("whoBtn").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("acctMenu")){$("acctMenu").hidden=true;$("whoBtn").setAttribute("aria-expanded","false");}});
+$("acctLang").addEventListener("click",function(){$("langBtn").click();});
 $("idleStay").addEventListener("click",function(){armIdleTimers();});
 if($("wipeBtn"))$("wipeBtn").addEventListener("click",wipeDeviceData);
 $("wipeAppBtn").addEventListener("click",wipeDeviceData);
@@ -936,7 +955,7 @@ function renderApp(){
   $("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(ld)?"—":ld.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"}));
   $("whoBtn").title=lang==="ar"?"إعدادات صفحتي":"My page settings";
   $("roleChip").textContent=(lang==="ar"?r.ar:r.en)+" · "+(lang==="ar"?r.deptAr:r.deptEn);
-  $("demoChip").textContent=t.demo;$("logoutBtn").textContent=t.logout;
+  $("demoChip").textContent=t.demo;$("logoutBtn").textContent=t.logout;$("acctSettings").textContent=lang==="ar"?"إعدادات الحساب":"Account settings";$("acctLang").textContent=lang==="ar"?"English":"عربي";var lb=$("langBtn");if(lb)lb.style.display="none";
   var nav="";
   r.screens.forEach(function(s){nav+='<button type="button" data-screen="'+s.id+'" class="'+(s.id===currentScreen?"on":"")+'">'+ICONS[s.icon]+esc(lang==="ar"?s.ar:s.en)+'</button>';});
   $("sideNav").innerHTML=nav;
@@ -952,6 +971,12 @@ function renderPanel(){
   if(!s){s=r.screens[0];currentScreen=s.id;}
   var html="<h2>"+esc(lang==="ar"?s.ar:s.en)+"</h2><p class='desc'>"+esc(lang==="ar"?s.dar:s.den)+" "+esc(t.screensNote)+"</p>";
   if(s.id==="dash"){
+    if(currentRole==="reporter"){
+      var cards=[["new","بلاغ جديد","New Report","أبلغ في دقائق","Report in minutes"],["drafts","مسوداتي","My Drafts","أكمل ما بدأته","Finish what you started"],["mine","بلاغاتي","My Reports","الحالة والخطوة التالية","Status and next step"],["guide","المساعدة","Help","إرشاد وتدريب قصير","Guidance and short training"]];
+      html+="<div class='big-cards'>";
+      cards.forEach(function(c){html+="<button type='button' class='big-card' data-go='"+c[0]+"'><b>"+esc(lang==="ar"?c[1]:c[2])+"</b><span>"+esc(lang==="ar"?c[3]:c[4])+"</span></button>";});
+      html+="</div>";
+    }
     html+="<div class='stats'>";
     r.stats.forEach(function(st){html+="<div class='stat'><b>"+st[0]+"</b><span>"+esc(lang==="ar"?st[1]:st[2])+"</span></div>";});
     html+="</div><h3 style='margin-bottom:.6rem'>"+esc(t.funcs)+"</h3><ul class='funcs'>";
