@@ -25,6 +25,7 @@ details{margin-top:.6rem}summary{font-weight:800;color:var(--act);cursor:pointer
 .btn.danger{background:#fff;color:var(--err);border:1.5px solid var(--err);width:100%}
 .msg{font-weight:700;margin-top:.5rem;min-height:1.2em}.msg.ok{color:var(--green)}.msg.err{color:var(--err)}
 footer{text-align:center;color:#4d6570;padding:1rem;font-size:.85rem}
+[id]{scroll-margin-top:110px}
 </style></head><body>
 <header><div class="brand"><b data-ar="مركز أورام طنطا" data-en="Tanta Cancer Center">مركز أورام طنطا</b><small>OVR Smart</small></div>
 <a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
@@ -95,7 +96,7 @@ document.getElementById("changePass").addEventListener("click",function(){
  if(cur!==(store.password||"admin"))return msg("passMsg",lang==="ar"?"الرقم السري الحالي غلط.":"Current password is wrong.",false);
  if(nw.length<10||!/[A-Za-z\u0600-\u06FF]/.test(nw)||!/\d/.test(nw))return msg("passMsg",lang==="ar"?"الجديد لازم ١٠ أحرف وفيه حرف ورقم.":"New password needs 10+ characters with a letter and a digit.",false);
  if(nw!==nw2)return msg("passMsg",lang==="ar"?"التأكيد مش مطابق.":"Confirmation does not match.",false);
- store.password=nw;save();
+ store.passwordChanged=true;save();
  document.getElementById("curPass").value=document.getElementById("newPass").value=document.getElementById("newPass2").value="";
  msg("passMsg",lang==="ar"?"اتغير ✓":"Changed ✓",true);});
 document.getElementById("logout").addEventListener("click",function(){
@@ -103,4 +104,4 @@ document.getElementById("logout").addEventListener("click",function(){
  if(!remember.checked){localStorage.removeItem(key);localStorage.removeItem("ovrUser:"+sess.user);}}catch(e){}
  location.href="index.html";});
 })();
-</script></body></html>
+</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script></body></html>

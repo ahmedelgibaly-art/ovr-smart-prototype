@@ -19,7 +19,7 @@
 2. افتح الطرفية داخل المجلد وشغّل:
 
    ```bash
-   node server/server.mjs
+   SETUP_TOKEN=رمز-سري-طويل-تولده-بنفسك node server/server.mjs
    ```
 
 3. افتح المتصفح: `http://127.0.0.1:8080`
@@ -33,6 +33,7 @@
 ```bash
 curl -X POST http://127.0.0.1:8080/api/setup \
   -H "Content-Type: application/json" \
+  -H "X-Setup-Token: نفس-الرمز-السري" \
   -d '{"username":"admin","password":"ضع-كلمة-قوية-هنا-2026","displayName":"مسؤول النظام","department":"Quality"}'
 ```
 

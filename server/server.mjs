@@ -40,6 +40,7 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(PKG_ROOT, 'data'
 const SESSION_TTL_MS = Number(process.env.SESSION_TTL || 8) * 3600 * 1000;
 const MAX_BODY = Number(process.env.MAX_BODY_KB || 256) * 1024;
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
+const SETUP_TOKEN = process.env.SETUP_TOKEN || '';
 const BACKUP_INTERVAL_MS = 3600 * 1000;
 const BACKUP_KEEP = 24;
 
@@ -392,6 +393,10 @@ function presentReport(user, report) {
   if (user.role !== 'quality' && report.reporterId !== user.id) {
     delete copy.reporterId;
     delete copy.mrn;
+    delete copy.assigneeId;
+    copy.notes = (copy.notes || []).map((n) => ({ text: n.text, at: n.at }));
+    if (copy.investigation) copy.investigation = { ...copy.investigation, by: undefined };
+    if (copy.closure) copy.closure = { ...copy.closure, by: undefined };
   }
   copy.capas = db.capas.filter((c) => c.reportId === report.id);
   return copy;
@@ -505,6 +510,8 @@ async function handleApi(req, res, url) {
 
   /* First-run setup: creates the first system_admin, once only. */
   if (route === 'setup' && method === 'POST') {
+    if (!SETUP_TOKEN) return fail(res, 503, 'SETUP_TOKEN not configured');
+    if (req.headers['x-setup-token'] !== SETUP_TOKEN) return fail(res, 403, 'invalid setup token');
     if (db.users.length > 0) return fail(res, 409, 'setup already completed');
     const username = str(body.username, 40);
     if (!validUsername(username)) return fail(res, 400, 'invalid username');
@@ -588,6 +595,7 @@ async function handleApi(req, res, url) {
     const role = oneOf(body.role, ROLES);
     if (!validUsername(username)) return fail(res, 400, 'invalid username');
     if (!role) return fail(res, 400, `role must be one of ${ROLES.join(', ')}`);
+    if (role === 'quality' && db.users.some((u) => u.role === 'quality')) return fail(res, 403, 'quality manager account is protected');
     if (!validPassword(body.password)) {
       return fail(res, 400, 'password must be at least 10 characters');
     }
@@ -610,6 +618,13 @@ async function handleApi(req, res, url) {
     if (user.role !== 'system_admin') return fail(res, 403, 'forbidden');
     const target = db.users.find((u) => u.id === parts[2]);
     if (!target) return fail(res, 404, 'user not found');
+    if (target.id === user.id && (body.role !== undefined || body.active === false)) {
+      return fail(res, 403, 'cannot change own role or deactivate self');
+    }
+    if (target.role === 'quality' && (body.role !== undefined || body.password !== undefined || body.active === false)) {
+      return fail(res, 403, 'quality manager account is protected');
+    }
+    if (body.role === 'quality') return fail(res, 403, 'quality manager account is protected');
     if (body.role !== undefined) {
       const role = oneOf(body.role, ROLES);
       if (!role) return fail(res, 400, 'invalid role');
@@ -757,7 +772,7 @@ async function handleApi(req, res, url) {
         ['accepted', 'reclassified', 'awaiting_info', 'merged', 'out_of_scope']);
     }
     if (body.assigneeId !== undefined) {
-      const assignee = db.users.find((u) => u.id === body.assigneeId && u.active);
+      const assignee = db.users.find((u) => u.id === body.assigneeId && u.active && ['quality','supervisor','reporter'].includes(u.role));
       if (!assignee) return fail(res, 400, 'assignee not found');
       report.assigneeId = assignee.id;
       notify([assignee.id], 'assigned', report.ref);
@@ -819,7 +834,8 @@ async function handleApi(req, res, url) {
     }
     const action = str(body.action, 2000);
     const owner = db.users.find(
-      (u) => u.id === body.ownerId || u.username === body.ownerId);
+      (u) => (u.id === body.ownerId || u.username === body.ownerId)
+        && u.active && ['quality','supervisor','reporter'].includes(u.role));
     const dueDate = str(body.dueDate, 40);
     const indicator = str(body.effectivenessIndicator, 1000);
     if (!action || !owner || !dueDate || Number.isNaN(Date.parse(dueDate)) || !indicator) {
@@ -1000,14 +1016,15 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
 };
 /* Never serve server code, data, schema or docs from the package root. */
-const BLOCKED_DIRS = ['server', 'data', 'db', 'docs', 'node_modules'];
+const BLOCKED_DIRS = ['server', 'data', 'db', 'docs', 'node_modules', 'cloudflare'];
+const STATIC_ALLOW = new Set(['index.html','modules.html','login.html','account.html','prototype.html','sw.js']);
 
 function serveStatic(req, res, url) {
   let pathname = decodeURIComponent(url.pathname);
   if (pathname === '/') pathname = '/index.html';
   const rel = pathname.replace(/^\/+/, '');
   if (PUBLIC_DIR === PKG_ROOT
-      && BLOCKED_DIRS.includes(rel.split('/')[0])) {
+      && (BLOCKED_DIRS.includes(rel.split('/')[0]) || !STATIC_ALLOW.has(rel))) {
     return fail(res, 404, 'not found');
   }
   const filePath = path.resolve(PUBLIC_DIR, rel);

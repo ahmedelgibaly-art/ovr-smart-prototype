@@ -286,6 +286,13 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 .face-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .face-actions .btn{flex:1}
 @media(max-width:520px){dialog.face .box{padding:.9rem}.face-actions .btn{flex-basis:100%}}
+.ana-filters{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}.ana-filters label{font-weight:800;display:grid;gap:.3rem}
+.ana-filters select{min-height:48px;border:1.5px solid #b9cfc6;border-radius:12px;padding:.5rem .8rem;font:inherit;background:#fff}
+.ana-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem}.ana-table th,.ana-table td{border-bottom:1px solid var(--line);padding:.6rem;text-align:start}
+.ana-table th{background:var(--mint);color:var(--deep)}.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:.6rem;align-items:center;margin:.45rem 0}
+.bar-track{height:14px;background:var(--mint);border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:var(--green);border-radius:99px}
+@media(max-width:520px){.ana-table{font-size:.85rem}.bar-row{grid-template-columns:84px 1fr 44px}}
+[id]{scroll-margin-top:110px}
 </style>
 </head>
 <body>
@@ -596,6 +603,7 @@ director:{user:"director",ar:"مدير المركز",en:"Center Director",nameAr
    [["النتائج والأرقام المجمعة بمقامات معلنة","Aggregate results and numbers with declared denominators"],["إنجازات قسم الجودة وتنفيذ المهام","Quality Department achievements and task execution"],["إنجازات التحسين المكتملة بفحص فعالية","Completed improvement achievements with effectiveness checks"],["حالة بوابة الاعتماد والتجربة","Approval gate and pilot status"],["لا محتوى بلاغ ولا هوية ولا رقم ملف","No report content, identity, or file number"]],
    [R("إجراءات CAPA متأخرة — 4","Overdue CAPA actions — 4",["انتباه","Attention"],"warn","مجمع فقط، بلا تفاصيل بلاغات","Aggregate only, no report details","عرض المجمع","View aggregate"),
     R("بوابة الاعتماد — 10 من 13","Approval gate — 10 of 13",["جارية","In progress"],"info","ثلاثة قرارات حرجة متبقية","Three critical decisions remain","عرض الحالة","View status")]),
+  S("analytics","chart","تحليل البيانات","Data Analysis Dashboard","حالات واستجابة وإبلاغ خارجي وعلاج وتقديرات أقسام بفلاتر مدة وقسم — مجمع فقط بلا محتوى بلاغات أو هويات.","Cases, response, external reporting, treatment, and department ratings with period and department filters — aggregate only, no report content or identities.",[],[]),
   S("ind","chart","مؤشرات مجمعة","Aggregate Indicators","ضرر وإبلاغ وتعلّم منفصلة، ولا ترتيب للأقسام بعدد البلاغات.","Harm, reporting, and learning separate; departments never ranked by report count.",[],
    [R("بلاغات Near Miss — اتجاه صاعد","Near Miss reports — rising trend",["تعلّم","Learning"],"info","علامة ثقة في الإبلاغ","A sign of trust in reporting","عرض","View"),
     R("إغلاق بفحص فعالية — 8 من 9","Closed with effectiveness check — 8 of 9",["جيد","Good"],"","بمقام معلن","Declared denominator","عرض","View")]),
@@ -713,7 +721,7 @@ var T={
    cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
 };
 function $(id){return document.getElementById(id);}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c];});}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},3200);}
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"?"rtl":"ltr");
@@ -905,6 +913,7 @@ function renderPanel(){
     html+="</ul>";
   }
   if(s.id==="new"){html+=newReportForm();}
+  if(s.id==="analytics"){html+=analyticsHTML();}
   if(s.id==="inspect"){html+=inspectHTML();}
   if(s.id==="inspectRes"){html+=qualityInspectHTML();}
   if(s.id==="assistants"){html+=assistantsHTML();}
@@ -929,6 +938,7 @@ function renderPanel(){
   $("panel").innerHTML=html;
   $("panel").querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){toast(T[lang].toast);});});
   if($("newReportForm"))bindAttach("account",$("panel"));
+  if(s.id==="analytics")bindAnalytics();
   if(s.id==="inspect")bindInspect();
   if(s.id==="inspectRes")bindQualityInspect();
   if(s.id==="assistants")bindAssistants();
@@ -1222,6 +1232,8 @@ pharm:[
  ["ترتيب","Orderliness","ترتيب عام بلا تكدس يعيق الحركة أو الوصول الطارئ","General order, no clutter blocking movement or emergency access"],
  ["جداول","Schedules","جدول الورديات معلّق ومحدّث","Shift schedule posted and up to date"],
  ["جداول","Schedules","جداول المتابعة اليومية مكتملة وموقعة","Daily follow-up schedules complete and signed"],
+ ["سلامة","Safety","أكياس حمراء للنفايات الخطرة موجودة ومستخدمة صح","Red bags for hazardous waste present and used correctly"],
+ ["سلامة","Safety","Safety box للأدوات الحادة موجود وغير ممتلئ","Sharps safety box present and not overfilled"],
  ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed"],
  ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع بدون حساب","Department team knows the quick no-account report route"]],
 lab:[
@@ -1237,7 +1249,9 @@ lab:[
  ["جداول","Schedules","جدول الورديات والمتابعة اليومية مكتمل وموقع","Shift and daily follow-up schedules complete and signed"],
  ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed"],
  ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع بدون حساب","Department team knows the quick no-account report route"]]};
-function inspCriteria(){return inspState.dept===null?[]:INSP_CRITERIA[INSP_DEPTS[inspState.dept][2]];}
+var customCriteria={};try{customCriteria=JSON.parse(localStorage.getItem("ovrCustomCriteria")||"{}");}catch(e){}
+function inspCriteria(){if(inspState.dept===null)return[];var k=INSP_DEPTS[inspState.dept][2];
+ return INSP_CRITERIA[k].concat((customCriteria[k]||[]).map(function(x){return["بند مديرة الجودة","Quality Manager item",x,x];}));}
 var inspState={mode:"visit",dept:null,ratings:{},paperDept:null,paperPct:"",paperNote:"",done:null,schedDept:null,schedWhen:"",schedWhy:""};
 var inspVisits=[
  {ref:"INSP-DEMO-198",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",pct:86,photos:2,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-20 10:30"},
@@ -1261,6 +1275,50 @@ function inspScore(){
 }
 function deptOptions(sel){var ar=lang==="ar";return "<option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
   +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(sel===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("");}
+
+/* ===== Director Data Analysis Dashboard (dummy aggregate data only) ===== */
+var anaState={period:"30",dept:"all"};
+var ANA_DEPTS=[
+ {ar:"الصيدلية الإكلينيكية",en:"Clinical Pharmacy",cases:42,responded:39,external:3,treated:34,rating:8.6,commentAr:"تحسن تنظيم الدواء عالي الخطورة",commentEn:"High-alert medication organization improved"},
+ {ar:"التمريض والإقامة",en:"Nursing & Inpatient",cases:35,responded:31,external:2,treated:27,rating:8.1,commentAr:"متابعة جداول الحرارة منتظمة",commentEn:"Temperature charts followed regularly"},
+ {ar:"المعمل",en:"Laboratory",cases:28,responded:26,external:1,treated:22,rating:7.8,commentAr:"سجلات QC تحتاج إكمال توقيع",commentEn:"QC records need signature completion"},
+ {ar:"الأشعة والعلاج الإشعاعي",en:"Radiology & Radiotherapy",cases:19,responded:18,external:1,treated:16,rating:8.9,commentAr:"تحقق مزدوج مطبق بانتظام",commentEn:"Double check applied consistently"}];
+function analyticsHTML(){
+  var ar=lang==="ar",factor=anaState.period==="7"?0.25:anaState.period==="90"?2.6:1;
+  var rows=ANA_DEPTS.filter(function(d,i){return anaState.dept==="all"||anaState.dept===String(i);})
+    .map(function(d){return{ar:d.ar,en:d.en,cases:Math.round(d.cases*factor),responded:Math.round(d.responded*factor),
+      external:Math.round(d.external*factor),treated:Math.round(d.treated*factor),rating:d.rating,commentAr:d.commentAr,commentEn:d.commentEn};});
+  var sum=function(k){return rows.reduce(function(s,d){return s+d[k];},0);};
+  var cases=sum("cases"),resp=sum("responded"),ext=sum("external"),treated=sum("treated");
+  var pct=function(a,b){return b?Math.round(a/b*100):0;};
+  var max=Math.max.apply(null,rows.map(function(d){return d.cases;}).concat([1]));
+  var h="<p class='desc'>"+esc(ar?"بيانات تجريبية موسومة — مجمع فقط، بلا محتوى بلاغات أو هويات أو أرقام ملفات.":"Labeled dummy data — aggregate only, no report content, identities, or file numbers.")+"</p>";
+  h+="<div class='ana-filters'><label>"+esc(ar?"المدة":"Period")+"<select id='anaPeriod'>"
+    +[["7",ar?"آخر ٧ أيام":"Last 7 days"],["30",ar?"آخر ٣٠ يومًا":"Last 30 days"],["90",ar?"آخر ٩٠ يومًا":"Last 90 days"]]
+      .map(function(o){return "<option value='"+o[0]+"'"+(anaState.period===o[0]?" selected":"")+">"+esc(o[1])+"</option>";}).join("")
+    +"</select></label><label>"+esc(ar?"القسم":"Department")+"<select id='anaDept'><option value='all'>"+esc(ar?"كل الأقسام":"All departments")+"</option>"
+    +ANA_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(anaState.dept===String(i)?" selected":"")+">"+esc(ar?d.ar:d.en)+"</option>";}).join("")
+    +"</select></label></div>";
+  h+="<div class='stats'>"
+    +"<div class='stat'><b>"+cases+"</b><span>"+esc(ar?"حالة في المدة":"Cases in period")+"</span></div>"
+    +"<div class='stat'><b>"+resp+" ("+pct(resp,cases)+"%)</b><span>"+esc(ar?"تمت الاستجابة لها":"Responded to")+"</span></div>"
+    +"<div class='stat'><b>"+ext+"</b><span>"+esc(ar?"بُلّغ خارجيًا":"Reported externally")+"</span></div>"
+    +"<div class='stat'><b>"+treated+" ("+pct(treated,cases)+"%)</b><span>"+esc(ar?"عولج وحُل بنسبة كبيرة":"Treated & largely resolved")+"</span></div></div>";
+  h+="<h3>"+esc(ar?"الحالات حسب القسم":"Cases by department")+"</h3>"
+    +rows.map(function(d){return "<div class='bar-row'><span>"+esc(ar?d.ar:d.en)+"</span><span class='bar-track'><span class='bar-fill' style='display:block;width:"+Math.round(d.cases/max*100)+"%'></span></span><b>"+d.cases+"</b></div>";}).join("");
+  h+="<div style='overflow-x:auto'><table class='ana-table'><thead><tr>"
+    +[ar?"القسم":"Department",ar?"حالات":"Cases",ar?"استجابة":"Responded",ar?"خارجي":"External",ar?"عولج وحُل":"Resolved",ar?"تقدير القسم /١٠":"Rating /10",ar?"تعليق الجودة":"Quality comment"]
+      .map(function(x){return "<th>"+esc(x)+"</th>";}).join("")+"</tr></thead><tbody>"
+    +rows.map(function(d){return "<tr><td>"+esc(ar?d.ar:d.en)+"</td><td>"+d.cases+"</td><td>"+d.responded+" ("+pct(d.responded,d.cases)+"%)</td><td>"+d.external+"</td><td>"+d.treated+" ("+pct(d.treated,d.cases)+"%)</td><td>"+d.rating+"</td><td>"+esc(ar?d.commentAr:d.commentEn)+"</td></tr>";}).join("")
+    +"</tbody></table></div>";
+  h+="<p class='desc'>"+esc(ar?"لا ترتيب للأقسام بعدد البلاغات؛ الأرقام للتحسين ومتابعة تنفيذ المهام والإنجازات.":"Departments are not ranked by report count; numbers support improvement and follow-up of tasks and achievements.")+"</p>";
+  return h;
+}
+function bindAnalytics(){
+  var p=$("anaPeriod"),d=$("anaDept");if(!p||!d)return;
+  p.addEventListener("change",function(){anaState.period=p.value;renderPanel();});
+  d.addEventListener("change",function(){anaState.dept=d.value;renderPanel();});
+}
 function inspectHTML(){
   var ar=lang==="ar",sc=inspScore();
   var h="<div class='success"+(inspState.done?" on":"")+"' id='inspOk' role='status'>"+(inspState.done?esc(inspState.done):"")+"</div>";
@@ -1313,7 +1371,7 @@ function inspectHTML(){
 function visitLogHTML(){
   var ar=lang==="ar";
   return "<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"سجل الزيارات — من زار ماذا وأين ومتى":"Visit log — who visited what, where, when")+"</h3><div class='rows'>"
-    +inspVisits.map(function(v){return "<div class='row'><b>"+esc(v.ref)+" — "+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip "+(v.pct>=80?"":v.pct>=60?"warn":"danger")+"'>"+v.pct+"%</span><p>"+esc(ar?v.whoAr:v.whoEn)+" · "+esc(v.when)+" · "+(ar?"صور: ":"Photos: ")+v.photos+(v.paper?(ar?" · نموذج ورقي":" · paper form"):"")+"</p></div>";}).join("")
+    +inspVisits.map(function(v){return "<div class='row'><b>"+esc(v.ref)+" — "+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip "+(v.pct>=80?"":v.pct>=60?"warn":"danger")+"'>"+v.pct+"% · "+(v.pct/10).toFixed(1)+"/10</span><p>"+esc(ar?v.whoAr:v.whoEn)+" · "+esc(v.when)+" · "+(ar?"صور: ":"Photos: ")+v.photos+(v.paper?(ar?" · نموذج ورقي":" · paper form"):"")+"</p></div>";}).join("")
     +"</div>";
 }
 function defectTasksHTML(who){
@@ -1361,6 +1419,39 @@ function bindAssistants(){
     renderPanel();toast(ar?"أُنشئ مستخدم مساعد جديد (تجريبي).":"New assistant user created (demo).");
   });
 }
+
+/* ===== Quality monthly curve per department (dummy data) ===== */
+var CURVE_DATA=[
+ {ar:"الصيدلية الإكلينيكية",en:"Clinical Pharmacy",pts:[62,68,71,76,82,86]},
+ {ar:"المعمل",en:"Laboratory",pts:[78,76,74,73,72,72]},
+ {ar:"التمريض والإقامة",en:"Nursing & Inpatient",pts:[66,70,69,75,79,81]},
+ {ar:"الأشعة والعلاج الإشعاعي",en:"Radiology & Radiotherapy",pts:[80,82,84,85,88,89]}];
+function curveHTML(){
+  var ar=lang==="ar";
+  var h="<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"منحنى زيارات وتقييمات كل قسم — آخر شهر":"Department visits & ratings curve — last month")+"</h3>"
+    +"<p class='desc'>"+(ar?"صعود المنحنى تحسن، وهبوطه يعني يحتاج زيارات أكثر. بيانات تجريبية موسومة.":"A rising curve is improvement; a falling curve needs more visits. Labeled dummy data.")+"</p>";
+  CURVE_DATA.forEach(function(d){
+    var pts=d.pts.map(function(v,i){return (20+i*52)+","+(110-v);}).join(" ");
+    var trend=d.pts[d.pts.length-1]-d.pts[0];
+    var falling=trend<0||d.pts[d.pts.length-1]<75;
+    h+="<div class='row' style='display:block'><b>"+esc(ar?d.ar:d.en)+"</b> <span class='chip "+(falling?"danger":"")+"'>"
+      +(trend>=0?"+":"")+trend+"% "+(ar?"خلال الشهر":"this month")+"</span>"
+      +"<svg viewBox='0 0 300 120' style='width:100%;height:auto;display:block;margin-top:.5rem' role='img' aria-label='"+esc(ar?d.ar:d.en)+"'>"
+      +"<polyline points='"+pts+"' fill='none' stroke='"+(falling?"#b42318":"#1d8a5f")+"' stroke-width='3' stroke-linejoin='round'/>"
+      +d.pts.map(function(v,i){return "<circle cx='"+(20+i*52)+"' cy='"+(110-v)+"' r='4' fill='"+(falling?"#b42318":"#1d8a5f")+"'/><text x='"+(20+i*52)+"' y='"+(100-v)+"' font-size='10' text-anchor='middle' fill='#07303d'>"+v+"</text>";}).join("")
+      +"</svg>"
+      +(falling?"<p class='defect-note'>"+(ar?"تنبيه ذكي: المنحنى هابط/منخفض — يُقترح زيارة متابعة قريبة لهذا القسم ومراجعة البنود المنخفضة.":"Smart alert: curve falling/low — a near follow-up visit and low-item review are suggested for this department.")
+        +" <button class='btn small act' type='button' data-curve-follow='"+esc(ar?d.ar:d.en)+"'>"+(ar?"جدولة زيارة متابعة":"Schedule follow-up visit")+"</button></p>"
+        :"<p>"+(ar?"المنحنى صاعد: تحسن مستمر، حافظ على إيقاع الزيارات.":"Curve rising: steady improvement, keep visit rhythm.")+"</p>")
+      +"</div>";
+  });
+  return h;
+}
+function bindCurve(){
+  document.querySelectorAll("[data-curve-follow]").forEach(function(b){b.addEventListener("click",function(){
+    toast(lang==="ar"?("اقتُرحت زيارة متابعة لقسم "+b.getAttribute("data-curve-follow")+" (تجريبي)."):("Follow-up visit suggested for "+b.getAttribute("data-curve-follow")+" (demo)."));
+  });});
+}
 function qualityInspectHTML(){
   var ar=lang==="ar";
   var avg=Math.round(inspVisits.reduce(function(a,v){return a+v.pct;},0)/Math.max(1,inspVisits.length));
@@ -1373,16 +1464,29 @@ function qualityInspectHTML(){
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"أثر التفتيش وتحسن المطابقة زمنيًا (بيانات وهمية)":"Inspection impact & compliance improvement over time (dummy data)")+"</h3><div class='trend'>"
     +[[ar?"أكتوبر":"October",64],[ar?"نوفمبر":"November",73],[ar?"ديسمبر":"December",avg]].map(function(m){
       return "<div class='trow'><span style='min-width:90px'>"+esc(m[0])+"</span><span class='tbar'><i style='width:"+m[1]+"%'></i></span><b>"+m[1]+"%</b></div>";}).join("")+"</div>";
+  h+="<h3 style='margin-bottom:.6rem'>"+(ar?"منشئ بنود التشيك ليست — مديرة الجودة تجهز بنود كل قسم":"Checklist builder — Quality Manager prepares each department's items")+"</h3>"
+    +"<div class='field'><label for='critDept'>"+(ar?"القسم":"Department")+"</label><select id='critDept'><option value='pharm'>"+(ar?"الصيدليات":"Pharmacies")+"</option><option value='lab'>"+(ar?"المعمل":"Laboratory")+"</option></select></div>"
+    +"<div class='field'><label for='critText'>"+(ar?"بند/سؤال جديد (مثال: ثلاجة بلا درجة حرارة مسجلة)":"New item/question (e.g. fridge with no recorded temperature)")+"</label><input id='critText' maxlength='160' autocomplete='off'></div>"
+    +"<p class='form-err' id='critErr' role='alert'></p>"
+    +"<button class='btn w-full' type='button' id='addCrit'>"+(ar?"إضافة البند لتشيك ليست القسم":"Add item to department checklist")+"</button>"
+    +"<p class='desc'>"+(ar?"البنود المضافة تظهر فورًا في تفتيش الموظفين لذلك القسم ويقيّم كل بند ١-١٠ مع صورة دليل.":"Added items appear immediately in staff inspection for that department, each rated 1-10 with photo evidence.")+"</p>";
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"خطة التحسين ومتابعتها":"Improvement plan & follow-up")+"</h3><div class='rows' style='margin-bottom:1.2rem'>"
     +qualityPlans.map(function(pl){return "<div class='row'><b>"+esc(ar?pl.ar:pl.en)+"</b><span class='chip warn'>"+esc(pl.due)+"</span><p>"+(ar?"المسؤول: ":"Owner: ")+esc(ar?pl.ownerAr:pl.ownerEn)+"</p></div>";}).join("")+"</div>"
     +"<div class='field'><label for='planText'>"+(ar?"خطة تحسين جديدة من نتائج التفتيش":"New improvement plan from inspection results")+"</label><textarea id='planText' rows='2' maxlength='300'></textarea></div>"
     +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input id='planDue' type='date'></div>"
     +"<p class='form-err' id='planErr' role='alert'></p>"
     +"<button class='btn w-full' type='button' id='addPlan'>"+(ar?"اعتماد الخطة ومتابعتها":"Approve plan & follow up")+"</button>";
-  return h+defectTasksHTML("quality")+visitLogHTML();
+  return h+curveHTML()+defectTasksHTML("quality")+visitLogHTML();
 }
 function bindQualityInspect(){
-  bindDefects();
+  bindDefects();bindCurve();
+  var cb=$("addCrit");if(cb)cb.addEventListener("click",function(){
+    var ar=lang==="ar",txt=$("critText").value.trim(),dept=$("critDept").value;
+    if(!txt){var e=$("critErr");e.textContent=ar?"اكتبي البند أولًا.":"Enter the item first.";e.classList.add("on");return;}
+    customCriteria[dept]=(customCriteria[dept]||[]);customCriteria[dept].push(txt);
+    try{localStorage.setItem("ovrCustomCriteria",JSON.stringify(customCriteria));}catch(e){}
+    renderPanel();toast(ar?"أُضيف البند لتشيك ليست القسم.":"Item added to department checklist.");
+  });
   var b=$("addPlan");if(!b)return;
   b.addEventListener("click",function(){
     var ar=lang==="ar",txt=$("planText").value.trim(),due=$("planDue").value;
@@ -1449,7 +1553,7 @@ function bindInspect(){
       if(v<=4)defectTasks.unshift({id:"DEF-DEMO-"+(defectTasks.length+1),deptAr:d[0],deptEn:d[1],critAr:c[2],critEn:c[3],rating:v,status:"open",before:1,after:0,when:new Date().toISOString().slice(0,10)});});
     if(!navigator.onLine){enqueueOffline("inspection",{ref:ref,dept:d[0],pct:sc.pct,ratings:inspState.ratings},inspectPhotos.slice());}
     inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,whoAr:ROLES[currentRole].ar,whoEn:ROLES[currentRole].en,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
-    inspState.done=(navigator.onLine?(ar?"أُرسلت زيارة ":"Visit submitted: "):OFFLINE_MSG[lang]+" — ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
+    inspState.done=(navigator.onLine?(ar?"أُرسلت زيارة ":"Visit submitted: "):OFFLINE_MSG[lang]+" — ")+(ar?d[0]:d[1])+(ar?" — تقرير الزيارة: إجمالي ":" — visit report total ")+(sc.pct/10).toFixed(1)+"/10 ("+sc.pct+"%)"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
     inspState.dept=null;inspState.ratings={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
   });
 }
@@ -1580,7 +1684,7 @@ function showLogin(){$("quickView").style.display="none";$("appView").style.disp
 $("quickBtn").addEventListener("click",showQuick);
 $("quickBack").addEventListener("click",showLogin);
 function qErr(field,err,msg){$(field).classList.add("bad");$(err).textContent=msg;}
-function qClear(){["qDangerField","qCatField","qDeptField","qInvField","qDescField","trackField"].forEach(function(f){$(f).classList.remove("bad");});}
+function qClear(){["qDangerField","qCatField","qDeptField","qInvField","qDescField","trackField"].forEach(function(f){var e=$(f);if(e)e.classList.remove("bad");});}
 function renderTrack(code){
   var t=T[lang],r=quickReports[code];
   if(!r){$("trackResult").innerHTML="";return false;}
@@ -1613,6 +1717,7 @@ applyLang();
 deviceTexts();
 updateNetBanner();
 if(location.hash==="#quick")showQuick();
+window.addEventListener("hashchange",function(){if(location.hash==="#quick")showQuick();});
 </script>
 </body>
 </html>

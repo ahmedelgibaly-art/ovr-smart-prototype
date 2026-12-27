@@ -1,0 +1,20 @@
+# OVR Smart — Cloudflare configuration
+# Account: ahmedelgibaly2024@gmail.com (sign in with that account only)
+name = "ovr-smart-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ovr-smart-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Optional photo attachments (face-covered copies only).
+# Create bucket ovr-smart-attachments, then uncomment:
+# [[r2_buckets]]
+# binding = "ATTACHMENTS"
+# bucket_name = "ovr-smart-attachments"
+
+[vars]
+SESSION_HOURS = "8"
