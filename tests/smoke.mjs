@@ -7,4 +7,16 @@ let fail=0;
 for(const p of need){const ok=existsSync(new URL(p,root));console.log(ok?'PASS':'FAIL',p);if(!ok)fail++;}
 const login=readFileSync(new URL('login.html',root),'utf8');
 for(const s of ['تسجيل الدخول','بلاغ سريع']){const ok=login.includes(s);console.log(ok?'PASS':'FAIL','login contains',s);if(!ok)fail++;}
+
+// Regression: quickView/appView must NOT be nested inside loginView,
+// or hiding loginView blanks the whole main content (login#quick bug).
+const iLogin=login.indexOf('id="loginView"'),iQuick=login.indexOf('id="quickView"'),iApp=login.indexOf('id="appView"');
+const loginClosed=login.indexOf('</section>',iLogin);
+const okNest=iLogin>-1&&loginClosed>iLogin&&loginClosed<iQuick&&iQuick<iApp;
+console.log(okNest?'PASS':'FAIL','loginView closed before quickView/appView (not nested)');
+if(!okNest)fail++;
+const sw=readFileSync(new URL('sw.js',root),'utf8');
+const okSw=/ovr-shell-v(1[7-9]|[2-9]\d)/.test(sw);
+console.log(okSw?'PASS':'FAIL','service worker cache bumped past v16');
+if(!okSw)fail++;
 process.exit(fail?1:0);
