@@ -554,6 +554,21 @@ main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;pa
 @media(max-width:760px){.qw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.smart-counts{grid-template-columns:1fr 1fr}}
 
 @media(max-width:380px){.qoutcome{grid-template-columns:minmax(0,1fr)}}
+/* V3.1 compact heights, live summary, persistent critical escalation */
+#quickView .card{padding:1rem 1.1rem}
+#quickView h2{font-size:1.08rem;margin:.7rem 0 .35rem}
+.qbig{gap:8px;margin-top:.45rem}.qbig button{min-height:48px;padding:.45rem .8rem;font-size:.98rem}
+.qoutcome button{min-height:48px;padding:8px}
+.qsearch{min-height:46px;padding:.5rem .8rem;margin-top:.45rem}
+.qprog{margin:.25rem 0 .6rem}
+.crit-banner{position:sticky;top:8px;z-index:6;border:2px solid var(--red);background:#fdf0ef;color:var(--red);border-radius:12px;padding:.6rem .85rem;margin:.5rem 0;font-weight:800}
+.live-summary{position:sticky;top:8px}
+.live-summary ul{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:6px}
+.live-summary li{display:flex;justify-content:space-between;gap:.8rem;border-bottom:1px solid var(--line);padding:.35rem 0;font-size:.94rem}
+.live-summary li b{color:var(--deep);text-align:end}
+.qdone{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:var(--mint);border:1px solid var(--line);border-radius:10px;padding:.45rem .8rem;margin:.45rem 0;font-weight:700;color:var(--deep)}
+.qdone button{border:0;background:none;color:var(--act);font:inherit;font-weight:800;cursor:pointer;min-height:40px}
+#trackPanel{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
 #qStepErr:empty{display:none}
 #qStepErr:not(:empty){background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.65rem .8rem;margin-top:.7rem}
 @media(max-width:560px){.qbig{grid-template-columns:1fr}}
@@ -675,12 +690,15 @@ img,svg,video,canvas{max-width:100%}
 <div class="card">
 <h1 id="quickTitle">بلاغ سريع بدون حساب</h1>
 <p class="sub" id="quickSub">لا تكتب اسمك ولا بيانات مريض حقيقية.</p>
-<div class="reassure" id="reassureQuick"></div>
 <div class="success" id="quickSuccess" aria-live="polite"></div>
 <div id="quickSteps"></div>
 <button class="btn ghost small" id="quickBack" type="button" style="margin-top:1rem">رجوع لتسجيل الدخول</button>
 </div>
-<div class="card">
+<div class="card live-summary" aria-live="polite">
+<h2 id="liveTitle">ملخص حي</h2>
+<div id="liveSummary"></div>
+<button class="btn ghost small" id="trackToggle" type="button" aria-expanded="false">متابعة بلاغ سابق</button>
+<div id="trackPanel" hidden>
 <h2 id="trackTitle">متابعة بلاغ</h2>
 <p class="sub" id="trackSub"></p>
 <form id="trackForm" novalidate>
@@ -690,6 +708,7 @@ img,svg,video,canvas{max-width:100%}
 <button class="btn w-full" id="trackBtn" type="submit"></button>
 </form>
 <div id="trackResult" aria-live="polite"></div>
+</div>
 </div>
 </div>
 </section>
@@ -1024,7 +1043,7 @@ function applyLang(){
   $("userLabel").textContent=t.user;$("passLabel").textContent=t.pass;
   $("showPass").textContent=($("password").type==="password"?t.show:t.hide);
   $("loginBtn").textContent=t.login;$("saveSettingsLabel").textContent=t.saveSettings;
-  $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("reassureQuick").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
+  $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
   renderQuickTexts();
   if($("trackCode").value.trim())renderTrack($("trackCode").value.trim().toUpperCase());
   if(currentRole)renderApp();
@@ -1944,7 +1963,7 @@ var quickReports={"OVR-DEMO-1001":{cat:0,dept:0,stage:1}};
 try{var savedQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");Object.keys(savedQ).forEach(function(k){quickReports[k]=savedQ[k];});}catch(e){}
 
 var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false};
-var qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDeptQuery="",qDeptShowAll=false,qCatShowAll=false,qSubmitting=false,qSuccess=null;
+var qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDeptQuery="",qDeptShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null;
 function draftKey(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");return "ovrQuickDraft:"+(sess&&sess.user?sess.user:"anon");}catch(e){return "ovrQuickDraft:anon";}}
 try{var draft=JSON.parse(sessionStorage.getItem(draftKey())||"null");
  if(draft&&draft.q){qState=draft.q;qStep=Math.min(2,draft.step||0);var hadSubDept=("subDept" in qState);qState=Object.assign(JSON.parse(JSON.stringify(QDEF)),qState);if(!hadSubDept&&qState.dept===5)qState.dept=12;}}catch(e){}
@@ -2045,6 +2064,21 @@ function medDetailsHTML(ar){
     +'<div class="field"><label for="qAdrRef">'+esc(ar?"مرجع ADR سابق (اختياري)":"Previous ADR reference (optional)")+'</label><input id="qAdrRef" value="'+esc(qState.adrRef)+'" autocomplete="off"></div>';
   return h+'</details>';
 }
+function qCritical(){return qState.degree===2||qState.degree===3;}
+function renderLiveSummary(){
+  var el=$("liveSummary");if(!el)return;var t=T[lang],ar=lang==="ar";
+  var lt=$("liveTitle");if(lt)lt.textContent=ar?"ملخص حي":"Live summary";
+  var tt=$("trackToggle");if(tt)tt.textContent=ar?"متابعة بلاغ سابق":"Track a previous report";
+  var rows=[
+    [ar?"الخطر الآن":"Immediate risk",qState.danger===null?"—":[ar?"نعم":"Yes",ar?"لا":"No",ar?"غير متأكد":"Unsure"][qState.danger]],
+    [ar?"الفئة":"Category",qState.cat===null?"—":t.cats[qState.cat]+(qState.sub!==null&&t.subs[qState.cat]?" — "+t.subs[qState.cat][qState.sub]:"")],
+    [t.qDept,deptLabel(t,qState)||"—"],
+    [ar?"التصنيف المبدئي":"Preliminary class",qOutcome(t)],
+    [ar?"درجة الضرر":"Harm degree",qState.degree===null?"—":t.degrees[qState.degree]]
+  ];
+  if(qState.sentinel||qCritical())rows.push([ar?"التصعيد":"Escalation",ar?"ظاهر — مراجعة عاجلة":"Visible — urgent review"]);
+  el.innerHTML="<ul>"+rows.map(function(r){return "<li><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></li>";}).join("")+"</ul>";
+}
 function renderStep(){
   var t=T[lang],box=$("quickSteps");if(!box)return;
   var titles=[t.step1,t.step2,t.step3];
@@ -2068,16 +2102,33 @@ function renderStep(){
     +(qStep>0?'<button class="btn ghost" id="qBackBtn" type="button">'+esc(t.back)+'</button>':"")
     +(qStep<2?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(t.next)+'</button>':"")
     +'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة":"Discard draft")+'</button></div><p class="err" id="qStepErr" role="alert"></p>';
-  var html=head+urgent+sentinel;
+  var crit=qCritical()?'<div class="crit-banner" role="alert">'+esc(ar?"تصعيد ظاهر ودائم: نتيجة جسيمة/وفاة محتملة — مراجعة عاجلة ومسار حدث جسيم مشتبه به، دون تأكيد آلي. لا تقدّم تلقائي؛ راجع ثم اضغط التالي بنفسك.":"Persistent escalation: severe/death outcome — urgent review, suspected-critical path, no automatic confirmation. No auto-advance; review, then press Next yourself.")+'</div>':"";
+  var html=head+crit+urgent+sentinel;
   if(qStep===0){
     var common=[0,1,2,6,7,10];
     var catIdx=qCatShowAll?t.cats.map(function(c,i){return i;}):common;
-    html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([ar?"نعم، يوجد خطر قائم":"Yes, ongoing danger",t.no,t.unsure],qState.danger,"danger")
+    if(qState.danger!==null&&!qReopen.danger)html+='<p class="qdone"><span>✓ '+esc(t.qDanger)+' <b>'+esc([ar?"نعم":"Yes",t.no,t.unsure][qState.danger])+'</b></span><button type="button" data-reopen="danger">'+esc(ar?"تعديل":"Edit")+'</button></p>';
+    else html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([ar?"نعم، يوجد خطر قائم":"Yes, ongoing danger",t.no,t.unsure],qState.danger,"danger")
       +'<h2 style="margin-top:1.2rem">'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList"><div class="qbig">'
       +catIdx.map(function(i){return '<button type="button" data-cat="'+i+'" class="'+(qState.cat===i?"sel":"")+'" aria-pressed="'+(qState.cat===i)+'">'+esc(t.cats[i])+'</button>';}).join("")
       +'</div></div><button type="button" class="btn ghost small" id="qCatAll">'+esc(qCatShowAll?(ar?"عرض الفئات الشائعة":"Show common categories"):(ar?"عرض جميع الفئات":"Show all categories"))+'</button>'
       +(!qCatShowAll?'<div class="qbig"><button type="button" data-cat="14" class="'+(qState.cat===14?"sel":"")+'" aria-pressed="'+(qState.cat===14)+'">'+esc(t.cats[14])+'</button></div>':"");
-    if(qState.cat!==null&&t.subs[qState.cat])html+='<h2 style="margin-top:1.2rem">'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'+qChoices(t.subs[qState.cat],qState.sub,"sub");
+    if(qState.cat!==null&&t.subs[qState.cat]){
+      if(qState.cat===0&&!qSubShowAll&&!qSubQuery){
+        var medCommon=[2,0,3,4,8,9];
+        html+='<h2>'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'
+          +'<input class="qsearch" id="qSubSearch" type="search" placeholder="'+esc(ar?"ابحث في فرعيات الدواء…":"Search medication subcategories…")+'" aria-label="'+esc(ar?"بحث فرعيات الدواء":"Search medication subcategories")+'">'
+          +'<div class="qbig">'+medCommon.map(function(i){return '<button type="button" data-sub="'+i+'" class="'+(qState.sub===i?"sel":"")+'" aria-pressed="'+(qState.sub===i)+'">'+esc(t.subs[0][i])+'</button>';}).join("")+'</div>'
+          +(qState.sub!==null&&medCommon.indexOf(qState.sub)<0?'<p class="qdone"><span>✓ '+esc(t.subs[0][qState.sub])+'</span></p>':"")
+          +'<button type="button" class="btn ghost small" id="qSubAll">'+esc(ar?"كل فرعيات الدواء (17) ▾":"All medication subcategories (17) ▾")+'</button>';
+      }else if(qState.cat===0){
+        var subItems=t.subs[0].map(function(x,i){return{x:x,i:i};}).filter(function(o){return !qSubQuery||(window.OVRReporting?OVRReporting.matches(qSubQuery,[T.ar.subs[0][o.i],T.en.subs[0][o.i]]):o.x.toLowerCase().indexOf(qSubQuery.toLowerCase())>-1);});
+        html+='<h2>'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'
+          +'<input class="qsearch" id="qSubSearch" type="search" value="'+esc(qSubQuery)+'" placeholder="'+esc(ar?"ابحث في فرعيات الدواء…":"Search medication subcategories…")+'" aria-label="'+esc(ar?"بحث فرعيات الدواء":"Search medication subcategories")+'">'
+          +(subItems.length?'<div class="qbig">'+subItems.map(function(o){return '<button type="button" data-sub="'+o.i+'" class="'+(qState.sub===o.i?"sel":"")+'" aria-pressed="'+(qState.sub===o.i)+'">'+esc(o.x)+'</button>';}).join("")+'</div>':'<p class="sub">'+esc(ar?"لا نتائج مطابقة":"No matching results")+'</p>')
+          +'<button type="button" class="btn ghost small" id="qSubAll">'+esc(ar?"الفرعيات الشائعة فقط ▴":"Common subcategories only ▴")+'</button>';
+      }else html+='<h2>'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'+qChoices(t.subs[qState.cat],qState.sub,"sub");
+    }
     html+='<h2 style="margin-top:1.2rem">'+esc(t.qDept)+'</h2>'+deptPickerHTML(t);
     html+=nav;
   }else if(qStep===1){
@@ -2118,14 +2169,14 @@ function renderStep(){
       +'<details><summary><b>'+esc(t.summary)+'</b></summary><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+(i<3?0:1)+'">'+esc(x)+'</button>';}).join("")+'</div></details>'
       +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+nav;
   }
-  box.innerHTML=html;
+  box.innerHTML=html;renderLiveSummary();
   function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();});});}
-  pick("danger","danger");pick("cat","cat",function(){qState.sub=null;qState.med={};qState.adrRef="";});pick("sub","sub");
+  pick("danger","danger",function(){qReopen.danger=false;});pick("cat","cat",function(){qState.sub=null;qState.med={};qState.adrRef="";qSubShowAll=false;qSubQuery="";});pick("sub","sub");
   pick("occurred","occurred",qCleanup);
   pick("related","related",qCleanup);pick("affected","affected");pick("intercept","intercept");
   pick("reached","reached",qCleanup);
   pick("harm","harm",qCleanup);
-  pick("degree","degree",function(){if(qState.outcome===3&&qState.degree!==null){qStep=2;}});pick("eventchoice","eventChoice");
+  pick("degree","degree",function(){qState.escHistory.push({at:new Date().toISOString(),degree:qState.degree,critical:qCritical()});/* V3.1 P0: never auto-advance on severe/death */});pick("eventchoice","eventChoice");
   box.querySelectorAll("[data-outcome]").forEach(function(b){b.addEventListener("click",function(){
     var o=+b.getAttribute("data-outcome");qState.outcome=o;qState.guided=(o===5);
     if(o===0){qState.occurred=1;qState.related=null;qState.reached=null;qState.harm=null;qState.degree=null;qState.intercept=null;}
@@ -2135,13 +2186,16 @@ function renderStep(){
     if(o===4){qState.occurred=0;qState.related=1;qState.reached=null;qState.harm=null;qState.degree=null;qState.intercept=null;}
     if(o===5){qState.occurred=null;qState.related=null;qState.reached=null;qState.harm=null;qState.degree=null;}
     qCleanup();saveDraft();
-    if(o===0||o===2)qStep=2; /* outcome 1 click + step navigation 0 */
+    if((o===0||o===2)&&!qCritical())qStep=2; /* no auto-advance when critical */
     renderStep();});});
+  box.querySelectorAll("[data-reopen]").forEach(function(b){b.addEventListener("click",function(){qReopen[b.getAttribute("data-reopen")]=true;renderStep();});});
   var sen=$("qSentinel");if(sen)sen.addEventListener("change",function(){qState.sentinel=sen.checked;
     qState.escHistory.push({at:new Date().toISOString(),sentinel:sen.checked});saveDraft();renderStep();});
   [["qEscWho","escWho"],["qEscTime","escTime"],["qEscAction","escAction"],["qEscStatus","escStatus"]].forEach(function(p){
     var el=$(p[0]);if(el)el.addEventListener("input",function(){qState[p[1]]=el.value;saveDraft();});});
   var ca=$("qCatAll");if(ca)ca.addEventListener("click",function(){qCatShowAll=!qCatShowAll;renderStep();});
+  var sa=$("qSubAll");if(sa)sa.addEventListener("click",function(){qSubShowAll=!qSubShowAll;qSubQuery="";renderStep();});
+  var ss=$("qSubSearch");if(ss)ss.addEventListener("input",function(){qSubQuery=ss.value;var pos=ss.selectionStart;renderStep();var n=$("qSubSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
   box.querySelectorAll("[data-notified]").forEach(function(b){b.addEventListener("click",function(){
     var i=+b.getAttribute("data-notified"),ix=qState.notified.indexOf(i);
     if(ix>-1)qState.notified.splice(ix,1);
@@ -2192,7 +2246,7 @@ function renderStep(){
   box.querySelectorAll("[data-actionchip]").forEach(function(b){b.addEventListener("click",function(){
     var a=$("qAction");a.value=b.getAttribute("data-actionchip");qState.action=a.value;saveDraft();});});
   var descEl=$("qDesc");
-  if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;saveDraft();updateSuggest();});
+  if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;var df=$("qDescField"),de=$("qDescErr");if(df)df.classList.remove("bad");if(de)de.textContent="";saveDraft();updateSuggest();renderLiveSummary();});
   var actEl=$("qAction");
   if(actEl)actEl.addEventListener("input",function(){qState.action=actEl.value;saveDraft();});
   updateSuggest();
@@ -2276,8 +2330,7 @@ function renderSuccess(rec){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(rec.code).then(done).catch(function(){fallbackCopy(rec.code,done);});
     else fallbackCopy(rec.code,done);
   });
-  $("qGoTrack").addEventListener("click",function(){$("trackCode").value=rec.code;renderTrack(rec.code);
-    var tc2=document.querySelector(".quick-grid .card:last-child");if(tc2&&tc2.scrollIntoView)tc2.scrollIntoView({behavior:"smooth"});});
+  $("qGoTrack").addEventListener("click",function(){openTrack(rec.code);});
   $("qAnother").addEventListener("click",function(){
     box.classList.remove("on");box.innerHTML="";quickPhotos=[];
     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qSuccess=null;renderStep();window.scrollTo(0,0);});
@@ -2291,6 +2344,9 @@ function fallbackCopy(text,done){
 function prefillDept(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");
   var map={reporter:[0,4],employee:[0,4],supervisor:[0,4],assistant:[0,4],quality:[10,1]};
   if(sess&&map[sess.role]&&qState.dept===null){qState.dept=map[sess.role][0];qState.subDept=map[sess.role][1];}}catch(e){}}
+function openTrack(code){showQuick();var tp=$("trackPanel");if(tp)tp.hidden=false;var tt=$("trackToggle");if(tt)tt.setAttribute("aria-expanded","true");
+  if(code){$("trackCode").value=code;renderTrack(code);}
+  setTimeout(function(){var tc=$("trackCode");if(tc)tc.focus();},50);}
 function showQuick(){prefillDept();$("loginView").style.display="none";$("appView").style.display="none";$("quickView").style.display="block";window.scrollTo(0,0);}
 function showLogin(){var dn=$("demoNote");if(dn)dn.style.display="";$("quickView").style.display="none";$("appView").style.display="none";$("loginView").style.display="block";window.scrollTo(0,0);}
 $("quickBtn").addEventListener("click",showQuick);
@@ -2336,12 +2392,12 @@ applyLang();
 deviceTexts();
 updateNetBanner();
 if(location.hash==="#quick")showQuick();
-if(location.hash==="#track"){showQuick();var qc=document.querySelector(".quick-grid .card:first-child");if(qc)qc.style.display="none";setTimeout(function(){var tc=$("trackCode");if(tc)tc.focus();},50);}
+if(location.hash==="#track")openTrack();
 window.addEventListener("hashchange",function(){
-  var qc=document.querySelector(".quick-grid .card:first-child");
-  if(location.hash==="#quick"){if(qc)qc.style.display="";showQuick();}
-  if(location.hash==="#track"){showQuick();if(qc)qc.style.display="none";}
+  if(location.hash==="#quick")showQuick();
+  if(location.hash==="#track")openTrack();
 });
+(function(){var tt=$("trackToggle");if(tt)tt.addEventListener("click",function(){var tp=$("trackPanel");var open=tp.hidden;tp.hidden=!open;tt.setAttribute("aria-expanded",open?"true":"false");if(open)$("trackCode").focus();});})();
 
 /* Arriving from the homepage login popup: restore the demo session into the app */
 (function(){if(location.hash!=="#app")return;

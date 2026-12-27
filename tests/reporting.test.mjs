@@ -87,7 +87,7 @@ T('P0-medctx','medication fields contextual by subcategory', login.includes('[2,
 T('V3-01-03','P0 submission/classification/engine verified', login.includes('!made||!made.record') && login.includes('lib/incidents/reporting-engine.js'));
 const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
 T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
-T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if(o===0||o===2)qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
+T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if((o===0||o===2)&&!qCritical())qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
 T('V3-05b','signed-in department prefill (0 clicks)', login.includes('prefillDept') && login.includes('reporter:[0,4]'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
 T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=4);
@@ -101,5 +101,16 @@ console.log('CLICKS near-miss signed-in', clicksSignedIn, '| anonymous', clicksA
 T('V3-10','click targets measured 6-8 near miss', clicksSignedIn>=6 && clicksSignedIn<=8 && clicksAnon<=8);
 T('SMART-reporter','smart reporter home: hello/new/counts/required/updates', login.includes('smart-home')&&login.includes('مرحبًا')&&login.includes('مطلوب منك')&&login.includes('آخر المستجدات')&&login.includes("data-go='replies'"));
 T('SMART-quality','smart quality: urgent/new/overdue queue details request assign start', login.includes('qw-kpis')&&login.includes('عاجل')&&login.includes('متأخر')&&login.includes('تفاصيل البلاغ المختار')&&login.includes('data-qwinfo')&&login.includes('data-qwassign')&&login.includes('data-qwstart'));
+
+T('V31-P0','no auto-advance severe/death + persistent crit banner + history', !login.includes('qState.outcome===3&&qState.degree!==null){qStep=2') && login.includes('crit-banner') && login.includes('never auto-advance on severe/death') && login.includes('escHistory.push({at:new Date().toISOString(),degree'));
+const sev2=S({eventOccurred:'YES',patientRelated:'YES',patientReached:'YES',observedHarm:'YES',actualHarmSeverity:'DEATH',escalation:{who:'',notifiedAt:'',action:'',status:'NOT_NOTIFIED',history:[{at:'t',degree:3}]}});
+sev2.patientReached='NO';E.cleanupIncident(sev2);
+T('V31-change','changing severe->near miss clears harm, keeps escalation history', sev2.actualHarmSeverity===null && sev2.escalation.history.length===1 && E.deriveClassification(sev2)==='NEAR_MISS');
+T('V31-dup','duplicate alerts/track card removed, live summary instead', !login.includes('id="reassureQuick"') && login.includes('id="liveSummary"') && login.includes('renderLiveSummary') && login.includes('id="trackPanel" hidden'));
+T('V31-medsub','6 common med subs + search + fold rest', login.includes('medCommon=[2,0,3,4,8,9]') && login.includes('qSubSearch') && login.includes('qSubAll'));
+T('V31-fold','completed question folded with edit/reopen', login.includes('qdone') && login.includes('data-reopen="danger"'));
+T('V31-valid','validation not early, cleared on typing', login.includes('de.textContent=""') && login.includes('id="qStepErr" role="alert"></p>'));
+T('V31-track','unified tracking path openTrack', (login.match(/openTrack\(/g)||[]).length>=3 && login.includes('trackToggle'));
+T('V31-height','compact heights 48px choices', login.includes('.qbig button{min-height:48px') && login.includes('V3.1 compact heights'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
