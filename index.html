@@ -151,6 +151,8 @@ dialog.legal p{color:var(--mut);margin-bottom:1.1rem}
 @media(max-width:820px){.foot-cols{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.foot-cols{grid-template-columns:1fr 1fr;gap:1.2rem}.foot-bar{gap:.3rem 1.1rem}}
 
+.user-chip{display:flex;align-items:center;gap:.55rem}.user-chip .avatar{width:42px;height:42px;border-radius:50%;background:var(--act);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex:none;border:2px solid var(--green)}.user-chip .who{line-height:1.25}.user-chip .who b{display:block;color:var(--deep);font-size:.92rem}.user-chip .who small{display:block;color:#4d6570;font-size:.74rem}.user-chip .out{background:none;border:1.5px solid var(--act);color:var(--act);border-radius:999px;padding:.35rem .8rem;font-weight:700;cursor:pointer;min-height:36px}
+@media(max-width:820px){.user-chip .who small{display:none}.user-chip .who b{font-size:.82rem}}
 </style>
 </head>
 <body>
@@ -300,5 +302,21 @@ render(0);
 </script>
 
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+<script>
+(function(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");if(!sess||!sess.user)return;
+var en=document.documentElement.lang==="en";var name=en?(sess.nameEn||sess.user):(sess.nameAr||sess.user);
+var role=en?(sess.roleEn||""):(sess.roleAr||"");
+var initials=name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
+var d=new Date(sess.lastLogin||sess.loginAt);var when=isNaN(d)?"":d.toLocaleString(en?"en-GB":"ar-EG",{dateStyle:"medium",timeStyle:"short"});
+var util=document.querySelector(".util-links");if(!util)return;
+var chip=document.createElement("div");chip.className="user-chip";
+chip.innerHTML='<span class="avatar" aria-hidden="true"></span><span class="who"><b></b><small></small></span><button class="out" type="button"></button>';
+chip.querySelector(".avatar").textContent=initials;
+chip.querySelector(".who b").textContent=name+(role?" — "+role:"");
+chip.querySelector(".who small").textContent=(en?"Last login: ":"آخر دخول: ")+when;
+var out=chip.querySelector(".out");out.textContent=en?"Sign out":"خروج";
+out.addEventListener("click",function(){try{sessionStorage.removeItem("ovrSession");}catch(e){}location.reload();});
+util.replaceWith(chip);}catch(e){}})();
+</script>
 </body>
 </html>

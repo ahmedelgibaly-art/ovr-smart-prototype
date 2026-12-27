@@ -766,7 +766,8 @@ $("loginForm").addEventListener("submit",function(ev){
     else formError(t.bad);
     return;
   }
-  attempts[u]=0;var dm=document.querySelector("input[name=deviceMode]:checked");deviceMode=dm?dm.value:"shared";currentUser=u;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
+  attempts[u]=0;var dm=document.querySelector("input[name=deviceMode]:checked");deviceMode=dm?dm.value:"shared";currentUser=u;currentRole=res.role;
+  try{var prevLogin=localStorage.getItem("ovrLastLogin:"+u);var sess={user:u,role:res.role,nameAr:ROLES[res.role].nameAr,nameEn:ROLES[res.role].nameEn,roleAr:ROLES[res.role].ar,roleEn:ROLES[res.role].en,lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString()};sessionStorage.setItem("ovrSession",JSON.stringify(sess));localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
   $("loginView").style.display="none";$("appView").style.display="block";
   renderApp();window.scrollTo(0,0);
 });
@@ -864,7 +865,7 @@ function armIdleTimers(){
 function doLogout(auto){
   if(deviceMode==="shared"){wipeDeviceData();}
   else saveUserSettings();      /* private: save this user's work/settings first */
-  clearIdleTimers();
+  clearIdleTimers();try{sessionStorage.removeItem("ovrSession");}catch(e){}
   currentUser=null;currentRole=null;currentScreen=null;
   /* no data mixing: clear session-only work before the next user */
   myReports=[];accountPhotos=[];inspectPhotos=[];
