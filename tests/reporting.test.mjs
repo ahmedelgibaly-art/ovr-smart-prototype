@@ -125,5 +125,12 @@ T('V32-demo','demo account note hidden in quick report', login.includes('functio
    near-miss5 pharmacist-review6 notified-supervisor7 submit8 (typing excluded) */
 const clicksV32=8; console.log('CLICKS V3.2 signed-in incl entry',clicksV32);
 T('V32-clicks','signed-in near miss 8 clicks incl entry', clicksV32===8 && login.includes('if(qState.outcome===1)qStep=2'));
+
+T('V33-fold-all','all completed choices fold to edit rows', login.includes('qDoneRow(t.newCat')&&login.includes('qDoneRow(t.subCat')&&login.includes('qDoneRow(t.qDept')&&login.includes('qDoneRow(t.qDegree')&&login.includes('"outcome",ar)')&&login.includes('"intercept",ar)')&&login.includes('"affected",ar)'));
+T('V33-track-separate','tracking clears success screen', login.includes('tracking fully separate from success screen')&&login.includes('sc.innerHTML=""'));
+T('V33-simple','simple outcome text, no technical draft phrase in form', login.includes('اختر الوصف الأقرب لما حدث، وسيراجع فريق الجودة التصنيف')&&!login.includes('اختصار وصفي مسودة'));
+T('V33-prefill','signed-in dept prefilled editable row', login.includes('qDeptPrefilled=true')&&login.includes('قسمك — قابل للتعديل'));
+T('V33-height','V3.3 compact form heights', login.includes('V3.3 compact form heights'));
+T('V33-quality-admin','quality workspace quality-only; admin/director excluded', login.includes('currentRole==="quality"&&["dash","triage","cases","sentinel"]')&&login.includes('محتوى أي بلاغ أو تفاصيله'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
