@@ -1,7 +1,7 @@
 /* OVR Smart demo service worker: app shell cache so pages, camera flow,
    reports and inspections open and work with NO internet after first visit.
    Queued submissions live in IndexedDB (see login.html) and flush online. */
-var CACHE = "ovr-shell-v3";
+var CACHE = "ovr-shell-v4";
 var SHELL = ["./", "index.html", "login.html", "modules.html", "prototype.html", "account.html", "support.html"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
@@ -13,6 +13,17 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var isPage = e.request.mode === "navigate" || /\.html($|\?)/.test(e.request.url);
+  if (isPage) {
+    e.respondWith(fetch(e.request).then(function (res) {
+      if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      }
+      return res;
+    }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(e.request).then(function (res) {
