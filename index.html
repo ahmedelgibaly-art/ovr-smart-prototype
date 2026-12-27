@@ -178,6 +178,27 @@ dialog.legal p{color:var(--mut);margin-bottom:1.1rem}
 .login-quick{display:block;text-align:center;min-height:48px;line-height:48px;border:1.5px solid #1668a0;border-radius:999px;color:#1668a0;font-weight:700;text-decoration:none}
 .login-note{margin:14px 0 0;color:#7a939d;font-size:.85rem;text-align:center}
 @media(max-width:560px){.login-card{padding:24px 20px 18px;border-radius:18px}}
+
+/* login popup professional alignment 2026-12-27 */
+.login-dlg{margin:auto;inset:0;max-width:min(460px,calc(100vw - 32px))}
+.login-card{padding:32px 32px 26px;border-radius:24px}
+.login-card h2{padding-inline-end:52px;font-size:1.5rem;line-height:1.35}
+.login-card .sub{margin:6px 0 22px;line-height:1.65}
+.login-card form{display:grid;gap:8px}
+.login-card form>label{margin:10px 0 0;line-height:1.5}
+.login-card form>label:first-child{margin-top:0}
+.login-card input[type=text],.login-card input[type=password]{min-height:56px;border-radius:14px;padding:0 16px}
+.login-card .pass-wrap input{padding-inline-end:92px}
+.login-card .show-pass{inset-inline-end:8px;min-width:76px;min-height:42px}
+.login-err{display:block;visibility:hidden;min-height:1.55em;margin:0;line-height:1.55}
+.login-err.on{visibility:visible}
+.login-card .save-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px;min-height:44px;font-weight:600}
+.login-card .save-row input{width:22px;height:22px;flex:0 0 auto;margin:0}
+.login-go{min-height:56px;margin-top:4px}
+.login-or{margin:20px 0 14px}
+.login-quick{min-height:52px;line-height:52px}
+.login-note{margin-top:14px;line-height:1.6}
+@media(max-width:560px){.login-dlg{max-width:calc(100vw - 24px)}.login-card{padding:26px 20px 20px;border-radius:20px}.login-card h2{font-size:1.35rem}}
 </style>
 </head>
 <body>
@@ -392,8 +413,7 @@ if(langBtn)langBtn.addEventListener("click",function(){setTimeout(texts,0);});
 document.getElementById("loginForm").addEventListener("submit",function(ev){
  ev.preventDefault();clearErr();
  var u=user.value.trim().toLowerCase(),p=pass.value.trim(),now=Date.now();
- if(!u){err("loginUserErr",en()?"Enter the username.":"اكتب اسم المستخدم.");user.focus();return;}
- if(!p){err("loginPassErr",en()?"Enter the password.":"اكتب كلمة المرور.");pass.focus();return;}
+ if(!u||!p){if(!u)err("loginUserErr",en()?"Enter the username.":"اكتب اسم المستخدم.");if(!p)err("loginPassErr",en()?"Enter the password.":"اكتب كلمة المرور.");(!u?user:pass).focus();return;}
  if(lockedUntil[u]&&lockedUntil[u]>now){err("loginPassErr",(en()?"Account temporarily locked. Try again in ":"الحساب مقفل مؤقتًا. حاول بعد ")+Math.ceil((lockedUntil[u]-now)/1000)+(en()?" seconds.":" ثانية."));return;}
  if(!ACCOUNTS[u]){err("loginUserErr",en()?"This username is not in the demo accounts.":"اسم المستخدم غير موجود في حسابات العرض.");user.focus();user.select();return;}
  if(p!=="admin"){attempts[u]=(attempts[u]||0)+1;
