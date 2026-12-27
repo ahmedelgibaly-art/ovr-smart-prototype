@@ -545,6 +545,14 @@ main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;pa
 .quality-ws .qw-assign{display:flex;flex-wrap:wrap;gap:8px}
 .quality-ws .qw-assign button{min-height:48px;border-radius:10px;border:1.5px solid #176B87;background:#fff;color:#083640;font:inherit;font-weight:800;padding:8px 12px;cursor:pointer}
 @media(max-width:760px){.qoutcome{grid-template-columns:1fr 1fr}.quality-ws{grid-template-columns:minmax(0,1fr)}}
+.smart-home{display:grid;gap:14px}.smart-hello{font-size:1.55rem;color:var(--deep);margin:0}.smart-primary{min-height:64px;font-size:1.15rem;font-weight:900;border-radius:14px}
+.smart-counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smart-count{min-height:76px;border:1.5px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:800;color:var(--deep);cursor:pointer;padding:12px}.smart-count b{display:block;font-size:1.5rem}.smart-count:hover,.smart-count:focus-visible{border-color:var(--act);background:var(--mint)}
+.smart-section{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.smart-section h3{margin:0 0 8px;color:var(--deep)}.smart-action{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:var(--mint);border-radius:12px;font:inherit;font-weight:800;color:var(--deep);cursor:pointer;padding:12px;text-align:start}.smart-update{margin:0;color:#4d6570;line-height:1.7}
+.qw-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.qw-kpi{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff}.qw-kpi b{display:block;font-size:1.45rem;color:var(--deep)}.qw-kpi.urgent b{color:var(--red,#b42318)}.qw-kpi span{font-weight:800;color:#4d6570}
+.qw-details{display:grid;gap:6px;margin:10px 0}.qw-details div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0}.qw-details dt{font-weight:800;color:#4d6570}.qw-details dd{margin:0;font-weight:700;text-align:end}
+.qw-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.qw-actions button{min-height:48px;border-radius:10px;border:1.5px solid #176B87;background:#fff;color:#083640;font:inherit;font-weight:900;padding:8px 12px;cursor:pointer}.qw-actions button.primary{background:#083640;color:#fff}
+@media(max-width:760px){.qw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.smart-counts{grid-template-columns:1fr 1fr}}
+
 @media(max-width:380px){.qoutcome{grid-template-columns:minmax(0,1fr)}}
 #qStepErr:empty{display:none}
 #qStepErr:not(:empty){background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.65rem .8rem;margin-top:.7rem}
@@ -1121,7 +1129,7 @@ function applyUserSettings(){
   if(typeof inspState!=="undefined"){
     if(typeof st.inspDept==="number")inspState.dept=st.inspDept;
     if(st.inspRatings)inspState.ratings=st.inspRatings;
-  if(st.doneActs&&typeof doneActs!=="undefined")doneActs=st.doneActs;
+  if(st.doneActs&&typeof doneActs!=="undefined")doneActs=st.doneActs;if(st.qwAssigned&&typeof qwAssigned!=="undefined")qwAssigned=st.qwAssigned;if(st.qwInfo&&typeof qwInfo!=="undefined")qwInfo=st.qwInfo;if(st.qwStarted&&typeof qwStarted!=="undefined")qwStarted=st.qwStarted;
   }
 }
 function clearIdleTimers(){
@@ -1186,18 +1194,34 @@ function renderApp(){
   });});
   renderPanel();
 }
-var doneActs={};var qwSel=0,qwAssigned={};
+var doneActs={};var qwSel=0,qwAssigned={},qwInfo={},qwStarted={};
 function qualityWorkspaceHTML(s){
   var ar=lang==="ar";
-  var cases=s.rows.map(function(r,i){return {id:"case-"+i,title:ar?r.ar:r.en,chip:ar?r.chip[0]:r.chip[1],desc:ar?r.dar:r.den};});
+  var cases=s.rows.map(function(r,i){return {id:"case-"+i,title:ar?r.ar:r.en,chip:ar?r.chip[0]:r.chip[1],cls:r.cls,desc:ar?r.dar:r.den};});
   Object.keys(quickReports).forEach(function(code){var r=quickReports[code];
-    if(r&&r.classification)cases.unshift({id:code,title:code+" — "+(r.outcome||r.classification),chip:ar?"جديد":"New",desc:(ar?"بلاغ تجريبي مستلم — بانتظار الفرز. ":"Demo report received — awaiting triage. ")+(deptLabel(T[lang],r)||"")});});
+    if(r&&r.classification)cases.unshift({id:code,title:code+" — "+(r.outcome||r.classification),chip:ar?"جديد":"New",cls:"info",desc:(ar?"بلاغ تجريبي مستلم — بانتظار الفرز. ":"Demo report received — awaiting triage. ")+(deptLabel(T[lang],r)||"")});});
+  if(!cases.length)cases=[{id:"OVR-0143",title:"OVR-0143",chip:ar?"عاجل":"Urgent",cls:"danger",desc:ar?"بيانات وهمية":"Dummy data"}];
   if(qwSel>=cases.length)qwSel=0;
-  var c=cases[qwSel]||{title:"—",chip:"",desc:""};
+  var c=cases[qwSel];
+  var urgent=cases.filter(function(x){return x.cls==="danger"||/عاجل|Urgent/.test(x.chip);}).length;
+  var fresh=cases.filter(function(x){return /جديد|New/.test(x.chip);}).length;
+  var overdue=cases.filter(function(x){return /متأخر|Overdue|مستحق|Due/.test(x.chip+" "+x.title);}).length;
+  /* Screenshot queue summary is demo-only; never present as live institutional counts. */
   var inv=ar?["مساعد جودة ١","مساعد جودة ٢","مديرة الجودة"]:["Quality Assistant 1","Quality Assistant 2","Quality Manager"];
-  var h="<div class='quality-ws' aria-label='"+esc(ar?"مساحة عمل الجودة الموحدة":"Unified Quality workspace")+"'><div class='qw-queue' role='listbox' aria-label='"+esc(ar?"قائمة الحالات":"Case queue")+"'>";
+  var h="<div class='qw-kpis' aria-label='"+esc(ar?"ملخص قائمة الجودة (بيانات وهمية)":"Quality queue summary (dummy data)")+"'>"
+    +"<div class='qw-kpi urgent'><b>"+urgent+"</b><span>"+esc(ar?"عاجل":"Urgent")+"</span></div>"
+    +"<div class='qw-kpi'><b>"+fresh+"</b><span>"+esc(ar?"جديد":"New")+"</span></div>"
+    +"<div class='qw-kpi'><b>"+overdue+"</b><span>"+esc(ar?"متأخر":"Overdue")+"</span></div></div>";
+  h+="<div class='quality-ws' aria-label='"+esc(ar?"مساحة عمل الجودة الموحدة":"Unified Quality workspace")+"'><div class='qw-queue' role='listbox' aria-label='"+esc(ar?"قائمة البلاغات":"Report queue")+"'>";
   cases.forEach(function(x,i){h+="<button type='button' class='qw-case"+(i===qwSel?" sel":"")+"' data-qwcase='"+i+"' aria-pressed='"+(i===qwSel)+"'>"+esc(x.title)+" <span class='chip'>"+esc(x.chip)+"</span></button>";});
-  h+="</div><div class='qw-preview' aria-live='polite'><h3>"+esc(c.title)+"</h3><p>"+esc(c.desc)+"</p>"
+  h+="</div><div class='qw-preview' aria-live='polite'><h3>"+esc(ar?"تفاصيل البلاغ المختار":"Selected report details")+"</h3><p><b>"+esc(c.title)+"</b></p><p>"+esc(c.desc)+"</p>"
+    +"<dl class='qw-details'>"
+    +"<div><dt>"+esc(ar?"التصنيف":"Classification")+"</dt><dd>"+esc(c.chip||"—")+"</dd></div>"
+    +"<div><dt>"+esc(ar?"الخطورة":"Risk")+"</dt><dd>"+esc(c.cls==="danger"?(ar?"عالية — مراجعة عاجلة":"High — urgent review"):(ar?"تُقيَّم في الفرز":"Assessed at triage"))+"</dd></div>"
+    +"<div><dt>"+esc(ar?"العوامل المساهمة":"Contributory factors")+"</dt><dd>"+esc(ar?"تُستكمل في التحقيق":"Completed during investigation")+"</dd></div></dl>"
+    +"<div class='qw-actions'>"
+    +"<button type='button' data-qwinfo='"+esc(c.id)+"'>"+esc(qwInfo[c.id]?(ar?"✓ طُلبت معلومات":"✓ Information requested"):(ar?"طلب معلومات":"Request information"))+"</button>"
+    +"<button type='button' class='primary' data-qwstart='"+esc(c.id)+"'>"+esc(qwStarted[c.id]?(ar?"✓ بدأ التحقيق":"✓ Investigation started"):(ar?"بدء تحقيق":"Start investigation"))+"</button></div>"
     +"<p><b>"+esc(ar?"إسناد محقق (نقرة واحدة):":"Assign investigator (one tap):")+"</b></p><div class='qw-assign'>"
     +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")
     +"</div><p class='sub' id='qwAssignMsg'>"+esc(qwAssigned[c.id]?(ar?"أُسند إلى ":"Assigned to ")+qwAssigned[c.id]:(ar?"لم يُسند بعد (بيانات وهمية).":"Not assigned yet (dummy data)."))+"</p>"
@@ -1209,7 +1233,17 @@ function renderPanel(){
   r.screens.forEach(function(x){if(x.id===currentScreen)s=x;});
   if(!s){s=r.screens[0];currentScreen=s.id;}
   var html="<h2>"+esc(lang==="ar"?s.ar:s.en)+"</h2><p class='desc'>"+esc(lang==="ar"?s.dar:s.den)+" "+esc(t.screensNote)+"</p>";
-  if(s.id==="dash"){
+  if(s.id==="dash"&&currentRole==="reporter"){
+    var ar2=lang==="ar",mineScr=r.screens.filter(function(x){return x.id==="mine";})[0],draftScr=r.screens.filter(function(x){return x.id==="drafts";})[0];
+    var mineCount=(mineScr?mineScr.rows.length:0)+myReports.length,draftCount=draftScr?draftScr.rows.length:0;
+    var shortName=(ar2?r.nameAr:r.nameEn).replace(/\(.*?\)/g,"").trim();
+    html="<div class='smart-home'><h2 class='smart-hello'>"+esc((ar2?"مرحبًا ":"Hello ")+shortName)+"</h2>"
+      +"<button type='button' class='btn smart-primary' data-go='new'>＋ "+esc(ar2?"بلاغ جديد":"New Report")+"</button>"
+      +"<div class='smart-counts'><button type='button' class='smart-count' data-go='mine'><b>"+mineCount+"</b>"+esc(ar2?"بلاغاتي":"My Reports")+"</button>"
+      +"<button type='button' class='smart-count' data-go='drafts'><b>"+draftCount+"</b>"+esc(ar2?"مسوداتي":"My Drafts")+"</button></div>"
+      +"<section class='smart-section'><h3>"+esc(ar2?"مطلوب منك":"Required from you")+"</h3><button type='button' class='smart-action' data-go='replies'><span>"+esc(ar2?"استكمال بيانات بلاغ":"Complete report information")+"</span><span aria-hidden='true'>←</span></button></section>"
+      +"<section class='smart-section'><h3>"+esc(ar2?"آخر المستجدات":"Latest updates")+"</h3><p class='smart-update'>"+esc(ar2?"تمت مراجعة بلاغك الأخير.":"Your latest report was reviewed.")+"</p></section></div>";
+  } else if(s.id==="dash"){
     if(true){ /* V3: role workspace quick actions for every role */
       var cards=currentRole==="reporter"?[["new","بلاغ جديد","New Report","أبلغ في دقائق","Report in minutes"],["drafts","مسوداتي","My Drafts","أكمل ما بدأته","Finish what you started"],["mine","بلاغاتي","My Reports","الحالة والخطوة التالية","Status and next step"],["guide","المساعدة","Help","إرشاد وتدريب قصير","Guidance and short training"]]
         :r.screens.filter(function(x){return x.id!=="dash";}).slice(0,4).map(function(x){return [x.id,x.ar,x.en,x.dar,x.den];});
@@ -1231,9 +1265,9 @@ function renderPanel(){
   if(s.id==="inspectRes"){html+=qualityInspectHTML();}
   if(s.id==="assistants"){html+=assistantsHTML();}
   if(s.id==="defects"){html+=defectTasksHTML("employee");}
-  var qw=(currentRole==="quality"&&["triage","cases","sentinel"].indexOf(s.id)>-1);
+  var qw=(currentRole==="quality"&&["dash","triage","cases","sentinel"].indexOf(s.id)>-1);
   if(qw){html+=qualityWorkspaceHTML(s);}
-  var rows=(s.id==="inspectRes"||s.id==="assistants"||qw)?[]:s.rows.slice();
+  var rows=(s.id==="inspectRes"||s.id==="assistants"||qw||(currentRole==="reporter"&&s.id==="dash"))?[]:s.rows.slice();
   if(s.id==="mine"&&myReports.length)rows=myReports.concat(rows);
   if(rows.length){
     html+="<div class='rows'>";
@@ -1246,7 +1280,7 @@ function renderPanel(){
     });
     html+="</div>";
   }
-  if(s.id==="dash"){
+  if(s.id==="dash"&&currentRole!=="reporter"){
     html+="<div class='cannot'><h3>"+esc(t.cannot)+"</h3><ul>";
     (lang==="ar"?r.cannotAr:r.cannotEn).forEach(function(c){html+="<li>"+esc(c)+"</li>";});
     html+="</ul></div>";
@@ -1261,6 +1295,8 @@ function renderPanel(){
     var m=$("qwAssignMsg");if(m)m.textContent=(lang==="ar"?"أُسند إلى ":"Assigned to ")+qwAssigned[key];
     toast(lang==="ar"?"أُسند المحقق وحُفظ على جهازك (تجريبي).":"Investigator assigned and saved on this device (demo).");});});
   $("panel").querySelectorAll("[data-qwgo]").forEach(function(b){b.addEventListener("click",function(){currentScreen=b.getAttribute("data-qwgo");qwSel=0;saveUserSettings();renderApp();});});
+  $("panel").querySelectorAll("[data-qwinfo]").forEach(function(b){b.addEventListener("click",function(){qwInfo[b.getAttribute("data-qwinfo")]=1;saveUserSettings({qwInfo:qwInfo});toast(lang==="ar"?"طُلبت معلومات إضافية (تجريبي).":"Additional information requested (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwstart]").forEach(function(b){b.addEventListener("click",function(){qwStarted[b.getAttribute("data-qwstart")]=1;saveUserSettings({qwStarted:qwStarted});toast(lang==="ar"?"بدأ التحقيق (تجريبي).":"Investigation started (demo).");renderPanel();});});
   if($("newReportForm"))bindAttach("account",$("panel"));
   if(s.id==="analytics")bindAnalytics();
   if(s.id==="inspect")bindInspect();

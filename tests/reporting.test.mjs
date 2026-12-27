@@ -99,5 +99,7 @@ T('V3-09','unified quality workspace queue+preview+assign', login.includes('qual
 const clicksSignedIn = 1+1+1+1+1+1+1, clicksAnon = clicksSignedIn+1;
 console.log('CLICKS near-miss signed-in', clicksSignedIn, '| anonymous', clicksAnon, '| outcome 1 | step-nav 0 | dept signed-in 0 | assign investigator: case1+assign1=2');
 T('V3-10','click targets measured 6-8 near miss', clicksSignedIn>=6 && clicksSignedIn<=8 && clicksAnon<=8);
+T('SMART-reporter','smart reporter home: hello/new/counts/required/updates', login.includes('smart-home')&&login.includes('مرحبًا')&&login.includes('مطلوب منك')&&login.includes('آخر المستجدات')&&login.includes("data-go='replies'"));
+T('SMART-quality','smart quality: urgent/new/overdue queue details request assign start', login.includes('qw-kpis')&&login.includes('عاجل')&&login.includes('متأخر')&&login.includes('تفاصيل البلاغ المختار')&&login.includes('data-qwinfo')&&login.includes('data-qwassign')&&login.includes('data-qwstart'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
