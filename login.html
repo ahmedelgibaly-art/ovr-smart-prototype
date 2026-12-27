@@ -82,6 +82,26 @@ html[dir=ltr] .tlink::after{transform:translateX(-50%)}
 .tsub b{color:var(--deep);display:block}.tsub span{color:var(--mut);font-size:.9rem}
 .tnote{margin-top:1rem;background:#fff7e8;border:1.5px solid #f0d9a8;border-radius:14px;padding:.8rem 1rem;color:#6b4a08;font-weight:600}
 @media(max-width:640px){.tree-card{padding:1.1rem}.tsubs{grid-template-columns:1fr}.tnode{padding:.9rem}}
+
+/* inspection & evaluation */
+.insp-modes{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+.insp-mode{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:.9rem;font-weight:800;color:var(--deep);min-height:56px;text-align:start}
+.insp-mode.on{border-color:var(--act);background:var(--mint)}
+.insp-mode small{display:block;color:var(--mut);font-weight:600}
+.insp-score{position:sticky;top:76px;z-index:2;background:var(--deep);color:#fff;border-radius:16px;padding:.8rem 1.1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.insp-score b{font-family:Cairo,Oswald,sans-serif;font-size:1.6rem}
+.insp-bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.insp-bar i{display:block;height:100%;background:#7fd1c0;border-radius:99px;transition:width .25s}
+.crit{border:1.5px solid var(--line);border-radius:16px;padding:.9rem 1rem;margin-bottom:.7rem;background:#fff}
+.crit .cat{color:var(--act);font-weight:800;font-size:.85rem}
+.crit b{color:var(--deep);display:block;margin-bottom:.5rem}
+.rate{display:flex;flex-wrap:wrap;gap:.45rem}
+.rate button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:.45rem 1rem;font-weight:700;color:var(--ink);min-height:48px}
+.rate button.on{background:var(--green);border-color:var(--green);color:#fff}
+.rate button.on.low{background:var(--amber);border-color:var(--amber)}
+.rate button.on.bad{background:var(--red);border-color:var(--red)}
+.crit.missing{border-color:var(--red);background:#fdf6f5}
+@media(max-width:640px){.insp-modes{grid-template-columns:1fr}.insp-score{top:64px}}
 /* app view */
 #appView{display:none}
 .app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
@@ -424,6 +444,7 @@ assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",name
   S("people","users","موظفو ومشرفو أقسامي","My Departments' Staff & Supervisors","متابعة مخطط كل موظف ومشرف في أقسامك والمطلوب منه.","Follow each employee and supervisor scheme in your departments and what is required of them.",[],
    [R("موظف تنفيذي — مخطط الأسبوع","Executive employee — weekly scheme",["متابعة","Follow-up"],"info","4 مهام وتحققان (بيانات وهمية)","4 tasks and 2 verifications (dummy data)","عرض","View"),
     R("مشرف الصيدلية — مهام قسمه","Pharmacy supervisor — department tasks",["متابعة","Follow-up"],"","بلا هوية مُبلّغ ولا رقم ملف","No reporter identity, no file number","عرض","View")]),
+  S("inspect","search","تفتيش وتقييم","Inspection & Evaluation","زيارة أقسامك بمعايير لكل قسم، تقدير بالضغط، صور إثبات، ونسبة مطابقة محسوبة فورًا.","Visit your departments with per-department criteria, tap ratings, evidence photos, and an instantly computed compliance percentage.",[],[]),
   S("ind","chart","مؤشرات أقسامي","My Departments' Indicators","مؤشرات أقسامك فقط بمقامات معلنة، وترفعها لمديرة الجودة.","Your departments' indicators only, with declared denominators, reported to the Quality Manager.",[],
    [R("مهام في موعدها — 5 من 6","Tasks on time — 5 of 6",["مؤشر","Indicator"],"info","الصيدلية والمعمل فقط، بمقام معلن","Pharmacy and Laboratory only, declared denominator","عرض","View"),
     R("بلاغات Near Miss — 4 هذا الشهر","Near Miss reports — 4 this month",["تعلّم","Learning"],"","ارتفاع الإبلاغ علامة ثقة لا فشل","More reporting signals trust, not failure","عرض","View")])
@@ -521,6 +542,9 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
   S("capa","check","إجراءات CAPA","CAPA Actions","كل إجراء بمالك حساب نشط وموعد مستقبلي ودليل تنفيذ.","Every action has an active-account owner, a future due date, and implementation evidence.",[],
    [R("تحديث قالب ملصق المحاليل","Update IV label template",["تنفيذ","Implementing"],"warn","المالك: مشرف الصيدلية — يستحق غدًا","Owner: pharmacy supervisor — due tomorrow","متابعة","Follow up"),
     R("فحص مزدوج لجرعات عالية الخطورة","Double check for high-alert doses",["فحص فعالية","Effectiveness check"],"info","يستحق هذا الأسبوع","Due this week","فحص","Check")]),
+  S("inspectRes","search","نتائج التفتيش","Inspection Results","زيارات مساعدي الجودة لأقسامهم بنسب المطابقة وصور الإثبات، للمراجعة والمتابعة.","Quality assistants' department visits with compliance percentages and evidence photos, for review and follow-up.",[],
+   [R("زيارة الصيدلية الإكلينيكية — مطابقة 86%","Clinical Pharmacy visit — 86% compliance",["تفتيش","Inspection"],"info","مساعد جودة ١ — صور إثبات مرفقة (بيانات وهمية)","Quality Assistant 1 — evidence photos attached (dummy data)","مراجعة","Review"),
+    R("زيارة المعمل — مطابقة 72%","Laboratory visit — 72% compliance",["متابعة","Follow-up"],"warn","بنود ضعيفة تحتاج مهمة متابعة","Weak items need a follow-up task","إسناد مهمة","Assign task")]),
   S("ind","chart","مؤشرات وتقارير","Indicators & Reports","ضرر وإبلاغ وتعلّم منفصلة، بمقامات معلنة وخلايا صغيرة محجوبة.","Harm, reporting, and learning kept separate, with declared denominators and small cells suppressed.",[],
    [R("معدل الإبلاغ لكل 1000 يوم مريض","Reporting rate per 1000 patient-days",["مؤشر","Indicator"],"info","مقام معلن دائمًا","Denominator always declared","عرض","View"),
     R("تقرير الشهر الأول للتجربة","Pilot first-month report",["مسودة","Draft"],"warn","بانتظار اعتماد إدارة الجودة","Pending quality management approval","فتح","Open")]),
@@ -743,6 +767,7 @@ function renderPanel(){
     html+="</ul>";
   }
   if(s.id==="new"){html+=newReportForm();}
+  if(s.id==="inspect"){html+=inspectHTML();}
   var rows=s.rows.slice();
   if(s.id==="mine"&&myReports.length)rows=myReports.concat(rows);
   if(rows.length){
@@ -763,6 +788,7 @@ function renderPanel(){
   $("panel").innerHTML=html;
   $("panel").querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){toast(T[lang].toast);});});
   if($("newReportForm"))bindAttach("account",$("panel"));
+  if(s.id==="inspect")bindInspect();
   var form=$("newReportForm");
   if(form)form.addEventListener("submit",function(ev){
     ev.preventDefault();
@@ -781,8 +807,8 @@ function renderPanel(){
 
 /* ===== Incident photo attachments: on-device only in this demo ===== */
 var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
-var quickPhotos=[],accountPhotos=[];
-function photoStore(kind){return kind==="quick"?quickPhotos:accountPhotos;}
+var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[];
+function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:accountPhotos;}
 function thumbsHTML(photos,removable){
   if(!photos.length)return "";
   return '<div class="thumbs">'+photos.map(function(p,i){
@@ -791,9 +817,9 @@ function thumbsHTML(photos,removable){
       +'<figcaption>'+esc(p.name)+'</figcaption></figure>';
   }).join("")+"</div>";
 }
-function attachHTML(kind){
+function attachHTML(kind,title){
   var t=T[lang],photos=photoStore(kind);
-  return '<section class="attach" aria-label="'+esc(t.attTitle)+'"><h3>'+esc(t.attTitle)+'</h3>'
+  return '<section class="attach" aria-label="'+esc(title||t.attTitle)+'"><h3>'+esc(title||t.attTitle)+'</h3>'
     +'<p class="warn">'+esc(t.attWarn)+'</p><p class="hint">'+esc(t.attHint)+'</p>'
     +'<div class="attach-actions">'
     +'<label class="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'+esc(t.attCam)
@@ -807,6 +833,7 @@ function attachHTML(kind){
 function attachError(kind,msg){var e=$(kind+"AttErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function rerenderAttach(kind){
   if(kind==="quick"){saveText();renderStep();return;}
+  if(kind==="inspect"||kind==="paper"){renderPanel();return;}
   var keep={};["nrCat","nrInv","nrDesc","nrAction"].forEach(function(id){if($(id))keep[id]=$(id).value;});
   renderPanel();
   Object.keys(keep).forEach(function(id){if($(id))$(id).value=keep[id];});
@@ -816,7 +843,7 @@ function bindAttach(kind,root){
     var input=$(kind+suffix);if(!input)return;
     input.addEventListener("change",function(){addPhotos(kind,Array.prototype.slice.call(input.files||[]));input.value="";});
   });
-  (root||document).querySelectorAll("[data-remove-photo]").forEach(function(b){
+  document.querySelectorAll("#"+kind+"Thumbs [data-remove-photo]").forEach(function(b){
     b.addEventListener("click",function(){
       var photos=photoStore(kind),i=+b.getAttribute("data-remove-photo");
       if(photos[i]){URL.revokeObjectURL(photos[i].url);photos.splice(i,1);}
@@ -952,7 +979,112 @@ function addPhotos(kind,files){
 }
 function clearPhotos(kind){
   photoStore(kind).forEach(function(p){URL.revokeObjectURL(p.url);});
-  if(kind==="quick")quickPhotos=[];else accountPhotos=[];
+  if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else accountPhotos=[];
+}
+
+/* ===== Inspection & evaluation (demo): assistant visits assigned departments ===== */
+var INSP_DEPTS=[["الصيدلية الإكلينيكية","Clinical Pharmacy"],["صيدلية الطوارئ","Emergency Pharmacy"],["صيدلية الأقسام الداخلية","Inpatient Pharmacy"],["المعمل","Laboratory"]];
+var INSP_CRITERIA=[
+ ["حرارة","Temperature","حرارة الثلاجة مسجلة وفي النطاق","Refrigerator temperature recorded and in range","bool"],
+ ["حرارة","Temperature","حرارة الغرفة وتخزين الأدوية مضبوطة","Room temperature and drug storage controlled","scale"],
+ ["تنظيم دواء","Medication organization","الأدوية مرتبة بالاسم والتركيز وFEFO","Drugs organized by name, strength, and FEFO","scale"],
+ ["تنظيم دواء","Medication organization","أدوية عالية الخطورة مفصولة ومعلّمة","High-alert drugs separated and labeled","bool"],
+ ["تنظيم دواء","Medication organization","لا أدوية منتهية الصلاحية على الرف","No expired drugs on shelves","bool"],
+ ["نظافة","Cleanliness","نظافة الأرضيات والأسطح وأماكن التحضير","Cleanliness of floors, surfaces, and preparation areas","scale"],
+ ["نظافة","Cleanliness","حاويات النفايات الطبية مغلقة ومعلّمة","Medical waste containers closed and labeled","bool"],
+ ["ترتيب","Orderliness","ترتيب عام بلا تكدس يعيق الحركة","General order with no clutter blocking movement","scale"],
+ ["جداول","Schedules","جدول الورديات معلّق ومحدّث","Shift schedule posted and up to date","bool"],
+ ["جداول","Schedules","جداول المتابعة اليومية مكتملة وموقعة","Daily follow-up schedules complete and signed","scale"],
+ ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed","scale"],
+ ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع","Department team knows the quick-report route","bool"]];
+var INSP_SCALE=[[0,"غير موجود","Absent","bad"],[33,"ضعيفة","Low","low"],[67,"متوسطة","Medium",""],[100,"عالية","High",""]];
+var INSP_BOOL=[[0,"غلط","No","bad"],[100,"صح","Yes",""]];
+var inspState={mode:"visit",dept:null,ratings:{},paperDept:null,paperPct:"",paperNote:"",done:null};
+var inspVisits=[];
+function inspScore(){
+  var vals=Object.keys(inspState.ratings).map(function(k){return inspState.ratings[k];});
+  if(!vals.length)return{pct:null,rated:0,total:INSP_CRITERIA.length};
+  var sum=vals.reduce(function(a,b){return a+b;},0);
+  return{pct:Math.round(sum/vals.length),rated:vals.length,total:INSP_CRITERIA.length};
+}
+function inspectHTML(){
+  var ar=lang==="ar",sc=inspScore();
+  var h="<div class='success"+(inspState.done?" on":"")+"' id='inspOk' role='status'>"+(inspState.done?esc(inspState.done):"")+"</div>";
+  h+="<div class='insp-modes' role='group'>"
+    +"<button type='button' class='insp-mode"+(inspState.mode==="visit"?" on":"")+"' data-insp-mode='visit'>"+(ar?"زيارة تفتيش جديدة":"New inspection visit")+"<small>"+(ar?"معايير القسم بتقدير بالضغط وصور إثبات":"Department criteria, tap ratings, evidence photos")+"</small></button>"
+    +"<button type='button' class='insp-mode"+(inspState.mode==="paper"?" on":"")+"' data-insp-mode='paper'>"+(ar?"نموذج ورقي (بدون نت)":"Paper form (no internet)")+"<small>"+(ar?"صوّر النموذج الورقي وارفعه عند عودة النت":"Photograph the paper form and upload it when back online")+"</small></button></div>";
+  if(inspState.mode==="paper"){
+    h+="<div class='field'><label for='paperDept'>"+(ar?"القسم":"Department")+"</label><select id='paperDept'><option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
+      +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(inspState.paperDept===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("")+"</select></div>"
+      +attachHTML("paper",ar?"صورة النموذج الورقي":"Paper form photo")
+      +"<p class='conf-note'>"+(ar?"بصدق: في التشغيل الحقيقي يقرأ البرنامج بيانات النموذج الورقي تلقائيًا (OCR) ثم تراجعها وتؤكدها. في هذا النموذج التجريبي لا توجد قراءة تلقائية، فأدخل نسبة المطابقة والملاحظات يدويًا من النموذج وراجعها قبل الإرسال.":"Honestly: in real operation the program reads the paper form automatically (OCR) for you to review and confirm. This demo has no automatic reading, so enter the compliance percentage and notes manually from the form and review before sending.")+"</p>"
+      +"<div class='field' id='paperPctField'><label for='paperPct'>"+(ar?"نسبة المطابقة من النموذج الورقي %":"Compliance % from the paper form")+"</label><input id='paperPct' inputmode='numeric' dir='ltr' style='text-align:start' value='"+esc(inspState.paperPct)+"'><p class='err' id='paperPctErr'></p></div>"
+      +"<div class='field'><label for='paperNote'>"+(ar?"ملاحظات من النموذج":"Notes from the form")+"</label><textarea id='paperNote' rows='2'>"+esc(inspState.paperNote)+"</textarea></div>"
+      +"<p class='form-err' id='inspErr' role='alert'></p>"
+      +"<button class='btn w-full' type='button' id='paperSend'>"+(ar?"إرسال النموذج الورقي":"Submit paper form")+"</button>";
+    return h+inspVisitsHTML();
+  }
+  h+="<div class='field'><label for='inspDept'>"+(ar?"القسم المُزار (من أقسامك المسندة)":"Visited department (from your assigned departments)")+"</label><select id='inspDept'><option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
+    +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(inspState.dept===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("")+"</select>"
+    +"<p class='sub' style='margin-top:.4rem'>"+(ar?"وقت الزيارة يُسجل تلقائيًا عند الإرسال، ومساعد الجودة المسؤول هو أنت.":"Visit time is recorded automatically on submit, and you are the responsible quality assistant.")+"</p></div>";
+  h+="<div class='insp-score' aria-live='polite'><span>"+(ar?"نسبة المطابقة":"Compliance")+"</span><b>"+(sc.pct===null?"—":sc.pct+"%")+"</b><span class='insp-bar'><i style='width:"+(sc.pct||0)+"%'></i></span><span>"+(ar?"قيّمت ":"Rated ")+sc.rated+"/"+sc.total+"</span></div>";
+  INSP_CRITERIA.forEach(function(c,i){
+    var opts=c[4]==="bool"?INSP_BOOL:INSP_SCALE;
+    h+="<div class='crit' id='crit"+i+"'><span class='cat'>"+esc(ar?c[0]:c[1])+"</span><b>"+esc(ar?c[2]:c[3])+"</b><div class='rate' role='group' aria-label='"+esc(ar?c[2]:c[3])+"'>"
+      +opts.map(function(o){return "<button type='button' data-crit='"+i+"' data-val='"+o[0]+"' class='"+(inspState.ratings[i]===o[0]?"on "+o[3]:"")+"' aria-pressed='"+(inspState.ratings[i]===o[0])+"'>"+esc(ar?o[1]:o[2])+"</button>";}).join("")
+      +"</div></div>";
+  });
+  h+=attachHTML("inspect",ar?"صور إثبات الزيارة":"Visit evidence photos");
+  h+="<p class='form-err' id='inspErr' role='alert'></p>"
+    +"<button class='btn w-full' type='button' id='inspSend'>"+(ar?"إرسال الزيارة (Submit)":"Submit visit")+"</button>";
+  return h+inspVisitsHTML();
+}
+function inspVisitsHTML(){
+  if(!inspVisits.length)return "";
+  var ar=lang==="ar";
+  return "<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"زياراتي المرسلة (تجريبي)":"My submitted visits (demo)")+"</h3><div class='rows'>"
+    +inspVisits.map(function(v){return "<div class='row'><b>"+esc(v.ref)+" — "+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip "+(v.pct>=80?"":v.pct>=60?"warn":"danger")+"'>"+v.pct+"%</span><p>"+esc(v.when)+" · "+(ar?"صور إثبات: ":"Evidence photos: ")+v.photos+(v.paper?(ar?" · نموذج ورقي":" · paper form"):"")+"</p></div>";}).join("")
+    +"</div>";
+}
+function inspError(msg){var e=$("inspErr");if(e){e.textContent=msg;e.classList.add("on");}}
+function bindInspect(){
+  var ar=lang==="ar";
+  document.querySelectorAll("[data-insp-mode]").forEach(function(b){b.addEventListener("click",function(){inspState.mode=b.getAttribute("data-insp-mode");inspState.done=null;renderPanel();});});
+  if(inspState.mode==="paper"){
+    bindAttach("paper",$("panel"));
+    $("paperDept").addEventListener("change",function(){inspState.paperDept=this.value===""?null:+this.value;});
+    $("paperPct").addEventListener("input",function(){inspState.paperPct=this.value;});
+    $("paperNote").addEventListener("input",function(){inspState.paperNote=this.value;});
+    $("paperSend").addEventListener("click",function(){
+      var pct=Number(inspState.paperPct);
+      if(inspState.paperDept===null){inspError(ar?"اختر القسم أولًا.":"Choose the department first.");$("paperDept").focus();return;}
+      if(!paperPhotos.length){inspError(ar?"ارفع صورة النموذج الورقي أولًا.":"Upload the paper form photo first.");return;}
+      if(inspState.paperPct.trim()===""||isNaN(pct)||pct<0||pct>100){$("paperPctField").classList.add("bad");$("paperPctErr").textContent=ar?"اكتب نسبة من 0 إلى 100 كما في النموذج.":"Enter a percentage from 0 to 100 as on the form.";$("paperPct").focus();return;}
+      var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.paperDept];
+      inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:Math.round(pct),photos:paperPhotos.length,paper:true,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+      inspState.done=(ar?"أُرسل النموذج الورقي برقم ":"Paper form submitted as ")+ref+(ar?" — بيانات وهمية، لم يصل لجهة حقيقية.":" — dummy data, it reached no real party.");
+      inspState.paperDept=null;inspState.paperPct="";inspState.paperNote="";clearPhotos("paper");renderPanel();
+    });
+    return;
+  }
+  bindAttach("inspect",$("panel"));
+  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;});
+  document.querySelectorAll("[data-crit]").forEach(function(b){b.addEventListener("click",function(){
+    inspState.ratings[b.getAttribute("data-crit")]=+b.getAttribute("data-val");inspState.done=null;renderPanel();
+  });});
+  $("inspSend").addEventListener("click",function(){
+    var sc=inspScore();
+    if(inspState.dept===null){inspError(ar?"اختر القسم المُزار أولًا.":"Choose the visited department first.");$("inspDept").focus();return;}
+    if(sc.rated<sc.total){
+      inspError((ar?"قيّم كل المعايير قبل الإرسال — باقي ":"Rate every criterion before submitting — ")+(sc.total-sc.rated)+(ar?" بند.":" remaining."));
+      for(var i=0;i<INSP_CRITERIA.length;i++){if(!(i in inspState.ratings)){$("crit"+i).classList.add("missing");$("crit"+i).scrollIntoView({behavior:"smooth",block:"center"});break;}}
+      return;
+    }
+    var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.dept];
+    inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+    inspState.done=(ar?"أُرسلت زيارة ":"Visit submitted: ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" — بيانات وهمية، لم تصل لجهة حقيقية.":" — dummy data, it reached no real party.");
+    inspState.dept=null;inspState.ratings={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
+  });
 }
 
 function newReportForm(){
