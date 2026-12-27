@@ -171,6 +171,7 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;padding:8px 16px 32
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="lib/incidents/reporting-engine.js"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -347,14 +348,13 @@ var YESNOUNK=[["yes","نعم","Yes"],["no","لا","No"],["unknown","غير مع�
 var SEV=[["mild","خفيف","Mild"],["moderate","متوسط","Moderate"],["severe","جسيم","Severe"],["death","وفاة","Death"]];
 
 function derivedOutcome(){
- var f=form;
- if(f.event==="no")return "unsafe";
- if(f.event!=="yes")return "unknown";
- if(f.patient==="no")return "nonpatient";
- if(f.reached==="no")return "near";
- if(f.reached!=="yes")return "unknown";
- if(f.harm==="no")return "noharm";
- if(f.harm==="yes")return "harm";
+ var f=form,yn=function(v){return v==="yes"?"YES":v==="no"?"NO":v?"UNKNOWN":null;};
+ if(window.OVRReporting){
+  var code=OVRReporting.deriveClassification({eventOccurred:yn(f.event),patientRelated:yn(f.patient),
+   patientReached:yn(f.reached),observedHarm:yn(f.harm)});
+  return {UNSAFE_CONDITION:"unsafe",NEAR_MISS:"near",NO_HARM_INCIDENT:"noharm",HARM_INCIDENT:"harm",
+   NON_PATIENT_INCIDENT:"nonpatient",PENDING_CLASSIFICATION:"unknown"}[code];
+ }
  return "unknown";
 }
 function missingFields(){
