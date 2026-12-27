@@ -92,7 +92,7 @@ document.getElementById("saveNote").addEventListener("click",function(){
  msg("noteMsg",lang==="ar"?"اتحفظت ✓":"Saved ✓",true);});
 document.getElementById("changePass").addEventListener("click",function(){
  var cur=document.getElementById("curPass").value,nw=document.getElementById("newPass").value,nw2=document.getElementById("newPass2").value;
- if(cur!==(store.password||"demo1234"))return msg("passMsg",lang==="ar"?"الرقم السري الحالي غلط.":"Current password is wrong.",false);
+ if(cur!==(store.password||"admin"))return msg("passMsg",lang==="ar"?"الرقم السري الحالي غلط.":"Current password is wrong.",false);
  if(nw.length<10||!/[A-Za-z\u0600-\u06FF]/.test(nw)||!/\d/.test(nw))return msg("passMsg",lang==="ar"?"الجديد لازم ١٠ أحرف وفيه حرف ورقم.":"New password needs 10+ characters with a letter and a digit.",false);
  if(nw!==nw2)return msg("passMsg",lang==="ar"?"التأكيد مش مطابق.":"Confirmation does not match.",false);
  store.password=nw;save();

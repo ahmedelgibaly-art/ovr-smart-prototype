@@ -5,7 +5,17 @@ v1.3 (see `SPEC-v1.3.md`), Arabic RTL first with complete English LTR.
 
 ## Contents
 
-- `index.html` — redesigned interface with TCC identity (visual base)
+- `index.html` — approved homepage (doctor & child hero, OVR 360 wheel)
+- `modules.html` — all modules page
+- `login.html` — demo sign-in by role tree, quick no-account report,
+  inspection & evaluation, offline queue, idle sign-out
+- `account.html` — simple personal account (last sign-in, save-on-device
+  checkbox, password change, personal note)
+- `prototype.html` — earlier dummy-data prototype
+- [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — short Arabic presentation
+  guide. Presentation account `admin` / `admin`, demo only with dummy
+  data; must be changed before any production use. This public static
+  site is not a real sign-in and holds no patient data.
 - `server/server.mjs` — zero-dependency Node server: accounts, five roles
   enforced server-side, report lifecycle (triage → RCA → CAPA →
   effectiveness check → closure), notifications, indicators, CSV export,
