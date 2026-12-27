@@ -124,7 +124,11 @@ html[dir=ltr] .tlink::after{transform:translateX(-50%)}
 .idle-warn button{margin-top:.6rem}
 /* app view */
 #appView{display:none}
-.app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;position:sticky;top:0;z-index:40;background:var(--bg);padding:.6rem 0}
+.who-btn{display:flex;align-items:center;gap:.8rem;margin-inline-end:auto;background:none;border:0;cursor:pointer;font:inherit;text-align:start;padding:.35rem .5rem;border-radius:16px;min-height:56px}
+.who-btn:hover{background:var(--mint)}
+.who-btn:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.last-login{display:block;color:var(--mut);font-size:.82rem;font-weight:600;margin-top:.15rem}
 .app-head .who{display:flex;align-items:center;gap:.8rem;margin-inline-end:auto}
 .avatar{width:54px;height:54px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.2rem}
 .app-head h1{font-size:1.45rem;line-height:1.35}
@@ -436,8 +440,8 @@ main{padding-top:1.4rem}
 </section>
 <section id="appView" aria-live="polite">
 <div class="app-head">
-<div class="who"><div class="avatar" id="avatar"></div>
-<div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span></div></div>
+<button class="who-btn" id="whoBtn" type="button" title="إعدادات صفحتي"><div class="avatar" id="avatar"></div>
+<div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span><span class="last-login" id="lastLogin"></span></div></button>
 <button class="btn ghost small" id="saveNowBtn" type="button"></button>
 <button class="btn ghost small" id="wipeAppBtn" type="button"></button>
 <button class="btn ghost small" id="logoutBtn" type="button"></button>
@@ -792,6 +796,7 @@ $("loginForm").addEventListener("submit",function(ev){
   deviceTexts();renderApp();armIdleTimers();window.scrollTo(0,0);
 });
 $("logoutBtn").addEventListener("click",function(){doLogout(false);});
+$("whoBtn").addEventListener("click",function(){location.href="account.html";});
 $("idleStay").addEventListener("click",function(){armIdleTimers();});
 if($("wipeBtn"))$("wipeBtn").addEventListener("click",wipeDeviceData);
 $("wipeAppBtn").addEventListener("click",wipeDeviceData);
@@ -895,8 +900,13 @@ function doLogout(auto){
 
 function renderApp(){
   var r=ROLES[currentRole],t=T[lang];
-  $("avatar").textContent=(lang==="ar"?r.ar:r.en).charAt(0);
-  $("welcome").textContent=t.welcome+(lang==="ar"?r.nameAr:r.nameEn);
+  var nm=(lang==="ar"?r.nameAr:r.nameEn);
+  $("avatar").textContent=nm.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
+  $("welcome").textContent=nm;
+  var sess=null;try{sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
+  var ld=new Date(sess&&(sess.lastLogin||sess.loginAt));
+  $("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(ld)?"—":ld.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"}));
+  $("whoBtn").title=lang==="ar"?"إعدادات صفحتي":"My page settings";
   $("roleChip").textContent=(lang==="ar"?r.ar:r.en)+" · "+(lang==="ar"?r.deptAr:r.deptEn);
   $("demoChip").textContent=t.demo;$("logoutBtn").textContent=t.logout;
   var nav="";
