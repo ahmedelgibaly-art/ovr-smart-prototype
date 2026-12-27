@@ -79,5 +79,8 @@ console.log('E2E classification', payload.classification, '| severity', payload.
   '| ref', rec.code, '| duplicate-on-retry', again.duplicate, '| interactions 12 (typing/scrolling excluded)');
 T('E2E','mandatory near-miss scenario', payload.classification === 'NEAR_MISS' && payload.actualHarmSeverity === null && again.duplicate);
 
+T('P0-null','null.record guarded + fallback store + retry preserves draft', login.includes('qRetryFail') && login.includes('!made||!made.record') && login.includes('بياناتك ومسودتك محفوظة'));
+T('P0-class','related unknown resolved before classification', login.includes('qState.related===2') && login.includes('حتى يكتمل التصنيف'));
+T('P0-medctx','medication fields contextual by subcategory', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.sub===7'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

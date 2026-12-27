@@ -1919,7 +1919,11 @@ function qChoices(items,sel,attr){
   }).join("")+"</div>";
 }
 function qOutcome(t){
-  var code=window.OVRReporting?OVRReporting.deriveClassification(qEngineState()):"PENDING_CLASSIFICATION";
+  var code=window.OVRReporting?OVRReporting.deriveClassification(qEngineState()):
+    (qState.occurred===1?"UNSAFE_CONDITION":qState.occurred!==0?"PENDING_CLASSIFICATION":
+     qState.related===1?"NON_PATIENT_INCIDENT":qState.related!==0?"PENDING_CLASSIFICATION":
+     qState.reached===1?"NEAR_MISS":qState.reached!==0?"PENDING_CLASSIFICATION":
+     qState.harm===0?"HARM_INCIDENT":qState.harm===1?"NO_HARM_INCIDENT":"PENDING_CLASSIFICATION");
   return {UNSAFE_CONDITION:t.outUnsafe,NEAR_MISS:t.outNear,NO_HARM_INCIDENT:t.outNoHarm,HARM_INCIDENT:t.outHarm,NON_PATIENT_INCIDENT:t.outNonPatient||t.outPending,PENDING_CLASSIFICATION:t.outPending}[code];
 }
 function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])return "";var d=t.depts[r.dept];if(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept]&&t.subDepts[r.dept][r.subDept])d+=" — "+t.subDepts[r.dept][r.subDept];return d;}
@@ -1955,12 +1959,11 @@ function medDetailsHTML(ar){
     +f("name",ar?"اسم الدواء (علمي/تجاري)":"Medication name (generic/brand)")
     +'<div class="field"><label for="med_stage">'+esc(ar?"مرحلة الخطأ":"Error stage")+'</label><select id="med_stage" data-med="stage"><option value="">—</option>'
     +stages.map(function(x){return '<option'+(m.stage===x?" selected":"")+'>'+esc(x)+'</option>';}).join("")+'</select></div>'
-    +f("intendedDose",ar?"الجرعة المطلوبة ووحدتها":"Intended dose and unit")
-    +(qState.reached===0?f("actualDose",ar?"الجرعة التي حدثت فعليًا ووحدتها":"Actual dose and unit"):"")
-    +f("intendedRoute",ar?"طريق الإعطاء المطلوب":"Intended route")+f("actualRoute",ar?"طريق الإعطاء الفعلي":"Actual route")
-    +f("intendedConc",ar?"التركيز المطلوب ووحدته":"Intended concentration and unit")+f("actualConc",ar?"التركيز الفعلي ووحدته":"Actual concentration and unit")
-    +f("intendedRate",ar?"معدل التسريب المطلوب ووحدته":"Intended infusion rate and unit")+f("actualRate",ar?"معدل التسريب الفعلي ووحدته":"Actual infusion rate and unit")
-    +f("interceptStage",ar?"مرحلة الاكتشاف/الاعتراض":"Identification/interception stage")
+    +([2,10,11].indexOf(qState.sub)>-1?f("intendedDose",ar?"الجرعة المطلوبة ووحدتها":"Intended dose and unit")+(qState.reached===0?f("actualDose",ar?"الجرعة التي حدثت فعليًا ووحدتها":"Actual dose and unit"):""):"")
+    +(qState.sub===4?f("intendedRoute",ar?"طريق الإعطاء المطلوب":"Intended route")+(qState.reached===0?f("actualRoute",ar?"طريق الإعطاء الفعلي":"Actual route"):""):"")
+    +(qState.sub===5||qState.sub===6?f("intendedConc",ar?"التركيز المطلوب ووحدته":"Intended concentration and unit")+(qState.reached===0?f("actualConc",ar?"التركيز الفعلي ووحدته":"Actual concentration and unit"):""):"")
+    +(qState.sub===7?f("intendedRate",ar?"معدل التسريب المطلوب ووحدته":"Intended infusion rate and unit")+(qState.reached===0?f("actualRate",ar?"معدل التسريب الفعلي ووحدته":"Actual infusion rate and unit"):""):"")
+    +(qState.reached===1?f("interceptStage",ar?"مرحلة الاكتشاف/الاعتراض":"Identification/interception stage"):"")
     +'<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="medUnavailable" '+(m.unavailable?"checked":"")+'>'+esc(ar?"المعلومات غير متوفرة حاليًا":"Information not currently available")+'</label>';
   if(qState.sub===15)h+='<p class="conf-note" role="alert">'+esc(ar?"اشتباه تفاعل دوائي ضار: اتبع مسار اليقظة الدوائية المؤسسي، وسجّل مرجع بلاغ سابق إن وجد لتجنب التكرار.":"Suspected ADR: follow the institutional pharmacovigilance path and record any previous reference to avoid duplication.")+'</p>'
     +'<div class="field"><label for="qAdrRef">'+esc(ar?"مرجع ADR سابق (اختياري)":"Previous ADR reference (optional)")+'</label><input id="qAdrRef" value="'+esc(qState.adrRef)+'" autocomplete="off"></div>';
@@ -2004,7 +2007,7 @@ function renderStep(){
   }else if(qStep===1){
     html+='<h2>'+esc(t.qOccurred)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.occurred,"occurred")
       +'<h2 style="margin-top:1.2rem">'+esc(t.qRelated)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.related,"related");
-    if(qState.occurred===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qReached)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.reached,"reached");
+    if(qState.occurred===0&&qState.related===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qReached)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.reached,"reached");
     if(qState.occurred===0&&qState.reached===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qHarm)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.harm,"harm");
     if(qState.related===1)html+='<h2 style="margin-top:1.2rem">'+esc(ar?"من المتأثر؟":"Who was affected?")+'</h2>'+qChoices(ar?["موظف","زائر","مرافق","منشأة أو جهاز","أكثر من شخص","أخرى"]:["Staff","Visitor","Companion","Facility or device","More than one person","Other"],qState.affected,"affected");
     if(qState.occurred===0&&qState.related===0&&qState.reached===1)html+='<h2 style="margin-top:1.2rem">'+esc(ar?"كيف تم اكتشاف الواقعة قبل وصولها للمريض؟":"How was it detected before reaching the patient?")+'</h2>'+qChoices(ar?["مراجعة الطبيب","مراجعة الصيدلي","مراجعة التمريض","التحقق المزدوج","نظام إلكتروني","المريض أو المرافق","أخرى","غير معروف"]:["Physician review","Pharmacist review","Nursing review","Double check","Electronic system","Patient/companion","Other","Unknown"],qState.intercept,"intercept");
@@ -2020,16 +2023,16 @@ function renderStep(){
       +'<div class="field"><label for="qAction">'+esc(t.newAction)+'</label>'
       +'<div class="qsummary">'+t.actionChips.map(function(c){return '<button type="button" data-actionchip="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
       +'<textarea id="qAction" rows="2" maxlength="1000" autocomplete="off">'+esc(qState.action)+'</textarea></div>'
-      +'<h2 style="margin-top:1.2rem">'+esc(ar?"متى حدثت الواقعة؟":"When did it occur?")+'</h2>'
+      +'<details><summary><b>'+esc(ar?"وقت الواقعة والاكتشاف (اختياري)":"Event/discovery time (optional)")+'</b></summary><h2 style="margin-top:1.2rem">'+esc(ar?"متى حدثت الواقعة؟":"When did it occur?")+'</h2>'
       +qChoices(ar?["الآن","خلال الساعة الماضية","خلال المناوبة الحالية","وقت سابق","غير معروف"]:["Now","Within the past hour","Current shift","Earlier time","Unknown"],qState.eventChoice,"eventchoice")
       +(qState.eventChoice===3?'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت الواقعة (تقريبي عند الحاجة)":"Incident date/time (approximate if needed)")+'</label><input id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>':"")
       +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"></div>'
-      +(qState.cat===0?medDetailsHTML(ar):"")
-      +'<h2 style="margin-top:1.2rem">'+esc(ar?"من تم إبلاغه؟":"Who was notified?")+'</h2><div class="qbig">'
+      +'</details>'+(qState.cat===0?medDetailsHTML(ar):"")
+      +'<details><summary><b>'+esc(ar?"من تم إبلاغه؟ (اختياري)":"Who was notified? (optional)")+'</b></summary><div class="qbig">'
       +(ar?["الطبيب المعالج","الصيدلي المسؤول","التمريض المسؤول","المشرف المناوب","مسؤول سلامة المرضى","إدارة الجودة","جهة أخرى","لم يتم الإبلاغ بعد","غير معروف"]:["Treating physician","Responsible pharmacist","Responsible nursing","Duty supervisor","Patient safety officer","Quality management","Other party","Not notified yet","Unknown"]).map(function(l,i){var sel=qState.notified.indexOf(i)>-1;return '<button type="button" data-notified="'+i+'" class="'+(sel?"sel":"")+'" aria-pressed="'+sel+'">'+esc(l)+'</button>';}).join("")
       +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"></div>'
       +'<div class="field"><label for="qNotifyMethod">'+esc(ar?"طريقة الإبلاغ":"Notification method")+'</label><input id="qNotifyMethod" value="'+esc(qState.notifyMethod)+'" autocomplete="off"></div>'
-      +attachHTML("quick")
+      +'</details><details><summary><b>'+esc(ar?"مرفقات اختيارية":"Optional attachments")+'</b></summary>'+attachHTML("quick")+'</details>'
       +'<p class="qstep-label">'+esc(t.autoTime)+esc(new Date().toLocaleString(lang==="ar"?"ar-EG":"en-GB"))+' · '+esc(t.draftSaved)+'</p>'
       +'<p class="qstep-label">'+esc(t.summary)+'</p><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+(i<3?0:1)+'">'+esc(x)+'</button>';}).join("")+'</div>'
       +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+nav;
@@ -2071,7 +2074,7 @@ function renderStep(){
     var err="";
     if(qStep===0){if(qState.danger===null)err=t.needDanger;else if(qState.cat===null)err=t.needCat;else if(qState.dept===null)err=t.needDept;else if(qState.subDept===null)err=t.needSubDept;}
     else if(qState.occurred===null)err=t.needOccurred;else if(qState.related===null)err=t.needRelated;
-    else if(qState.occurred===0&&qState.reached===null)err=t.needReached;
+    else if(qState.occurred===0&&qState.related===2)err=ar?"حدّد: هل الواقعة مرتبطة بمريض؟ نعم أو لا، حتى يكتمل التصنيف.":"Choose whether it is patient-related (yes or no) so classification can complete.";else if(qState.occurred===0&&qState.related===0&&qState.reached===null)err=t.needReached;
     else if(qState.occurred===0&&qState.reached===0&&qState.harm===null)err=t.needHarm;
     if(err){var e=$("qStepErr");e.textContent=err;e.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
     qStep=Math.min(2,qStep+1);renderStep();window.scrollTo(0,0);
@@ -2114,7 +2117,7 @@ function updateSuggest(){
   }else box.innerHTML="";
 }
 function saveText(){var d=$("qDesc"),a=$("qAction");if(d)qState.desc=d.value;if(a)qState.action=a.value;}
-var qStore=window.OVRReporting?OVRReporting.createSubmissionStore():null;
+var qStore=window.OVRReporting?OVRReporting.createSubmissionStore():(function(){var by={};return{submit:function(id,make){if(by[id])return{record:by[id],duplicate:true};var r=make();by[id]=r;return{record:r,duplicate:false};}};})();
 function submitQuick(){
   if(qSubmitting)return; /* double-click guard */
   saveText();var t=T[lang],ar=lang==="ar";
@@ -2137,14 +2140,20 @@ function submitQuick(){
     $("qBackDraft").addEventListener("click",function(){box.classList.remove("on");renderStep();});
     return;
   }
-  var made=qStore?qStore.submit(qState.submissionId,function(){
+  var made=null;
+  try{made=qStore.submit(qState.submissionId,function(){
     var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
     while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
     return {code:code,cat:qState.cat,sub:qState.sub,dept:qState.dept,subDept:qState.subDept,
       outcome:qOutcome(t),classification:payload.classification,notes:[],stage:0,
       time:new Date().toISOString(),submittedAt:new Date().toISOString(),
       photoCount:quickPhotos.length,photos:quickPhotos.slice(),payload:payload};
-  }):null;
+  });}catch(e){made=null;}
+  if(!made||!made.record){qState.submissionState="FAILED";qSubmitting=false;saveDraft();
+    var fb=$("quickSuccess");fb.innerHTML='<b role="alert">'+esc(ar?"لم يُرسل البلاغ بعد":"Report not sent yet")+'</b><p>'+esc(ar?"حدث خطأ أثناء الإرسال. بياناتك ومسودتك محفوظة كما هي؛ أعد المحاولة دون تكرار.":"A submission error occurred. Your data and draft are preserved; retry without duplication.")+'</p><button class="btn" type="button" id="qRetryFail">'+esc(ar?"إعادة المحاولة":"Retry")+'</button> <button class="btn ghost" type="button" id="qBackFail">'+esc(ar?"العودة إلى المسودة":"Back to draft")+'</button>';
+    fb.classList.add("on");window.scrollTo(0,0);
+    $("qRetryFail").addEventListener("click",function(){fb.classList.remove("on");submitQuick();});
+    $("qBackFail").addEventListener("click",function(){fb.classList.remove("on");renderStep();});return;}
   var rec=made.record,code=rec.code;
   quickReports[code]=rec;
   try{var persist={};Object.keys(quickReports).forEach(function(k){var r=quickReports[k];
