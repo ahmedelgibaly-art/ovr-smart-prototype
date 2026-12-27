@@ -102,6 +102,20 @@ html[dir=ltr] .tlink::after{transform:translateX(-50%)}
 .rate button.on.bad{background:var(--red);border-color:var(--red)}
 .crit.missing{border-color:var(--red);background:#fdf6f5}
 @media(max-width:640px){.insp-modes{grid-template-columns:1fr}.insp-score{top:64px}}
+
+.rate10{display:grid;grid-template-columns:repeat(10,1fr);gap:.35rem}
+.rate10 button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;font-weight:800;color:var(--ink);font-size:1rem}
+.rate10 button.on{background:var(--green);border-color:var(--green);color:#fff}
+.rate10 button.on.low{background:var(--amber);border-color:var(--amber)}
+.rate10 button.on.bad{background:var(--red);border-color:var(--red)}
+.scale-ends{display:flex;justify-content:space-between;color:var(--mut);font-size:.82rem;font-weight:700;margin-top:.35rem}
+.defect-note{margin-top:.6rem;background:#fdf0ef;border:1.5px solid #f0d5d1;color:#7a3a34;border-radius:12px;padding:.6rem .8rem;font-weight:700}
+.draft-note{background:#fff7e8;border:1.5px solid #f0d9a8;color:#6b4a08;border-radius:14px;padding:.8rem 1rem;font-weight:700;margin-bottom:1rem}
+.trend{display:grid;gap:.5rem;margin-bottom:1.2rem}
+.trend .trow{display:flex;align-items:center;gap:.8rem;font-weight:700;color:var(--deep)}
+.trend .tbar{flex:1;height:14px;background:var(--mint);border-radius:99px;overflow:hidden}
+.trend .tbar i{display:block;height:100%;background:var(--green);border-radius:99px}
+@media(max-width:640px){.rate10{grid-template-columns:repeat(5,1fr)}}
 /* app view */
 #appView{display:none}
 .app-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
@@ -330,7 +344,7 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 <div class="tlink" aria-hidden="true"></div>
 <div class="tnode director"><span class="tlevel" data-ar="المستوى ٢ — قيادة المركز" data-en="Level 2 — Center Leadership">المستوى ٢ — قيادة المركز</span><h3 data-ar="مدير المركز" data-en="Center Director">مدير المركز</h3><p data-ar="يرى النتائج والأرقام والإنجازات والمؤشرات المجمعة فقط. لا محتوى بلاغ، لا هوية مُبلّغ، لا إنشاء مستخدمين ولا توزيع مهام." data-en="Sees results, numbers, achievements, and aggregate indicators only. No report content, no reporter identity, no user creation, no task assignment.">يرى النتائج والأرقام والإنجازات والمؤشرات المجمعة فقط. لا محتوى بلاغ، لا هوية مُبلّغ، لا إنشاء مستخدمين ولا توزيع مهام.</p></div>
 <div class="tlink" aria-hidden="true"></div>
-<div class="tnode"><span class="tlevel" data-ar="المستوى ٣ — قيادة الجودة" data-en="Level 3 — Quality Leadership">المستوى ٣ — قيادة الجودة</span><h3 data-ar="مديرة الجودة" data-en="Quality Manager">مديرة الجودة</h3><p data-ar="تنشئ المستخدمين، توزع المهام، وتحدد مخطط كل موظف والمطلوب منه، ومعها ٣ أو ٤ مساعدين فقط، كل مساعد مسؤول عن أقسام معينة." data-en="Creates users, assigns tasks, sets each employee's work scheme and expectations, with only 3 or 4 assistants, each responsible for specific departments.">تنشئ المستخدمين، توزع المهام، وتحدد مخطط كل موظف والمطلوب منه، وتدير الفرز والتحقيق وCAPA وفحص الفعالية.</p></div>
+<div class="tnode"><span class="tlevel" data-ar="المستوى ٣ — قيادة الجودة" data-en="Level 3 — Quality Leadership">المستوى ٣ — قيادة الجودة</span><h3 data-ar="مديرة الجودة" data-en="Quality Manager">مديرة الجودة</h3><p data-ar="تنشئ المستخدمين، توزع المهام، وتحدد مخطط كل موظف والمطلوب منه، ومعها من ٢ إلى ٤ مساعدين وقابلون للزيادة، كل مساعد مسؤول عن أقسام معينة." data-en="Creates users, assigns tasks, sets each employee's work scheme and expectations, with 2 to 4 assistants, expandable, each responsible for specific departments.">تنشئ المستخدمين، توزع المهام، وتحدد مخطط كل موظف والمطلوب منه، وتدير الفرز والتحقيق وCAPA وفحص الفعالية.</p></div>
 
 <div class="tlink" aria-hidden="true"></div>
 <div class="tsubs">
@@ -464,6 +478,7 @@ employee:{user:"employee",ar:"موظف تنفيذي",en:"Executive Employee",nam
   S("verify","search","اكتشاف وتأكد","Discover & Verify","اكتشف الواقعة، تأكد من الشغل، ووثّق ما وجدته بلا لوم.","Discover the occurrence, verify the work, and document what you found without blame.",[],
    [R("اكتشاف جديد — ملصق غير واضح","New discovery — Unclear label",["اكتشاف","Discovery"],"warn","صوّر الملصق فقط، بلا وجه مريض ولا بيانات تعريفية","Photograph the label only, no patient face or identifying data","إبلاغ","Report"),
     R("تحقق مكتمل — قالب الملصق الجديد","Verification complete — New label template",["مكتمل","Complete"],"","طُبّق في القسم وتم التأكد منه (بيانات وهمية)","Applied in the department and verified (dummy data)","عرض","View")]),
+  S("defects","search","عيوب للإصلاح وإعادة تصوير","Defects to Fix & Re-photograph","عيوب موثقة بالصور من التفتيش: أصلح، أعد التصوير بعد الإصلاح، واطلب تأكيد الإغلاق حتى لا يُنسى شيء.","Photo-documented inspection defects: fix, re-photograph after repair, and request closure confirmation so nothing is forgotten.",[],[]),
   S("new","report","بلاغ جديد","New Report","بلاغ قصير موجّه كأي موظف، بصور واقعة اختيارية وتغطية وجه.","A short guided report like any employee, with optional incident photos and face covering.",[],[]),
   S("mine","list","بلاغاتي","My Reports","بلاغاتك فقط بحالتها والخطوة التالية.","Only your reports, with status and next step.",[],
    [R("OVR-DEMO-1009 — أدوية","OVR-DEMO-1009 — Medication",["قيد المراجعة","Under review"],"warn","الخطوة التالية: فرز مديرة الجودة","Next step: Quality Manager triage","فتح","Open")]),
@@ -516,14 +531,14 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
  cannotEn:["User passwords","Deleting or editing the audit log","Closing a CAPA-mandatory report without an effectiveness check","Institutional approval on behalf of center management"],
  screens:[
   S("dash","home","لوحة الجودة","Quality Dashboard","الفرز والتحقيق وCAPA والمؤشرات في مكان واحد.","Triage, investigation, CAPA, and indicators in one place.",
-   [["قيادة ٣ أو ٤ مساعدين، كل مساعد بأقسامه ومهامه ومؤشراته","Lead 3 or 4 assistants, each with departments, tasks, and indicators"],["إنشاء المستخدمين وتحديد أدوارهم داخل الشجرة","Create users and set their roles in the tree"],["توزيع المهام وتحديد مخطط كل موظف والمطلوب منه","Assign tasks and set each employee scheme and expectations"],["فرز كل بلاغ بموعد وتصعيد للخطر الفوري","Triage every report with deadlines and immediate-danger escalation"],["تحقيق RCA كامل قبل CAPA عند الاستلزام","Complete RCA before CAPA when mandatory"],["CAPA بمالك وموعد ودليل وفحص فعالية قبل الإغلاق","CAPA with owner, due date, evidence, and effectiveness check before closure"],["مؤشرات بمقامات معلنة وبلا ترتيب أقسام","Indicators with declared denominators, no department ranking"]],
+   [["قيادة من ٢ إلى ٤ مساعدين قابلين للزيادة بمستخدمين جدد، كل مساعد بأقسامه ومهامه ومؤشراته","Lead 2 to 4 assistants, expandable with new users, each with departments, tasks, and indicators"],["إنشاء المستخدمين وتحديد أدوارهم داخل الشجرة","Create users and set their roles in the tree"],["توزيع المهام وتحديد مخطط كل موظف والمطلوب منه","Assign tasks and set each employee scheme and expectations"],["فرز كل بلاغ بموعد وتصعيد للخطر الفوري","Triage every report with deadlines and immediate-danger escalation"],["تحقيق RCA كامل قبل CAPA عند الاستلزام","Complete RCA before CAPA when mandatory"],["CAPA بمالك وموعد ودليل وفحص فعالية قبل الإغلاق","CAPA with owner, due date, evidence, and effectiveness check before closure"],["مؤشرات بمقامات معلنة وبلا ترتيب أقسام","Indicators with declared denominators, no department ranking"]],
    [R("بلاغ خطر فوري — بانتظار الفرز الآن","Immediate-danger report — triage now",["عاجل","Urgent"],"danger","تصعيد فوري حتى يثبت العكس (بيانات وهمية)","Urgent until proven otherwise (dummy data)","فرز الآن","Triage now"),
     R("فحصا فعالية مستحقان هذا الأسبوع","Two effectiveness checks due this week",["مستحق","Due"],"warn","لا إغلاق دون فحص فعالية","No closure without an effectiveness check","عرض","View")]),
-  S("assistants","users","مساعدو الجودة وأقسامهم","Quality Assistants & Their Departments","٣ أو ٤ مساعدين فقط، كل مساعد بأقسامه المسندة ومهامه ومؤشراته، والموظفون والمشرفون تحت متابعته.","Only 3 or 4 assistants, each with assigned departments, tasks, and indicators, with employees and supervisors under his follow-up.",[],
+  S("assistants","users","مساعدو الجودة وأقسامهم","Quality Assistants & Their Departments","من ٢ إلى ٤ مساعدين وقابلون للزيادة، كل مساعد بأقسامه المسندة ومهامه ومؤشراته، والموظفون والمشرفون تحت متابعته.","2 to 4 assistants, expandable, each with assigned departments, tasks, and indicators, with employees and supervisors under his follow-up.",[],
    [R("مساعد جودة ١ — الصيدلية والمعمل","Quality Assistant 1 — Pharmacy & Laboratory",["6 مهام","6 tasks"],"warn","مؤشراته: مهام في موعدها 5 من 6 (بيانات وهمية)","His indicators: tasks on time 5 of 6 (dummy data)","متابعة","Follow up"),
     R("مساعد جودة ٢ — التمريض والإقامة","Quality Assistant 2 — Nursing & Inpatient",["4 مهام","4 tasks"],"info","موظفو ومشرفو أقسامه تحت متابعته","His departments' employees and supervisors under his follow-up","متابعة","Follow up"),
     R("مساعد جودة ٣ — الأشعة والعلاج الإشعاعي","Quality Assistant 3 — Radiology & Radiotherapy",["3 مهام","3 tasks"],"","لا يرى أقسام المساعدين الآخرين","Does not see other assistants' departments","متابعة","Follow up"),
-    R("مساعد جودة ٤ — عند الحاجة فقط","Quality Assistant 4 — only if needed",["اختياري","Optional"],"info","يُفعَّل بقرار مديرة الجودة، بلا تضخيم أدوار","Activated by the Quality Manager's decision, no role bloat","عرض","View")]),
+    R("مساعد جودة ٤ — قابل للإضافة","Quality Assistant 4 — addable",["اختياري","Optional"],"info","يُنشأ كمستخدم جديد بقرار مديرة الجودة، ويمكن الزيادة فوق ٤ عند الحاجة","Created as a new user by the Quality Manager; expandable beyond 4 when needed","عرض","View")]),
   S("users","users","إنشاء المستخدمين","Create Users","إنشاء حسابات الموظفين وتحديد دور كل واحد داخل مستوى الموظفين.","Create employee accounts and set each person's role inside the Employees level.",[],
    [R("موظف تنفيذي جديد — الصيدلية","New executive employee — Pharmacy",["إنشاء","Create"],"info","الدور: موظف تنفيذي — مهام وتحقق (بيانات وهمية)","Role: executive employee — tasks and verification (dummy data)","إنشاء حساب","Create account"),
     R("موظف — مشرف قسم — التمريض","Employee — Department Supervisor — Nursing",["نشط","Active"],"","بلاغات ومهام قسمه بلا هوية مُبلّغ","Department reports and tasks, no reporter identity","إدارة","Manage")]),
@@ -768,7 +783,10 @@ function renderPanel(){
   }
   if(s.id==="new"){html+=newReportForm();}
   if(s.id==="inspect"){html+=inspectHTML();}
-  var rows=s.rows.slice();
+  if(s.id==="inspectRes"){html+=qualityInspectHTML();}
+  if(s.id==="assistants"){html+=assistantsHTML();}
+  if(s.id==="defects"){html+=defectTasksHTML("employee");}
+  var rows=(s.id==="inspectRes"||s.id==="assistants")?[]:s.rows.slice();
   if(s.id==="mine"&&myReports.length)rows=myReports.concat(rows);
   if(rows.length){
     html+="<div class='rows'>";
@@ -789,6 +807,9 @@ function renderPanel(){
   $("panel").querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){toast(T[lang].toast);});});
   if($("newReportForm"))bindAttach("account",$("panel"));
   if(s.id==="inspect")bindInspect();
+  if(s.id==="inspectRes")bindQualityInspect();
+  if(s.id==="assistants")bindAssistants();
+  if(s.id==="defects")bindDefects();
   var form=$("newReportForm");
   if(form)form.addEventListener("submit",function(ev){
     ev.preventDefault();
@@ -983,73 +1004,210 @@ function clearPhotos(kind){
 }
 
 /* ===== Inspection & evaluation (demo): assistant visits assigned departments ===== */
-var INSP_DEPTS=[["الصيدلية الإكلينيكية","Clinical Pharmacy"],["صيدلية الطوارئ","Emergency Pharmacy"],["صيدلية الأقسام الداخلية","Inpatient Pharmacy"],["المعمل","Laboratory"]];
-var INSP_CRITERIA=[
- ["حرارة","Temperature","حرارة الثلاجة مسجلة وفي النطاق","Refrigerator temperature recorded and in range","bool"],
- ["حرارة","Temperature","حرارة الغرفة وتخزين الأدوية مضبوطة","Room temperature and drug storage controlled","scale"],
- ["تنظيم دواء","Medication organization","الأدوية مرتبة بالاسم والتركيز وFEFO","Drugs organized by name, strength, and FEFO","scale"],
- ["تنظيم دواء","Medication organization","أدوية عالية الخطورة مفصولة ومعلّمة","High-alert drugs separated and labeled","bool"],
- ["تنظيم دواء","Medication organization","لا أدوية منتهية الصلاحية على الرف","No expired drugs on shelves","bool"],
- ["نظافة","Cleanliness","نظافة الأرضيات والأسطح وأماكن التحضير","Cleanliness of floors, surfaces, and preparation areas","scale"],
- ["نظافة","Cleanliness","حاويات النفايات الطبية مغلقة ومعلّمة","Medical waste containers closed and labeled","bool"],
- ["ترتيب","Orderliness","ترتيب عام بلا تكدس يعيق الحركة","General order with no clutter blocking movement","scale"],
- ["جداول","Schedules","جدول الورديات معلّق ومحدّث","Shift schedule posted and up to date","bool"],
- ["جداول","Schedules","جداول المتابعة اليومية مكتملة وموقعة","Daily follow-up schedules complete and signed","scale"],
- ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed","scale"],
- ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع","Department team knows the quick-report route","bool"]];
-var INSP_SCALE=[[0,"غير موجود","Absent","bad"],[33,"ضعيفة","Low","low"],[67,"متوسطة","Medium",""],[100,"عالية","High",""]];
-var INSP_BOOL=[[0,"غلط","No","bad"],[100,"صح","Yes",""]];
-var inspState={mode:"visit",dept:null,ratings:{},paperDept:null,paperPct:"",paperNote:"",done:null};
-var inspVisits=[];
+/* Criteria are a DRAFT pending Quality Manager approval — not institutional approval. */
+var INSP_DEPTS=[["الصيدلية الإكلينيكية","Clinical Pharmacy","pharm"],["صيدلية الطوارئ","Emergency Pharmacy","pharm"],["صيدلية الأقسام الداخلية","Inpatient Pharmacy","pharm"],["المعمل","Laboratory","lab"]];
+var INSP_CRITERIA={
+pharm:[
+ ["حرارة","Temperature","حرارة الثلاجة مسجلة مرتين يوميًا وفي النطاق 2–8°م","Fridge temperature recorded twice daily and within 2–8°C"],
+ ["حرارة","Temperature","حرارة الغرفة وتخزين الأدوية مضبوطة ومسجلة","Room temperature and drug storage controlled and recorded"],
+ ["تنظيم دواء","Medication organization","الأدوية مرتبة بالاسم والتركيز وFEFO (الأقرب انتهاءً أولًا)","Drugs organized by name, strength, and FEFO"],
+ ["تنظيم دواء","Medication organization","أدوية عالية الخطورة مفصولة ومعلّمة بوضوح","High-alert drugs separated and clearly labeled"],
+ ["تنظيم دواء","Medication organization","أدوية متشابهة الاسم/الشكل LASA مفصولة ومميزة","Look-alike/sound-alike (LASA) drugs separated and distinguished"],
+ ["تنظيم دواء","Medication organization","لا أدوية منتهية الصلاحية على الرف","No expired drugs on shelves"],
+ ["تنظيم دواء","Medication organization","الأدوية الخاضعة للرقابة مقفلة وسجلها مكتمل وموقع","Controlled drugs locked with complete signed register"],
+ ["نظافة","Cleanliness","نظافة الأرضيات والأسطح وأماكن التحضير","Cleanliness of floors, surfaces, and preparation areas"],
+ ["نظافة","Cleanliness","حاويات النفايات الطبية مغلقة ومعلّمة","Medical waste containers closed and labeled"],
+ ["سلامة","Safety","نظافة أيدي ووسائل حماية عند التحضير والتعامل","Hand hygiene and protective equipment during preparation"],
+ ["ترتيب","Orderliness","ترتيب عام بلا تكدس يعيق الحركة أو الوصول الطارئ","General order, no clutter blocking movement or emergency access"],
+ ["جداول","Schedules","جدول الورديات معلّق ومحدّث","Shift schedule posted and up to date"],
+ ["جداول","Schedules","جداول المتابعة اليومية مكتملة وموقعة","Daily follow-up schedules complete and signed"],
+ ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed"],
+ ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع بدون حساب","Department team knows the quick no-account report route"]],
+lab:[
+ ["حرارة","Temperature","حرارة ثلاجات العينات والكواشف مسجلة وفي النطاق","Sample/reagent fridge temperatures recorded and in range"],
+ ["عينات","Samples","تعريف العينات وملصقاتها كاملة بلا غموض","Sample identification and labeling complete and unambiguous"],
+ ["كواشف","Reagents","تخزين الكواشف وصلاحياتها مضبوطة وFEFO","Reagent storage and expiries controlled, FEFO"],
+ ["جودة","Quality","سجلات ضبط الجودة QC مكتملة وموقعة","QC records complete and signed"],
+ ["نتائج حرجة","Critical results","سجل النتائج الحرجة وإبلاغها موثق بالوقت","Critical results log documented with notification times"],
+ ["أجهزة","Equipment","ملصقات معايرة الأجهزة سارية وموثقة","Equipment calibration labels current and documented"],
+ ["سلامة حيوية","Biosafety","نفايات حادة/حيوية في حاويات مغلقة ومعلّمة","Sharps/biohazard waste in closed labeled containers"],
+ ["نظافة","Cleanliness","نظافة الأسطح وأماكن العمل وتطهيرها","Work surfaces clean and disinfected"],
+ ["سلامة","Safety","وسائل حماية شخصية متاحة ومستخدمة","PPE available and used"],
+ ["جداول","Schedules","جدول الورديات والمتابعة اليومية مكتمل وموقع","Shift and daily follow-up schedules complete and signed"],
+ ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed"],
+ ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع بدون حساب","Department team knows the quick no-account report route"]]};
+function inspCriteria(){return inspState.dept===null?[]:INSP_CRITERIA[INSP_DEPTS[inspState.dept][2]];}
+var inspState={mode:"visit",dept:null,ratings:{},paperDept:null,paperPct:"",paperNote:"",done:null,schedDept:null,schedWhen:"",schedWhy:""};
+var inspVisits=[
+ {ref:"INSP-DEMO-198",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",pct:86,photos:2,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-20 10:30"},
+ {ref:"INSP-DEMO-199",deptAr:"المعمل",deptEn:"Laboratory",pct:72,photos:3,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-22 12:00"}];
+var inspSchedule=[
+ {deptAr:"صيدلية الطوارئ",deptEn:"Emergency Pharmacy",when:"2026-12-29 09:00",whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",whyAr:"زيارة دورية",whyEn:"Routine visit"}];
+var defectTasks=[
+ {id:"DEF-DEMO-1",deptAr:"المعمل",deptEn:"Laboratory",critAr:"سجلات ضبط الجودة QC مكتملة وموقعة",critEn:"QC records complete and signed",rating:3,status:"open",before:1,after:0,when:"2026-12-22"}];
+var qualityPlans=[
+ {ar:"رفع مطابقة المعمل من 72% إلى 85% خلال شهر: متابعة QC أسبوعيًا",en:"Raise Laboratory compliance 72% to 85% in a month: weekly QC follow-up",ownerAr:"مساعد جودة ١",ownerEn:"Quality Assistant 1",due:"2027-01-22"}];
+var assistantsList=[
+ {user:"assistant",nameAr:"مساعد جودة ١",nameEn:"Quality Assistant 1",deptsAr:"الصيدلية والمعمل",deptsEn:"Pharmacy & Laboratory"},
+ {user:"assistant2",nameAr:"مساعد جودة ٢",nameEn:"Quality Assistant 2",deptsAr:"التمريض والإقامة",deptsEn:"Nursing & Inpatient"},
+ {user:"assistant3",nameAr:"مساعد جودة ٣",nameEn:"Quality Assistant 3",deptsAr:"الأشعة والعلاج الإشعاعي",deptsEn:"Radiology & Radiotherapy"}];
 function inspScore(){
-  var vals=Object.keys(inspState.ratings).map(function(k){return inspState.ratings[k];});
-  if(!vals.length)return{pct:null,rated:0,total:INSP_CRITERIA.length};
+  var crit=inspCriteria(),vals=Object.keys(inspState.ratings).map(function(k){return inspState.ratings[k];});
+  if(!vals.length)return{pct:null,rated:0,total:crit.length,low:0};
   var sum=vals.reduce(function(a,b){return a+b;},0);
-  return{pct:Math.round(sum/vals.length),rated:vals.length,total:INSP_CRITERIA.length};
+  return{pct:Math.round(sum/(vals.length*10)*100),rated:vals.length,total:crit.length,
+    low:vals.filter(function(v){return v<=4;}).length};
 }
+function deptOptions(sel){var ar=lang==="ar";return "<option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
+  +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(sel===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("");}
 function inspectHTML(){
   var ar=lang==="ar",sc=inspScore();
   var h="<div class='success"+(inspState.done?" on":"")+"' id='inspOk' role='status'>"+(inspState.done?esc(inspState.done):"")+"</div>";
-  h+="<div class='insp-modes' role='group'>"
-    +"<button type='button' class='insp-mode"+(inspState.mode==="visit"?" on":"")+"' data-insp-mode='visit'>"+(ar?"زيارة تفتيش جديدة":"New inspection visit")+"<small>"+(ar?"معايير القسم بتقدير بالضغط وصور إثبات":"Department criteria, tap ratings, evidence photos")+"</small></button>"
-    +"<button type='button' class='insp-mode"+(inspState.mode==="paper"?" on":"")+"' data-insp-mode='paper'>"+(ar?"نموذج ورقي (بدون نت)":"Paper form (no internet)")+"<small>"+(ar?"صوّر النموذج الورقي وارفعه عند عودة النت":"Photograph the paper form and upload it when back online")+"</small></button></div>";
+  h+="<p class='draft-note'>"+(ar?"معايير التفتيش مسودة مقترحة بانتظار اعتماد مديرة الجودة — ليست اعتمادًا مؤسسيًا. التقدير من ١ (ضعيف جدًا) إلى ١٠ (عالٍ جدًا).":"Inspection criteria are a proposed draft pending Quality Manager approval — not institutional approval. Rating 1 (very weak) to 10 (very high).")+"</p>";
+  h+="<div class='insp-modes' role='group' style='grid-template-columns:repeat(3,1fr)'>"
+    +"<button type='button' class='insp-mode"+(inspState.mode==="visit"?" on":"")+"' data-insp-mode='visit'>"+(ar?"زيارة تفتيش":"Inspection visit")+"<small>"+(ar?"مفتوحة في أي وقت":"Open, any time")+"</small></button>"
+    +"<button type='button' class='insp-mode"+(inspState.mode==="schedule"?" on":"")+"' data-insp-mode='schedule'>"+(ar?"جدولة زيارة":"Schedule visit")+"<small>"+(ar?"من زار ماذا وأين ومتى":"Who visited what, where, when")+"</small></button>"
+    +"<button type='button' class='insp-mode"+(inspState.mode==="paper"?" on":"")+"' data-insp-mode='paper'>"+(ar?"نموذج ورقي":"Paper form")+"<small>"+(ar?"بدون نت":"No internet")+"</small></button></div>";
+  if(inspState.mode==="schedule"){
+    h+="<div class='field'><label for='schedDept'>"+(ar?"القسم":"Department")+"</label><select id='schedDept'>"+deptOptions(inspState.schedDept)+"</select></div>"
+      +"<div class='field'><label for='schedWhen'>"+(ar?"التاريخ والوقت":"Date & time")+"</label><input id='schedWhen' type='datetime-local' value='"+esc(inspState.schedWhen)+"'></div>"
+      +"<div class='field'><label for='schedWhy'>"+(ar?"سبب الزيارة":"Visit purpose")+"</label><input id='schedWhy' maxlength='200' value='"+esc(inspState.schedWhy)+"'></div>"
+      +"<p class='form-err' id='inspErr' role='alert'></p>"
+      +"<button class='btn w-full' type='button' id='schedSend'>"+(ar?"جدولة الزيارة":"Schedule visit")+"</button>"
+      +"<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"زيارات مجدولة":"Scheduled visits")+"</h3><div class='rows'>"
+      +inspSchedule.map(function(v){return "<div class='row'><b>"+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip info'>"+esc(v.when)+"</span><p>"+esc(ar?v.whoAr:v.whoEn)+" · "+esc(ar?v.whyAr:v.whyEn)+"</p></div>";}).join("")+"</div>"
+      +visitLogHTML();
+    return h;
+  }
   if(inspState.mode==="paper"){
-    h+="<div class='field'><label for='paperDept'>"+(ar?"القسم":"Department")+"</label><select id='paperDept'><option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
-      +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(inspState.paperDept===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("")+"</select></div>"
+    h+="<div class='field'><label for='paperDept'>"+(ar?"القسم":"Department")+"</label><select id='paperDept'>"+deptOptions(inspState.paperDept)+"</select></div>"
       +attachHTML("paper",ar?"صورة النموذج الورقي":"Paper form photo")
       +"<p class='conf-note'>"+(ar?"بصدق: في التشغيل الحقيقي يقرأ البرنامج بيانات النموذج الورقي تلقائيًا (OCR) ثم تراجعها وتؤكدها. في هذا النموذج التجريبي لا توجد قراءة تلقائية، فأدخل نسبة المطابقة والملاحظات يدويًا من النموذج وراجعها قبل الإرسال.":"Honestly: in real operation the program reads the paper form automatically (OCR) for you to review and confirm. This demo has no automatic reading, so enter the compliance percentage and notes manually from the form and review before sending.")+"</p>"
       +"<div class='field' id='paperPctField'><label for='paperPct'>"+(ar?"نسبة المطابقة من النموذج الورقي %":"Compliance % from the paper form")+"</label><input id='paperPct' inputmode='numeric' dir='ltr' style='text-align:start' value='"+esc(inspState.paperPct)+"'><p class='err' id='paperPctErr'></p></div>"
       +"<div class='field'><label for='paperNote'>"+(ar?"ملاحظات من النموذج":"Notes from the form")+"</label><textarea id='paperNote' rows='2'>"+esc(inspState.paperNote)+"</textarea></div>"
       +"<p class='form-err' id='inspErr' role='alert'></p>"
       +"<button class='btn w-full' type='button' id='paperSend'>"+(ar?"إرسال النموذج الورقي":"Submit paper form")+"</button>";
-    return h+inspVisitsHTML();
+    return h+visitLogHTML();
   }
-  h+="<div class='field'><label for='inspDept'>"+(ar?"القسم المُزار (من أقسامك المسندة)":"Visited department (from your assigned departments)")+"</label><select id='inspDept'><option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
-    +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(inspState.dept===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("")+"</select>"
-    +"<p class='sub' style='margin-top:.4rem'>"+(ar?"وقت الزيارة يُسجل تلقائيًا عند الإرسال، ومساعد الجودة المسؤول هو أنت.":"Visit time is recorded automatically on submit, and you are the responsible quality assistant.")+"</p></div>";
-  h+="<div class='insp-score' aria-live='polite'><span>"+(ar?"نسبة المطابقة":"Compliance")+"</span><b>"+(sc.pct===null?"—":sc.pct+"%")+"</b><span class='insp-bar'><i style='width:"+(sc.pct||0)+"%'></i></span><span>"+(ar?"قيّمت ":"Rated ")+sc.rated+"/"+sc.total+"</span></div>";
-  INSP_CRITERIA.forEach(function(c,i){
-    var opts=c[4]==="bool"?INSP_BOOL:INSP_SCALE;
-    h+="<div class='crit' id='crit"+i+"'><span class='cat'>"+esc(ar?c[0]:c[1])+"</span><b>"+esc(ar?c[2]:c[3])+"</b><div class='rate' role='group' aria-label='"+esc(ar?c[2]:c[3])+"'>"
-      +opts.map(function(o){return "<button type='button' data-crit='"+i+"' data-val='"+o[0]+"' class='"+(inspState.ratings[i]===o[0]?"on "+o[3]:"")+"' aria-pressed='"+(inspState.ratings[i]===o[0])+"'>"+esc(ar?o[1]:o[2])+"</button>";}).join("")
-      +"</div></div>";
-  });
-  h+=attachHTML("inspect",ar?"صور إثبات الزيارة":"Visit evidence photos");
+  h+="<div class='field'><label for='inspDept'>"+(ar?"القسم المُزار (من أقسامك المسندة)":"Visited department (from your assigned departments)")+"</label><select id='inspDept'>"+deptOptions(inspState.dept)+"</select>"
+    +"<p class='sub' style='margin-top:.4rem'>"+(ar?"الزيارة مفتوحة في أي وقت؛ وقتها يُسجل تلقائيًا عند الإرسال، وتصل مديرة الجودة للمراجعة.":"Visits are open at any time; time is recorded automatically on submit and reaches the Quality Manager for review.")+"</p></div>";
+  if(inspState.dept!==null){
+    h+="<div class='insp-score' aria-live='polite'><span>"+(ar?"نسبة المطابقة":"Compliance")+"</span><b>"+(sc.pct===null?"—":sc.pct+"%")+"</b><span class='insp-bar'><i style='width:"+(sc.pct||0)+"%'></i></span><span>"+(ar?"قيّمت ":"Rated ")+sc.rated+"/"+sc.total+"</span></div>";
+    inspCriteria().forEach(function(c,i){
+      var v=inspState.ratings[i];
+      h+="<div class='crit' id='crit"+i+"'><span class='cat'>"+esc(ar?c[0]:c[1])+"</span><b>"+esc(ar?c[2]:c[3])+"</b>"
+        +"<div class='rate10' role='group' aria-label='"+esc(ar?c[2]:c[3])+"'>"
+        +[1,2,3,4,5,6,7,8,9,10].map(function(n){return "<button type='button' data-crit='"+i+"' data-val='"+n+"' class='"+(v===n?"on "+(n<=2?"bad":n<=4?"low":""):"")+"' aria-pressed='"+(v===n)+"'>"+n+"</button>";}).join("")
+        +"</div><div class='scale-ends'><span>"+(ar?"١ ضعيف جدًا":"1 very weak")+"</span><span>"+(ar?"١٠ عالٍ جدًا":"10 very high")+"</span></div>"
+        +(v&&v<=4?"<p class='defect-note'>"+(ar?"تقدير منخفض: صورة العيب إلزامية للتأكيد، وستُنشأ مهمة متابعة وإعادة تصوير بعد الإصلاح.":"Low rating: a defect photo is mandatory, and a follow-up + re-photograph task will be created.")+"</p>":"")
+        +"</div>";
+    });
+    h+=attachHTML("inspect",ar?"صور إثبات وعيوب الزيارة":"Visit evidence & defect photos");
+    if(sc.low)h+="<p class='defect-note'>"+(ar?"بنود منخفضة (≤٤): ":"Low items (≤4): ")+sc.low+(ar?" — يلزم صورة عيب لكل بند قبل الإرسال. الصور المرفقة: ":" — one defect photo per item required before submitting. Attached: ")+inspectPhotos.length+"</p>";
+  }
   h+="<p class='form-err' id='inspErr' role='alert'></p>"
-    +"<button class='btn w-full' type='button' id='inspSend'>"+(ar?"إرسال الزيارة (Submit)":"Submit visit")+"</button>";
-  return h+inspVisitsHTML();
+    +"<button class='btn w-full' type='button' id='inspSend'>"+(ar?"إرسال الزيارة لمديرة الجودة (Submit)":"Submit visit to Quality Manager")+"</button>";
+  return h+defectTasksHTML("assistant")+visitLogHTML();
 }
-function inspVisitsHTML(){
-  if(!inspVisits.length)return "";
+function visitLogHTML(){
   var ar=lang==="ar";
-  return "<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"زياراتي المرسلة (تجريبي)":"My submitted visits (demo)")+"</h3><div class='rows'>"
-    +inspVisits.map(function(v){return "<div class='row'><b>"+esc(v.ref)+" — "+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip "+(v.pct>=80?"":v.pct>=60?"warn":"danger")+"'>"+v.pct+"%</span><p>"+esc(v.when)+" · "+(ar?"صور إثبات: ":"Evidence photos: ")+v.photos+(v.paper?(ar?" · نموذج ورقي":" · paper form"):"")+"</p></div>";}).join("")
+  return "<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"سجل الزيارات — من زار ماذا وأين ومتى":"Visit log — who visited what, where, when")+"</h3><div class='rows'>"
+    +inspVisits.map(function(v){return "<div class='row'><b>"+esc(v.ref)+" — "+esc(ar?v.deptAr:v.deptEn)+"</b><span class='chip "+(v.pct>=80?"":v.pct>=60?"warn":"danger")+"'>"+v.pct+"%</span><p>"+esc(ar?v.whoAr:v.whoEn)+" · "+esc(v.when)+" · "+(ar?"صور: ":"Photos: ")+v.photos+(v.paper?(ar?" · نموذج ورقي":" · paper form"):"")+"</p></div>";}).join("")
     +"</div>";
+}
+function defectTasksHTML(who){
+  var ar=lang==="ar";
+  if(!defectTasks.length)return "";
+  return "<h3 style='margin:1.2rem 0 .6rem'>"+(ar?"مهام إصلاح العيوب — حتى لا يُنسى شيء":"Defect repair tasks — so nothing is forgotten")+"</h3><div class='rows'>"
+    +defectTasks.map(function(d,i){
+      var st=d.status==="closed"?(ar?"مغلق بعد تأكيد":"Closed after confirmation"):d.after?(ar?"بانتظار تأكيد الإغلاق":"Awaiting closure confirmation"):(ar?"مفتوح — إصلاح وإعادة تصوير":"Open — fix & re-photograph");
+      return "<div class='row'><b>"+esc(d.id)+" — "+esc(ar?d.deptAr:d.deptEn)+"</b><span class='chip "+(d.status==="closed"?"":"danger")+"'>"+esc(st)+"</span>"
+      +"<p>"+esc(ar?d.critAr:d.critEn)+" · "+(ar?"التقدير ":"Rating ")+d.rating+"/10 · "+esc(d.when)+" · "+(ar?"صورة العيب: ":"Defect photo: ")+d.before+" · "+(ar?"صورة بعد الإصلاح: ":"After-repair photo: ")+d.after+"</p>"
+      +(d.status!=="closed"?"<label class='btn ghost small act'>"+(ar?"تصوير بعد الإصلاح":"Photograph after repair")+"<input type='file' accept='image/*' capture='environment' data-defect-photo='"+i+"' style='display:none'></label>"
+        +"<button class='btn small act' type='button' data-defect-close='"+i+"' "+(d.after?"":"disabled")+">"+(ar?"تأكيد الإغلاق":"Confirm closure")+"</button>":"")
+      +"</div>";}).join("")+"</div>";
+}
+function bindDefects(){
+  document.querySelectorAll("[data-defect-photo]").forEach(function(inp){inp.addEventListener("change",function(){
+    var i=+inp.getAttribute("data-defect-photo"),f=inp.files&&inp.files[0];if(!f)return;
+    if(PHOTO_TYPES.indexOf(f.type)<0||f.size>PHOTO_MAX_BYTES){toast(lang==="ar"?"صورة غير مقبولة: نوع أو حجم.":"Photo rejected: type or size.");return;}
+    coverFaces(f).then(function(p){if(p){defectTasks[i].after++;renderPanel();}}).catch(function(){toast(T[lang].attErrDecode);});
+  });});
+  document.querySelectorAll("[data-defect-close]").forEach(function(b){b.addEventListener("click",function(){
+    var d=defectTasks[+b.getAttribute("data-defect-close")];
+    if(!d.after)return; d.status="closed";renderPanel();
+    toast(lang==="ar"?"أُغلق العيب بعد صورة الإصلاح والتأكيد.":"Defect closed after repair photo and confirmation.");
+  });});
+}
+function assistantsHTML(){
+  var ar=lang==="ar";
+  return "<p class='draft-note'>"+(ar?"المساعدون من ٢ إلى ٤، ويمكن الزيادة فوق ذلك بإنشاء مستخدمين جدد عند الحاجة. الحالي: ":"Assistants: 2 to 4, expandable beyond that with new users when needed. Current: ")+assistantsList.length+"</p>"
+   +"<div class='rows' style='margin-bottom:1.2rem'>"+assistantsList.map(function(a){
+     return "<div class='row'><b>"+esc(ar?a.nameAr:a.nameEn)+"</b><span class='chip info'>"+esc(a.user)+"</span><p>"+esc(ar?a.deptsAr:a.deptsEn)+"</p></div>";}).join("")+"</div>"
+   +"<h3 style='margin-bottom:.6rem'>"+(ar?"إنشاء مساعد جودة جديد":"Create a new quality assistant")+"</h3>"
+   +"<div class='field'><label for='newAsstName'>"+(ar?"الاسم":"Name")+"</label><input id='newAsstName' maxlength='80' autocomplete='off'></div>"
+   +"<div class='field'><label for='newAsstDepts'>"+(ar?"الأقسام المسندة":"Assigned departments")+"</label><input id='newAsstDepts' maxlength='120' autocomplete='off'></div>"
+   +"<p class='form-err' id='asstErr' role='alert'></p>"
+   +"<button class='btn w-full' type='button' id='addAsst'>"+(ar?"إنشاء مستخدم مساعد":"Create assistant user")+"</button>";
+}
+function bindAssistants(){
+  var b=$("addAsst");if(!b)return;
+  b.addEventListener("click",function(){
+    var ar=lang==="ar",name=$("newAsstName").value.trim(),depts=$("newAsstDepts").value.trim();
+    if(!name||!depts){var e=$("asstErr");e.textContent=ar?"اكتب الاسم والأقسام المسندة.":"Enter name and assigned departments.";e.classList.add("on");return;}
+    var n=assistantsList.length+1;
+    assistantsList.push({user:"assistant"+n,nameAr:name,nameEn:name,deptsAr:depts,deptsEn:depts});
+    renderPanel();toast(ar?"أُنشئ مستخدم مساعد جديد (تجريبي).":"New assistant user created (demo).");
+  });
+}
+function qualityInspectHTML(){
+  var ar=lang==="ar";
+  var avg=Math.round(inspVisits.reduce(function(a,v){return a+v.pct;},0)/Math.max(1,inspVisits.length));
+  var open=defectTasks.filter(function(d){return d.status!=="closed";}).length;
+  var h="<div class='stats'>"
+    +"<div class='stat'><b>"+avg+"%</b><span>"+(ar?"متوسط مطابقة الزيارات":"Average visit compliance")+"</span></div>"
+    +"<div class='stat'><b>"+inspVisits.length+"</b><span>"+(ar?"زيارات موثقة":"Documented visits")+"</span></div>"
+    +"<div class='stat'><b>"+open+"</b><span>"+(ar?"عيوب مفتوحة بلا تأكيد إغلاق":"Open defects, closure unconfirmed")+"</span></div>"
+    +"<div class='stat'><b>"+inspSchedule.length+"</b><span>"+(ar?"زيارات مجدولة":"Scheduled visits")+"</span></div></div>";
+  h+="<h3 style='margin-bottom:.6rem'>"+(ar?"أثر التفتيش وتحسن المطابقة زمنيًا (بيانات وهمية)":"Inspection impact & compliance improvement over time (dummy data)")+"</h3><div class='trend'>"
+    +[[ar?"أكتوبر":"October",64],[ar?"نوفمبر":"November",73],[ar?"ديسمبر":"December",avg]].map(function(m){
+      return "<div class='trow'><span style='min-width:90px'>"+esc(m[0])+"</span><span class='tbar'><i style='width:"+m[1]+"%'></i></span><b>"+m[1]+"%</b></div>";}).join("")+"</div>";
+  h+="<h3 style='margin-bottom:.6rem'>"+(ar?"خطة التحسين ومتابعتها":"Improvement plan & follow-up")+"</h3><div class='rows' style='margin-bottom:1.2rem'>"
+    +qualityPlans.map(function(pl){return "<div class='row'><b>"+esc(ar?pl.ar:pl.en)+"</b><span class='chip warn'>"+esc(pl.due)+"</span><p>"+(ar?"المسؤول: ":"Owner: ")+esc(ar?pl.ownerAr:pl.ownerEn)+"</p></div>";}).join("")+"</div>"
+    +"<div class='field'><label for='planText'>"+(ar?"خطة تحسين جديدة من نتائج التفتيش":"New improvement plan from inspection results")+"</label><textarea id='planText' rows='2' maxlength='300'></textarea></div>"
+    +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input id='planDue' type='date'></div>"
+    +"<p class='form-err' id='planErr' role='alert'></p>"
+    +"<button class='btn w-full' type='button' id='addPlan'>"+(ar?"اعتماد الخطة ومتابعتها":"Approve plan & follow up")+"</button>";
+  return h+defectTasksHTML("quality")+visitLogHTML();
+}
+function bindQualityInspect(){
+  bindDefects();
+  var b=$("addPlan");if(!b)return;
+  b.addEventListener("click",function(){
+    var ar=lang==="ar",txt=$("planText").value.trim(),due=$("planDue").value;
+    if(!txt||!due){var e=$("planErr");e.textContent=ar?"اكتب الخطة وموعد المتابعة.":"Enter the plan and follow-up date.";e.classList.add("on");return;}
+    qualityPlans.unshift({ar:txt,en:txt,ownerAr:"مديرة الجودة",ownerEn:"Quality Manager",due:due});
+    renderPanel();toast(ar?"أُضيفت خطة التحسين للمتابعة.":"Improvement plan added for follow-up.");
+  });
 }
 function inspError(msg){var e=$("inspErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function bindInspect(){
   var ar=lang==="ar";
   document.querySelectorAll("[data-insp-mode]").forEach(function(b){b.addEventListener("click",function(){inspState.mode=b.getAttribute("data-insp-mode");inspState.done=null;renderPanel();});});
+  bindDefects();
+  if(inspState.mode==="schedule"){
+    $("schedDept").addEventListener("change",function(){inspState.schedDept=this.value===""?null:+this.value;});
+    $("schedWhen").addEventListener("input",function(){inspState.schedWhen=this.value;});
+    $("schedWhy").addEventListener("input",function(){inspState.schedWhy=this.value;});
+    $("schedSend").addEventListener("click",function(){
+      if(inspState.schedDept===null||!inspState.schedWhen){inspError(ar?"اختر القسم والتاريخ والوقت.":"Choose department, date and time.");return;}
+      var d=INSP_DEPTS[inspState.schedDept];
+      inspSchedule.unshift({deptAr:d[0],deptEn:d[1],when:inspState.schedWhen.replace("T"," "),whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",whyAr:inspState.schedWhy||"زيارة مجدولة",whyEn:inspState.schedWhy||"Scheduled visit"});
+      inspState.done=ar?"جُدولت الزيارة وظهرت في السجل.":"Visit scheduled and shown in the log.";
+      inspState.schedDept=null;inspState.schedWhen="";inspState.schedWhy="";renderPanel();
+    });
+    return;
+  }
   if(inspState.mode==="paper"){
     bindAttach("paper",$("panel"));
     $("paperDept").addEventListener("change",function(){inspState.paperDept=this.value===""?null:+this.value;});
@@ -1061,28 +1219,34 @@ function bindInspect(){
       if(!paperPhotos.length){inspError(ar?"ارفع صورة النموذج الورقي أولًا.":"Upload the paper form photo first.");return;}
       if(inspState.paperPct.trim()===""||isNaN(pct)||pct<0||pct>100){$("paperPctField").classList.add("bad");$("paperPctErr").textContent=ar?"اكتب نسبة من 0 إلى 100 كما في النموذج.":"Enter a percentage from 0 to 100 as on the form.";$("paperPct").focus();return;}
       var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.paperDept];
-      inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:Math.round(pct),photos:paperPhotos.length,paper:true,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
-      inspState.done=(ar?"أُرسل النموذج الورقي برقم ":"Paper form submitted as ")+ref+(ar?" — بيانات وهمية، لم يصل لجهة حقيقية.":" — dummy data, it reached no real party.");
+      inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:Math.round(pct),photos:paperPhotos.length,paper:true,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+      inspState.done=(ar?"أُرسل النموذج الورقي برقم ":"Paper form submitted as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
       inspState.paperDept=null;inspState.paperPct="";inspState.paperNote="";clearPhotos("paper");renderPanel();
     });
     return;
   }
-  bindAttach("inspect",$("panel"));
-  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;});
+  if($("inspectCam"))bindAttach("inspect",$("panel"));
+  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;inspState.ratings={};renderPanel();});
   document.querySelectorAll("[data-crit]").forEach(function(b){b.addEventListener("click",function(){
     inspState.ratings[b.getAttribute("data-crit")]=+b.getAttribute("data-val");inspState.done=null;renderPanel();
   });});
   $("inspSend").addEventListener("click",function(){
-    var sc=inspScore();
+    var sc=inspScore(),crit=inspCriteria();
     if(inspState.dept===null){inspError(ar?"اختر القسم المُزار أولًا.":"Choose the visited department first.");$("inspDept").focus();return;}
     if(sc.rated<sc.total){
-      inspError((ar?"قيّم كل المعايير قبل الإرسال — باقي ":"Rate every criterion before submitting — ")+(sc.total-sc.rated)+(ar?" بند.":" remaining."));
-      for(var i=0;i<INSP_CRITERIA.length;i++){if(!(i in inspState.ratings)){$("crit"+i).classList.add("missing");$("crit"+i).scrollIntoView({behavior:"smooth",block:"center"});break;}}
+      inspError((ar?"قيّم كل المعايير من ١ إلى ١٠ قبل الإرسال — باقي ":"Rate every criterion 1–10 before submitting — ")+(sc.total-sc.rated)+(ar?" بند.":" remaining."));
+      for(var i=0;i<crit.length;i++){if(!(i in inspState.ratings)){$("crit"+i).classList.add("missing");$("crit"+i).scrollIntoView({behavior:"smooth",block:"center"});break;}}
+      return;
+    }
+    if(sc.low&&inspectPhotos.length<Math.min(sc.low,PHOTO_MAX)){
+      inspError(ar?"صورة العيب إلزامية: عندك "+sc.low+" بند منخفض و"+inspectPhotos.length+" صورة فقط. صوّر أماكن العيوب للتأكيد.":"Defect photo mandatory: "+sc.low+" low items and only "+inspectPhotos.length+" photos. Photograph the defect places.");
       return;
     }
     var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.dept];
-    inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
-    inspState.done=(ar?"أُرسلت زيارة ":"Visit submitted: ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" — بيانات وهمية، لم تصل لجهة حقيقية.":" — dummy data, it reached no real party.");
+    crit.forEach(function(c,i){var v=inspState.ratings[i];
+      if(v<=4)defectTasks.unshift({id:"DEF-DEMO-"+(defectTasks.length+1),deptAr:d[0],deptEn:d[1],critAr:c[2],critEn:c[3],rating:v,status:"open",before:1,after:0,when:new Date().toISOString().slice(0,10)});});
+    inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+    inspState.done=(ar?"أُرسلت زيارة ":"Visit submitted: ")+(ar?d[0]:d[1])+(ar?" بنسبة مطابقة ":" at ")+sc.pct+"%"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
     inspState.dept=null;inspState.ratings={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
   });
 }
