@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>حسابي — OVR Smart | مركز أورام طنطا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#07303d;--act:#1668a0;--green:#1d8a5f;--mint:#e8f4ef;--bg:#f4f8f6;--err:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",sans-serif;background:var(--bg);color:#17323d}
+header{background:#fff;border-bottom:1px solid #dce8e1;padding:.8rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand b{color:var(--deep);font-family:Cairo,sans-serif;font-size:1.15rem}.brand small{display:block;color:var(--green);font-weight:700}
+header a{color:var(--act);font-weight:700;text-decoration:none}
+main{max-width:860px;margin:1.2rem auto;padding:0 1rem 3rem}
+h1{font-family:Cairo,sans-serif;color:var(--deep);margin:.4rem 0 1rem}
+.card{background:#fff;border:1px solid #dce8e1;border-radius:18px;padding:1.2rem;margin-bottom:1rem}
+.card h2{font-family:Cairo,sans-serif;color:var(--deep);margin:.1rem 0 .8rem;font-size:1.15rem}
+.me{display:flex;gap:1rem;align-items:center}.avatar{width:64px;height:64px;border-radius:50%;background:var(--act);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;border:3px solid var(--green);flex:none}
+.me b{font-size:1.15rem;color:var(--deep)}.me small{display:block;color:#4d6570}
+label{display:block;font-weight:700;margin:.7rem 0 .3rem}
+input,textarea{width:100%;padding:.75rem;border:1.5px solid #b9cfc6;border-radius:12px;font:inherit;min-height:52px}
+.btn{background:var(--act);color:#fff;border:0;border-radius:999px;padding:.75rem 1.6rem;font-weight:800;cursor:pointer;min-height:52px;font:inherit;margin-top:.8rem}
+.btn.ghost{background:#fff;color:var(--act);border:1.5px solid var(--act)}
+.btn.danger{background:#fff;color:var(--err);border:1.5px solid var(--err)}
+.msg{font-weight:700;margin-top:.6rem}.msg.ok{color:var(--green)}.msg.err{color:var(--err)}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.note{background:var(--mint);border-radius:12px;padding:.8rem 1rem;font-weight:600}
+footer{text-align:center;color:#4d6570;padding:1.5rem 1rem;font-size:.9rem}
+</style></head><body>
+<header><div class="brand"><b>مركز أورام طنطا</b><small>قسم الجودة · OVR Smart</small></div>
+<a href="index.html">الرئيسية</a><a href="login.html">صفحتي</a></header>
+<main>
+<h1>حسابي وإعداداتي الشخصية</h1>
+<div id="noSession" class="card" hidden><h2>لم تسجل الدخول بعد</h2>
+<p>سجّل الدخول أولًا لتظهر بياناتك وإعداداتك الشخصية هنا.</p>
+<a class="btn" href="login.html" style="display:inline-block;text-decoration:none">تسجيل الدخول</a></div>
+
+<div id="account" hidden>
+<section class="card"><div class="me"><span class="avatar" id="avatar"></span>
+<div><b id="myName"></b><small id="myRole"></small><small id="myUser"></small></div></div></section>
+
+<section class="card"><h2>آخر دخول ونشاطي</h2>
+<p id="lastLogin"></p><p id="loginAt"></p>
+<div class="note">هذا نموذج تجريبي ببيانات وهمية على جهازك فقط؛ في البرنامج الحقيقي تُحفظ الحسابات والنشاط على خادم معتمد.</div></section>
+
+<section class="card"><h2>تغيير الرقم السري (كلمة المرور)</h2>
+<label for="curPass">كلمة المرور الحالية</label><input id="curPass" type="password" autocomplete="current-password">
+<label for="newPass">كلمة المرور الجديدة (١٠ أحرف على الأقل، حرف ورقم)</label><input id="newPass" type="password" autocomplete="new-password">
+<label for="newPass2">تأكيد كلمة المرور الجديدة</label><input id="newPass2" type="password" autocomplete="new-password">
+<button class="btn" id="changePass" type="button">تغيير كلمة المرور</button>
+<p class="msg" id="passMsg" aria-live="polite"></p></section>
+
+<section class="card"><h2>ملحوظتي الشخصية وتذكيري</h2>
+<label for="myNote">ملحوظة تذكّرني بما يخصني</label>
+<textarea id="myNote" rows="3" placeholder="اكتب ملحوظتك هنا…"></textarea>
+<label for="remindAt">ذكّرني في</label><input id="remindAt" type="datetime-local">
+<div class="row"><button class="btn" id="saveNote" type="button">حفظ الملحوظة والتذكير</button>
+<button class="btn ghost" id="clearNote" type="button">مسح</button></div>
+<p class="msg" id="noteMsg" aria-live="polite"></p></section>
+
+<section class="card"><h2>إعدادات الحفظ والجهاز</h2>
+<p>اختر كيف تُحفظ إعداداتك ومسوداتك على هذا الجهاز.</p>
+<label><input type="radio" name="deviceMode" value="private" style="width:auto;min-height:0"> جهازي الخاص — احفظ إعداداتي ومسوداتي</label>
+<label><input type="radio" name="deviceMode" value="shared" style="width:auto;min-height:0"> جهاز مشترك — لا تحفظ شيئًا وامسح عند الخروج</label>
+<div class="row"><button class="btn" id="saveDevice" type="button">حفظ اختيار الجهاز</button>
+<button class="btn danger" id="wipe" type="button">مسح بيانات هذا الجهاز</button></div>
+<p class="msg" id="deviceMsg" aria-live="polite"></p></section>
+
+<section class="card"><h2>الخروج</h2>
+<p>اخرج بأمان، خاصة على جهاز مشترك.</p>
+<button class="btn danger" id="logout" type="button">تسجيل الخروج</button></section>
+</div>
+</main>
+<footer>© 2026 مركز أورام طنطا — قسم الجودة · تطوير: أحمد الجبالي — مطور برامج طبية · Version 1</footer>
+<script>
+(function(){
+var sess=null;try{sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
+if(!sess||!sess.user){document.getElementById("noSession").hidden=false;return;}
+document.getElementById("account").hidden=false;
+var name=sess.nameAr||sess.user;
+document.getElementById("avatar").textContent=name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
+document.getElementById("myName").textContent=name;
+document.getElementById("myRole").textContent=sess.roleAr||"";
+document.getElementById("myUser").textContent="اسم المستخدم: "+sess.user;
+function fmt(x){var d=new Date(x);return isNaN(d)?"—":d.toLocaleString("ar-EG",{dateStyle:"full",timeStyle:"short"});}
+document.getElementById("lastLogin").textContent="آخر دخول قبل هذه الجلسة: "+fmt(sess.lastLogin);
+document.getElementById("loginAt").textContent="بداية جلستك الحالية: "+fmt(sess.loginAt);
+var key="ovrAccount:"+sess.user,store={};
+try{store=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}
+function save(){try{localStorage.setItem(key,JSON.stringify(store));}catch(e){}}
+if(store.note)document.getElementById("myNote").value=store.note;
+if(store.remindAt)document.getElementById("remindAt").value=store.remindAt;
+if(store.deviceMode){var r=document.querySelector('input[name=deviceMode][value="'+store.deviceMode+'"]');if(r)r.checked=true;}
+function msg(id,text,ok){var e=document.getElementById(id);e.textContent=text;e.className="msg "+(ok?"ok":"err");}
+document.getElementById("changePass").addEventListener("click",function(){
+ var cur=document.getElementById("curPass").value,nw=document.getElementById("newPass").value,nw2=document.getElementById("newPass2").value;
+ var expected=store.password||"demo1234";
+ if(cur!==expected)return msg("passMsg","كلمة المرور الحالية غير صحيحة.",false);
+ if(nw.length<10||!/[A-Za-z\u0600-\u06FF]/.test(nw)||!/\d/.test(nw))return msg("passMsg","الجديدة لازم ١٠ أحرف على الأقل وفيها حرف ورقم.",false);
+ if(nw!==nw2)return msg("passMsg","تأكيد كلمة المرور غير مطابق.",false);
+ store.password=nw;save();
+ document.getElementById("curPass").value=document.getElementById("newPass").value=document.getElementById("newPass2").value="";
+ msg("passMsg","اتغيرت كلمة المرور تجريبيًا على هذا الجهاز ✓ في البرنامج الحقيقي تتغير على الخادم وتنتهي الجلسات الأخرى.",true);});
+document.getElementById("saveNote").addEventListener("click",function(){
+ store.note=document.getElementById("myNote").value.trim();
+ store.remindAt=document.getElementById("remindAt").value;save();
+ msg("noteMsg","اتحفظت ملحوظتك وتذكيرك على صفحتك ✓",true);});
+document.getElementById("clearNote").addEventListener("click",function(){
+ store.note="";store.remindAt="";save();
+ document.getElementById("myNote").value="";document.getElementById("remindAt").value="";
+ msg("noteMsg","اتمسحت الملحوظة والتذكير.",true);});
+document.getElementById("saveDevice").addEventListener("click",function(){
+ var r=document.querySelector("input[name=deviceMode]:checked");
+ if(!r)return msg("deviceMsg","اختر نوع الجهاز أولًا.",false);
+ store.deviceMode=r.value;save();
+ msg("deviceMsg",r.value==="private"?"جهاز خاص: إعداداتك ومسوداتك محفوظة على صفحتك ✓":"جهاز مشترك: لن يُحفظ شيء وسيُمسح عند الخروج ✓",true);});
+document.getElementById("wipe").addEventListener("click",function(){
+ try{localStorage.removeItem(key);localStorage.removeItem("ovrUser:"+sess.user);}catch(e){}
+ msg("deviceMsg","اتمسحت بياناتك من هذا الجهاز.",true);});
+document.getElementById("logout").addEventListener("click",function(){
+ try{sessionStorage.removeItem("ovrSession");}catch(e){}
+ location.href="index.html";});
+})();
+</script></body></html>

@@ -311,7 +311,7 @@ var d=new Date(sess.lastLogin||sess.loginAt);var when=isNaN(d)?"":d.toLocaleStri
 var util=document.querySelector(".util-links");if(!util)return;
 var chip=document.createElement("div");chip.className="user-chip";
 chip.innerHTML='<span class="avatar" aria-hidden="true"></span><span class="who"><b></b><small></small></span><button class="out" type="button"></button>';
-chip.querySelector(".avatar").textContent=initials;
+chip.querySelector(".avatar").textContent=initials;chip.style.cursor="pointer";chip.title=en?"My account settings":"إعدادات حسابي";chip.addEventListener("click",function(e){if(e.target!==out)location.href="account.html";});
 chip.querySelector(".who b").textContent=name+(role?" — "+role:"");
 chip.querySelector(".who small").textContent=(en?"Last login: ":"آخر دخول: ")+when;
 var out=chip.querySelector(".out");out.textContent=en?"Sign out":"خروج";
