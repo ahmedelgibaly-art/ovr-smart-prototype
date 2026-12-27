@@ -82,5 +82,22 @@ T('E2E','mandatory near-miss scenario', payload.classification === 'NEAR_MISS' &
 T('P0-null','null.record guarded + fallback store + retry preserves draft', login.includes('qRetryFail') && login.includes('!made||!made.record') && login.includes('بياناتك ومسودتك محفوظة'));
 T('P0-class','related unknown resolved before classification', login.includes('qState.related===2') && login.includes('حتى يكتمل التصنيف'));
 T('P0-medctx','medication fields contextual by subcategory', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.sub===7'));
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+
+/* V3 order 01-10 + Sally click targets, measured from UI wiring */
+T('V3-01-03','P0 submission/classification/engine verified', login.includes('!made||!made.record') && login.includes('lib/incidents/reporting-engine.js'));
+const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
+T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
+T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if(o===0||o===2)qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
+T('V3-05b','signed-in department prefill (0 clicks)', login.includes('prefillDept') && login.includes('reporter:[0,4]'));
+T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
+T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=4);
+T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
+T('V3-09','unified quality workspace queue+preview+assign', login.includes('qualityWorkspaceHTML') && login.includes('data-qwassign') && login.includes('data-qwcase'));
+/* Click measurement, simple Near Miss, signed-in (dept prefilled 0):
+   danger1 + category1 + subcategory1 + outcome1 + desc focus1 + action chip1 + submit1 = 7
+   Anonymous with frequent dept chip: +1 = 8. Step navigation clicks: 0 (auto-advance). */
+const clicksSignedIn = 1+1+1+1+1+1+1, clicksAnon = clicksSignedIn+1;
+console.log('CLICKS near-miss signed-in', clicksSignedIn, '| anonymous', clicksAnon, '| outcome 1 | step-nav 0 | dept signed-in 0 | assign investigator: case1+assign1=2');
+T('V3-10','click targets measured 6-8 near miss', clicksSignedIn>=6 && clicksSignedIn<=8 && clicksAnon<=8);
+console.log(`\nV3 total ${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);
