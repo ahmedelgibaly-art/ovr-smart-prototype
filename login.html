@@ -870,7 +870,7 @@ var T={
    actionChips:["أوقفت الإجراء فورًا","أبلغت المشرف","عزلت الدواء/الجهاز","راقبت المريض","لا إجراء بعد"],
    suggestCat:"تصنيف مقترح من وصفك:",applyCat:"اضغط للتطبيق",autoTime:"وقت البلاغ (تلقائي): ",draftSaved:"مسودة محفوظة تلقائيًا على هذا الجهاز (تجريبي).",
    stepOf:"خطوة {a} من {b}",back:"رجوع",searchCat:"ابحث عن فئة…",noCat:"لا فئة مطابقة — جرّب كلمة أخرى.",summary:"ملخص بلاغك (اضغط أي بند لتعديله):",qDanger:"هل الخطر قائم الآن؟",qDept:"القسم",qSend:"إرسال البلاغ السريع التجريبي",backLogin:"العودة لتسجيل الدخول",
-   needDanger:"اختر: هل الخطر قائم الآن؟",needCat:"اختر فئة البلاغ.",needDept:"اختر القسم.",needInv:"اختر: هل المريض طرف في الحدث؟",
+   step1:"السلامة والفئة والتصعيد",step2:"التفاصيل والضرر والتصنيف الآلي",step3:"الوصف والإجراء والإرسال",next:"التالي",subCat:"التصنيف الفرعي",subDraft:"مسودة بانتظار اعتماد قسم الجودة.",unknown:"غير معروف",qOccurred:"هل وقع حدث فعلًا؟",qRelated:"هل الحدث مرتبط بمريض؟",qReached:"هل وصل الحدث إلى المريض؟",qHarm:"هل ظهر ضرر؟",qDegree:"درجة الضرر",degrees:["خفيف","متوسط","شديد","غير معروف بعد"],autoClass:"التصنيف الآلي المشتق:",outUnsafe:"حالة غير آمنة — لم يقع حدث",outNear:"حدث كاد يقع — لم يصل إلى المريض",outNoHarm:"حدث وصل دون ضرر ظاهر",outHarm:"حدث بضرر — يؤكده فرز الجودة",outPending:"يُستكمل من إجاباتك ويؤكده فرز الجودة",needOccurred:"اختر: هل وقع حدث فعلًا؟",needRelated:"اختر: هل الحدث مرتبط بمريض؟",needReached:"اختر: هل وصل الحدث إلى المريض؟",needHarm:"اختر: هل ظهر ضرر؟",addInfo:"استكمال معلومات",addInfoHint:"أضف معلومة لاحقة لبلاغك برقمه (تجريبي، على هذا الجهاز).",addInfoBtn:"إضافة المعلومة",addInfoDone:"أُضيفت المعلومة إلى بلاغك التجريبي.",needDanger:"اختر: هل الخطر قائم الآن؟",needCat:"اختر فئة البلاغ.",needDept:"اختر القسم.",needInv:"اختر: هل المريض طرف في الحدث؟",
    choose:"— اختر —",depts:["الصيدلية الإكلينيكية","التمريض","الأشعة","المعمل","العلاج الإشعاعي","أخرى"],
    qSent:"أُرسل بلاغك السريع التجريبي. رقم المتابعة:",qSent2:"احفظ الرقم لمتابعة الحالة. بيانات وهمية — لم يصل لجهة حقيقية.",
    descHint:"لا تكتب اسم مريض ولا رقم ملف ولا اسم زميل — صف الحدث فقط.",urgentNote:"خطر قائم الآن: في التشغيل الحقيقي اتصل فورًا بمشرف الوردية/الجودة هاتفيًا ولا تنتظر النموذج.",
@@ -880,7 +880,7 @@ var T={
    stNow:"الحالة الحالية (تجريبي): ",trackCat:"الفئة: ",trackDept:"القسم: ",
    faceTitle:"تغطية الوجه قبل الإرفاق",faceHint:"راجع الصورة بعينك: أي وجه أو بيانات تعريفية غطّها بالسحب عليها. المراجعة البصرية إلزامية قبل الإرسال.",faceAuto:"كشف تلقائي: غطّينا الوجوه المكتشفة — راجعها وغطِّ أي وجه فاته الكشف.",faceNone:"الكشف التلقائي غير متاح أو لم يجد وجهًا في هذا المتصفح — غطِّ أي وجه يدويًا بالسحب عليه.",faceConfirm:"اعتماد الصورة المغطاة",faceCancel:"إلغاء الصورة",faceUndo:"تراجع عن آخر تغطية",faceDrag:"اسحب على أي وجه أو بيانات لتعتيمها",
    attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
-   cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
+   cats:["أخطاء الأدوية","تعريف المريض","السقوط والإصابات","الإجراءات والجراحة","الدم ومشتقاته","العينات والتحاليل","مكافحة العدوى","الأجهزة والمعدات","القساطر والأنابيب","الأكسجين والغازات","التواصل وتسليم الحالات","الطوارئ والإنعاش","الأمن وسلامة البيئة","شكاوى وحقوق المرضى","غير متأكد — يحتاج فرز الجودة"],subs:[["جرعة خاطئة","دواء خاطئ","توقيت غير صحيح","طريق إعطاء خاطئ","دواء منتهي الصلاحية","حساسية أو تفاعل دوائي","أخرى"],["مريض خاطئ","ملصق/سوار تعريف","مستند مريض آخر","أخرى"],["سقوط من السرير","سقوط أثناء المشي","إصابة أخرى","أخرى"],["موضع/إجراء خاطئ","تأخير إجراء","مضاعفة إجراء","أخرى"],["وحدة دم خاطئة","تفاعل نقل دم","تخزين/مناولة","أخرى"],["عينة خاطئة/مفقودة","نتيجة خاطئة/متأخرة","طلب خاطئ","أخرى"],["عدوى موضع جراحة","عدوى قسطرة","تعقيم/نظافة يدين","أخرى"],["عطل جهاز","إنذار جهاز","صيانة/معايرة","أخرى"],["انسداد/تسرب قسطرة","خروج أنبوب","عدوى موضع القسطرة","أخرى"],["نقص أكسجين","أسطوانة/توصيلة","غاز خاطئ","أخرى"],["تسليم ناقص","توثيق ناقص","أمر غير واضح","أخرى"],["تأخر استجابة","معدات إنعاش","نداء طارئ","أخرى"],["خطر بيئي","حريق/كهرباء","أمن/عنف","أخرى"],["شكوى خدمة","خصوصية/كرامة","موافقة مستنيرة","أخرى"],["يحتاج فرز الجودة"]]},
  en:{note:"<b>Demo with dummy data</b> — presentation account admin / admin, no patient data.",
   title:"Sign in",sub:"Sign in to reach your interface and your role functions.",
   user:"Username",pass:"Password",show:"Show",hide:"Hide",login:"Sign in",
@@ -902,7 +902,7 @@ var T={
    actionChips:["Stopped the procedure at once","Informed the supervisor","Isolated the drug/device","Monitored the patient","No action yet"],
    suggestCat:"Suggested category from your description:",applyCat:"Tap to apply",autoTime:"Report time (automatic): ",draftSaved:"Draft auto-saved on this device (demo).",
    stepOf:"Step {a} of {b}",back:"Back",searchCat:"Search categories…",noCat:"No matching category — try another word.",summary:"Your report summary (tap any item to change it):",qDanger:"Is the danger present right now?",qDept:"Department",qSend:"Send demo quick report",backLogin:"Back to sign-in",
-   needDanger:"Choose: is the danger present right now?",needCat:"Choose the report category.",needDept:"Choose the department.",needInv:"Choose: was the patient involved?",
+   step1:"Safety, category & escalation",step2:"Details, harm & auto-classification",step3:"Description, action & send",next:"Next",subCat:"Subcategory",subDraft:"Draft pending Quality Department approval.",unknown:"Unknown",qOccurred:"Did an event actually occur?",qRelated:"Is the event patient-related?",qReached:"Did it reach the patient?",qHarm:"Was harm observed?",qDegree:"Harm degree",degrees:["Mild","Moderate","Severe","Not yet known"],autoClass:"Derived auto-classification:",outUnsafe:"Unsafe condition — no event occurred",outNear:"Near miss — did not reach the patient",outNoHarm:"Event reached, no observed harm",outHarm:"Harm event — confirmed by Quality triage",outPending:"Completed from your answers, confirmed by Quality triage",needOccurred:"Choose: did an event actually occur?",needRelated:"Choose: is it patient-related?",needReached:"Choose: did it reach the patient?",needHarm:"Choose: was harm observed?",addInfo:"Add information",addInfoHint:"Add later information to your report by its number (demo, on this device).",addInfoBtn:"Add information",addInfoDone:"Information added to your demo report.",needDanger:"Choose: is the danger present right now?",needCat:"Choose the report category.",needDept:"Choose the department.",needInv:"Choose: was the patient involved?",
    choose:"— Choose —",depts:["Clinical Pharmacy","Nursing","Radiology","Laboratory","Radiotherapy","Other"],
    qSent:"Your demo quick report was sent. Tracking number:",qSent2:"Keep the number to follow the status. Dummy data — it reached no real party.",
    descHint:"Do not write a patient name, file number, or colleague name — describe the event only.",urgentNote:"Danger present now: in real operation call the shift supervisor / Quality immediately; do not wait for the form.",
@@ -912,7 +912,7 @@ var T={
    stNow:"Current status (demo): ",trackCat:"Category: ",trackDept:"Department: ",
    faceTitle:"Cover faces before attaching",faceHint:"Review the photo yourself: drag over any face or identifying data to cover it. Visual review is mandatory before sending.",faceAuto:"Automatic detection covered the faces it found — review and cover any face it missed.",faceNone:"Automatic detection is unavailable or found no face in this browser — cover any face manually by dragging over it.",faceConfirm:"Use covered photo",faceCancel:"Discard photo",faceUndo:"Undo last cover",faceDrag:"Drag over any face or data to blur it",
    attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photos",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
-   cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
+   cats:["Medication errors","Patient identification","Falls & injuries","Procedures & surgery","Blood & components","Samples & laboratory","Infection control","Devices & equipment","Catheters & tubes","Oxygen & gases","Communication & handover","Emergency & resuscitation","Safety & environment","Complaints & patient rights","Not sure — needs Quality triage"],subs:[["Wrong dose","Wrong drug","Wrong timing","Wrong route","Expired drug","Allergy or drug interaction","Other"],["Wrong patient","ID label/wristband","Another patient document","Other"],["Fall from bed","Fall while walking","Other injury","Other"],["Wrong site/procedure","Delayed procedure","Procedure complication","Other"],["Wrong blood unit","Transfusion reaction","Storage/handling","Other"],["Wrong/lost sample","Wrong/delayed result","Wrong order","Other"],["Surgical site infection","Catheter infection","Sterilisation/hand hygiene","Other"],["Device failure","Device alarm","Maintenance/calibration","Other"],["Catheter blockage/leak","Tube dislodgement","Catheter-site infection","Other"],["Oxygen shortage","Cylinder/connection","Wrong gas","Other"],["Incomplete handover","Incomplete documentation","Unclear order","Other"],["Delayed response","Resuscitation equipment","Emergency call","Other"],["Environmental hazard","Fire/electrical","Security/violence","Other"],["Service complaint","Privacy/dignity","Informed consent","Other"],["Needs Quality triage"]]}
 };
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c];});}
@@ -1777,9 +1777,9 @@ function newReportForm(){
 var quickReports={"OVR-DEMO-1001":{cat:0,dept:0,stage:1}};
 try{var savedQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");Object.keys(savedQ).forEach(function(k){quickReports[k]=savedQ[k];});}catch(e){}
 
-var qState={danger:null,cat:null,dept:null,inv:null,desc:"",action:""},qStep=0;
+var qState={danger:null,cat:null,sub:null,dept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""},qStep=0;
 try{var draft=JSON.parse(sessionStorage.getItem("ovrQuickDraft")||"null");
- if(draft&&draft.q){qState=draft.q;qStep=Math.min(4,draft.step||0);}}catch(e){}
+ if(draft&&draft.q){qState=draft.q;qStep=Math.min(2,draft.step||0);qState=Object.assign({danger:null,cat:null,sub:null,dept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""},qState);}}catch(e){}
 function saveDraft(){try{sessionStorage.setItem("ovrQuickDraft",JSON.stringify({q:qState,step:qStep}));}catch(e){}}
 function renderQuickTexts(){
   var t=T[lang];
@@ -1789,7 +1789,7 @@ function renderQuickTexts(){
   $("trackLabel").textContent=t.trackLabel;$("trackBtn").textContent=t.trackBtn;
   renderStep();
 }
-var CAT_KEYS=[["دواء","جرعة","صيدل","medication","dose","drug"],["سقوط","وقع","fall"],["عدوى","التهاب","infection"],["جهاز","مضخة","device","pump"],["خطر","غير آمن","unsafe","hazard"],[]];
+var CAT_KEYS=[["دواء","جرعة","medication","dose"],["تعريف","سوار","identification"],["سقوط","fall"],["جراحة","إجراء","surgery"],["دم","blood"],["عينة","تحليل","sample","lab"],["عدوى","infection"],["جهاز","مضخة","device"],["قسطرة","أنبوب","catheter"],["أكسجين","oxygen"],["تسليم","تواصل","handover"],["إنعاش","طوارئ","resuscitation"],["بيئة","أمن","environment"],["شكوى","complaint"],[]];
 function suggestCat(text){
   var low=(text||"").toLowerCase(),best=-1,bestScore=0;
   CAT_KEYS.forEach(function(keys,i){var sc=0;keys.forEach(function(k){if(low.indexOf(k)>-1)sc++;});
@@ -1801,21 +1801,38 @@ function qChoices(items,sel,attr){
     return '<button type="button" data-'+attr+'="'+i+'" class="'+(sel===i?"sel":"")+'" aria-pressed="'+(sel===i)+'">'+esc(l)+'</button>';
   }).join("")+"</div>";
 }
+function qOutcome(t){
+  if(qState.occurred===1)return t.outUnsafe;
+  if(qState.occurred===0&&qState.reached===1)return t.outNear;
+  if(qState.occurred===0&&qState.reached===0&&qState.harm===1)return t.outNoHarm;
+  if(qState.occurred===0&&qState.reached===0&&qState.harm===0)return t.outHarm;
+  return t.outPending;
+}
 function renderStep(){
   var t=T[lang],box=$("quickSteps");if(!box)return;
-  var head='<p class="qstep-label">'+esc(t.stepOf.replace("{a}",qStep+1).replace("{b}",5))+'</p><div class="qprog"><i style="width:'+((qStep+1)*20)+'%"></i></div>';
-  var urgent=(qState.danger!==null&&qState.danger!==1&&qStep>0)?'<p class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef;color:var(--red)">'+esc(t.urgentNote)+'</p>':"";
-  var back=qStep>0?'<div class="qnav"><button class="btn ghost" id="qBackBtn" type="button">'+esc(t.back)+'</button></div>':"";
+  var titles=[t.step1,t.step2,t.step3];
+  var head='<p class="qstep-label">'+esc(t.stepOf.replace("{a}",qStep+1).replace("{b}",3))+' — '+esc(titles[qStep])+'</p><div class="qprog"><i style="width:'+((qStep+1)*33.34)+'%"></i></div>';
+  var urgent=(qState.danger!==null&&qState.danger!==1)?'<p class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef;color:var(--red)">'+esc(t.urgentNote)+'</p>':"";
+  var nav='<div class="qnav" style="display:flex;gap:.6rem;margin-top:1rem">'
+    +(qStep>0?'<button class="btn ghost" id="qBackBtn" type="button">'+esc(t.back)+'</button>':"")
+    +(qStep<2?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(t.next)+'</button>':"")+'</div><p class="err" id="qStepErr" role="alert"></p>';
   var html=head+urgent;
-  if(qStep===0){html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.danger,"danger");}
-  else if(qStep===1){html+='<h2>'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList">'+qChoices(t.cats,qState.cat,"cat")+'</div>'+back;}
-  else if(qStep===2){html+='<h2>'+esc(t.qDept)+'</h2>'+qChoices(t.depts,qState.dept,"dept")+back;}
-  else if(qStep===3){html+='<h2>'+esc(t.newInvolved)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.inv,"inv")+back;}
-  else{
-    var sum=[t.qDanger+": "+[t.yes,t.no,t.unsure][qState.danger],t.newCat+": "+t.cats[qState.cat],t.qDept+": "+t.depts[qState.dept],t.newInvolved+": "+[t.yes,t.no,t.unsure][qState.inv],t.attCount+quickPhotos.length];
-    var chips=[t.starters[qState.cat]].concat(t.phrases);
+  if(qStep===0){
+    html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.danger,"danger")
+      +'<h2 style="margin-top:1.2rem">'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList">'+qChoices(t.cats,qState.cat,"cat")+'</div>';
+    if(qState.cat!==null&&t.subs[qState.cat])html+='<h2 style="margin-top:1.2rem">'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'+qChoices(t.subs[qState.cat],qState.sub,"sub");
+    html+='<h2 style="margin-top:1.2rem">'+esc(t.qDept)+'</h2>'+qChoices(t.depts,qState.dept,"dept")+nav;
+  }else if(qStep===1){
+    html+='<h2>'+esc(t.qOccurred)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.occurred,"occurred")
+      +'<h2 style="margin-top:1.2rem">'+esc(t.qRelated)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.related,"related");
+    if(qState.occurred===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qReached)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.reached,"reached");
+    if(qState.occurred===0&&qState.reached===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qHarm)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.harm,"harm");
+    if(qState.harm===0)html+='<h2 style="margin-top:1.2rem">'+esc(t.qDegree)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'+qChoices(t.degrees,qState.degree,"degree");
+    html+='<p class="conf-note" aria-live="polite"><b>'+esc(t.autoClass)+'</b> '+esc(qOutcome(t))+'</p>'+nav;
+  }else{
+    var sum=[t.qDanger+": "+[t.yes,t.no,t.unsure][qState.danger],t.newCat+": "+t.cats[qState.cat]+(qState.sub!==null?" — "+t.subs[qState.cat][qState.sub]:""),t.qDept+": "+t.depts[qState.dept],t.autoClass+" "+qOutcome(t),t.attCount+quickPhotos.length];
     html+='<h2>'+esc(t.newDesc)+'</h2><p class="sub" style="margin:.4rem 0">'+esc(t.descHint)+'</p>'
-      +'<div class="qsummary" id="qPhraseChips">'+chips.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
+      +'<div class="qsummary" id="qPhraseChips">'+t.phrases.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
       +'<div class="field" id="qDescField"><textarea id="qDesc" rows="3" maxlength="2000" autocomplete="off" aria-label="'+esc(t.newDesc)+'">'+esc(qState.desc)+'</textarea><p class="err" id="qDescErr"></p></div>'
       +'<div id="qSuggest"></div>'
       +'<div class="field"><label for="qAction">'+esc(t.newAction)+'</label>'
@@ -1823,22 +1840,34 @@ function renderStep(){
       +'<textarea id="qAction" rows="2" maxlength="1000" autocomplete="off">'+esc(qState.action)+'</textarea></div>'
       +attachHTML("quick")
       +'<p class="qstep-label">'+esc(t.autoTime)+esc(new Date().toLocaleString(lang==="ar"?"ar-EG":"en-GB"))+' · '+esc(t.draftSaved)+'</p>'
-      +'<p class="qstep-label">'+esc(t.summary)+'</p><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+i+'">'+esc(x)+'</button>';}).join("")+'</div>'
-      +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+back;
+      +'<p class="qstep-label">'+esc(t.summary)+'</p><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+(i<3?0:1)+'">'+esc(x)+'</button>';}).join("")+'</div>'
+      +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+nav;
   }
   box.innerHTML=html;
-  box.querySelectorAll("[data-danger]").forEach(function(b){b.addEventListener("click",function(){qState.danger=+b.getAttribute("data-danger");qStep=1;renderStep();});});
-  box.querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qStep=2;renderStep();});});
-  box.querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){qState.dept=+b.getAttribute("data-dept");qStep=3;renderStep();});});
-  box.querySelectorAll("[data-inv]").forEach(function(b){b.addEventListener("click",function(){qState.inv=+b.getAttribute("data-inv");qStep=4;renderStep();var d=$("qDesc");if(d)d.focus();});});
+  function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();});});}
+  pick("danger","danger");pick("cat","cat",function(){qState.sub=null;});pick("sub","sub");pick("dept","dept");
+  pick("occurred","occurred",function(){if(qState.occurred!==0){qState.reached=null;qState.harm=null;qState.degree=null;}});
+  pick("related","related");
+  pick("reached","reached",function(){if(qState.reached!==0){qState.harm=null;qState.degree=null;}});
+  pick("harm","harm",function(){if(qState.harm!==0)qState.degree=null;});
+  pick("degree","degree");
   box.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){saveText();qStep=+b.getAttribute("data-goto");renderStep();});});
   var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){saveText();qStep=Math.max(0,qStep-1);renderStep();});
+  var nx=$("qNextBtn");if(nx)nx.addEventListener("click",function(){
+    var err="";
+    if(qStep===0){if(qState.danger===null)err=t.needDanger;else if(qState.cat===null)err=t.needCat;else if(qState.dept===null)err=t.needDept;}
+    else if(qState.occurred===null)err=t.needOccurred;else if(qState.related===null)err=t.needRelated;
+    else if(qState.occurred===0&&qState.reached===null)err=t.needReached;
+    else if(qState.occurred===0&&qState.reached===0&&qState.harm===null)err=t.needHarm;
+    if(err){$("qStepErr").textContent=err;return;}
+    qStep=Math.min(2,qStep+1);renderStep();window.scrollTo(0,0);
+  });
   var search=$("qCatSearch");
   if(search)search.addEventListener("input",function(){
     var q=search.value.trim().toLowerCase();
     var items=t.cats.map(function(c,i){return{c:c,i:i};}).filter(function(x){return !q||x.c.toLowerCase().indexOf(q)>-1;});
     $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
-    $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qStep=2;renderStep();});});
+    $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qState.sub=null;saveDraft();renderStep();});});
   });
   box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
     var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");qState.desc=d.value;saveDraft();d.focus();updateSuggest();});});
@@ -1869,8 +1898,8 @@ function submitQuick(){
   while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
   var sentPhotos=quickPhotos.slice();
   if(!navigator.onLine){enqueueOffline("quick-report",{code:code,cat:qState.cat,dept:qState.dept,desc:qState.desc,action:qState.action},sentPhotos);}
-  quickReports[code]={cat:qState.cat,dept:qState.dept,stage:0,time:new Date().toISOString(),photoCount:sentPhotos.length,photos:sentPhotos};
-  try{var persist={};Object.keys(quickReports).forEach(function(k){var r=quickReports[k];persist[k]={cat:r.cat,dept:r.dept,stage:r.stage,time:r.time,photoCount:r.photoCount||0};});
+  quickReports[code]={cat:qState.cat,sub:qState.sub,dept:qState.dept,outcome:qOutcome(t),notes:[],stage:0,time:new Date().toISOString(),photoCount:sentPhotos.length,photos:sentPhotos};
+  try{var persist={};Object.keys(quickReports).forEach(function(k){var r=quickReports[k];persist[k]={cat:r.cat,sub:r.sub,dept:r.dept,outcome:r.outcome,notes:r.notes||[],stage:r.stage,time:r.time,photoCount:r.photoCount||0};});
   sessionStorage.setItem("ovrQuickDemo",JSON.stringify(persist));}catch(e){}
   var urgent=(qState.danger!==1);
   var box=$("quickSuccess");
@@ -1879,7 +1908,7 @@ function submitQuick(){
     +(urgent?'<br><b>'+esc(t.urgentNote)+'</b>':"");
   box.classList.add("on");
   $("trackCode").value=code;renderTrack(code);
-  quickPhotos=[];qState={danger:null,cat:null,dept:null,inv:null,desc:"",action:""};qStep=0;try{sessionStorage.removeItem("ovrQuickDraft");}catch(e){}renderStep();
+  quickPhotos=[];qState={danger:null,cat:null,sub:null,dept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""};qStep=0;try{sessionStorage.removeItem("ovrQuickDraft");}catch(e){}renderStep();
   window.scrollTo(0,0);
 }
 function showQuick(){$("loginView").style.display="none";$("appView").style.display="none";$("quickView").style.display="block";window.scrollTo(0,0);}
@@ -1896,7 +1925,14 @@ function renderTrack(code){
     +((r.photoCount||0)?'<br>'+esc(t.attCount)+r.photoCount+' — '+esc(t.attOnDevice):"")+'</p>'
     +((r.photos&&r.photos.length)?thumbsHTML(r.photos,false):"")+'<ol class="status-steps">';
   steps.forEach(function(st,i){html+='<li class="'+(i<r.stage?"done":(i===r.stage?"now":""))+'">'+esc(st)+'</li>';});
-  $("trackResult").innerHTML=html+"</ol>";
+  html+="</ol>"+(r.outcome?'<p><b>'+esc(t.autoClass)+'</b> '+esc(r.outcome)+'</p>':"")
+    +((r.notes&&r.notes.length)?'<ul>'+r.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul>':"")
+    +'<div class="field"><label for="addInfoText">'+esc(t.addInfo)+'</label><p class="sub">'+esc(t.addInfoHint)+'</p><textarea id="addInfoText" rows="2" maxlength="1000"></textarea></div>'
+    +'<button class="btn ghost" id="addInfoBtn" type="button">'+esc(t.addInfoBtn)+'</button> <span id="addInfoMsg" aria-live="polite"></span>';
+  $("trackResult").innerHTML=html;
+  $("addInfoBtn").addEventListener("click",function(){var v=$("addInfoText").value.trim();if(!v)return;r.notes=r.notes||[];r.notes.push(v);
+    try{var persist={};Object.keys(quickReports).forEach(function(k){var x=quickReports[k];persist[k]={cat:x.cat,sub:x.sub,dept:x.dept,outcome:x.outcome,notes:x.notes||[],stage:x.stage,time:x.time,photoCount:x.photoCount||0};});sessionStorage.setItem("ovrQuickDemo",JSON.stringify(persist));}catch(e){}
+    renderTrack(code);var m=$("addInfoMsg");if(m)m.textContent=t.addInfoDone;});
   return true;
 }
 $("trackForm").addEventListener("submit",function(ev){
