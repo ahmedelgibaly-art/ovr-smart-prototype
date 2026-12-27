@@ -328,7 +328,16 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 </div>
 <p class="err" id="passErr"></p>
 </div>
+<fieldset class="field" id="deviceField" style="border:0;padding:0;margin:0 0 1rem">
+<legend id="deviceLegend" style="font-weight:800;color:var(--deep);margin-bottom:.5rem"></legend>
+<div class="choices" style="flex-direction:column">
+<label><input type="radio" name="deviceMode" value="private"><span id="devicePrivate" style="justify-content:flex-start;text-align:start"></span></label>
+<label><input type="radio" name="deviceMode" value="shared" checked><span id="deviceShared" style="justify-content:flex-start;text-align:start"></span></label>
+</div>
+<p class="sub" id="deviceHint" style="margin-top:.5rem"></p>
+</fieldset>
 <button class="btn w-full" id="loginBtn" type="submit"></button>
+<button class="btn ghost w-full" id="wipeBtn" type="button" style="margin-top:.6rem"></button>
 </form>
 <p class="conf-note" id="confNote"></p>
 <div class="or-line" id="orLine"></div>
@@ -401,6 +410,8 @@ dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-
 <div class="app-head">
 <div class="who"><div class="avatar" id="avatar"></div>
 <div><h1 id="welcome"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span></div></div>
+<button class="btn ghost small" id="saveNowBtn" type="button"></button>
+<button class="btn ghost small" id="wipeAppBtn" type="button"></button>
 <button class="btn ghost small" id="logoutBtn" type="button"></button>
 </div>
 <div class="app-grid">
@@ -740,7 +751,7 @@ $("showPass").addEventListener("click",function(){
   var p=$("password");p.type=(p.type==="password"?"text":"password");
   this.textContent=(p.type==="password"?T[lang].show:T[lang].hide);p.focus();
 });
-$("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();saveUserSettings();});
+$("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();deviceTexts();saveUserSettings();});
 $("loginForm").addEventListener("submit",function(ev){
   ev.preventDefault();clearErrors();
   var u=$("username").value.trim().toLowerCase(),p=$("password").value,t=T[lang];
@@ -755,12 +766,49 @@ $("loginForm").addEventListener("submit",function(ev){
     else formError(t.bad);
     return;
   }
-  attempts[u]=0;currentUser=u;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
+  attempts[u]=0;var dm=document.querySelector("input[name=deviceMode]:checked");deviceMode=dm?dm.value:"shared";currentUser=u;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
   $("loginView").style.display="none";$("appView").style.display="block";
   renderApp();window.scrollTo(0,0);
 });
 $("logoutBtn").addEventListener("click",function(){doLogout(false);});
 $("idleStay").addEventListener("click",function(){armIdleTimers();});
+$("wipeBtn").addEventListener("click",wipeDeviceData);
+$("wipeAppBtn").addEventListener("click",wipeDeviceData);
+$("saveNowBtn").addEventListener("click",function(){
+  if(deviceMode==="shared"){netBanner(lang==="ar"?"جهاز مشترك: لا يُحفظ شيء على الجهاز":"Shared device: nothing is saved on this device",true);return;}
+  saveUserSettings();
+  netBanner(lang==="ar"?"حُفظت إعداداتك ومسوداتك على جهازك ✓":"Your settings and drafts are saved on your device ✓",false);
+});
+
+
+/* ===== Device mode: private (save) vs shared (save nothing, wipe on exit) ===== */
+var deviceMode="shared";
+function deviceTexts(){
+  var ar=lang==="ar";
+  if($("deviceLegend"))$("deviceLegend").textContent=ar?"هذا الجهاز:":"This device:";
+  if($("devicePrivate"))$("devicePrivate").textContent=ar?"جهازي الخاص — احفظ إعداداتي ومسوداتي على صفحتي":"My private device — save my settings and drafts";
+  if($("deviceShared"))$("deviceShared").textContent=ar?"جهاز مشترك — لا تحفظ شيئًا وامسح عند الخروج":"Shared device — save nothing, wipe on sign-out";
+  if($("deviceHint"))$("deviceHint").textContent=ar
+    ?"الخاص: تلاقي لغتك وشاشتك ومسوداتك كما تركتها. المشترك: يعمل عليه عدة أشخاص، فلا يُحفظ شيء ويُمسح عملك عند الخروج حتى لا يراه غيرك."
+    :"Private: your language, screen and drafts are as you left them. Shared: several people use it, so nothing is saved and your work is wiped on sign-out so no one else sees it.";
+  if($("wipeBtn"))$("wipeBtn").textContent=ar?"مسح بيانات هذا الجهاز":"Wipe this device's data";
+  if($("saveNowBtn"))$("saveNowBtn").textContent=ar?"حفظ الآن":"Save now";
+  if($("wipeAppBtn"))$("wipeAppBtn").textContent=ar?"مسح بيانات الجهاز":"Wipe device data";
+}
+function wipeDeviceData(){
+  try{
+    var wipeKeys=[];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+      if(k&&(k.indexOf("ovrUser:")===0||k==="ovrQueue"))wipeKeys.push(k);}
+    wipeKeys.forEach(function(k){localStorage.removeItem(k);});
+    sessionStorage.removeItem("ovrQuickDraft");
+    sessionStorage.removeItem("ovrQuickDemo");
+  }catch(e){}
+  if(typeof idbTx==="function")idbTx("readwrite",function(st){st.clear();}).catch(function(){});
+  myReports=[];accountPhotos=[];inspectPhotos=[];quickPhotos=[];paperPhotos=[];
+  if(typeof inspState!=="undefined"){inspState.dept=null;inspState.ratings={};}
+  netBanner(lang==="ar"?"مُسحت بيانات هذا الجهاز — إعدادات ومسودات وقائمة انتظار":"This device's data wiped — settings, drafts and queue",false);
+}
 
 /* ===== Per-user saved settings + idle auto-logout (20 min) =====
    Settings/drafts are stored per username on this device only, so the next
@@ -770,11 +818,11 @@ var IDLE_LIMIT_MS=20*60*1000, IDLE_WARN_MS=18*60*1000;
 var idleWarnTimer=null,idleOutTimer=null;
 function userKey(){return currentUser?("ovrUser:"+currentUser):null;}
 function loadUserSettings(){
-  if(!currentUser)return {};
+  if(!currentUser||deviceMode==="shared")return {};
   try{return JSON.parse(localStorage.getItem(userKey())||"{}");}catch(e){return {};}
 }
 function saveUserSettings(extra){
-  if(!currentUser)return;
+  if(!currentUser||deviceMode==="shared")return;
   var st=loadUserSettings();
   st.lang=lang;st.screen=currentScreen;st.savedAt=new Date().toISOString();
   if(typeof inspState!=="undefined"){st.inspDept=inspState.dept;st.inspRatings=inspState.ratings;}
@@ -814,7 +862,8 @@ function armIdleTimers(){
   document.addEventListener(ev,function(){if(currentUser)armIdleTimers();},{passive:true});
 });
 function doLogout(auto){
-  saveUserSettings();           /* save this user's work/settings first */
+  if(deviceMode==="shared"){wipeDeviceData();}
+  else saveUserSettings();      /* private: save this user's work/settings first */
   clearIdleTimers();
   currentUser=null;currentRole=null;currentScreen=null;
   /* no data mixing: clear session-only work before the next user */
@@ -1559,6 +1608,7 @@ d.addEventListener("click",function(e){if(e.target===d)d.close();});
 $("footLang").addEventListener("click",function(){$("langBtn").click();});})();
 
 applyLang();
+deviceTexts();
 updateNetBanner();
 if(location.hash==="#quick")showQuick();
 </script>
