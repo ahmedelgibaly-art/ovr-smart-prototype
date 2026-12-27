@@ -215,6 +215,20 @@ dialog.legal p{color:var(--mut);margin-bottom:1.1rem}
 .thumb button{position:absolute;top:.3rem;inset-inline-end:.3rem;width:44px;height:44px;border:0;border-radius:50%;background:rgba(7,48,61,.88);color:#fff;font-size:1.15rem;font-weight:800;line-height:1}
 .attach-count{font-weight:800;color:var(--deep);margin-top:.7rem}
 @media(max-width:520px){.attach-actions label{flex:1}.thumbs{grid-template-columns:repeat(3,1fr)}}
+
+/* face-cover editor */
+dialog.face{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:640px;color:var(--ink);box-shadow:0 24px 60px rgba(7,48,61,.35)}
+dialog.face::backdrop{background:rgba(7,48,61,.6)}
+dialog.face .box{padding:1.2rem}
+dialog.face h3{font-size:1.2rem;margin-bottom:.3rem}
+dialog.face .hint{color:var(--mut);font-weight:600;margin-bottom:.6rem}
+dialog.face .auto{border-radius:12px;padding:.6rem .9rem;font-weight:700;margin-bottom:.8rem;background:#fff7e8;border:1.5px solid #f0d9a8;color:#6b4a08}
+.face-wrap{position:relative;line-height:0}
+.face-wrap canvas{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line);touch-action:none;cursor:crosshair}
+.face-rect{position:absolute;border:3px solid var(--red);background:rgba(180,35,24,.25);border-radius:6px;pointer-events:none;display:none}
+.face-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.face-actions .btn{flex:1}
+@media(max-width:520px){dialog.face .box{padding:.9rem}.face-actions .btn{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -315,6 +329,14 @@ dialog.legal p{color:var(--mut);margin-bottom:1.1rem}
 <div class="foot-bar"><span class="copy" data-ar="© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة" data-en="© 2026 Tanta Cancer Center — Quality Department. All rights reserved">© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة</span><button type="button" data-legal="policies" data-ar="سياسات الاستخدام" data-en="Usage Policies">سياسات الاستخدام</button><button type="button" data-legal="terms" data-ar="الشروط" data-en="Terms">الشروط</button><button type="button" data-legal="access" data-ar="إمكانية الوصول" data-en="Web Accessibility">إمكانية الوصول</button><span class="note" data-ar="صفحة دخول وبلاغ سريع تجريبية ببيانات وهمية للمراجعة فقط — ليست دخولًا حقيقيًا، ولا بيانات مرضى. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي." data-en="Demo sign-in and quick-report page with dummy data for review only — not a real sign-in, and no patient data. The real program with its server accounts is separate and pending institutional approval.">صفحة دخول وبلاغ سريع تجريبية ببيانات وهمية للمراجعة فقط — ليست دخولًا حقيقيًا، ولا بيانات مرضى. البرنامج الحقيقي بحساباته الخادمية منفصل وبانتظار الاعتماد المؤسسي.</span></div>
 <div class="designer-line"><p class="who"><span data-ar="تطوير: " data-en="Developed by: ">تطوير: </span><strong data-ar="أحمد الجبالي" data-en="Ahmed Elgibaly">أحمد الجبالي</strong><span data-ar=" — مطور برامج طبية · طنطا، مصر" data-en=" — Medical Software Developer · Tanta, Egypt"> — مطور برامج طبية · طنطا، مصر</span></p><nav class="links" aria-label="Designer contact"><a href="tel:+201030958100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span data-ar="اتصال / واتساب" data-en="Phone / WhatsApp">اتصال / واتساب</span><bdi dir="ltr">+20 103 095 8100</bdi></a><a href="mailto:ahmedelgibalydesigner@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-ar="البريد" data-en="Email">البريد</span><span dir="ltr">ahmedelgibalydesigner@gmail.com</span></a><a href="https://www.linkedin.com/in/ahmed-elgibaly" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13.5c0-1.4 1-2.5 2.3-2.5S16.5 12 16.5 13.5V16"/></svg><span>LinkedIn</span></a><a href="https://www.behance.net/ahmedtawfiq2024" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9.5h3.2a1.8 1.8 0 0 1 0 3.6H7zM7 13.1h3.6a1.9 1.9 0 0 1 0 3.8H7zM14.5 9.5h3M14.2 15.2a2.6 2.6 0 1 0 5 .6h-5"/></svg><span>Behance</span></a><span class="ver">Version 1</span></nav></div>
 </div></footer><dialog class="legal" id="legalDlg"><div class="box"><h3 id="legalTitle"></h3><p id="legalBody"></p><button class="btn" type="button" id="legalClose" data-ar="إغلاق" data-en="Close">إغلاق</button></div></dialog>
+<dialog class="face" id="faceDlg" aria-labelledby="faceTitle"><div class="box">
+<h3 id="faceTitle"></h3><p class="hint" id="faceHint"></p><p class="auto" id="faceAuto" role="status"></p>
+<div class="face-wrap"><canvas id="faceCanvas"></canvas><div class="face-rect" id="faceRect"></div></div>
+<div class="face-actions">
+<button class="btn" type="button" id="faceConfirm"></button>
+<button class="btn ghost" type="button" id="faceUndo"></button>
+<button class="btn ghost" type="button" id="faceCancel"></button>
+</div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
@@ -483,7 +505,8 @@ var T={
    trackLabel:"رقم المتابعة",trackBtn:"عرض الحالة",needCode:"اكتب رقم المتابعة.",badCode:"الرقم غير موجود. تأكد من الرقم وحاول تاني.",
    stReceived:"استُلم البلاغ",stTriage:"الفرز عند قسم الجودة",stReview:"المراجعة والتحقيق",stAction:"إجراء تحسيني CAPA",stClosed:"الإغلاق بعد فحص الفعالية",
    stNow:"الحالة الحالية (تجريبي): ",trackCat:"الفئة: ",trackDept:"القسم: ",
-   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
+   faceTitle:"تغطية الوجه قبل الإرفاق",faceHint:"راجع الصورة بعينك: أي وجه أو بيانات تعريفية غطّها بالسحب عليها. المراجعة البصرية إلزامية قبل الإرسال.",faceAuto:"كشف تلقائي: غطّينا الوجوه المكتشفة — راجعها وغطِّ أي وجه فاته الكشف.",faceNone:"الكشف التلقائي غير متاح أو لم يجد وجهًا في هذا المتصفح — غطِّ أي وجه يدويًا بالسحب عليه.",faceConfirm:"اعتماد الصورة المغطاة",faceCancel:"إلغاء الصورة",faceUndo:"تراجع عن آخر تغطية",faceDrag:"اسحب على أي وجه أو بيانات لتعتيمها",
+   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
    cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
  en:{note:"<b>Demo with dummy data:</b> the accounts and passwords below are published for review only. This is not a real sign-in and holds no patient data. The real program with its server accounts is separate and pending institutional approval.",
   title:"Demo Sign-In",sub:"Sign in with a demo account to see each role's interface, functions, and screens.",
@@ -514,7 +537,8 @@ var T={
    trackLabel:"Tracking number",trackBtn:"Show status",needCode:"Enter the tracking number.",badCode:"Number not found. Check it and try again.",
    stReceived:"Report received",stTriage:"Triage at the Quality Department",stReview:"Review and investigation",stAction:"Improvement action (CAPA)",stClosed:"Closure after effectiveness check",
    stNow:"Current status (demo): ",trackCat:"Category: ",trackDept:"Department: ",
-   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photos",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
+   faceTitle:"Cover faces before attaching",faceHint:"Review the photo yourself: drag over any face or identifying data to cover it. Visual review is mandatory before sending.",faceAuto:"Automatic detection covered the faces it found — review and cover any face it missed.",faceNone:"Automatic detection is unavailable or found no face in this browser — cover any face manually by dragging over it.",faceConfirm:"Use covered photo",faceCancel:"Discard photo",faceUndo:"Undo last cover",faceDrag:"Drag over any face or data to blur it",
+   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photos",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
    cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
 };
 function $(id){return document.getElementById(id);}
@@ -688,8 +712,9 @@ function bindAttach(kind,root){
     });
   });
 }
-/* Re-encode on-device: strips EXIF/location metadata and bounds dimensions. */
-function processPhoto(file){
+/* Decode + bound on-device (strips EXIF on final re-encode). The uncovered
+   original exists only in this editor's memory and is never stored. */
+function decodePhoto(file){
   return new Promise(function(resolve,reject){
     var url=URL.createObjectURL(file),img=new Image();
     img.onload=function(){
@@ -699,15 +724,100 @@ function processPhoto(file){
         c.width=Math.max(1,Math.round(img.naturalWidth*scale));
         c.height=Math.max(1,Math.round(img.naturalHeight*scale));
         c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-        c.toBlob(function(blob){
-          URL.revokeObjectURL(url);
-          if(!blob){reject(new Error("decode"));return;}
-          resolve({name:file.name.replace(/\.[^.]+$/,"")+".jpg",size:blob.size,url:URL.createObjectURL(blob)});
-        },"image/jpeg",0.82);
+        URL.revokeObjectURL(url);resolve(c);
       }catch(e){URL.revokeObjectURL(url);reject(e);}
     };
     img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("decode"));};
     img.src=url;
+  });
+}
+function blurRegion(ctx,base,x,y,w,h){
+  if(w<4||h<4)return;
+  var small=document.createElement("canvas");
+  small.width=Math.max(2,Math.round(w/18));small.height=Math.max(2,Math.round(h/18));
+  small.getContext("2d").drawImage(base,x,y,w,h,0,0,small.width,small.height);
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(small,0,0,small.width,small.height,x,y,w,h);
+  ctx.fillStyle="rgba(7,48,61,.35)";ctx.fillRect(x,y,w,h);ctx.restore();
+}
+/* Face-cover editor: automatic detection when the browser supports it,
+   manual drag-to-blur always, mandatory visual review, confirm or discard.
+   Only the covered, re-encoded copy is kept. */
+function coverFaces(file){
+  return decodePhoto(file).then(function(base){
+    return new Promise(function(resolve){
+      var t=T[lang],dlg=$("faceDlg"),cv=$("faceCanvas"),ctx=cv.getContext("2d");
+      cv.width=base.width;cv.height=base.height;
+      var rects=[],drag=null;
+      $("faceTitle").textContent=t.faceTitle;
+      $("faceHint").textContent=t.faceHint+" "+t.faceDrag+".";
+      $("faceConfirm").textContent=t.faceConfirm;
+      $("faceCancel").textContent=t.faceCancel;
+      $("faceUndo").textContent=t.faceUndo;
+      $("faceAuto").textContent=t.faceNone;
+      function redraw(){
+        ctx.drawImage(base,0,0);
+        rects.forEach(function(r){blurRegion(ctx,base,r.x,r.y,r.w,r.h);});
+        $("faceUndo").disabled=!rects.length;
+      }
+      redraw();
+      if(typeof window!=="undefined"&&"FaceDetector" in window){
+        try{
+          new FaceDetector({fastMode:true}).detect(base).then(function(faces){
+            if(faces&&faces.length){
+              faces.forEach(function(f){var b=f.boundingBox,padX=b.width*.18,padY=b.height*.22;
+                var rx=Math.max(0,b.x-padX),ry=Math.max(0,b.y-padY);
+                rects.push({x:rx,y:ry,
+                  w:Math.min(base.width-rx,b.width+padX*2),h:Math.min(base.height-ry,b.height+padY*2)});});
+              $("faceAuto").textContent=t.faceAuto;redraw();
+            }
+          }).catch(function(){});
+        }catch(e){}
+      }
+      function pos(ev){
+        var r=cv.getBoundingClientRect();
+        return{x:(ev.clientX-r.left)*cv.width/r.width,y:(ev.clientY-r.top)*cv.height/r.height,
+               cx:ev.clientX-r.left,cy:ev.clientY-r.top,rw:r.width,rh:r.height};
+      }
+      function down(ev){ev.preventDefault();drag=pos(ev);cv.setPointerCapture(ev.pointerId);}
+      function move(ev){
+        if(!drag)return;var p=pos(ev),el=$("faceRect");
+        el.style.display="block";
+        el.style.left=Math.min(drag.cx,p.cx)+"px";el.style.top=Math.min(drag.cy,p.cy)+"px";
+        el.style.width=Math.abs(p.cx-drag.cx)+"px";el.style.height=Math.abs(p.cy-drag.cy)+"px";
+      }
+      function up(ev){
+        if(!drag)return;var p=pos(ev);$("faceRect").style.display="none";
+        var x=Math.min(drag.x,p.x),y=Math.min(drag.y,p.y),
+            w=Math.abs(p.x-drag.x),h=Math.abs(p.y-drag.y);
+        drag=null;
+        if(w>=12&&h>=12){rects.push({x:x,y:y,w:w,h:h});redraw();}
+      }
+      cv.addEventListener("pointerdown",down);
+      cv.addEventListener("pointermove",move);
+      cv.addEventListener("pointerup",up);
+      cv.addEventListener("pointercancel",up);
+      var settled=false;
+      function finish(v){if(settled)return;settled=true;cleanup();resolve(v);}
+      function onCancel(ev){ev.preventDefault();finish(null);}
+      dlg.addEventListener("cancel",onCancel);
+      function cleanup(){
+        dlg.removeEventListener("cancel",onCancel);
+        cv.removeEventListener("pointerdown",down);cv.removeEventListener("pointermove",move);
+        cv.removeEventListener("pointerup",up);cv.removeEventListener("pointercancel",up);
+        $("faceConfirm").onclick=null;$("faceCancel").onclick=null;$("faceUndo").onclick=null;
+        if(dlg.open)dlg.close();
+        base.width=base.height=0; /* drop the uncovered original */
+      }
+      $("faceUndo").onclick=function(){rects.pop();redraw();};
+      $("faceCancel").onclick=function(){finish(null);};
+      $("faceConfirm").onclick=function(){
+        cv.toBlob(function(blob){
+          finish(blob?{name:file.name.replace(/\.[^.]+$/,"")+".jpg",size:blob.size,url:URL.createObjectURL(blob)}:null);
+        },"image/jpeg",0.82);
+      };
+      dlg.showModal();
+    });
   });
 }
 function addPhotos(kind,files){
@@ -718,10 +828,15 @@ function addPhotos(kind,files){
     if(PHOTO_TYPES.indexOf(files[i].type)<0){attachError(kind,t.attErrType);return;}
     if(files[i].size>PHOTO_MAX_BYTES){attachError(kind,t.attErrSize);return;}
   }
-  Promise.all(files.map(processPhoto)).then(function(done){
-    done.forEach(function(p){photos.push(p);});
-    rerenderAttach(kind);
-  }).catch(function(){attachError(kind,T[lang].attErrDecode);});
+  /* one editor at a time; cancelled photos are discarded, never stored */
+  var chain=Promise.resolve(),added=0;
+  files.forEach(function(file){
+    chain=chain.then(function(){return coverFaces(file);}).then(function(p){
+      if(p){photos.push(p);added++;}
+    });
+  });
+  chain.then(function(){if(added)rerenderAttach(kind);})
+       .catch(function(){attachError(kind,T[lang].attErrDecode);});
 }
 function clearPhotos(kind){
   photoStore(kind).forEach(function(p){URL.revokeObjectURL(p.url);});
