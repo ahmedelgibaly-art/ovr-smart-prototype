@@ -312,6 +312,55 @@ main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;pa
 .mega-panel{position:fixed;top:112px;left:50%;max-height:calc(100vh - 128px);overflow:auto;z-index:65}
 @media(max-width:1180px){.mega-panel{position:static;max-height:none;overflow:visible}}
 @media(max-width:640px){header .nav,main,body>.hero,body>.daily,body>section,.foot{width:100%;padding-inline:16px}}
+</style><style id="mobile-remediation-20261228">
+/* Global mobile remediation (Sally screenshot): no horizontal scroll, compact header/profile */
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%}
+.burger{display:none}
+@media(max-width:760px){
+ .topbar{height:auto;min-height:32px;white-space:normal;text-align:center;padding:5px 12px;font-size:12px;line-height:1.35}
+ header .nav{height:64px;min-height:64px;padding:0 12px;gap:8px;width:100%}
+ header .brand{gap:8px;min-width:0;flex:1 1 auto}
+ header .brand img{height:40px}
+ header .brand .t1{font-size:13px}
+ header .brand .t2{font-size:14px}
+ header .brand .dept{display:none}
+ header .util-links{display:none}
+ header .lang{min-height:40px;padding:.3rem .6rem;font-size:13px;flex:none}
+ header .hdr-report,header .nav>.btn{flex:none;min-height:44px;padding:.45rem .7rem;font-size:0;border-radius:10px}
+ header .hdr-report::after,header .nav>.btn::after{content:"بلاغ";font-size:14px;font-weight:800}
+ [dir="ltr"] header .hdr-report::after,[dir="ltr"] header .nav>.btn::after{content:"Report"}
+ header .hdr-report svg{width:18px;height:18px}
+ .burger{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1.5px solid var(--line,#d7e5de);border-radius:10px;background:#fff;color:var(--deep,#07303d);font-size:20px;cursor:pointer}
+ header nav.links.mobile-open{display:flex;flex-direction:column;position:absolute;top:100%;inset-inline:0;background:#fff;border-bottom:1px solid var(--line,#d7e5de);padding:8px 16px 14px;gap:2px;z-index:70;box-shadow:0 16px 30px rgba(7,48,61,.12)}
+ header nav.links.mobile-open a,header nav.links.mobile-open .mega-wrap>a{display:flex;align-items:center;min-height:48px;font-size:16px}
+ main,body>.hero,body>.daily,body>section,.foot{width:100%;padding-inline:14px}
+ h1{font-size:21px}h2{font-size:20px}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+ .stat{padding:10px 6px;border-radius:12px;min-width:0}
+ .stat b{font-size:24px}
+ .stat span{font-size:12.5px;line-height:1.35;display:block}
+ .funcs,.quicknav,.big-cards,.daily{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .big-card{min-height:96px;padding:14px;border-radius:12px}
+ .big-card b{font-size:17px}
+ .app-head{margin-bottom:10px}
+ .who-btn{min-height:64px;max-height:72px;padding:10px 12px;gap:10px;width:100%}
+ .who-btn .avatar{width:40px;height:40px;flex:none}
+ .who-btn h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .who-btn .role-chip{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;display:inline-block;vertical-align:middle}
+ .who-btn .demo-chip,.who-btn .last-login{display:none}
+ .acct-menu{min-width:min(300px,86vw)}
+ .side{display:block;overflow:visible;padding:0;background:none;border:0}
+ .side>button{display:none}
+ .mobile-nav-sel{display:block;width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:800;color:var(--deep,#07303d);background:#fff;border:1.5px solid var(--line,#d7e5de);border-radius:12px;padding:.6rem .8rem;margin-bottom:12px}
+ .app-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .panel{min-width:0;padding:14px}
+ .row{min-width:0;flex-wrap:wrap}
+ .ana-table{display:block;overflow-x:auto;max-width:100%}
+ .user-chip{min-width:0}
+ .user-chip .who small{display:none}
+}
+@media(min-width:761px){.mobile-nav-sel{display:none}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span> · <b>OVR Smart</b></div>
@@ -534,5 +583,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
  }
 })();
 </script>
-</body>
+<script id="mobile-remediation-js">
+(function(){var nav=document.querySelector("header nav.links"),bar=document.querySelector("header .nav");if(!nav||!bar||bar.querySelector(".burger"))return;var b=document.createElement("button");b.type="button";b.className="burger";b.textContent="☰";b.setAttribute("aria-label","القائمة / Menu");b.setAttribute("aria-expanded","false");bar.appendChild(b);b.addEventListener("click",function(){var open=nav.classList.toggle("mobile-open");b.setAttribute("aria-expanded",open?"true":"false");});nav.addEventListener("click",function(e){if(e.target.closest("a")){nav.classList.remove("mobile-open");b.setAttribute("aria-expanded","false");}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){nav.classList.remove("mobile-open");b.setAttribute("aria-expanded","false");}});})();
+</script></body>
 </html>
