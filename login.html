@@ -518,7 +518,33 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 }
 @media(max-width:400px){header .brand .t1{display:block;font-size:13px}header .brand .dept{display:none}header .brand .dept::before{display:none}}
 </style>
-</head>
+<style id="review-fixes-20261227">
+/* Interface review fixes: one aligned container, no nested double gutters */
+header .nav,main,body>.hero,body>.daily,body>section,.foot{width:min(94%,1680px);max-width:1680px;margin-inline:auto;padding-inline:24px;box-sizing:border-box}
+main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;padding-inline:0;box-sizing:border-box}
+.grid{align-items:start}.grid>.card,.grid>.cell{height:auto;min-height:0}.card p,.card ol{flex:none}
+.daily a{min-height:0}
+.mega-panel{position:fixed;top:112px;left:50%;max-height:calc(100vh - 128px);overflow:auto;z-index:65}
+@media(max-width:1180px){.mega-panel{position:static;max-height:none;overflow:visible}}
+@media(max-width:640px){header .nav,main,body>.hero,body>.daily,body>section,.foot{width:100%;padding-inline:16px}}
+</style><style id="quick-review-fixes">
+.qbig{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qbig button{min-height:52px;position:relative}
+.qbig button.sel{box-shadow:inset 0 0 0 2px #fff}
+.qbig button.sel::after{content:"✓";position:absolute;inset-inline-end:12px;font-weight:900}
+#qStepErr{visibility:visible;min-height:0}
+#qStepErr:empty{display:none}
+#qStepErr:not(:empty){background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.65rem .8rem;margin-top:.7rem}
+@media(max-width:560px){.qbig{grid-template-columns:1fr}}
+</style><style id="dept-picker-fixes">
+.dept-picker{border:1.5px solid var(--line);border-radius:16px;padding:.9rem;background:#fbfdfc}
+.dept-selected{background:var(--deep);color:#fff;border-radius:12px;padding:.65rem .8rem;font-weight:900;margin:0 0 .7rem}
+.chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.6rem 0}
+.chip-grid button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.45rem .7rem;font-weight:800;font-size:.92rem;color:var(--deep);text-align:center}
+.chip-grid button:hover{border-color:var(--act)}
+.chip-grid button.sel{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media(min-width:700px){.chip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span> · <b>OVR Smart</b></div>
 
@@ -578,7 +604,7 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 <div class="quick-grid">
 <div class="card">
 <h1 id="quickTitle">بلاغ سريع بدون حساب</h1>
-<p class="sub" id="quickSub">نموذج تجريبي ببيانات وهمية موسومة — لا تكتب اسمك ولا بيانات مريض حقيقية.</p>
+<p class="sub" id="quickSub">لا تكتب اسمك ولا بيانات مريض حقيقية.</p>
 <div class="reassure" id="reassureQuick"></div>
 <div class="success" id="quickSuccess" aria-live="polite"></div>
 <div id="quickSteps"></div>
@@ -1777,7 +1803,7 @@ function newReportForm(){
 var quickReports={"OVR-DEMO-1001":{cat:0,dept:0,stage:1}};
 try{var savedQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");Object.keys(savedQ).forEach(function(k){quickReports[k]=savedQ[k];});}catch(e){}
 
-var qState={danger:null,cat:null,sub:null,dept:null,subDept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""},qStep=0;
+var qState={danger:null,cat:null,sub:null,dept:null,subDept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""},qStep=0,qDeptQuery="",qDeptShowAll=false;
 try{var draft=JSON.parse(sessionStorage.getItem("ovrQuickDraft")||"null");
  if(draft&&draft.q){qState=draft.q;qStep=Math.min(2,draft.step||0);var hadSubDept=("subDept" in qState);qState=Object.assign({danger:null,cat:null,sub:null,dept:null,subDept:null,occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:""},qState);if(!hadSubDept&&qState.dept===5)qState.dept=12;}}catch(e){}
 function saveDraft(){try{sessionStorage.setItem("ovrQuickDraft",JSON.stringify({q:qState,step:qStep}));}catch(e){}}
@@ -1809,6 +1835,30 @@ function qOutcome(t){
   return t.outPending;
 }
 function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])return "";var d=t.depts[r.dept];if(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept]&&t.subDepts[r.dept][r.subDept])d+=" — "+t.subDepts[r.dept][r.subDept];return d;}
+function deptPickerHTML(t){
+  var freq=[[0,4],[0,0],[0,8],[1,2],[5,1],[3,0],[2,1],[7,0]];
+  var h='<div class="dept-picker">';
+  if(qState.dept!==null&&qState.subDept!==null)h+='<p class="dept-selected" aria-live="polite">✓ '+esc(t.depts[qState.dept])+' — '+esc(t.subDepts[qState.dept][qState.subDept])+'</p>';
+  h+='<input class="qsearch" id="qDeptSearch" type="search" value="'+esc(qDeptQuery)+'" placeholder="'+esc(t.searchDept)+'" aria-label="'+esc(t.searchDept)+'">';
+  var q=qDeptQuery.trim().toLowerCase();
+  if(q){
+    var res=[];
+    t.depts.forEach(function(d,di){(t.subDepts[di]||[]).forEach(function(sd,si){if((d+' '+sd).toLowerCase().indexOf(q)>-1)res.push([di,si]);});});
+    h+='<div class="chip-grid">'+res.slice(0,12).map(function(p){var sel=qState.dept===p[0]&&qState.subDept===p[1];return '<button type="button" data-deptpair="'+p[0]+':'+p[1]+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(t.depts[p[0]])+' — '+esc(t.subDepts[p[0]][p[1]])+'</button>';}).join('')+'</div>';
+    if(!res.length)h+='<p class="sub">'+esc(t.noDept)+'</p>';
+  }else if(qState.dept!==null&&qState.subDept===null){
+    h+='<p class="qstep-label">'+esc(t.depts[qState.dept])+' — '+esc(t.qSubDept)+'</p><div class="chip-grid">'
+      +t.subDepts[qState.dept].map(function(sd,si){return '<button type="button" data-subdept="'+si+'" aria-pressed="false">'+esc(sd)+'</button>';}).join('')+'</div>'
+      +'<button type="button" class="btn ghost small" id="qDeptAll">'+esc(lang==='ar'?'تغيير القسم':'Change department')+'</button>';
+  }else{
+    h+='<p class="qstep-label">'+esc(lang==='ar'?'الأكثر استخدامًا':'Most used')+'</p><div class="chip-grid">'
+      +freq.map(function(p){var sel=qState.dept===p[0]&&qState.subDept===p[1];return '<button type="button" data-deptpair="'+p[0]+':'+p[1]+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(t.subDepts[p[0]][p[1]])+'</button>';}).join('')+'</div>';
+    if(qDeptShowAll){
+      h+='<div class="chip-grid dept-all">'+t.depts.map(function(d,di){var sel=qState.dept===di;return '<button type="button" data-dept="'+di+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(d)+'</button>';}).join('')+'</div>';
+    }else h+='<button type="button" class="btn ghost small" id="qDeptAll">'+esc(lang==='ar'?'كل الأقسام ▾':'All departments ▾')+'</button>';
+  }
+  return h+'</div>';
+}
 function renderStep(){
   var t=T[lang],box=$("quickSteps");if(!box)return;
   var titles=[t.step1,t.step2,t.step3];
@@ -1822,8 +1872,7 @@ function renderStep(){
     html+='<h2>'+esc(t.qDanger)+'</h2>'+qChoices([t.yes,t.no,t.unsure],qState.danger,"danger")
       +'<h2 style="margin-top:1.2rem">'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList">'+qChoices(t.cats,qState.cat,"cat")+'</div>';
     if(qState.cat!==null&&t.subs[qState.cat])html+='<h2 style="margin-top:1.2rem">'+esc(t.subCat)+'</h2><p class="sub">'+esc(t.subDraft)+'</p>'+qChoices(t.subs[qState.cat],qState.sub,"sub");
-    html+='<h2 style="margin-top:1.2rem">'+esc(t.qDept)+'</h2><input class="qsearch" id="qDeptSearch" type="search" placeholder="'+esc(t.searchDept)+'" aria-label="'+esc(t.searchDept)+'"><div id="qDeptList">'+qChoices(t.depts,qState.dept,"dept")+'</div>';
-    if(qState.dept!==null&&t.subDepts[qState.dept])html+='<h2 style="margin-top:1.2rem">'+esc(t.qSubDept)+'</h2>'+(qState.dept===0?"":'<p class="sub">'+esc(t.subDeptDraft)+'</p>')+qChoices(t.subDepts[qState.dept],qState.subDept,"subdept");
+    html+='<h2 style="margin-top:1.2rem">'+esc(t.qDept)+'</h2>'+deptPickerHTML(t);
     html+=nav;
   }else if(qStep===1){
     html+='<h2>'+esc(t.qOccurred)+'</h2>'+qChoices([t.yes,t.no,t.unknown],qState.occurred,"occurred")
@@ -1848,12 +1897,16 @@ function renderStep(){
   }
   box.innerHTML=html;
   function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();});});}
-  pick("danger","danger");pick("cat","cat",function(){qState.sub=null;});pick("sub","sub");pick("dept","dept",function(){qState.subDept=(qState.dept===12?0:null);});pick("subdept","subDept");
+  pick("danger","danger");pick("cat","cat",function(){qState.sub=null;});pick("sub","sub");
   pick("occurred","occurred",function(){if(qState.occurred!==0){qState.reached=null;qState.harm=null;qState.degree=null;}});
   pick("related","related");
   pick("reached","reached",function(){if(qState.reached!==0){qState.harm=null;qState.degree=null;}});
   pick("harm","harm",function(){if(qState.harm!==0)qState.degree=null;});
   pick("degree","degree");
+  box.querySelectorAll("[data-deptpair]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-deptpair").split(":");qState.dept=+p[0];qState.subDept=+p[1];qDeptQuery="";qDeptShowAll=false;saveDraft();renderStep();});});
+  box.querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){qState.dept=+b.getAttribute("data-dept");qState.subDept=(qState.dept===12?0:null);qDeptShowAll=false;saveDraft();renderStep();});});
+  box.querySelectorAll("[data-subdept]").forEach(function(b){b.addEventListener("click",function(){qState.subDept=+b.getAttribute("data-subdept");saveDraft();renderStep();});});
+  var allBtn=$("qDeptAll");if(allBtn)allBtn.addEventListener("click",function(){qDeptShowAll=true;if(qState.dept!==null&&qState.subDept===null)qState.dept=null;renderStep();});
   box.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){saveText();qStep=+b.getAttribute("data-goto");renderStep();});});
   var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){saveText();qStep=Math.max(0,qStep-1);renderStep();});
   var nx=$("qNextBtn");if(nx)nx.addEventListener("click",function(){
@@ -1862,23 +1915,18 @@ function renderStep(){
     else if(qState.occurred===null)err=t.needOccurred;else if(qState.related===null)err=t.needRelated;
     else if(qState.occurred===0&&qState.reached===null)err=t.needReached;
     else if(qState.occurred===0&&qState.reached===0&&qState.harm===null)err=t.needHarm;
-    if(err){$("qStepErr").textContent=err;return;}
+    if(err){var e=$("qStepErr");e.textContent=err;e.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
     qStep=Math.min(2,qStep+1);renderStep();window.scrollTo(0,0);
   });
   var search=$("qCatSearch");
   if(search)search.addEventListener("input",function(){
     var q=search.value.trim().toLowerCase();
     var items=t.cats.map(function(c,i){return{c:c,i:i};}).filter(function(x){return !q||x.c.toLowerCase().indexOf(q)>-1;});
-    $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
+    $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'" aria-pressed="'+(qState.cat===x.i)+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
     $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qState.sub=null;saveDraft();renderStep();});});
   });
   var dsearch=$("qDeptSearch");
-  if(dsearch)dsearch.addEventListener("input",function(){
-    var q=dsearch.value.trim().toLowerCase();
-    var items=t.depts.map(function(c,i){return{c:c,i:i};}).filter(function(x){return !q||x.c.toLowerCase().indexOf(q)>-1||(t.subDepts[x.i]||[]).some(function(sd){return sd.toLowerCase().indexOf(q)>-1;});});
-    $("qDeptList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-dept="'+x.i+'" class="'+(qState.dept===x.i?"sel":"")+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noDept)+'</p>';
-    $("qDeptList").querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){qState.dept=+b.getAttribute("data-dept");qState.subDept=(qState.dept===12?0:null);saveDraft();renderStep();});});
-  });
+  if(dsearch)dsearch.addEventListener("input",function(){qDeptQuery=dsearch.value;var pos=dsearch.selectionStart;renderStep();var n=$("qDeptSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
   box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
     var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");qState.desc=d.value;saveDraft();d.focus();updateSuggest();});});
   box.querySelectorAll("[data-actionchip]").forEach(function(b){b.addEventListener("click",function(){
@@ -1994,11 +2042,16 @@ window.addEventListener("hashchange",function(){if(location.hash==="#quick")show
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){links.classList.remove('open');b.setAttribute('aria-expanded','false');}});
  }
  // active nav state
- var path=location.pathname.split('/').pop()||'index.html';
- if(links){links.querySelectorAll('a').forEach(function(a){
-   var href=a.getAttribute('href')||'';
-   if((path==='index.html'&&a.dataset.nav==='home')||(path==='modules.html'&&a.dataset.nav==='modules')||(path==='support.html'&&a.dataset.nav==='guide')){a.classList.add('active');a.setAttribute('aria-current','page');}
- });}
+ function setActiveNav(){
+   var path=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
+   var target=path==='modules'?'modules':path==='support'?'guide':(path===''||path==='index')?(location.hash==='#wheel'?'quality':location.hash==='#resources'?'resources':'home'):null;
+   if(links)links.querySelectorAll('a[data-nav]').forEach(function(a){
+     var on=a.dataset.nav===target;
+     a.classList.toggle('active',on);
+     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+   });
+ }
+ setActiveNav();window.addEventListener('hashchange',setActiveNav);
  // transform exposed chip (modules/support) into account dropdown
  var chip=nav.querySelector('div.user-chip');
  var sess=null;try{sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');}catch(e){}

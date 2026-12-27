@@ -176,7 +176,22 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 }
 @media(max-width:400px){header .brand .t1{display:block;font-size:13px}header .brand .dept{display:none}header .brand .dept::before{display:none}}
 </style>
-</head><body>
+<style id="review-fixes-20261227">
+/* Interface review fixes: one aligned container, no nested double gutters */
+header .nav,main,body>.hero,body>.daily,body>section,.foot{width:min(94%,1680px);max-width:1680px;margin-inline:auto;padding-inline:24px;box-sizing:border-box}
+main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;padding-inline:0;box-sizing:border-box}
+.grid{align-items:start}.grid>.card,.grid>.cell{height:auto;min-height:0}.card p,.card ol{flex:none}
+.daily a{min-height:0}
+.mega-panel{position:fixed;top:112px;left:50%;max-height:calc(100vh - 128px);overflow:auto;z-index:65}
+@media(max-width:1180px){.mega-panel{position:static;max-height:none;overflow:visible}}
+@media(max-width:640px){header .nav,main,body>.hero,body>.daily,body>section,.foot{width:100%;padding-inline:16px}}
+</style><style id="account-review-fixes">
+main{width:min(94%,640px);padding-inline:0}
+#noSession{text-align:center;padding:2rem 1.2rem}
+#passToggle{width:100%;text-align:start;background:#e8f4ef;border:1px solid #dce8e1;border-radius:12px;padding:.8rem 1rem;font-weight:900;color:var(--deep);cursor:pointer;min-height:52px}
+#passPanel{padding-top:.4rem}
+.me small{display:block;color:#4d6570;margin-top:.15rem}
+</style></head><body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span> · <b>OVR Smart</b></div>
 
 <header><div class="nav">
@@ -193,7 +208,7 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 </div></header>
 <main>
 <div class="card" id="noSession" hidden>
-<p data-ar="سجّل الدخول أولًا." data-en="Please sign in first.">سجّل الدخول أولًا.</p>
+<h1 data-ar="حسابي" data-en="My Account">حسابي</h1><p data-ar="سجّل الدخول أولًا لعرض اسمك ودورك وآخر دخول وإعداداتك." data-en="Sign in first to see your name, role, last sign-in, and settings.">سجّل الدخول أولًا لعرض اسمك ودورك وآخر دخول وإعداداتك.</p>
 <a class="btn" href="login.html" style="display:inline-block;text-decoration:none" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</a></div>
 
 <div class="card" id="account" hidden>
@@ -208,7 +223,7 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 <button class="btn" id="saveNote" type="button" data-ar="حفظ" data-en="Save">حفظ</button>
 <p class="msg" id="noteMsg" aria-live="polite"></p>
 
-<details><summary data-ar="تغيير الرقم السري" data-en="Change password">تغيير الرقم السري</summary>
+<button id="passToggle" type="button" aria-expanded="false" aria-controls="passPanel" data-ar="تغيير الرقم السري ▾" data-en="Change password ▾">تغيير الرقم السري ▾</button><div id="passPanel" hidden>
 <label for="curPass" data-ar="الحالي" data-en="Current">الحالي</label>
 <input id="curPass" type="password" autocomplete="current-password">
 <label for="newPass" data-ar="الجديد (١٠ أحرف، حرف ورقم)" data-en="New (10+ chars, letter & digit)">الجديد (١٠ أحرف، حرف ورقم)</label>
@@ -216,7 +231,7 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 <label for="newPass2" data-ar="تأكيد الجديد" data-en="Confirm new">تأكيد الجديد</label>
 <input id="newPass2" type="password" autocomplete="new-password">
 <button class="btn" id="changePass" type="button" data-ar="تغيير" data-en="Change">تغيير</button>
-<p class="msg" id="passMsg" aria-live="polite"></p></details>
+<p class="msg" id="passMsg" aria-live="polite"></p></div>
 
 <button class="btn danger" id="logout" type="button" data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</button>
 </div>
@@ -229,13 +244,15 @@ function setLang(l){lang=l;document.documentElement.lang=l;document.documentElem
  document.querySelectorAll("[data-ar]").forEach(function(e){e.textContent=e.getAttribute("data-"+l);});
  document.getElementById("langBtn").textContent=l==="ar"?"English":"عربي";renderLast();}
 document.getElementById("langBtn").addEventListener("click",function(){setLang(lang==="ar"?"en":"ar");});
+var passToggle=document.getElementById("passToggle"),passPanel=document.getElementById("passPanel");
+if(passToggle&&passPanel)passToggle.addEventListener("click",function(){var open=passPanel.hidden;passPanel.hidden=!open;passToggle.setAttribute("aria-expanded",open?"true":"false");if(open)document.getElementById("curPass").focus();});
 var sess=null;try{sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
 if(!sess||!sess.user){document.getElementById("noSession").hidden=false;return;}
 document.getElementById("account").hidden=false;
 var name=sess.nameAr||sess.user;
-document.getElementById("avatar").textContent=name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
+document.getElementById("avatar").textContent=(name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("")||sess.user.slice(0,2).toUpperCase());
 document.getElementById("myName").textContent=name;
-document.getElementById("myRole").textContent=sess.roleAr||"";
+document.getElementById("myRole").textContent=sess.roleAr||sess.role||"";
 function renderLast(){var d=new Date(sess.lastLogin);
  document.getElementById("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(d)?"—":d.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"}));}
 renderLast();
@@ -281,11 +298,16 @@ document.getElementById("logout").addEventListener("click",function(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){links.classList.remove('open');b.setAttribute('aria-expanded','false');}});
  }
  // active nav state
- var path=location.pathname.split('/').pop()||'index.html';
- if(links){links.querySelectorAll('a').forEach(function(a){
-   var href=a.getAttribute('href')||'';
-   if((path==='index.html'&&a.dataset.nav==='home')||(path==='modules.html'&&a.dataset.nav==='modules')||(path==='support.html'&&a.dataset.nav==='guide')){a.classList.add('active');a.setAttribute('aria-current','page');}
- });}
+ function setActiveNav(){
+   var path=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
+   var target=path==='modules'?'modules':path==='support'?'guide':(path===''||path==='index')?(location.hash==='#wheel'?'quality':location.hash==='#resources'?'resources':'home'):null;
+   if(links)links.querySelectorAll('a[data-nav]').forEach(function(a){
+     var on=a.dataset.nav===target;
+     a.classList.toggle('active',on);
+     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+   });
+ }
+ setActiveNav();window.addEventListener('hashchange',setActiveNav);
  // transform exposed chip (modules/support) into account dropdown
  var chip=nav.querySelector('div.user-chip');
  var sess=null;try{sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');}catch(e){}

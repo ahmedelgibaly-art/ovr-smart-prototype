@@ -192,7 +192,21 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 }
 @media(max-width:400px){header .brand .t1{display:block;font-size:13px}header .brand .dept{display:none}header .brand .dept::before{display:none}}
 </style>
-</head>
+<style id="review-fixes-20261227">
+/* Interface review fixes: one aligned container, no nested double gutters */
+header .nav,main,body>.hero,body>.daily,body>section,.foot{width:min(94%,1680px);max-width:1680px;margin-inline:auto;padding-inline:24px;box-sizing:border-box}
+main>section,main>.hero,main>.daily{width:100%;max-width:none;margin-inline:0;padding-inline:0;box-sizing:border-box}
+.grid{align-items:start}.grid>.card,.grid>.cell{height:auto;min-height:0}.card p,.card ol{flex:none}
+.daily a{min-height:0}
+.mega-panel{position:fixed;top:112px;left:50%;max-height:calc(100vh - 128px);overflow:auto;z-index:65}
+@media(max-width:1180px){.mega-panel{position:static;max-height:none;overflow:visible}}
+@media(max-width:640px){header .nav,main,body>.hero,body>.daily,body>section,.foot{width:100%;padding-inline:16px}}
+</style><style id="support-review-fixes">
+main{width:min(94%,1180px)}
+.card ol{padding-inline-start:1.6rem;list-style-position:outside}
+.card ol li::marker{color:var(--green);font-weight:900}
+.faq{display:grid;gap:.7rem}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span> · <b>OVR Smart</b></div>
 <header><div class="nav">
@@ -306,17 +320,17 @@ header .mega-all{font-weight:800;color:var(--act,#1668a0);text-decoration:none;w
 <h2 data-ar="الأسئلة المتوقعة والرد عليها" data-en="Expected Questions &amp; Answers">الأسئلة المتوقعة والرد عليها</h2>
 <p data-ar="اكتب كلمة وستظهر الأسئلة المطابقة فورًا." data-en="Type a word and matching questions appear instantly.">اكتب كلمة وستظهر الأسئلة المطابقة فورًا.</p>
 <input class="search" id="faqSearch" type="search" autocomplete="off" aria-label="بحث في الأسئلة">
-<div class="faq" id="faqList"></div>
+<div class="faq" id="faqList"><details class="q"><summary>هل لازم حساب عشان أبلّغ؟</summary><p>لا. البلاغ السريع بدون اسم وبدون حساب، وتأخذ رقم متابعة تعرف به حالة بلاغك.</p></details></div>
 <div class="none" id="faqNone" data-ar="لا سؤال مطابق. جرّب كلمة أخرى، أو راجع قسم الجودة." data-en="No matching question. Try another word, or ask the Quality Department.">لا سؤال مطابق. جرّب كلمة أخرى، أو راجع قسم الجودة.</div>
 </section>
 
-<div class="note" data-ar="تنبيه: هذه النسخة للعرض والمراجعة ببيانات وهمية، ولا بيانات مرضى حقيقية فيها. التشغيل الحقيقي بعد الاعتماد المؤسسي وإنشاء الحسابات بتكليف مديرة الجودة." data-en="Note: this version is for presentation and review with dummy data, and holds no real patient data. Real operation follows institutional approval and account creation assigned by the Quality Manager.">تنبيه: هذه النسخة للعرض والمراجعة ببيانات وهمية، ولا بيانات مرضى حقيقية فيها. التشغيل الحقيقي بعد الاعتماد المؤسسي وإنشاء الحسابات بتكليف مديرة الجودة.</div>
+
 </main>
 
 <footer>
 <span data-ar="© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة" data-en="© 2026 Tanta Cancer Center — Quality Department. All rights reserved">© 2026 مركز أورام طنطا — قسم الجودة. جميع الحقوق محفوظة</span>
 · <a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-· <a href="login.html" data-ar="تسجيل الدخول" data-en="Sign In">تسجيل الدخول</a>
+
 </footer>
 
 <script>
@@ -426,11 +440,16 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){links.classList.remove('open');b.setAttribute('aria-expanded','false');}});
  }
  // active nav state
- var path=location.pathname.split('/').pop()||'index.html';
- if(links){links.querySelectorAll('a').forEach(function(a){
-   var href=a.getAttribute('href')||'';
-   if((path==='index.html'&&a.dataset.nav==='home')||(path==='modules.html'&&a.dataset.nav==='modules')||(path==='support.html'&&a.dataset.nav==='guide')){a.classList.add('active');a.setAttribute('aria-current','page');}
- });}
+ function setActiveNav(){
+   var path=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
+   var target=path==='modules'?'modules':path==='support'?'guide':(path===''||path==='index')?(location.hash==='#wheel'?'quality':location.hash==='#resources'?'resources':'home'):null;
+   if(links)links.querySelectorAll('a[data-nav]').forEach(function(a){
+     var on=a.dataset.nav===target;
+     a.classList.toggle('active',on);
+     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+   });
+ }
+ setActiveNav();window.addEventListener('hashchange',setActiveNav);
  // transform exposed chip (modules/support) into account dropdown
  var chip=nav.querySelector('div.user-chip');
  var sess=null;try{sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');}catch(e){}

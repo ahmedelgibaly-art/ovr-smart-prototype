@@ -22,4 +22,6 @@ if(!okSw)fail++;
 const okDept=login.includes('مخازن الصيدلية')&&login.includes('صيدلية تحضير IV الداخلي')&&login.includes('qDeptSearch')&&login.includes('subDept');
 console.log(okDept?'PASS':'FAIL','departments with sub-departments + search');
 if(!okDept)fail++;
+const okPicker=login.includes('deptPickerHTML')&&login.includes('data-deptpair')&&login.includes('الأكثر استخدامًا');
+console.log(okPicker?'PASS':'FAIL','dept picker smart search/frequent/chips');if(!okPicker)fail++;
 process.exit(fail?1:0);
