@@ -863,7 +863,7 @@ function doLogout(auto){
   if(typeof inspState!=="undefined"){inspState.dept=null;inspState.ratings={};inspState.done=null;}
   $("password").value="";$("username").value="";
   $("appView").style.display="none";$("quickView").style.display="none";$("loginView").style.display="block";
-  clearErrors();renderAccounts();window.scrollTo(0,0);
+  clearErrors();window.scrollTo(0,0);
   if(auto)netBanner(lang==="ar"
     ?"خرجت تلقائيًا بعد ٢٠ دقيقة خمول — عملك محفوظ، ويمكن لمستخدم آخر الدخول الآن"
     :"Signed out automatically after 20 minutes idle — your work is saved; another user can sign in now",false);
@@ -1700,6 +1700,16 @@ deviceTexts();
 updateNetBanner();
 if(location.hash==="#quick")showQuick();
 window.addEventListener("hashchange",function(){if(location.hash==="#quick")showQuick();});
+
+/* Arriving from the homepage login popup: restore the demo session into the app */
+(function(){if(location.hash!=="#app")return;
+ try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");
+  if(!sess||!sess.user||!ROLES[sess.role])return;
+  currentUser=sess.user;currentRole=sess.role;deviceMode=sess.deviceMode==="private"?"private":"shared";
+  currentScreen=ROLES[sess.role].screens[0].id;applyUserSettings();applyLang();deviceTexts();armIdleTimers();
+  $("loginView").style.display="none";$("quickView").style.display="none";$("appView").style.display="block";
+  renderApp();window.scrollTo(0,0);
+ }catch(e){}})();
 </script>
 </body>
 </html>
