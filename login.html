@@ -50,8 +50,8 @@ main{max-width:1180px;margin:auto;padding:1.4rem 1rem 3rem}
 .field.bad input{border-color:var(--red)}
 .field.bad .err{display:block}
 .pass-wrap{position:relative}
-.pass-wrap input{padding-inline-end:5.2rem}
-.show-pass{position:absolute;inset-inline-end:.35rem;top:50%;transform:translateY(-50%);background:var(--mint);border:0;border-radius:999px;padding:.35rem .9rem;font-weight:700;color:var(--deep);min-height:40px;font-size:.88rem}
+.pass-wrap input{text-align:start;padding-inline-start:.95rem;padding-inline-end:5.6rem}
+.show-pass{position:absolute;inset-inline-end:.35rem;top:50%;transform:translateY(-50%);background:var(--mint);border:0;border-radius:999px;padding:.35rem .9rem;font-weight:700;color:var(--deep);min-height:40px;min-width:4.6rem;font-size:.88rem;cursor:pointer}
 .form-err{display:none;background:#fdf0ef;border:1.5px solid #f3c6c1;color:var(--red);border-radius:12px;padding:.7rem 1rem;font-weight:700;margin-bottom:1rem}
 .form-err.on{display:block}
 .w-full{width:100%}
@@ -307,8 +307,8 @@ main{padding-top:1.2rem}
 .login-panel h1{font-size:1.8rem}.login-panel .sub{margin-bottom:1.35rem}
 .login-panel .field{margin-bottom:1rem}.login-panel .field input{min-height:56px;border-radius:14px;font-size:1.02rem}
 #loginBtn{min-height:56px;font-size:1.08rem;margin-top:.25rem}
-.save-row{display:flex;align-items:center;gap:.55rem;font-weight:700;color:var(--deep);margin:.15rem 0 1rem;cursor:pointer}
-.save-row input{width:22px;height:22px;accent-color:var(--green)}
+.save-row{display:flex;align-items:center;justify-content:flex-start;gap:.55rem;font-weight:700;color:var(--deep);margin:.15rem 0 1rem;cursor:pointer;min-height:44px;text-align:start}
+.save-row input{width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:var(--green)}
 .quick-box{margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid var(--line);text-align:center}
 .quick-box .btn{min-height:52px}.quick-box p{color:var(--mut);font-size:.9rem;margin-top:.55rem}
 .demo-accounts{margin-top:1rem;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:.35rem .9rem}
@@ -379,7 +379,7 @@ main{padding-top:1.2rem}
 <div class="field" id="passField">
 <label for="password" id="passLabel"></label>
 <div class="pass-wrap">
-<input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" style="text-align:start" aria-describedby="passErr">
+<input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="passErr">
 <button class="show-pass" id="showPass" type="button" aria-controls="password"></button>
 </div>
 <p class="err" id="passErr" role="alert"></p>
