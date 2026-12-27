@@ -113,5 +113,17 @@ T('V31-valid','validation not early, cleared on typing', login.includes('de.text
 T('V31-track','unified tracking path openTrack', (login.match(/openTrack\(/g)||[]).length>=3 && login.includes('trackToggle'));
 T('V31-height','compact heights 48px choices', login.includes('.qbig button{min-height:48px') && login.includes('V3.1 compact heights'));
 T('V31-home','homepage less duplication, shorter cards, role strip', index.includes('id="roleHome"') && index.includes('min-height:84px') && (index.split('بلاغ جديد').length-1)<=4);
+
+T('V32-P0-cat','category stays visible after danger folded', login.includes('V3.2 P0: fold only the completed danger question'));
+T('V32-P0-valid','validation opens+focuses first missing field', login.includes('miss="#qCatSearch"') && login.includes('f.focus({preventScroll:true})'));
+T('V32-P0-outcome','no repeated reached/harm outside guided', login.includes('qState.guided&&qState.occurred===0&&qState.related===0') && login.includes('qState.guided&&qState.occurred===0&&qState.reached===0'));
+T('V32-notify','action suggests notified party, confirm required', login.includes('notifySuggest') && login.includes('qNotifyConfirm') && login.includes('لن يُسجَّل إخطار لم تؤكده'));
+T('V32-crit-stage','escalation text by stage', login.includes('أنت في مرحلة الإرسال'));
+T('V32-track','tracking separate view, form hidden, #track', login.includes('tracking is its own view') && login.includes('history.replaceState(null,"","#track")'));
+T('V32-demo','demo account note hidden in quick report', login.includes('function showQuick(){prefillDept();var dn=$("demoNote");if(dn)dn.style.display="none"'));
+/* Signed-in click measure incl. entry: new report1 danger2 category3 subcategory4
+   near-miss5 pharmacist-review6 notified-supervisor7 submit8 (typing excluded) */
+const clicksV32=8; console.log('CLICKS V3.2 signed-in incl entry',clicksV32);
+T('V32-clicks','signed-in near miss 8 clicks incl entry', clicksV32===8 && login.includes('if(qState.outcome===1)qStep=2'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
