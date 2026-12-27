@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="OVR Smart — صفحة دخول تجريبية بالأدوار الخمسة، مركز أورام طنطا، قسم الجودة">
 <title>تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا</title>
@@ -217,7 +218,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <p class="sub" id="trackSub"></p>
 <form id="trackForm" novalidate>
 <div class="field" id="trackField"><label for="trackCode" id="trackLabel"></label>
-<input id="trackCode" dir="ltr" style="text-align:start" autocomplete="off">
+<input id="trackCode" maxlength="20" dir="ltr" style="text-align:start" autocomplete="off">
 <p class="err" id="trackErr"></p></div>
 <button class="btn w-full" id="trackBtn" type="submit"></button>
 </form>
@@ -617,11 +618,11 @@ function renderStep(){
     var chips=[t.starters[qState.cat]].concat(t.phrases);
     html+='<h2>'+esc(t.newDesc)+'</h2><p class="sub" style="margin:.4rem 0">'+esc(t.descHint)+'</p>'
       +'<div class="qsummary" id="qPhraseChips">'+chips.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
-      +'<div class="field" id="qDescField"><textarea id="qDesc" rows="3" aria-label="'+esc(t.newDesc)+'">'+esc(qState.desc)+'</textarea><p class="err" id="qDescErr"></p></div>'
+      +'<div class="field" id="qDescField"><textarea id="qDesc" rows="3" maxlength="2000" autocomplete="off" aria-label="'+esc(t.newDesc)+'">'+esc(qState.desc)+'</textarea><p class="err" id="qDescErr"></p></div>'
       +'<div id="qSuggest"></div>'
       +'<div class="field"><label for="qAction">'+esc(t.newAction)+'</label>'
       +'<div class="qsummary">'+t.actionChips.map(function(c){return '<button type="button" data-actionchip="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
-      +'<textarea id="qAction" rows="2">'+esc(qState.action)+'</textarea></div>'
+      +'<textarea id="qAction" rows="2" maxlength="1000" autocomplete="off">'+esc(qState.action)+'</textarea></div>'
       +'<p class="qstep-label">'+esc(t.autoTime)+esc(new Date().toLocaleString(lang==="ar"?"ar-EG":"en-GB"))+' · '+esc(t.draftSaved)+'</p>'
       +'<p class="qstep-label">'+esc(t.summary)+'</p><div class="qsummary">'+sum.map(function(x,i){return '<button type="button" data-goto="'+i+'">'+esc(x)+'</button>';}).join("")+'</div>'
       +'<button class="btn w-full" id="quickSend" type="button">'+esc(t.qSend)+'</button>'+back;
