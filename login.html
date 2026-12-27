@@ -112,6 +112,32 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 .foot{max-width:1180px;margin:auto;padding:1.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;align-items:center;font-size:.92rem}
 .foot .copy{font-weight:800;color:#fff}
 .foot .note{flex-basis:100%;color:#8fb3a4;font-size:.85rem}
+
+/* quick report (no account) */
+#quickView{display:none}
+.quick-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(300px,420px);gap:1.6rem;align-items:start}
+@media(max-width:860px){.quick-grid{grid-template-columns:1fr}}
+.conf-note{background:var(--mint);border:1.5px solid var(--line);border-radius:14px;padding:.8rem 1rem;margin-top:1rem;font-weight:600;color:var(--deep)}
+.or-line{display:flex;align-items:center;gap:.8rem;color:var(--mut);font-weight:700;margin:1.1rem 0}
+.or-line::before,.or-line::after{content:"";flex:1;border-top:1.5px solid var(--line)}
+.choices{display:flex;gap:.6rem;flex-wrap:wrap}
+.choices label{flex:1;min-width:96px}
+.choices input{position:absolute;opacity:0}
+.choices span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;padding:.4rem}
+.choices input:checked+span{background:var(--deep);color:#fff;border-color:var(--deep)}
+.choices input:focus-visible+span{outline:3px solid rgba(22,104,160,.4)}
+.track-code{font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.6rem;color:var(--deep);direction:ltr;text-align:center;background:var(--mint);border:1.5px dashed var(--green);border-radius:14px;padding:.7rem;margin:.8rem 0}
+.status-steps{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.45rem}
+.status-steps li{padding-inline-start:1.8rem;position:relative;color:var(--mut);font-weight:600}
+.status-steps li::before{content:"";position:absolute;inset-inline-start:.25rem;top:.45rem;width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--line);background:#fff}
+.status-steps li.done{color:var(--deep)}
+.status-steps li.done::before{background:var(--green);border-color:var(--green)}
+.status-steps li.now{color:var(--act)}
+.status-steps li.now::before{background:var(--act);border-color:var(--act)}
+.w-full{width:100%}
+
+.reassure{background:#e9f6ef;border:2px solid var(--green);border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;color:var(--deep);font-weight:700;font-size:1.05rem}
+.reassure small{display:block;font-weight:600;color:var(--mut);font-size:.88rem;margin-top:.35rem}
 </style>
 </head>
 <body>
@@ -126,6 +152,7 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 <div class="demo-note" id="demoNote"></div>
 
 <section id="loginView">
+<div class="reassure" id="reassureLogin"></div>
 <div class="login-grid">
 <div class="card">
 <h1 id="loginTitle"></h1>
@@ -147,6 +174,10 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 </div>
 <button class="btn w-full" id="loginBtn" type="submit"></button>
 </form>
+<p class="conf-note" id="confNote"></p>
+<div class="or-line" id="orLine"></div>
+<button class="btn ghost w-full" id="quickBtn" type="button"></button>
+<p class="sub" id="quickHint" style="margin-top:.6rem"></p>
 </div>
 <div class="accounts">
 <h2 id="accTitle"></h2>
@@ -156,6 +187,44 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 </div>
 </section>
 
+
+<section id="quickView" aria-live="polite">
+<div class="quick-grid">
+<div class="card">
+<h1 id="quickTitle"></h1>
+<p class="sub" id="quickSub"></p>
+<div class="reassure" id="reassureQuick"></div>
+<div class="success" id="quickSuccess"></div>
+<form id="quickForm" novalidate>
+<div class="field" id="qDangerField"><label id="qDangerLabel"></label>
+<div class="choices" id="qDangerChoices"></div><p class="err" id="qDangerErr"></p></div>
+<div class="field" id="qCatField"><label for="qCat" id="qCatLabel"></label>
+<select id="qCat"></select><p class="err" id="qCatErr"></p></div>
+<div class="field" id="qDeptField"><label for="qDept" id="qDeptLabel"></label>
+<select id="qDept"></select><p class="err" id="qDeptErr"></p></div>
+<div class="field" id="qInvField"><label id="qInvLabel"></label>
+<div class="choices" id="qInvChoices"></div><p class="err" id="qInvErr"></p></div>
+<div class="field" id="qDescField"><label for="qDesc" id="qDescLabel"></label>
+<textarea id="qDesc" rows="3"></textarea><p class="err" id="qDescErr"></p></div>
+<div class="field"><label for="qAction" id="qActionLabel"></label>
+<textarea id="qAction" rows="2"></textarea></div>
+<button class="btn w-full" id="quickSend" type="submit"></button>
+</form>
+<button class="btn ghost small" id="quickBack" type="button" style="margin-top:1rem"></button>
+</div>
+<div class="card">
+<h2 id="trackTitle"></h2>
+<p class="sub" id="trackSub"></p>
+<form id="trackForm" novalidate>
+<div class="field" id="trackField"><label for="trackCode" id="trackLabel"></label>
+<input id="trackCode" dir="ltr" style="text-align:start" autocomplete="off">
+<p class="err" id="trackErr"></p></div>
+<button class="btn w-full" id="trackBtn" type="submit"></button>
+</form>
+<div id="trackResult"></div>
+</div>
+</div>
+</section>
 <section id="appView" aria-live="polite">
 <div class="app-head">
 <div class="who"><div class="avatar" id="avatar"></div>
@@ -326,7 +395,19 @@ var T={
   newCat:"الفئة",newInvolved:"هل المريض طرف في الحدث؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
   newDesc:"وصف الخطر أو الحدث",newAction:"الإجراء الأولي المتخذ",send:"إرسال البلاغ التجريبي",
   needDesc:"اكتب وصفًا قصيرًا للخطر أو الحدث.",sent:"أُرسل بلاغك التجريبي برقم ",sent2:" — بيانات وهمية، لم يصل لجهة حقيقية.",
-  cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
+  reassure:"بلّغ بدون اسم وبدون حساب. لن نطلب اسمك، ولن تظهر هويتك لأحد. احتفظ برقم المتابعة لتعرف حالة بلاغك.",reassureLim:"حدود ذلك بصدق: هذا نموذج تجريبي ببيانات وهمية، وسياسة السرية ما زالت مسودة بانتظار الاعتماد المؤسسي قبل أي تشغيل حقيقي.",conf:"هوية المُبلّغ بحساب سرية عند قسم الجودة فقط، ولا تظهر لمشرف القسم.",or:"أو",
+   quickBtn:"بلاغ سريع بدون حساب",quickHint:"من غير اسم ولا حساب — تاخد رقم متابعة وتتابع حالة بلاغك بيه.",
+   quickTitle:"بلاغ سريع بدون حساب",quickSub:"نموذج تجريبي ببيانات وهمية موسومة — لا تكتب اسمك ولا بيانات مريض حقيقية.",
+   qDanger:"هل الخطر قائم الآن؟",qDept:"القسم",qSend:"إرسال البلاغ السريع التجريبي",backLogin:"العودة لتسجيل الدخول",
+   needDanger:"اختر: هل الخطر قائم الآن؟",needCat:"اختر فئة البلاغ.",needDept:"اختر القسم.",needInv:"اختر: هل المريض طرف في الحدث؟",
+   choose:"— اختر —",depts:["الصيدلية الإكلينيكية","التمريض","الأشعة","المعمل","العلاج الإشعاعي","أخرى"],
+   qSent:"أُرسل بلاغك السريع التجريبي. رقم المتابعة:",qSent2:"احفظ الرقم لمتابعة الحالة. بيانات وهمية — لم يصل لجهة حقيقية.",
+   urgentNote:"خطر قائم الآن: في التشغيل الحقيقي اتصل فورًا بمشرف الوردية/الجودة هاتفيًا ولا تنتظر النموذج.",
+   trackTitle:"متابعة بلاغ برقمه",trackSub:"اكتب رقم المتابعة اللي أخدته عند الإرسال. جرّب الرقم التجريبي OVR-DEMO-1001.",
+   trackLabel:"رقم المتابعة",trackBtn:"عرض الحالة",needCode:"اكتب رقم المتابعة.",badCode:"الرقم غير موجود. تأكد من الرقم وحاول تاني.",
+   stReceived:"استُلم البلاغ",stTriage:"الفرز عند قسم الجودة",stReview:"المراجعة والتحقيق",stAction:"إجراء تحسيني CAPA",stClosed:"الإغلاق بعد فحص الفعالية",
+   stNow:"الحالة الحالية (تجريبي): ",trackCat:"الفئة: ",trackDept:"القسم: ",
+   cats:["أدوية","سقوط","عدوى","أجهزة طبية","حالة غير آمنة","أخرى"]},
  en:{note:"<b>Demo with dummy data:</b> the accounts and passwords below are published for review only. This is not a real sign-in and holds no patient data. The real program with its server accounts is separate and pending institutional approval.",
   title:"Demo Sign-In",sub:"Sign in with a demo account to see each role's interface, functions, and screens.",
   user:"Username",pass:"Password",show:"Show",hide:"Hide",login:"Sign in",
@@ -340,7 +421,19 @@ var T={
   newCat:"Category",newInvolved:"Was the patient involved in the event?",yes:"Yes",no:"No",unsure:"Not sure",
   newDesc:"Description of the hazard or event",newAction:"Immediate action taken",send:"Send demo report",
   needDesc:"Write a short description of the hazard or event.",sent:"Your demo report was sent as ",sent2:" — dummy data, it reached no real party.",
-  cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
+  reassure:"Report with no name and no account. We will not ask for your name, and your identity will not be shown to anyone. Keep your tracking number to follow your report.",reassureLim:"Honest limits: this is a demo with dummy data, and the confidentiality policy is still a draft pending institutional approval before any real operation.",conf:"A reporter with an account stays confidential to the Quality Department only, and is never shown to the department supervisor.",or:"or",
+   quickBtn:"Quick report — no account",quickHint:"No name and no account — you get a tracking number and follow your report with it.",
+   quickTitle:"Quick report — no account",quickSub:"Demo form with labeled dummy data — do not write your name or any real patient data.",
+   qDanger:"Is the danger present right now?",qDept:"Department",qSend:"Send demo quick report",backLogin:"Back to sign-in",
+   needDanger:"Choose: is the danger present right now?",needCat:"Choose the report category.",needDept:"Choose the department.",needInv:"Choose: was the patient involved?",
+   choose:"— Choose —",depts:["Clinical Pharmacy","Nursing","Radiology","Laboratory","Radiotherapy","Other"],
+   qSent:"Your demo quick report was sent. Tracking number:",qSent2:"Keep the number to follow the status. Dummy data — it reached no real party.",
+   urgentNote:"Danger present now: in real operation call the shift supervisor / Quality immediately; do not wait for the form.",
+   trackTitle:"Track a report by number",trackSub:"Enter the tracking number you received. Try the demo number OVR-DEMO-1001.",
+   trackLabel:"Tracking number",trackBtn:"Show status",needCode:"Enter the tracking number.",badCode:"Number not found. Check it and try again.",
+   stReceived:"Report received",stTriage:"Triage at the Quality Department",stReview:"Review and investigation",stAction:"Improvement action (CAPA)",stClosed:"Closure after effectiveness check",
+   stNow:"Current status (demo): ",trackCat:"Category: ",trackDept:"Department: ",
+   cats:["Medication","Fall","Infection","Medical device","Unsafe condition","Other"]}
 };
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -355,6 +448,8 @@ function applyLang(){
   $("userLabel").textContent=t.user;$("passLabel").textContent=t.pass;
   $("showPass").textContent=($("password").type==="password"?t.show:t.hide);
   $("loginBtn").textContent=t.login;$("accTitle").textContent=t.accTitle;$("accSub").textContent=t.accSub;
+  $("reassureLogin").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("reassureQuick").innerHTML=esc(t.reassure)+"<small>"+esc(t.reassureLim)+"</small>";$("confNote").textContent=t.conf;$("orLine").textContent=t.or;$("quickBtn").textContent=t.quickBtn;$("quickHint").textContent=t.quickHint;
+  renderQuickTexts();
   renderAccounts();
   if(currentRole)renderApp();
 }
@@ -470,6 +565,71 @@ function newReportForm(){
    +"<button class='btn' type='submit'>"+esc(t.send)+"</button></form>";
 }
 applyLang();
+
+/* ===== Quick report without account (demo, dummy data) ===== */
+var quickReports={"OVR-DEMO-1001":{cat:0,dept:0,stage:1}};
+try{var savedQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");Object.keys(savedQ).forEach(function(k){quickReports[k]=savedQ[k];});}catch(e){}
+function radioChoices(name,labels){return labels.map(function(l,i){return '<label><input type="radio" name="'+name+'" value="'+i+'"><span>'+esc(l)+'</span></label>';}).join("");}
+function renderQuickTexts(){
+  var t=T[lang];
+  $("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;
+  $("qDangerLabel").textContent=t.qDanger;$("qCatLabel").textContent=t.newCat;$("qDeptLabel").textContent=t.qDept;
+  $("qInvLabel").textContent=t.newInvolved;$("qDescLabel").textContent=t.newDesc;$("qActionLabel").textContent=t.newAction;
+  $("quickSend").textContent=t.qSend;$("quickBack").textContent=t.backLogin;
+  $("trackTitle").textContent=t.trackTitle;$("trackSub").textContent=t.trackSub;
+  $("trackLabel").textContent=t.trackLabel;$("trackBtn").textContent=t.trackBtn;
+  var dSel=document.querySelector('input[name=qDanger]:checked'),iSel=document.querySelector('input[name=qInv]:checked');
+  $("qDangerChoices").innerHTML=radioChoices("qDanger",[t.yes,t.no,t.unsure]);
+  $("qInvChoices").innerHTML=radioChoices("qInv",[t.yes,t.no,t.unsure]);
+  if(dSel)document.querySelectorAll('input[name=qDanger]')[+dSel.value].checked=true;
+  if(iSel)document.querySelectorAll('input[name=qInv]')[+iSel.value].checked=true;
+  var catV=$("qCat").value,deptV=$("qDept").value;
+  $("qCat").innerHTML='<option value="">'+esc(t.choose)+'</option>'+t.cats.map(function(c,i){return '<option value="'+i+'">'+esc(c)+'</option>';}).join("");
+  $("qDept").innerHTML='<option value="">'+esc(t.choose)+'</option>'+t.depts.map(function(c,i){return '<option value="'+i+'">'+esc(c)+'</option>';}).join("");
+  $("qCat").value=catV;$("qDept").value=deptV;
+}
+function showQuick(){$("loginView").style.display="none";$("appView").style.display="none";$("quickView").style.display="block";window.scrollTo(0,0);}
+function showLogin(){$("quickView").style.display="none";$("appView").style.display="none";$("loginView").style.display="block";window.scrollTo(0,0);}
+$("quickBtn").addEventListener("click",showQuick);
+$("quickBack").addEventListener("click",showLogin);
+function qErr(field,err,msg){$(field).classList.add("bad");$(err).textContent=msg;}
+function qClear(){["qDangerField","qCatField","qDeptField","qInvField","qDescField","trackField"].forEach(function(f){$(f).classList.remove("bad");});}
+$("quickForm").addEventListener("submit",function(ev){
+  ev.preventDefault();qClear();var t=T[lang];
+  var danger=document.querySelector('input[name=qDanger]:checked');
+  var inv=document.querySelector('input[name=qInv]:checked');
+  if(!danger){qErr("qDangerField","qDangerErr",t.needDanger);return;}
+  if($("qCat").value===""){qErr("qCatField","qCatErr",t.needCat);$("qCat").focus();return;}
+  if($("qDept").value===""){qErr("qDeptField","qDeptErr",t.needDept);$("qDept").focus();return;}
+  if(!inv){qErr("qInvField","qInvErr",t.needInv);return;}
+  if(!$("qDesc").value.trim()){qErr("qDescField","qDescErr",t.needDesc);$("qDesc").focus();return;}
+  var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
+  while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
+  quickReports[code]={cat:+$("qCat").value,dept:+$("qDept").value,stage:0};
+  try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(quickReports));}catch(e){}
+  var urgent=(danger.value!=="1");
+  var box=$("quickSuccess");
+  box.innerHTML=esc(t.qSent)+'<div class="track-code">'+code+'</div>'+esc(t.qSent2)+(urgent?'<br><b>'+esc(t.urgentNote)+'</b>':"");
+  box.classList.add("on");
+  $("trackCode").value=code;renderTrack(code);
+  ev.target.reset();window.scrollTo(0,0);
+});
+function renderTrack(code){
+  var t=T[lang],r=quickReports[code];
+  if(!r){$("trackResult").innerHTML="";return false;}
+  var steps=[t.stReceived,t.stTriage,t.stReview,t.stAction,t.stClosed];
+  var html='<p style="margin-top:1rem"><b>'+esc(t.stNow)+esc(steps[r.stage])+'</b><br>'+esc(t.trackCat)+esc(t.cats[r.cat])+' · '+esc(t.trackDept)+esc(t.depts[r.dept])+'</p><ol class="status-steps">';
+  steps.forEach(function(st,i){html+='<li class="'+(i<r.stage?"done":(i===r.stage?"now":""))+'">'+esc(st)+'</li>';});
+  $("trackResult").innerHTML=html+"</ol>";
+  return true;
+}
+$("trackForm").addEventListener("submit",function(ev){
+  ev.preventDefault();qClear();var t=T[lang];
+  var code=$("trackCode").value.trim().toUpperCase();
+  if(!code){qErr("trackField","trackErr",t.needCode);$("trackCode").focus();return;}
+  if(!renderTrack(code)){qErr("trackField","trackErr",t.badCode);$("trackCode").focus();}
+});
+if(location.hash==="#quick")showQuick();
 </script>
 </body>
 </html>
