@@ -9,6 +9,7 @@ const root = new URL('../', import.meta.url);
 const login = readFileSync(new URL('login.html', root), 'utf8');
 const index = readFileSync(new URL('index.html', root), 'utf8');
 const proto = readFileSync(new URL('prototype.html', root), 'utf8');
+const demoSrc = readFileSync(new URL('lib/incidents/demo-records.js', root), 'utf8');
 let pass = 0, fail = 0;
 const T = (n, name, ok) => { console.log(ok ? 'PASS' : 'FAIL', 'TEST', String(n).padStart(2,'0'), name); ok ? pass++ : fail++; };
 const S = (patch) => Object.assign(E.createIncidentState(), patch);
@@ -165,7 +166,7 @@ T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+ra
 T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
  login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('data-qwall') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
 T('V371-urgent','urgent open now separated from period total',
- login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل مفتوح الآن') && login.includes('إجمالي العاجل في الفترة'));
+ login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل الآن'));
 { /* numeric: urgent-open excludes resolved urgent */
  const recs=D.records.filter(r=>r.daysAgo<=90);
  const open=recs.filter(r=>r.urgent&&r.status!=='resolved').length, tot=recs.filter(r=>r.urgent).length;
@@ -212,11 +213,38 @@ T('V38UX-one-summary','one live summary only, step3 summary removed', login.incl
 T('V38UX-organized-details','selected-report forms stacked labeled cards, no inline overlap', login.includes('Selected-report details organized') && login.includes('.qw-preview .qw-eff label{display:grid') && login.includes("<textarea id='qwInvTimeline'") && login.includes("<textarea id='qwCapaDesc'") && login.includes("<textarea id='qwEffEvidence'") && login.includes('.qw-preview .qw-actions{display:grid;grid-template-columns:repeat(2'));
 
 /* V3.9: scoped counters, draft choice, smart fold, More actions, header offset, timeline */
-T('V39-scoped-counters','sentinel counters computed after sentinel filter, matching list', login.indexOf('counters scoped to current screen')>login.indexOf('s.id==="sentinel")allCases=allCases.filter') && login.includes('عاجل في هذه الشاشة'));
+T('V39-scoped-counters','sentinel counters computed after sentinel filter, matching list', login.indexOf('counters scoped to current screen')>login.indexOf('s.id==="sentinel")allCases=allCases.filter') && login.includes('العدادات والقائمة لهذه الشاشة فقط'));
 T('V39-draft-choice','resume previous draft or start new, never mix incidents', login.includes('استكمال المسودة السابقة') && login.includes('بدء بلاغ جديد') && login.includes('qDraftHasContent') && login.includes('qDraftFresh'));
 T('V39-smart-fold','only current-stage form open; escalation visible while unresolved', login.includes('smart fold: only current-stage form open') && login.includes("openSec===\"inv\"") && login.includes('(!escR?" open":"")'));
 T('V39-more-actions','secondary actions under More, next primary + escalation stay visible', login.includes('qw-more-actions') && login.includes('المزيد: إجراءات أخرى') && login.includes('qw-next'));
 T('V39-header-offset','sticky header/app-head never cover screen title', login.includes('scroll-padding-top:150px') && login.includes('.app-head{top:76px}') && login.includes('scroll-margin-top:150px'));
 T('V39-timeline','tracking timeline aligned dots/line + state labels', login.includes('st-state') && login.includes('.status-steps::before') && login.includes('الحالية'));
+
+/* V4: draft never lost, sentinel SLA, compact board, 6-group nav, tracking dedupe */
+T('V4-draft-kept','starting new archives previous draft into My Drafts, resumable/deletable',
+ login.includes('archiveCurrentDraft') && login.includes('savedDraftsKey') && login.includes('data-resume-draft') &&
+ login.includes('data-delete-draft') && login.includes('المسودة محفوظة') && !login.includes('بدء جديد يحذف المسودة السابقة'));
+T('V4-draft-choice-minimal','draft choice shows date+stage only, details after resume',
+ login.includes('تاريخ المسودة: ') && login.includes('تفاصيل المسودة تظهر بعد اختيار الاستكمال') && login.includes('qDraftSavedAt'));
+{ /* numeric SLA: severe 28d unresolved is overdue; resolved/fresh is not */
+ const r1129=D.records.find(r=>r.ref==='OVR-DEMO-1129');
+ T('V4-sla-demo','OVR-DEMO-1129 severe 28d overdue by draft 1-day escalation deadline',
+  !!r1129 && r1129.severity==='SEVERE' && r1129.daysAgo===28 && r1129.overdue===true && r1129.escalationDueDays===1);
+ T('V4-sla-source','deadline-based overdue in shared source + login qwSla 24h draft pending approval',
+  demoSrc.includes('overdue is deadline-based, not age alone') && login.includes('QW_SLA_HOURS=24') &&
+  login.includes('مهلة') && login.includes('مسودة بانتظار اعتماد الجودة') && login.includes('function qwSla'));
+}
+T('V4-sentinel-head','sentinel head: owner, escalation start, draft deadline, remaining/overdue, last action',
+ login.includes('qw-sla') && login.includes('المسؤول الحالي') && login.includes('بدء التصعيد') &&
+ login.includes('المتبقي / التجاوز') && login.includes('آخر إجراء موثق') && login.includes('qwLastAction'));
+T('V4-compact-board','compact app-head/KPIs/search row, independent queue+preview scroll, sticky next',
+ login.includes('.app-head{min-height:56px') && login.includes('button.qw-kpi{min-height:65px') &&
+ login.includes('qw-searchrow') && login.includes('max-height:calc(100vh - 330px)') && login.includes('.qw-next{position:sticky'));
+T('V4-nav-groups','quality side nav 6 groups, sentinel shortcut with open count badge',
+ login.includes('QGROUPS') && login.includes('التحقيق والتحسين') && login.includes('nav-badge') && login.includes('sentinelOpen'));
+T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo code button, workspace return',
+ !login.includes('esc(t.stNow)+esc(steps[r.stage])') && login.includes('لا يوجد تحديث مسجل') &&
+ login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
