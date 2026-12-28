@@ -2094,6 +2094,8 @@ function renderPanel(){
   if(s.id==="inspectRes"){html+=qualityInspectHTML();}
   if(s.id==="assistants"){html+=assistantsHTML();}
   if(s.id==="defects"){html+=defectTasksHTML("employee");}
+  if(currentRole==="supervisor"&&(s.id==="dash"||s.id==="tasks")){html+=deptRequestHTML("mine")+deptRequestHTML("assignee");}
+  if((currentRole==="employee"||currentRole==="assistant")&&s.id==="tasks"){html+=deptRequestHTML("assignee");}
   var qw=(currentRole==="quality"&&["dash","triage","cases","sentinel"].indexOf(s.id)>-1);
   document.body.classList.toggle("qw-frame",currentRole==="quality"&&["dash","triage","cases","sentinel","capa"].indexOf(s.id)>-1);
   if(qw&&s.id==="dash"){ /* مهامي اليوم: priority + direct action; admin under More */
@@ -2238,6 +2240,7 @@ function renderPanel(){
   if(s.id==="inspect")bindInspect();
   if(s.id==="inspectRes")bindQualityInspect();
   if(s.id==="assistants")bindAssistants();
+  if(currentRole==="supervisor"||s.id==="tasks")bindDeptRequests();
   if(s.id==="defects")bindDefects();
   var form=$("newReportForm");
   if(form)form.addEventListener("submit",function(ev){
@@ -2258,8 +2261,8 @@ function renderPanel(){
 
 /* ===== Incident photo attachments: on-device only in this demo ===== */
 var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
-var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[],roundPhotos=[];
-function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:kind==="round"?roundPhotos:accountPhotos;}
+var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[],roundPhotos=[],reqPhotos=[];
+function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:kind==="round"?roundPhotos:kind==="req"?reqPhotos:accountPhotos;}
 function thumbsHTML(photos,removable){
   if(!photos.length)return "";
   return '<div class="thumbs">'+photos.map(function(p,i){
@@ -2284,7 +2287,7 @@ function attachHTML(kind,title){
 function attachError(kind,msg){var e=$(kind+"AttErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function rerenderAttach(kind){
   if(kind==="quick"){saveText();renderStep();return;}
-  if(kind==="inspect"||kind==="paper"||kind==="round"){renderPanel();return;}
+  if(kind==="inspect"||kind==="paper"||kind==="round"||kind==="req"){renderPanel();return;}
   var keep={};["nrCat","nrInv","nrDesc","nrAction"].forEach(function(id){if($(id))keep[id]=$(id).value;});
   renderPanel();
   Object.keys(keep).forEach(function(id){if($(id))$(id).value=keep[id];});
@@ -2439,7 +2442,7 @@ function addPhotos(kind,files){
 }
 function clearPhotos(kind){
   photoStore(kind).forEach(function(p){URL.revokeObjectURL(p.url);});
-  if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else if(kind==="round")roundPhotos=[];else accountPhotos=[];
+  if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else if(kind==="round")roundPhotos=[],reqPhotos=[];else accountPhotos=[];
 }
 
 
@@ -2641,6 +2644,8 @@ var deptSchemas=lsGet("ovrDeptSchemas",{});
 var qualityNotifications=lsGet("ovrQualityNotifications",[]);
 var roundingTasks=lsGet("ovrRoundingTasks",[]);
 var recurringVisits=lsGet("ovrRecurringVisits",[]);
+var deptRequests=lsGet("ovrDeptRequests",[]);
+var reqState={type:"صيانة لم تُنفذ",fromDept:4,targetDept:null,urgency:"normal",note:"",due:""};
 var roundState={dept:null,note:"",due:""};
 var recurState={user:"assistant",dept:0,day:0,time:"09:00"};
 function nextWeekly(day,time,from){var d=from?new Date(from):new Date();d.setHours(0,0,0,0);
@@ -3123,6 +3128,7 @@ function inspectHTML(){
     +esc((ar?"بنفس Schema القسم الحالية (":"Same current department schema (")+schemaItemsFor(r.dept).length+(ar?" بند)":" items)")
       +(prev?" · "+(ar?"الزيارة السابقة: ":"Previous visit: ")+(prev.pct/10).toFixed(1)+"/10 ("+prev.pct+"%) "+prev.when:(ar?" · لا زيارة سابقة بعد":" · no previous visit yet")))+"</p>"
     +"<button class='btn small act' type='button' data-recur-open='"+r.dept+"'>"+esc(ar?"بدء زيارة هذا الأسبوع":"Start this week's visit")+"</button></div>";}).join("")+"</div>";
+  h+=deptRequestHTML("assignee");
   h+=roundingTasksHTML(false);
   if(inspState.dept!==null){
     var prevV=previousVisit(inspState.dept);
@@ -3288,6 +3294,99 @@ function bindRounding(){
     renderPanel();toast(lang==="ar"?"حُدثت حالة مهمة الملاحظة.":"Rounding task status updated.");
   });});
 }
+function deptRequestHTML(mode){
+ var ar=lang==="ar";
+ var types=[["صيانة لم تُنفذ","Maintenance not done"],["جهاز عطل","Equipment fault"],["نقص مستلزمات/أدوية","Supplies/medicine shortage"],["نظافة/بيئة","Cleanliness/environment"],["تأخر خدمة من قسم آخر","Delayed service from another department"],["طلب دعم/متابعة","Support/follow-up request"],["أخرى","Other"]];
+ var stLabel={new:ar?"وصل الجودة — بانتظار التحويل":"Received by Quality — awaiting forwarding",forwarded:ar?"حوّلته الجودة للمسؤول":"Forwarded by Quality to responsible",doing:ar?"قيد التنفيذ":"In progress",done:ar?"تم التنفيذ — بانتظار تأكيد رئيس القسم/الجودة":"Done — awaiting department head/Quality confirmation",closed:ar?"مغلق بعد التأكيد":"Closed after confirmation"};
+ var list=deptRequests.filter(function(r){
+   if(mode==="quality")return true;
+   if(mode==="mine")return r.fromUser===currentUser;
+   return r.assignee===currentUser;});
+ var h="";
+ if(mode==="mine"){
+  h+="<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"طلب/بلاغ رئيس القسم إلى الجودة":"Department head request/report to Quality")+"</h3>"
+   +"<p class='desc'>"+esc(ar?"مثال: صيانة لم تُنفذ. يصل الجودة، فتحوّله للقسم التابع/المسؤول، وتتابع حالته هنا مع إشعار عند كل تغيير. أقل كتابة: اختر النوع والقسمين فقط، والملاحظة والصورة اختياريتان (بلا وجه مريض).":"Example: maintenance not done. It reaches Quality, who forwards it to the responsible department/person; track status here with a notification at each change. Least typing: choose type and departments only; note/photo optional (no patient face).")+"</p>"
+   +"<div class='scheme-filters' role='group' aria-label='"+esc(ar?"نوع الطلب":"Request type")+"'>"
+   +types.map(function(t){return "<button type='button' data-req-type='"+esc(t[0])+"' class='"+(reqState.type===t[0]?"on":"")+"' aria-pressed='"+(reqState.type===t[0])+"'>"+esc(ar?t[0]:t[1])+"</button>";}).join("")+"</div>"
+   +"<div class='field'><label for='reqFromDept'>"+esc(ar?"قسمي (رئيس القسم)":"My department (department head)")+"</label><select id='reqFromDept'>"+deptOptions(reqState.fromDept,true)+"</select></div>"
+   +"<div class='field'><label for='reqTargetDept'>"+esc(ar?"القسم المطلوب منه التنفيذ (إن عرفته)":"Department expected to act (if known)")+"</label><select id='reqTargetDept'>"+deptOptions(reqState.targetDept,true)+"</select></div>"
+   +"<div class='field'><label for='reqUrgency'>"+esc(ar?"الأولوية":"Priority")+"</label><select id='reqUrgency'>"
+   +[["normal",ar?"عادية":"Normal"],["urgent",ar?"عاجلة — تؤثر على العمل/السلامة":"Urgent — affects work/safety"]].map(function(o){return "<option value='"+o[0]+"'"+(reqState.urgency===o[0]?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select></div>"
+   +"<div class='field'><label for='reqNote'>"+esc(ar?"ملاحظة قصيرة (اختيارية)":"Short note (optional)")+"</label><textarea id='reqNote' rows='2' maxlength='400'>"+esc(reqState.note)+"</textarea></div>"
+   +"<div class='field'><label for='reqDue'>"+esc(ar?"الموعد المطلوب (اختياري)":"Requested due date (optional)")+"</label><input id='reqDue' type='date' value='"+esc(reqState.due)+"'></div>"
+   +attachHTML("req",ar?"صورة دليل اختيارية (بلا وجه مريض)":"Optional evidence photo (no patient face)")
+   +"<p class='form-err' id='reqErr' role='alert'></p>"
+   +"<button class='btn w-full' type='button' id='sendDeptReq'>"+esc(ar?"إرسال الطلب إلى الجودة":"Send request to Quality")+"</button>";
+ }
+ h+="<h3 style='margin:1.2rem 0 .6rem'>"+esc(mode==="quality"?(ar?"طلبات رؤساء الأقسام — تحويل ومتابعة":"Department head requests — forward & track"):mode==="mine"?(ar?"طلباتي وحالتها":"My requests & status"):(ar?"طلبات محوّلة إليّ من الجودة":"Requests forwarded to me by Quality"))+"</h3>";
+ if(!list.length)return h+"<p class='desc'>"+esc(ar?"لا طلبات بعد.":"No requests yet.")+"</p>";
+ h+="<div class='rows'>"+list.map(function(r){var i=deptRequests.indexOf(r);
+  return "<div class='row round-task'><b>"+esc(r.id)+" — "+esc(ar?r.type:r.typeEn)+"</b>"
+   +"<span class='chip "+(r.status==="closed"?"":r.urgency==="urgent"&&r.status!=="done"?"danger":"warn")+"'>"+esc(stLabel[r.status]||r.status)+"</span>"
+   +"<p>"+esc((ar?"من: ":"From: ")+employeeName(r.fromUser,ar)+" · "+(ar?r.fromDeptAr:r.fromDeptEn)
+     +" · "+(ar?"المطلوب من: ":"Expected from: ")+(r.targetDeptAr?(ar?r.targetDeptAr:r.targetDeptEn):(ar?"تحدده الجودة":"Quality to decide"))
+     +(r.assignee?" · "+(ar?"المسؤول: ":"Responsible: ")+employeeName(r.assignee,ar):"")
+     +" · "+r.at.slice(0,16).replace("T"," ")+(r.due?" · "+(ar?"الموعد: ":"Due: ")+r.due:"")
+     +(r.note?"<br>"+esc(r.note):"")+"<br>"+(ar?"صور دليل محفوظة: ":"Saved evidence photos: ")+r.photos)+"</p>"
+   +(r.photoData?"<img src='"+r.photoData+"' alt='"+esc(ar?"صورة دليل الطلب بعد تغطية الوجه":"Request evidence photo after face cover")+"'>":"")
+   +(mode==="quality"&&r.status==="new"?"<div class='field'><label>"+esc(ar?"حوّلي إلى قسم":"Forward to department")
+      +"<select data-req-forward-dept='"+i+"'>"+deptOptions(r.targetDept,true)+"</select></label></div>"
+      +"<button class='btn small act' type='button' data-req-forward='"+i+"'>"+esc(ar?"تحويل للمسؤول وإشعاره":"Forward to responsible & notify")+"</button>":"")
+   +(mode==="assignee"&&(r.status==="forwarded"||r.status==="doing")?"<button class='btn ghost small act' type='button' data-req-status='"+i+":doing'>"+esc(ar?"بدأت التنفيذ":"Started")+"</button>"
+      +"<button class='btn small act' type='button' data-req-status='"+i+":done'>"+esc(ar?"تم التنفيذ":"Done")+"</button>":"")
+   +((mode==="mine"||mode==="quality")&&r.status==="done"?"<button class='btn small act' type='button' data-req-status='"+i+":closed'>"+esc(ar?"تأكيد وإغلاق":"Confirm & close")+"</button>":"")
+   +"</div>";}).join("")+"</div>";
+ return h;
+}
+function bindDeptRequests(){
+ if($("reqCam"))bindAttach("req",$("panel"));
+ document.querySelectorAll("[data-req-type]").forEach(function(b){b.addEventListener("click",function(){reqState.type=b.getAttribute("data-req-type");renderPanel();});});
+ var fd=$("reqFromDept");if(fd)fd.addEventListener("change",function(){reqState.fromDept=fd.value===""?null:+fd.value;});
+ var td=$("reqTargetDept");if(td)td.addEventListener("change",function(){reqState.targetDept=td.value===""?null:+td.value;});
+ var ug=$("reqUrgency");if(ug)ug.addEventListener("change",function(){reqState.urgency=ug.value;});
+ var nt=$("reqNote");if(nt)nt.addEventListener("input",function(){reqState.note=nt.value;});
+ var du=$("reqDue");if(du)du.addEventListener("input",function(){reqState.due=du.value;});
+ var send=$("sendDeptReq");if(send)send.addEventListener("click",function(){
+  var ar=lang==="ar";
+  if(reqState.fromDept===null){var e=$("reqErr");e.textContent=ar?"اختر قسمك أولًا.":"Choose your department first.";e.classList.add("on");return;}
+  var from=INSP_DEPTS[reqState.fromDept],target=reqState.targetDept!==null?INSP_DEPTS[reqState.targetDept]:null;
+  var r={id:"REQ-"+(2001+deptRequests.length),type:reqState.type,typeEn:reqState.type,
+    fromUser:currentUser||"supervisor",fromDept:reqState.fromDept,fromDeptAr:from[0],fromDeptEn:from[1],
+    targetDept:reqState.targetDept,targetDeptAr:target?target[0]:"",targetDeptEn:target?target[1]:"",
+    urgency:reqState.urgency,note:reqState.note.trim(),due:reqState.due||"",status:"new",assignee:"",
+    photos:reqPhotos.length,photoData:reqPhotos.length?reqPhotos[0].url:"",at:new Date().toISOString()};
+  deptRequests.unshift(r);lsSet("ovrDeptRequests",deptRequests);
+  notifyQuality("dept-request","quality",
+    "طلب رئيس قسم جديد "+r.id+" — "+r.type+" من "+from[0]+(target?" والمطلوب من "+target[0]:""),
+    "New department head request "+r.id+" — "+r.type+" from "+from[1],{ref:r.id});
+  reqState.note="";reqState.due="";clearPhotos("req");renderPanel();
+  toast(ar?"وصل طلبك إلى الجودة — تابع حالته هنا وسيصلك إشعار عند التحويل والتنفيذ.":"Your request reached Quality — track it here; you will be notified on forwarding and completion.");
+ });
+ document.querySelectorAll("[data-req-forward]").forEach(function(b){b.addEventListener("click",function(){
+  var i=+b.getAttribute("data-req-forward"),r=deptRequests[i];if(!r)return;
+  var sel=document.querySelector("[data-req-forward-dept='"+i+"']");
+  var dept=sel&&sel.value!==""?+sel.value:r.targetDept;
+  if(dept===null||dept===undefined){toast(lang==="ar"?"اختاري القسم التابع/المسؤول أولًا.":"Choose the responsible department first.");return;}
+  r.targetDept=dept;r.targetDeptAr=INSP_DEPTS[dept][0];r.targetDeptEn=INSP_DEPTS[dept][1];
+  r.assignee=deptResponsible(dept);r.status="forwarded";r.forwardedAt=new Date().toISOString();
+  lsSet("ovrDeptRequests",deptRequests);
+  notifyQuality("dept-request-forward",r.assignee,"حوّلت الجودة إليك طلب "+r.id+" — "+r.type+" ("+r.targetDeptAr+")",
+    "Quality forwarded request "+r.id+" to you — "+r.type,{ref:r.id});
+  notifyQuality("dept-request-forward",r.fromUser,"حوّلت الجودة طلبك "+r.id+" إلى "+employeeName(r.assignee,true)+" — "+r.targetDeptAr,
+    "Quality forwarded your request "+r.id+" to "+employeeName(r.assignee,false),{ref:r.id});
+  renderPanel();toast(lang==="ar"?("حُوّل الطلب إلى "+employeeName(r.assignee,true)+" وأُشعر هو ورئيس القسم."):("Forwarded to "+employeeName(r.assignee,false)+"; both notified."));
+ });});
+ document.querySelectorAll("[data-req-status]").forEach(function(b){b.addEventListener("click",function(){
+  var parts=b.getAttribute("data-req-status").split(":"),r=deptRequests[+parts[0]];if(!r)return;
+  r.status=parts[1];r.updatedAt=new Date().toISOString();lsSet("ovrDeptRequests",deptRequests);
+  if(r.status==="done"){notifyQuality("dept-request-done","quality","أتم "+employeeName(r.assignee,true)+" طلب "+r.id+" — "+r.type,
+      employeeName(r.assignee,false)+" completed request "+r.id,{ref:r.id});
+    notifyQuality("dept-request-done",r.fromUser,"تم تنفيذ طلبك "+r.id+" — أكّد الإغلاق إن تم فعلًا",
+      "Your request "+r.id+" is done — confirm closure if truly completed",{ref:r.id});}
+  if(r.status==="closed")notifyQuality("dept-request-closed",r.assignee,"أُغلق طلب "+r.id+" بعد التأكيد","Request "+r.id+" closed after confirmation",{ref:r.id});
+  renderPanel();toast(lang==="ar"?"حُدثت حالة الطلب وأُشعر المعنيون.":"Request status updated; concerned parties notified.");
+ });});
+}
 function qualityInspectHTML(){
   var ar=lang==="ar";
   var avg=Math.round(inspVisits.reduce(function(a,v){return a+v.pct;},0)/Math.max(1,inspVisits.length));
@@ -3297,6 +3396,7 @@ function qualityInspectHTML(){
     +"<div class='stat'><b>"+inspVisits.length+"</b><span>"+(ar?"زيارات موثقة":"Documented visits")+"</span></div>"
     +"<div class='stat'><b>"+open+"</b><span>"+(ar?"عيوب مفتوحة بلا تأكيد إغلاق":"Open defects, closure unconfirmed")+"</span></div>"
     +"<div class='stat'><b>"+inspSchedule.length+"</b><span>"+(ar?"زيارات مجدولة":"Scheduled visits")+"</span></div></div>";
+  h+=deptRequestHTML("quality");
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"أثر التفتيش وتحسن المطابقة زمنيًا (بيانات وهمية)":"Inspection impact & compliance improvement over time (dummy data)")+"</h3><div class='trend'>"
     +[[ar?"أكتوبر":"October",64],[ar?"نوفمبر":"November",73],[ar?"ديسمبر":"December",avg]].map(function(m){
       return "<div class='trow'><span style='min-width:90px'>"+esc(m[0])+"</span><span class='tbar'><i style='width:"+m[1]+"%'></i></span><b>"+m[1]+"%</b></div>";}).join("")+"</div>";
@@ -3364,7 +3464,7 @@ function qualityInspectHTML(){
   return h+curveHTML()+defectTasksHTML("quality")+visitLogHTML();
 }
 function bindQualityInspect(){
-  bindDefects();bindCurve();bindRounding();
+  bindDefects();bindCurve();bindRounding();bindDeptRequests();
   if($("roundCam"))bindAttach("round",$("panel"));
   var rd=$("roundDept");if(rd)rd.addEventListener("change",function(){roundState.dept=rd.value===""?null:+rd.value;});
   var rn=$("roundNote");if(rn)rn.addEventListener("input",function(){roundState.note=rn.value;});
@@ -3437,7 +3537,7 @@ function bindQualityInspect(){
 function inspError(msg){var e=$("inspErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function bindInspect(){
   var ar=lang==="ar";
-  bindRounding();
+  bindRounding();bindDeptRequests();
   document.querySelectorAll("[data-recur-open]").forEach(function(b){b.addEventListener("click",function(){
     inspState.dept=+b.getAttribute("data-recur-open");inspState.ratings={};inspState.notes={};inspState.freeNotes={};renderPanel();});});
   document.querySelectorAll("[data-insp-mode]").forEach(function(b){b.addEventListener("click",function(){inspState.mode=b.getAttribute("data-insp-mode");inspState.done=null;renderPanel();});});
