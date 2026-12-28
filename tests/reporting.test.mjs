@@ -10,6 +10,7 @@ const login = readFileSync(new URL('login.html', root), 'utf8');
 const index = readFileSync(new URL('index.html', root), 'utf8');
 const proto = readFileSync(new URL('prototype.html', root), 'utf8');
 const demoSrc = readFileSync(new URL('lib/incidents/demo-records.js', root), 'utf8');
+const sw = readFileSync(new URL('sw.js', root), 'utf8');
 let pass = 0, fail = 0;
 const T = (n, name, ok) => { console.log(ok ? 'PASS' : 'FAIL', 'TEST', String(n).padStart(2,'0'), name); ok ? pass++ : fail++; };
 const S = (patch) => Object.assign(E.createIncidentState(), patch);
@@ -330,6 +331,65 @@ T('P0-bind-verify','verify ref before assign/info/start/esc/inv/capa/eff/close; 
 T('P0-card-rows','queue grid rows size to content, card never shrinks below content',
  login.includes('.quality-ws .qw-queue{grid-auto-rows:max-content;align-content:start}') &&
  login.includes('.quality-ws .qw-case{flex-shrink:0;min-height:88px;height:auto}'));
+
+
+/* P0 stage/indicators (2026-12-28 review): next action from actual fields,
+   resume opens investigation, ONE indicator engine both interfaces */
+{ /* extract the real login functions and run the transition scenario */
+  const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
+    for(let k=j;k<login.length;k++){if(login[k]==='{')d++;else if(login[k]==='}'&&--d===0)return login.slice(i,k+1);}return '';};
+  const store={};
+  const qwRecord=id=>store[id]||null;
+  const qwEffOf=id=>{const r=store[id]||{};return{result:r.effectivenessResult||null,evidence:r.effectivenessEvidence||'',at:r.effectivenessCheckedAt||null,by:r.effectivenessCheckedBy||null};};
+  const src=['qwEscalated','qwCapaRequired','qwInvDoc','qwInvFirstMissing','qwCapaDoc','qwCapaStarted','qwCapaFirstMissing','qwNextAction','qwMissing'].map(grab).join('\n');
+  const F=new Function('qwRecord','qwEffOf',src+';return{qwInvDoc,qwInvFirstMissing,qwNextAction,qwMissing};')(qwRecord,qwEffOf);
+  /* 1009 as seeded: timeline done, factors/root empty, investigation started */
+  store['OVR-DEMO-1009']={stage:2,status:'review',investigationStarted:true,severity:null,sentinel:false,
+    investigation:{timeline:'اكتُشف اختلاف الجرعة قبل الإعطاء.',factors:'',rootCause:''}};
+  const c1009={id:'OVR-DEMO-1009',status:'review',clsCode:'NEAR_MISS',title:'OVR-DEMO-1009',severity:null,sentinel:false};
+  const nx1=F.qwNextAction(c1009,store['OVR-DEMO-1009'],true);
+  T('P0-stage-1009','partial investigation: next=document investigation, focus=factors, never effectiveness',
+   nx1.target==='qwInvFactors' && nx1.label.includes('وثّق التحقيق') && !F.qwInvDoc(store['OVR-DEMO-1009'],false) &&
+   F.qwMissing(c1009).includes('investigation'));
+  /* full harm path: inv -> CAPA -> effectiveness -> closure, in order */
+  store['OVR-DEMO-7777']={stage:2,status:'review',investigationStarted:true,severity:'SEVERE',sentinel:true,
+    escalationResolved:{decision:'confirmed'},investigation:{timeline:'t',factors:'',rootCause:''}};
+  const c7={id:'OVR-DEMO-7777',status:'review',clsCode:'HARM_INCIDENT',title:'x',severity:'SEVERE',sentinel:true};
+  const step1=F.qwNextAction(c7,store['OVR-DEMO-7777'],true).target;
+  store['OVR-DEMO-7777'].investigation={timeline:'t',factors:'f',rootCause:'r'};
+  const step2=F.qwNextAction(c7,store['OVR-DEMO-7777'],true).target;
+  const missMid=F.qwMissing(c7);
+  store['OVR-DEMO-7777'].capa={description:'d',owner:'o',due:'2027-01-01',evidence:'e'};
+  const step3=F.qwNextAction(c7,store['OVR-DEMO-7777'],true).target;
+  store['OVR-DEMO-7777'].effectivenessResult='ineffective';
+  store['OVR-DEMO-7777'].effectivenessEvidence='ev';store['OVR-DEMO-7777'].effectivenessCheckedAt='2026-12-28';store['OVR-DEMO-7777'].effectivenessCheckedBy='quality';
+  const missIneff=F.qwMissing(c7);
+  store['OVR-DEMO-7777'].effectivenessResult='effective';
+  const step4=F.qwNextAction(c7,store['OVR-DEMO-7777'],true).target;
+  T('P0-transition','investigation->CAPA->effectiveness->close in order; ineffective blocks closure',
+   step1==='qwInvFactors' && step2==='qwCapaDesc' && missMid.includes('capa') && missMid.includes('effectiveness') &&
+   step3==='qwEffResult' && missIneff.includes('ineffective') && step4==='qwCloseBtn' && F.qwMissing(c7).length===0);
+}
+T('P0-resume-focus','استكمال opens investigation section and focuses first missing field',
+ login.includes('resumeRef') && login.includes('qwInvFirstMissing(qwRecord(resumeRef)') &&
+ login.includes('never lands on effectiveness') && login.includes('nxT.indexOf("qwInv")===0'));
+T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefilled as documented',
+ login.includes('لا فحص فعالية قبل استكمال توثيق التحقيق') &&
+ login.includes('يُدخل عند الفحص الفعلي') && !login.includes("id='qwEffDate' type='date' value="));
+{ /* payload-only / lowercase session severe counts identically via ONE engine */
+  const sess={'OVR-DEMO-9998':{payload:{classification:'HARM_INCIDENT',actualHarmSeverity:'severe',sentinelSuspected:true},dept:1,stage:1,submittedAt:new Date().toISOString()},
+              'OVR-DEMO-9997':{classification:'HARM_INCIDENT',severity:'death',dept:2,stage:0,submittedAt:new Date().toISOString()}};
+  const recs=D.indicatorRecords(sess,180);
+  T('P0-ind-payload','payload-only + lowercase severity normalized in shared engine (both interfaces)',
+   D.severeIn(recs).length===6 && D.daysSinceSevere(recs)===0 &&
+   recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
+   recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
+   recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v44',
+   login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
+   login.includes('severity:sev?String(sev).toUpperCase():null') &&
+   login.includes('demo-records.js?v=44') && proto.includes('demo-records.js?v=44') &&
+   sw.includes('ovr-shell-v44') && sw.includes('never a stale indicator engine')); }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

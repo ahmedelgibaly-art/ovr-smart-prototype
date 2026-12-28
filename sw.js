@@ -1,8 +1,8 @@
 /* OVR Smart demo service worker: app shell cache so pages, camera flow,
    reports and inspections open and work with NO internet after first visit.
    Queued submissions live in IndexedDB (see login.html) and flush online. */
-var CACHE = "ovr-shell-v43";
-var SHELL = ["./", "index.html", "login.html", "modules.html", "prototype.html", "account.html", "support.html", "lib/incidents/reporting-engine.js", "lib/incidents/demo-records.js"];
+var CACHE = "ovr-shell-v44";
+var SHELL = ["./", "index.html", "login.html", "modules.html", "prototype.html", "account.html", "support.html", "lib/incidents/reporting-engine.js?v=44", "lib/incidents/demo-records.js?v=44"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
 });
@@ -13,7 +13,7 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
-  var isPage = e.request.mode === "navigate" || /\.html($|\?)/.test(e.request.url);
+  var isPage = e.request.mode === "navigate" || /\.html($|\?)/.test(e.request.url) || /\/lib\/.*\.js($|\?)/.test(e.request.url); /* P0: shared engine/records network-first — never a stale indicator engine */
   if (isPage) {
     e.respondWith(fetch(e.request).then(function (res) {
       if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
