@@ -24,4 +24,7 @@ console.log(okDept?'PASS':'FAIL','departments with sub-departments + search');
 if(!okDept)fail++;
 const okPicker=login.includes('deptPickerHTML')&&login.includes('data-deptpair')&&login.includes('الأكثر استخدامًا');
 console.log(okPicker?'PASS':'FAIL','dept picker smart search/frequent/chips');if(!okPicker)fail++;
+const idx=readFileSync(new URL('index.html',root),'utf8');
+const okHero=idx.includes('hero-noclip')&&/\.hero-box\{height:auto;min-height:272px;max-height:none\}/.test(idx);
+console.log(okHero?'PASS':'FAIL','hero height grows with content (no kick/CTA clip ar/en)');if(!okHero)fail++;
 process.exit(fail?1:0);
