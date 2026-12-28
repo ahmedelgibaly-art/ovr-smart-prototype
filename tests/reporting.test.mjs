@@ -145,7 +145,7 @@ const sev=D.severeIn(D.records), sevMonthly=D.monthly(D.records,r=>r.severity===
 T('V36-indicators','card numerator = chart sum, rate from same records', sevMonthly.reduce((a,b)=>a+b,0)===sev.length && D.severeRatePer1000(D.records)===+(sev.length/D.patientDays*1000).toFixed(2) && login.includes('lib/incidents/demo-records.js') && proto.includes('lib/incidents/demo-records.js') && !proto.includes('0.24') && !proto.includes('barChart([1,0,2,1,0,0]'));
 T('V36-transfer','quick->quality preserves severity/dept/subDept/date/status/owner', login.includes('function quickToRecord') && login.includes('severity:sev') && login.includes('subDept:(r.subDept') && login.includes('owner:r.owner') && login.includes('submittedAt:when') && !login.includes('dept:0,daysAgo:0,status:"new",urgent:false'));
 T('V36-urgent','severe/sentinel/danger stays urgent in quality queue', login.includes('urgent:!!(crit||p.sentinelSuspected') && login.includes('اشتباه حدث جسيم — تصعيد'));
-T('V36-cycle','reporter->triage->investigation->CAPA->effectiveness->closure gate', login.includes('function qwAdvance') && login.includes('data-qwcapa') && login.includes('data-qweff') && login.includes('لا إغلاق قبل فحص الفعالية') && login.includes('stage:4,status:"resolved"'));
+T('V36-cycle','reporter->triage->investigation->CAPA->effectiveness->closure gate', login.includes('function qwAdvance') && login.includes('data-qwcapa') && login.includes('data-qweff') && login.includes('لا إغلاق بعد') && login.includes('stage:4,status:"resolved"'));
 T('V36-persist','full record persisted incl severity/owner/status', login.includes('function persistQuick') && login.includes('severity:r.severity') && login.includes('owner:r.owner'));
 T('V36-mobilebar','mobile bar back/submit only 64-80, discard in more-options', login.includes('qmore') && login.includes('max-height:80px') && login.includes('qSend:"إرسال البلاغ"') && !login.includes('إرسال البلاغ السريع التجريبي'));
 
@@ -155,7 +155,24 @@ T('CSP-login','login CSP allows self scripts (engine+records load)', /script-src
 T('CSP-proto','prototype CSP allows self scripts (engine+records load)', /script-src 'self' 'unsafe-inline'/.test(cspOf(proto)) && proto.includes('lib/incidents/reporting-engine.js') && proto.includes('lib/incidents/demo-records.js'));
 T('CSP-records48','shared demo source loads with 48 records', D.records.length===48);
 T('CSP-danger-refresh','immediate danger persisted + urgent after refresh', login.includes('immediateRisk:r.immediateRisk') && login.includes('r.immediateRisk==="YES"') && login.includes('immediateRisk:payload.immediateRisk'));
-T('CSP-close-gate','no closure without documented effectiveness (record-level)', login.includes('لا إغلاق قبل فحص الفعالية الموثقة') && login.includes('effectivenessCheckedAt') && login.includes('quickReports[id].effectivenessChecked'));
+T('CSP-close-gate','no closure without documented effectiveness (record-level)', login.includes('qwMissing') && login.includes('effectivenessResult') && login.includes('effectivenessEvidence'));
+
+/* V3.7.1: closure conditions, canonical depts, full queue, urgent-open counter */
+T('V371-close','closure requires investigation/CAPA by path + effective documented check; ineffective blocks',
+ login.includes('function qwMissing') && login.includes('capaRequired') && login.includes('e.result!=="effective"') && login.includes('qwEffResult') && login.includes('qwEffEvidence') && login.includes('qwEffDate') && login.includes('qwEffBy') && login.includes('investigationStarted:true') && login.includes('capaDone:true'));
+T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+radiotherapy grouped)',
+ login.includes('deptIds:[3]') && login.includes('deptIds:[2,4]') && login.includes('indicatorRecords(+anaState.period,d.deptIds)') && login.includes('indicatorSummary(p,[0,3])') && !login.includes('indicatorRecords(+anaState.period,[i])'));
+T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
+ login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('data-qwall') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
+T('V371-urgent','urgent open now separated from period total',
+ login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل مفتوح الآن') && login.includes('إجمالي العاجل في الفترة'));
+{ /* numeric: urgent-open excludes resolved urgent */
+ const recs=D.records.filter(r=>r.daysAgo<=90);
+ const open=recs.filter(r=>r.urgent&&r.status!=='resolved').length, tot=recs.filter(r=>r.urgent).length;
+ T('V371-urgent-num','urgent-open <= urgent-total and excludes resolved', open<=tot && recs.filter(r=>r.urgent&&r.status==='resolved').length===tot-open);
+ const openAll=recs.filter(r=>r.status!=='resolved').length;
+ T('V371-queue-num','open queue dataset complete beyond 8', openAll>8);
+}
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

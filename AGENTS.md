@@ -79,3 +79,5 @@ V3.6 (2026-12-28، تحليل ChatGPT): P0 نقل البلاغ للجودة يح
 Hero بلا قص (2026-12-28، لقطة سالي إنجليزي): ارتفاع Hero يتمدد مع المحتوى (min 272، بلا max) فلا يُقص سطر السلامة أعلى ولا زر كيف يعمل أسفل، عربي/إنجليزي. كاش v30.
 
 CSP (2026-12-28): `script-src 'self' 'unsafe-inline'` في login وprototype حتى لا يحجب CSP محرك الإبلاغ ومصدر السجلات المشترك (48 سجلًا)؛ الخطر الفوري محفوظ بعد التحديث ويبقى عاجلًا عند الجودة، ولا إغلاق قبل فحص فعالية موثقة (وقت/فاحص) على السجل نفسه. كاش v31.
+
+- V3.7.1 (2026-12-28): closure gate = investigation (+CAPA when urgent/severe/sentinel/harm) + documented effectiveness (result/evidence/date/owner, ineffective blocks); canonical department ids shared form/analytics (radiology=2, laboratory=3, radiology+radiotherapy grouped in analytics); quality queue shows ALL open reports with search + show-more/show-all pagination; urgent counter = open-now separated from period total. Cache ovr-shell-v32.
