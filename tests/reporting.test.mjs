@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v52') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v53') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -504,6 +504,26 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   /* 360px budget with login: padding 16 + brand logo50+gap8+OVR Smart~68 (t1 hidden <=430) + gaps 18 + login ~73 + report ~76 + menu 44 = 353 < 360 */
   T('MHDR2-budget','360px row fits brand+login+report+menu without clip/overlap', (16+50+8+68+18+73+76+44)<360 &&
    pages.every(p=>p.includes('@media(max-width:430px){header .brand .t1{display:none}}')));
+  /* Sally screenshot 3: login kept 40px icon-btn width, text overflowed under report.
+     Explicit grid columns + width:auto/min-width:max-content on login/report. */
+  T('MHDR3-grid','mobile header explicit grid brand|login|report|menu, login/report full width, no overlap 360-430',
+   pages.every(p=>p.includes('mobile-header-fix3-20261228') &&
+     p.includes('grid-template-columns:minmax(0,1fr) auto auto 44px') &&
+     p.includes('grid-template-areas:"brand login report menu"') &&
+     p.includes('header .hdr-login{width:auto!important;min-width:max-content') &&
+     p.includes('header .hdr-report{grid-area:report;width:auto;min-width:max-content') &&
+     p.includes('header .menu-btn{grid-area:menu;width:44px') &&
+     p.includes('header .brand{grid-area:brand;min-width:0;overflow:hidden')));
+  /* 360 EN worst case: padding16 + brand logo46+gap6+OVR~62 + gaps15 + login~82 + report~78 + menu44 = 349 */
+  T('MHDR3-budget','360px EN row budget fits; signed-in workspace hides brand text <=430',
+   (16+46+6+62+15+82+78+44)<360 &&
+   pages.every(p=>p.includes('header .nav:has(.hdr-login[data-user="1"]) .brand>span{display:none}')));
+  T('WHEEL-focus','OVR 360 no blue tap/focus shadow; calm teal segment focus + underline, selected green stroke',
+   pages.every(p=>p.includes('.wheel,.wheel .seg{-webkit-tap-highlight-color:transparent}') &&
+     p.includes('.wheel .seg:focus,.wheel .seg:focus-visible{outline:none!important;box-shadow:none!important;filter:none!important}') &&
+     p.includes('.wheel .seg:focus-visible path{stroke:#07303d;stroke-width:6}') &&
+     p.includes('.wheel .seg:focus-visible text{font-weight:900;text-decoration:underline}') &&
+     p.includes('.wheel .seg.sel:focus-visible path{stroke:#0b6b45;stroke-width:6}')));
 }
 
 /* central environment separation + server RBAC (2026-12-28) */

@@ -534,7 +534,43 @@ header .menu-close{display:none}
 .ux-results{display:grid;gap:6px;margin-top:8px}.ux-results a{background:#fff;border:1px solid #cfe0d8;border-radius:12px;padding:11px 14px;color:#07303d;font-weight:700;text-decoration:none}
 body.ux-compact #resources,body.ux-compact #faq{display:none}
 .ux-more{display:block;margin:18px auto}
-</style></head>
+</style><style id="mobile-header-fix3-20261228">
+/* Sally phone screenshot 3: #loginOpen kept the 40px .icon-btn width while its
+   new icon+text content overflowed under the report button. Reserve explicit
+   grid columns so brand/login/report/menu can never overlap at 360-430px. */
+.wheel,.wheel .seg{-webkit-tap-highlight-color:transparent}
+.wheel .seg{outline:none!important;box-shadow:none!important;filter:none!important}
+.wheel .seg:focus,.wheel .seg:focus-visible{outline:none!important;box-shadow:none!important;filter:none!important}
+.wheel .seg:hover path,.wheel .seg:focus path{fill:#b7dcc9}
+.wheel .seg:active path{fill:#9fcbb3}
+.wheel .seg:focus-visible path{stroke:#07303d;stroke-width:6}
+.wheel .seg:focus-visible text{font-weight:900;text-decoration:underline}
+.wheel .seg.sel:focus-visible path{stroke:#0b6b45;stroke-width:6}
+@media(max-width:760px){
+ header .nav{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 44px;grid-template-areas:"brand login report menu";align-items:center;column-gap:5px;width:100%;max-width:none;padding-inline:8px;box-sizing:border-box}
+ header .brand{grid-area:brand;min-width:0;overflow:hidden;gap:6px}
+ header .brand img{height:34px;width:auto;max-width:46px;flex:none}
+ header .brand>span{min-width:0;overflow:hidden}
+ header .brand .t2{font-size:12.5px;white-space:nowrap}
+ header .util-links,header .acct-wrap,header .nav>.hdr-login{grid-area:login;min-width:0;justify-self:stretch}
+ header .util-links{display:flex;gap:0}
+ header .hdr-login{width:auto!important;min-width:max-content;max-width:none;box-sizing:border-box;overflow:visible;padding-inline:7px;gap:4px;font-size:13px}
+ header .hdr-login svg{width:17px;height:17px;flex:none}
+ header .hdr-login-txt{white-space:nowrap}
+ header .hdr-report{grid-area:report;width:auto;min-width:max-content;box-sizing:border-box;padding-inline:7px;gap:4px}
+ header .hdr-report>span{display:none}
+ header .hdr-report::after{font-size:13px}
+ header .hdr-report svg{width:16px;height:16px;flex:none}
+ header .menu-btn{grid-area:menu;width:44px;height:44px;box-sizing:border-box}
+ header nav.links{grid-area:auto}
+ header .nav>.lang{display:none!important}
+ header .user-chip{width:auto;min-width:44px;box-sizing:border-box}
+}
+@media(max-width:430px){
+ header .nav:has(.hdr-login[data-user="1"]) .brand>span{display:none}
+}
+</style>
+</head>
 <body class="ux-compact" id="top">
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
