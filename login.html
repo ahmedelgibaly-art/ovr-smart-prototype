@@ -621,6 +621,14 @@ html{scroll-padding-top:150px}
 .app-head{top:76px}
 #panel>h2,.qw-preview>h3,#quickView h1{scroll-margin-top:150px}
 @media(max-width:760px){html{scroll-padding-top:128px}.app-head{top:64px}#panel>h2,.qw-preview>h3,#quickView h1{scroll-margin-top:128px}}
+.rca-lib{display:grid;gap:10px;border:1.5px solid var(--mint,#cfe6da);background:#f4faf7;border-radius:14px;padding:12px}
+.rca-note{margin:0;line-height:1.7;font-size:.92rem}
+.rca-lib input[type=search]{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--line,#cfded6);padding:10px 12px;font:inherit}
+.rca-group>span{display:block;font-weight:900;color:var(--deep,#07303d);margin-bottom:6px}
+.rca-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rca-chip{min-height:44px;border-radius:999px;border:1.5px solid #176B87;background:#fff;color:#083640;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;text-align:start}
+.rca-chip.on{background:#083640;color:#fff;border-color:#083640}
+.rca-chip:focus-visible{outline:3px solid #0b6b45;outline-offset:2px}
 .qw-preview details.qw-eff{display:block}
 .qw-preview details.qw-eff>summary{cursor:pointer;font-weight:900;color:var(--deep,#07303d);font-size:1.02rem;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
 .qw-preview details.qw-eff>summary::-webkit-details-marker{display:none}
@@ -1799,6 +1807,179 @@ function qwLastAction(c,r,ar){var log=(r&&r.eventLog)||[];
  return ar?"لا إجراء موثق بعد":"No documented action yet";}
 function qwCapaRequired(c,r){return !!(qwEscalated(c,r)||(c&&c.cls==="danger")||/HARM/.test((c&&(c.clsCode||c.title))||""));}
 /* V3.8 UX: no raw program terms for Arabic users — localized labels everywhere */
+/* RCA ready library (2026-12-28, Sally): wide tap-to-select templates by event
+   type and department — contributory factors, root causes, 5-Whys prompts and
+   suggested CAPA fill the investigation fields; nothing saves until the
+   investigator presses save. Suggestions only, pending Quality approval. */
+var RCA_TIMELINE=[["اكتُشفت الواقعة ورُصدت الحالة","Event discovered and patient assessed"],["أُبلغ المشرف/الطبيب المناوب فورًا","Supervisor/on-call doctor informed immediately"],["تدخل فوري لإيقاف الضرر أو تقليله","Immediate intervention to stop/reduce harm"],["رُوجع الملف والأوامر ذات الصلة","Chart and related orders reviewed"],["أُبلغ المريض/ذووه وفق السياسة","Patient/family informed per policy"],["متابعة وملاحظة لاحقة موثقة","Follow-up observation documented"]];
+var RCA_LIBRARY=[
+{id:"med",ar:"أخطاء الأدوية",en:"Medication errors",cats:[0],depts:["صيدل"],
+f:[["أدوية متشابهة الاسم أو الشكل (LASA) متجاورة","LASA medicines stored side by side"],["وصفة/أمر غير واضح أو مختصر غامض","Unclear order or ambiguous abbreviation"],["انقطاع/مقاطعة أثناء التحضير أو الصرف","Interruption during preparation/dispensing"],["حساب جرعة يدوي دون تحقق ثانٍ","Manual dose calculation without second check"],["ضغط عمل/نقص عدد الفريق","Workload pressure / short staffing"],["ملصق دوائي ناقص أو غير مقروء","Incomplete or unreadable medicine label"],["تركيزات متعددة لنفس الدواء متجاورة","Multiple strengths of same drug together"],["غياب مراجعة صيدلي إكلينيكي قبل الإعطاء","No clinical pharmacist review before administration"]],
+r:[["غياب ضابط مانع للخطأ في خطوة الصرف/التحضير","No forcing safeguard at dispensing/preparation step"],["نظام تخزين لا يفصل الأدوية عالية الخطورة وLASA","Storage system does not segregate high-alert/LASA drugs"],["لا تحقق مستقل مزدوج للأدوية عالية الخطورة","No independent double-check for high-alert medicines"],["وصفة ورقية/حرة دون نموذج موحد وحدود جرعة","Free-text orders without standard form/dose limits"],["تدريب/كفاءة غير موثقة للمهمة","Competency for the task not documented/assessed"]],
+w:[["لماذا وصل الدواء/الجرعة الخاطئة إلى هذه الخطوة؟","Why did the wrong drug/dose reach this step?"],["لماذا لم يُكتشف الخطأ قبل الإعطاء؟","Why was the error not caught before administration?"],["لماذا لم تعمل المراجعة/التحقق المعتاد؟","Why did the usual check not work?"],["لماذا كان النظام يسمح بحدوث ذلك؟","Why did the system allow this to happen?"],["لماذا لم تُكتشف الثغرة في مراجعات سابقة؟","Why was this gap not found in earlier reviews?"]],
+c:[["فصل LASA وعالي الخطورة مكانيًا مع تنبيه بصري","Physically segregate LASA/high-alert with visual alerts"],["تحقق مستقل مزدوج موثق قبل الإعطاء","Documented independent double-check before administration"],["نموذج وصفة موحد بحدود جرعة وتنبيهات","Standard order form with dose limits and alerts"],["مسح باركود للدواء والمريض عند الإعطاء","Barcode scanning of drug and patient at administration"],["قائمة أدوية عالية الخطورة معتمدة ومعلنة بالقسم","Approved high-alert list posted in the department"],["مراجعة صيدلي إكلينيكي إلزامية قبل أول جرعة","Mandatory clinical pharmacist review before first dose"]]},
+{id:"identity",ar:"تعريف المريض",en:"Patient identification",cats:[1],depts:[],
+f:[["سوار تعريف غير موجود/غير مقروء","ID band missing/unreadable"],["مرضى بأسماء متشابهة في نفس القسم","Similar patient names in same unit"],["اعتماد على رقم السرير بدل معرفين","Bed number used instead of two identifiers"],["ملصقات مطبوعة مسبقًا لمرضى آخرين","Pre-printed labels for other patients at hand"],["استعجال/نقل سريع بين الأقسام","Rush / rapid transfer between units"]],
+r:[["لا إلزام بمعرفين قبل كل إجراء/دواء/عينة","Two identifiers not enforced before drug/sample/procedure"],["نظام طباعة ملصقات بلا تحقق من الهوية","Label printing without identity verification"],["سوار التعريف لا يُستبدل عند تلفه بمسار واضح","No clear pathway to replace damaged ID band"]],
+w:[["لماذا لم يُتحقق من هوية المريض؟","Why was identity not verified?"],["لماذا لم ينتبه أحد لغياب/تلف السوار؟","Why did nobody notice the missing/damaged band?"],["لماذا سمح النظام بطباعة/استخدام ملصق خاطئ؟","Why did the system allow a wrong label?"]],
+c:[["معرفان إلزاميان (اسم + رقم ملف) قبل أي إجراء","Two identifiers mandatory before any procedure"],["استبدال فوري لسوار التعريف التالف","Immediate replacement of damaged ID band"],["تنبيه أسماء متشابهة على الملف والسرير","Similar-name alert on chart and bed"],["طباعة الملصق عند نقطة الرعاية فقط","Print labels at point of care only"]]},
+{id:"falls",ar:"السقوط والإصابات",en:"Falls & injuries",cats:[2],depts:["تمريض","إقامة"],
+f:[["تقييم خطر سقوط غير محدث","Fall-risk assessment not updated"],["حواجز سرير/جرس نداء غير متاح","Bed rails/call bell unavailable"],["أرضية مبللة أو إضاءة ضعيفة","Wet floor or poor lighting"],["أدوية مهدئة/خافضة ضغط حديثة","Recent sedative/antihypertensive medicines"],["مريض يحاول النهوض دون مساعدة","Patient mobilizing unassisted"],["حذاء/وسيلة مشي غير مناسبة","Unsuitable footwear/walking aid"]],
+r:[["خطة منع سقوط غير مطبقة رغم تصنيف الخطر","Fall-prevention plan not applied despite risk score"],["لا جولات مقصودة منتظمة للمرضى عاليي الخطر","No regular intentional rounding for high-risk patients"],["بيئة القسم لا تدعم الحركة الآمنة","Unit environment does not support safe mobility"]],
+w:[["لماذا كان المريض دون إشراف وقت السقوط؟","Why was the patient unsupervised at the time?"],["لماذا لم تُطبق احتياطات السقوط؟","Why were fall precautions not applied?"],["لماذا لم يُراجع تقييم الخطر بعد تغير الحالة؟","Why was risk not reassessed after condition change?"]],
+c:[["تقييم خطر سقوط عند الدخول وكل تغير حالة","Fall-risk assessment on admission and condition change"],["جولات مقصودة كل ساعة لعاليي الخطر","Hourly intentional rounding for high-risk patients"],["جرس نداء في متناول المريض دائمًا","Call bell always within reach"],["مراجعة أدوية تزيد خطر السقوط","Review fall-risk-increasing medicines"],["إصلاح إضاءة/أرضية/حواجز فورًا","Fix lighting/floor/rails immediately"]]},
+{id:"procedure",ar:"الإجراءات والجراحة",en:"Procedures & surgery",cats:[3],depts:["عمليات","جراحة"],
+f:[["قائمة تحقق جراحية غير مكتملة","Surgical checklist incomplete"],["تحديد موضع الجراحة غير موثق","Surgical site marking not documented"],["تسليم معلومات ناقص قبل الإجراء","Incomplete pre-procedure handover"],["معدات/أدوات غير جاهزة أو ناقصة","Equipment/instruments not ready or missing"],["ضغط جدول العمليات وتأخير متراكم","Operating list pressure and accumulated delay"]],
+r:[["لا وقفة تحقق (Time-out) إلزامية قبل البدء","No mandatory time-out before starting"],["مسؤوليات الفريق غير محددة بوضوح","Team responsibilities not clearly defined"],["عدّ الأدوات/الشاش لا يُوثق بتحقق مزدوج","Instrument/swab count not double-verified"]],
+w:[["لماذا بدأ الإجراء دون اكتمال التحقق؟","Why did the procedure start without full verification?"],["لماذا لم يوقف أي فرد الفريق؟","Why did no team member stop the line?"],["لماذا لم تُكتشف المشكلة في التحضير؟","Why was the problem missed in preparation?"]],
+c:[["قائمة تحقق منظمة الصحة العالمية كاملة وموثقة","Full documented WHO surgical checklist"],["Time-out إلزامي بمشاركة الفريق كله","Mandatory whole-team time-out"],["تحديد موضع الجراحة قبل التخدير","Mark surgical site before anaesthesia"],["عدّ مزدوج موثق للأدوات والشاش","Documented double count of instruments/swabs"]]},
+{id:"blood",ar:"الدم ومشتقاته",en:"Blood & components",cats:[4],depts:["دم"],
+f:[["تحقق هوية/وحدة دم غير مكتمل عند السرير","Bedside identity/unit check incomplete"],["عينة توافق موسومة بعيدًا عن المريض","Compatibility sample labelled away from patient"],["تخزين/نقل خارج درجة الحرارة المعتمدة","Storage/transport outside approved temperature"],["طلب دم دون استيفاء بيانات/موافقة","Blood request without complete data/consent"]],
+r:[["لا تحقق مزدوج مستقل قبل نقل الدم","No independent double-check before transfusion"],["سلسلة تبريد غير مراقبة/موثقة","Cold chain not monitored/documented"],["نموذج طلب/صرف غير موحد","Non-standard request/issue form"]],
+w:[["لماذا لم يُكتشف عدم التطابق قبل النقل؟","Why was the mismatch not caught before transfusion?"],["لماذا وُسمت العينة بعيدًا عن المريض؟","Why was the sample labelled away from the patient?"],["لماذا لم تعمل ضوابط بنك الدم؟","Why did blood-bank controls not work?"]],
+c:[["تحقق مزدوج عند السرير: مريض/وحدة/نموذج","Bedside double-check: patient/unit/form"],["وسم عينة التوافق عند سرير المريض فقط","Label compatibility sample at bedside only"],["مراقبة حرارة ثلاجات الدم وتسجيلها","Monitor and record blood-fridge temperatures"],["تدريب وتقييم كفاءة نقل الدم دوريًا","Periodic transfusion training/competency"]]},
+{id:"lab",ar:"العينات والتحاليل",en:"Samples & laboratory",cats:[5],depts:["معمل","مختبر"],
+f:[["عينة موسومة باسم/رقم خاطئ","Sample mislabelled"],["طلب تحليل غير واضح أو مكرر","Unclear or duplicate test request"],["تأخر نقل العينة للمعمل","Delayed sample transport"],["نتيجة حرجة لم تُبلَّغ/تُوثق","Critical result not communicated/documented"],["عينة غير كافية/متحللة","Insufficient/haemolysed sample"]],
+r:[["وسم العينات لا يتم عند نقطة السحب","Samples not labelled at point of collection"],["لا مسار مغلق لتبليغ النتائج الحرجة","No closed loop for critical-result communication"],["لا تتبع زمني للعينة من السحب للنتيجة","No sample tracking from collection to result"]],
+w:[["لماذا خرجت العينة بوسم خاطئ؟","Why did the sample leave mislabelled?"],["لماذا لم يصل البلاغ بالنتيجة الحرجة؟","Why did the critical result not reach the team?"],["لماذا تأخرت العينة/النتيجة؟","Why was the sample/result delayed?"]],
+c:[["وسم عند سرير المريض بمعرفين","Bedside labelling with two identifiers"],["تبليغ نتيجة حرجة بقراءة راجعة موثقة","Critical result read-back documented"],["تتبع باركود للعينة حتى النتيجة","Barcode sample tracking to result"],["حد زمني معلن لنقل العينات العاجلة","Declared turnaround for urgent samples"]]},
+{id:"infection",ar:"مكافحة العدوى",en:"Infection control",cats:[6],depts:["عدوى"],
+f:[["نظافة يدين غير مطبقة في اللحظات الخمس","Hand hygiene missed at five moments"],["تعقيم أدوات/أسطح غير مكتمل","Incomplete sterilization/disinfection"],["عزل احتياطي غير مطبق","Precaution isolation not applied"],["قسطرة/خط وريدي بقى دون مراجعة يومية","Line/catheter kept without daily review"],["ازدحام/نقص وسائل حماية شخصية","Crowding / PPE shortage"]],
+r:[["لا تدقيق وملاحظة منتظمة لممارسات العدوى","No regular audit/feedback of infection practices"],["مسؤولية مراجعة القساطر اليومية غير محددة","Daily line-review ownership unclear"],["إمداد وسائل الحماية غير مضمون","PPE supply not assured"]],
+w:[["لماذا لم تُطبق احتياطات العدوى؟","Why were infection precautions not applied?"],["لماذا بقيت القسطرة دون حاجة؟","Why did the line remain without indication?"],["لماذا لم تُكتشف الممارسة في التدقيق؟","Why was the practice missed in audit?"]],
+c:[["تدقيق نظافة يدين بملاحظة راجعة فورية","Hand-hygiene audit with immediate feedback"],["مراجعة يومية لحاجة كل قسطرة/خط","Daily review of every line/catheter need"],["حزمة إدخال وصيانة قسطرة موحدة","Standard line insertion/maintenance bundle"],["ضمان مخزون وسائل الحماية بالقسم","Assured PPE stock in the unit"]]},
+{id:"device",ar:"الأجهزة والمعدات",en:"Devices & equipment",cats:[7],depts:["صيانة","هندسة"],
+f:[["جهاز خارج الخدمة دون بديل جاهز","Device out of service with no ready backup"],["صيانة وقائية متأخرة","Preventive maintenance overdue"],["إنذار جهاز أُسكت دون معالجة السبب","Alarm silenced without addressing cause"],["مستخدم غير مدرب على الجهاز","User not trained on the device"],["إعدادات/برمجة جهاز خاطئة","Wrong device settings/programming"]],
+r:[["لا سجل صيانة ومعايرة محدث ومتاح","No up-to-date maintenance/calibration record"],["لا خطة بديلة عند تعطل جهاز حرج","No contingency for critical-device failure"],["إدارة إنذارات غير موحدة بالقسم","Alarm management not standardized"]],
+w:[["لماذا كان الجهاز غير جاهز وقت الحاجة؟","Why was the device not ready when needed?"],["لماذا تأخرت الصيانة الوقائية؟","Why was preventive maintenance delayed?"],["لماذا لم يُستبدل الجهاز المعطل فورًا؟","Why was the faulty device not replaced at once?"]],
+c:[["جدول صيانة وقائية بمواعيد ومسؤول","Preventive maintenance schedule with owner"],["جهاز احتياطي جاهز للأجهزة الحرجة","Ready backup for critical devices"],["فحص جاهزية يومي موثق","Documented daily readiness check"],["تدريب وكفاءة موثقة لكل جهاز","Documented training/competency per device"]]},
+{id:"lines",ar:"القساطر والأنابيب",en:"Catheters & tubes",cats:[8],depts:["تمريض"],
+f:[["تثبيت قسطرة/أنبوب ضعيف","Poor line/tube fixation"],["مريض مضطرب دون ملاحظة كافية","Agitated patient without adequate observation"],["مراجعة موضع/عمل القسطرة غير موثقة","Line site/function review not documented"],["توصيلات متشابهة قابلة للخلط","Similar connectors prone to misconnection"]],
+r:[["لا حزمة صيانة موحدة للقساطر والأنابيب","No standard line/tube maintenance bundle"],["تقييم خطر خروج الأنبوب غير منتظم","Tube-dislodgement risk not regularly assessed"]],
+w:[["لماذا خرج/انسد الأنبوب دون ملاحظة مبكرة؟","Why was dislodgement/blockage not noticed early?"],["لماذا لم يكن التثبيت كافيًا؟","Why was fixation inadequate?"]],
+c:[["تثبيت موحد وفحص كل وردية","Standard fixation checked every shift"],["مراجعة يومية لحاجة كل أنبوب/قسطرة","Daily review of each tube/catheter need"],["ملاحظة معززة للمريض المضطرب","Enhanced observation for agitated patients"]]},
+{id:"oxygen",ar:"الأكسجين والغازات",en:"Oxygen & gases",cats:[9],depts:[],
+f:[["أسطوانة أكسجين فارغة/غير مفحوصة","Empty/unchecked oxygen cylinder"],["توصيلة/منظم غير متوافق","Incompatible connector/regulator"],["هدف تشبع أكسجين غير محدد بالوصفة","Oxygen saturation target not prescribed"],["انقطاع إمداد دون إنذار/بديل","Supply interruption without alarm/backup"]],
+r:[["لا فحص جاهزية يومي لمصادر الأكسجين","No daily oxygen-source readiness check"],["مسؤولية استبدال الأسطوانات غير واضحة","Cylinder replacement ownership unclear"]],
+w:[["لماذا لم يكن الأكسجين متاحًا/كافيًا؟","Why was oxygen unavailable/insufficient?"],["لماذا لم يُكتشف الفراغ في الفحص اليومي؟","Why was emptiness missed in daily check?"]],
+c:[["فحص أسطوانات ومصادر أكسجين كل وردية","Check cylinders/sources every shift"],["وصفة أكسجين بهدف تشبع محدد","Oxygen prescription with saturation target"],["أسطوانة احتياطية ممتلئة بكل قسم","Full backup cylinder in every unit"]]},
+{id:"handover",ar:"التواصل وتسليم الحالات",en:"Communication & handover",cats:[10],depts:[],
+f:[["تسليم شفهي دون نموذج موحد","Verbal handover without standard form"],["معلومة حرجة لم تُذكر/تُوثق","Critical information omitted/undocumented"],["أمر هاتفي دون قراءة راجعة","Telephone order without read-back"],["تسليم أثناء انشغال/مقاطعات","Handover amid interruptions"]],
+r:[["لا أداة تسليم موحدة (مثل SBAR) معتمدة","No approved standard handover tool (e.g. SBAR)"],["المسؤولية بعد التسليم غير واضحة","Post-handover accountability unclear"]],
+w:[["لماذا لم تصل المعلومة الحرجة؟","Why did critical information not reach the team?"],["لماذا لم تُوثق/تُقرأ راجعة؟","Why was it not documented/read back?"]],
+c:[["تسليم موحد SBAR موثق","Documented standard SBAR handover"],["قراءة راجعة إلزامية للأوامر الهاتفية","Mandatory read-back of telephone orders"],["تسليم عند السرير للحالات الحرجة","Bedside handover for critical cases"]]},
+{id:"emergency",ar:"الطوارئ والإنعاش",en:"Emergency & resuscitation",cats:[11],depts:["طوارئ","عناية"],
+f:[["تأخر التعرف على التدهور","Delayed recognition of deterioration"],["عربة إنعاش ناقصة/غير مفحوصة","Crash cart incomplete/unchecked"],["نداء طارئ غير واضح المسار","Unclear emergency call pathway"],["أدوار فريق الإنعاش غير محددة","Resuscitation roles undefined"]],
+r:[["لا نظام إنذار مبكر/تصعيد مطبق بانتظام","Early-warning/escalation system not consistently applied"],["فحص عربة الإنعاش غير موثق يوميًا","Crash-cart check not documented daily"]],
+w:[["لماذا تأخر اكتشاف التدهور؟","Why was deterioration detected late?"],["لماذا تأخرت الاستجابة/المعدات؟","Why were response/equipment delayed?"]],
+c:[["درجة إنذار مبكر وتصعيد بحدود واضحة","Early-warning score with clear escalation thresholds"],["فحص عربة إنعاش يومي موثق وختم","Daily documented sealed crash-cart check"],["محاكاة إنعاش دورية للفريق","Regular team resuscitation simulation"]]},
+{id:"environment",ar:"الأمن وسلامة البيئة",en:"Security & environment",cats:[12],depts:["أمن","نظافة","صيانة"],
+f:[["ممرات/مخارج مسدودة","Blocked corridors/exits"],["أرضية زلقة دون علامة تحذير","Slippery floor without warning sign"],["مواد خطرة مخزنة دون وسم/فصل","Hazardous materials unlabelled/unsegregated"],["إضاءة/تهوية غير كافية","Inadequate lighting/ventilation"]],
+r:[["لا جولات سلامة بيئية منتظمة موثقة","No regular documented environmental safety rounds"],["بلاغات الصيانة لا تُتابع حتى الإغلاق","Maintenance requests not tracked to closure"]],
+w:[["لماذا بقي الخطر البيئي دون معالجة؟","Why did the environmental hazard remain?"],["لماذا لم يُكتشف في جولات السلامة؟","Why was it missed in safety rounds?"]],
+c:[["جولة سلامة أسبوعية بقائمة فحص","Weekly safety round with checklist"],["إغلاق فوري/عزل للخطر حتى الإصلاح","Immediate isolation of hazard until repair"],["تتبع طلبات الصيانة حتى التأكيد","Track maintenance requests to confirmation"]]},
+{id:"complaint",ar:"شكاوى وحقوق المرضى",en:"Complaints & patient rights",cats:[13],depts:[],
+f:[["معلومة/موافقة مستنيرة غير مكتملة","Incomplete information/informed consent"],["خصوصية غير محفوظة أثناء الرعاية","Privacy not maintained during care"],["انتظار طويل دون إبلاغ المريض","Long wait without informing patient"],["تواصل غير واضح بلغة المريض","Unclear communication in patient's language"]],
+r:[["لا مسار واضح لتلقي الشكوى والرد بموعد","No clear complaint pathway with response deadline"],["حقوق المريض غير معلنة/مفهومة للفريق","Patient rights not displayed/understood by staff"]],
+w:[["لماذا لم يحصل المريض على المعلومة/الرد؟","Why did the patient not get information/response?"],["لماذا تكررت الشكوى دون معالجة جذرية؟","Why did the complaint recur without root fix?"]],
+c:[["رد موثق على الشكوى بموعد معلن","Documented complaint response by declared date"],["موافقة مستنيرة موثقة قبل الإجراء","Documented informed consent before procedure"],["إعلان حقوق المريض بمكان ظاهر","Patient rights displayed visibly"]]},
+{id:"general",ar:"عام — عوامل بشرية ونظام",en:"General — human & system factors",cats:[14],depts:[],
+f:[["ضغط عمل/ازدحام وقت الواقعة","Workload/crowding at the time"],["نقص عدد أو خبرة الفريق المناوب","Short staffing or inexperienced shift team"],["إجراء/سياسة غير واضحة أو غير متاحة","Procedure/policy unclear or unavailable"],["تدريب غير كافٍ على المهمة","Insufficient training for the task"],["مقاطعات متكررة أثناء مهمة حرجة","Repeated interruptions during critical task"],["تواصل ناقص بين الأقسام","Incomplete inter-department communication"],["معدات/مستلزمات غير متاحة وقت الحاجة","Equipment/supplies unavailable when needed"],["إرهاق/وردية طويلة","Fatigue / long shift"]],
+r:[["تصميم عملية يسمح بالخطأ دون ضابط مانع","Process design allows error without safeguard"],["مسؤوليات وصلاحيات غير محددة بوضوح","Responsibilities/authorities unclear"],["لا تدقيق دوري يكشف الثغرة قبل الواقعة","No periodic audit detecting the gap beforehand"],["موارد/عدد فريق لا يناسب حجم العمل","Staffing/resources mismatched to workload"]],
+w:[["لماذا حدثت الواقعة في هذا التوقيت؟","Why did the event happen at this time?"],["لماذا لم تمنع الضوابط الحالية حدوثها؟","Why did current controls not prevent it?"],["لماذا لم تُكتشف الثغرة من قبل؟","Why was the gap not detected before?"],["لماذا استمرت الظروف المهيئة للخطأ؟","Why did error-prone conditions persist?"],["ما السبب النظامي الأعمق؟","What is the deeper system cause?"]],
+c:[["إعادة تصميم الخطوة بضابط مانع للخطأ","Redesign step with error-proofing safeguard"],["قائمة فحص قصيرة للخطوة الحرجة","Short checklist for the critical step"],["تحديد مسؤول وموعد ومتابعة موثقة","Named owner, deadline, documented follow-up"],["تدقيق دوري بمؤشر وملاحظة راجعة","Periodic audit with indicator and feedback"],["تدريب موجه مع تقييم كفاءة","Targeted training with competency assessment"]]},
+{id:"dept-pharm",ar:"قسم: الصيدلية",en:"Dept: Pharmacy",cats:[],depts:["صيدل"],
+f:[["ثلاجة أدوية خارج النطاق/غير مسجلة الحرارة","Medicine fridge out of range/unrecorded"],["رفوف غير منظمة أو FEFO غير مطبق","Shelves disorganized or FEFO not applied"],["دواء منتهي/قريب الانتهاء على الرف","Expired/near-expiry medicine on shelf"],["تحضير كيماوي/IV دون تحقق مزدوج","Chemo/IV preparation without double-check"],["نقص دواء حرج دون بديل معلن","Critical medicine shortage without declared alternative"]],
+r:[["لا جرد ومراجعة صلاحية دورية موثقة","No documented periodic stock/expiry review"],["فصل عالي الخطورة/LASA غير مطبق بالتخزين","High-alert/LASA segregation not applied in storage"]],
+w:[["لماذا لم يُكتشف الخلل في مراجعة الصيدلية؟","Why was the gap missed in pharmacy review?"],["لماذا لم يتوفر الدواء/البديل وقت الحاجة؟","Why was drug/alternative unavailable when needed?"]],
+c:[["مراجعة صلاحية وFEFO أسبوعية موثقة","Weekly documented expiry/FEFO review"],["تسجيل حرارة ثلاجة مرتين يوميًا","Fridge temperature recorded twice daily"],["تحقق مزدوج لتحضير الكيماوي وIV","Double-check for chemo/IV preparation"]]},
+{id:"dept-nursing",ar:"قسم: التمريض والإقامة",en:"Dept: Nursing & inpatient",cats:[],depts:["تمريض","إقامة"],
+f:[["جولة ملاحظة/علامات حيوية متأخرة","Observation/vital-signs round delayed"],["توثيق تمريضي ناقص أو متأخر","Nursing documentation incomplete/late"],["نسبة تمريض لمرضى غير كافية","Inadequate nurse-to-patient ratio"]],
+r:[["توزيع مهام الوردية غير متوازن","Shift task allocation unbalanced"],["لا مراجعة مشرف لاكتمال التوثيق","No supervisor review of documentation completeness"]],
+w:[["لماذا تأخرت الملاحظة/التوثيق؟","Why were observation/documentation delayed?"]],
+c:[["جولات مقصودة مجدولة وموثقة","Scheduled documented intentional rounds"],["مراجعة مشرف يومية للتوثيق","Daily supervisor documentation review"]]},
+{id:"dept-lab",ar:"قسم: المعمل",en:"Dept: Laboratory",cats:[],depts:["معمل","مختبر"],
+f:[["جهاز تحليل خارج المعايرة/الضبط","Analyser out of calibration/QC"],["كاشف منتهي/غير متوفر","Expired/unavailable reagent"],["نتيجة أُدخلت/أُرسلت لقسم خاطئ","Result entered/sent to wrong unit"]],
+r:[["ضبط جودة داخلي غير موثق يوميًا","Internal QC not documented daily"],["لا تحقق من النتائج الشاذة قبل الإصدار","Abnormal results not verified before release"]],
+w:[["لماذا صدرت النتيجة دون اكتشاف الخلل؟","Why was the result released without detecting the flaw?"]],
+c:[["ضبط جودة يومي موثق قبل التشغيل","Documented daily QC before operation"],["مراجعة نتائج شاذة قبل الإصدار","Review abnormal results before release"]]},
+{id:"dept-radio",ar:"قسم: الأشعة والعلاج الإشعاعي",en:"Dept: Radiology & radiotherapy",cats:[],depts:["أشعة","إشعاعي"],
+f:[["تحقق هوية/موضع فحص غير مكتمل","Identity/site check incomplete"],["حمل/حساسية صبغة لم تُسأل","Pregnancy/contrast allergy not asked"],["جرعة/خطة علاج إشعاعي دون تحقق ثانٍ","Radiotherapy dose/plan without second check"]],
+r:[["لا قائمة تحقق قبل الفحص/الجلسة","No pre-exam/session checklist"],["فحص جودة أجهزة غير موثق دوريًا","Equipment QA not documented periodically"]],
+w:[["لماذا بدأ الفحص/الجلسة دون اكتمال التحقق؟","Why did exam/session start without full check?"]],
+c:[["قائمة تحقق هوية وموضع وحساسية","Identity/site/allergy checklist"],["تحقق فيزيائي مستقل لخطة العلاج","Independent physics check of treatment plan"]]},
+{id:"dept-onco",ar:"قسم: الأورام والعلاج الكيماوي",en:"Dept: Oncology & chemotherapy",cats:[],depts:["كيماوي","أورام"],
+f:[["جرعة كيماوي دون مراجعة BSA/وظائف أعضاء","Chemo dose without BSA/organ-function review"],["تحاليل قبل الجرعة غير مكتملة","Pre-dose labs incomplete"],["تسرب كيماوي خارج الوريد (Extravasation)","Chemotherapy extravasation"],["تفاعل تسريب لم يُرصد مبكرًا","Infusion reaction not detected early"]],
+r:[["لا تحقق مزدوج لبروتوكول وجرعة الكيماوي","No double-check of chemo protocol/dose"],["حقيبة/خطة extravasation غير جاهزة","Extravasation kit/plan not ready"]],
+w:[["لماذا أُعطيت الجرعة دون اكتمال المراجعة؟","Why was the dose given without complete review?"],["لماذا تأخر اكتشاف التسرب/التفاعل؟","Why was extravasation/reaction detected late?"]],
+c:[["تحقق مزدوج: بروتوكول/BSA/تحاليل/جرعة","Double-check protocol/BSA/labs/dose"],["حقيبة extravasation جاهزة ومعلنة","Ready, posted extravasation kit"],["ملاحظة موثقة أثناء التسريب","Documented observation during infusion"]]},
+{id:"dept-surgery",ar:"قسم: العمليات والجراحة",en:"Dept: Surgery & theatres",cats:[],depts:["عمليات","جراحة"],
+f:[["قائمة عمليات مزدحمة/تأخير متسلسل","Crowded list / cascading delay"],["تحضير مريض/صيام غير مؤكد","Patient preparation/fasting not confirmed"],["مضاد حيوي وقائي متأخر/منسي","Prophylactic antibiotic late/missed"]],
+r:[["جدولة عمليات دون هامش طوارئ","Operating scheduling without emergency margin"],["لا تأكيد تحضير قبل نقل المريض","No preparation confirmation before transfer"]],
+w:[["لماذا وصل المريض غير جاهز للإجراء؟","Why did the patient arrive unprepared?"]],
+c:[["تأكيد تحضير موثق قبل النقل","Documented preparation confirmation before transfer"],["توقيت مضاد وقائي ضمن قائمة التحقق","Prophylactic antibiotic timing in checklist"]]},
+{id:"dept-icu",ar:"قسم: الطوارئ والعناية المركزة",en:"Dept: Emergency & ICU",cats:[],depts:["طوارئ","عناية"],
+f:[["فرز أولوية غير دقيق عند الوصول","Inaccurate triage priority on arrival"],["سرير عناية غير متاح/تأخر نقل","ICU bed unavailable / transfer delay"],["مراقبة مريض حرج متقطعة","Intermittent monitoring of critical patient"]],
+r:[["مسار تصعيد للسرير/العناية غير واضح","Bed/ICU escalation pathway unclear"],["نسبة فريق لحالات حرجة غير كافية","Staffing inadequate for critical cases"]],
+w:[["لماذا تأخر الفرز/النقل/المراقبة؟","Why were triage/transfer/monitoring delayed?"]],
+c:[["فرز بمعايير معلنة وإعادة تقييم دورية","Declared triage criteria with reassessment"],["مسار تصعيد سرير بمسؤول وموعد رد","Bed escalation pathway with owner/response time"]]},
+{id:"dept-blood",ar:"قسم: بنك الدم",en:"Dept: Blood bank",cats:[],depts:["دم"],
+f:[["مخزون فصيلة/مكون غير كافٍ","Insufficient blood group/component stock"],["وحدة قريبة الانتهاء دون تدوير","Near-expiry unit without rotation"],["طلب عاجل دون بيانات مكتملة","Urgent request with incomplete data"]],
+r:[["لا حد أدنى معلن لمخزون المكونات","No declared minimum component stock"],["تدوير مخزون FEFO غير مطبق","FEFO stock rotation not applied"]],
+w:[["لماذا لم يتوفر المكون وقت الطلب؟","Why was the component unavailable when requested?"]],
+c:[["حد أدنى للمخزون وتنبيه نقص مبكر","Minimum stock with early shortage alert"],["تدوير FEFO ومراجعة صلاحية يومية","FEFO rotation and daily expiry review"]]}
+];
+var qwRcaTpl=null,qwRcaCtx=null;
+function rcaSuggest(c,r){var cat=(r&&typeof r.cat==="number")?r.cat:null,dl=(c&&c.deptLabel)||"";
+ return RCA_LIBRARY.map(function(t,i){var s=0;if(cat!==null&&t.cats.indexOf(cat)>-1)s+=3;
+  t.depts.forEach(function(k){if(dl.indexOf(k)>-1)s+=2;});return{t:t,i:i,s:s};})
+ .sort(function(a,b){return b.s-a.s||a.i-b.i;});}
+function rcaChip(target,pair,ar,prefix,suffix){var txt=(prefix||"")+(ar?pair[0]:pair[1])+(suffix||"");
+ return "<button type='button' class='rca-chip' data-rca-add='"+target+"' data-rca-text='"+esc(txt)+"' aria-pressed='false'>"+esc(ar?pair[0]:pair[1])+"</button>";}
+function rcaLibHTML(c,r,ar){qwRcaCtx={id:c.id,cat:(r&&typeof r.cat==="number")?r.cat:null,deptLabel:c.deptLabel||""};
+ var sug=rcaSuggest(c,r),best=sug[0]&&sug[0].s>0?sug[0].t.id:"general";
+ if(!qwRcaTpl||!RCA_LIBRARY.some(function(t){return t.id===qwRcaTpl;}))qwRcaTpl=best;
+ var t=RCA_LIBRARY.filter(function(x){return x.id===qwRcaTpl;})[0]||RCA_LIBRARY[14];
+ var h="<div class='rca-lib' id='rcaLib'><p class='rca-note'><b>"+esc(ar?"مكتبة RCA جاهزة — اختر بالنقر، أقل كتابة يدوية":"Ready RCA library — tap to select, minimal typing")+"</b><br>"
+  +esc(ar?"قوالب حسب نوع الحدث والقسم: عوامل مساهمة وأسباب جذرية وأسئلة لماذا وCAPA مقترحة تملأ الحقول ويمكن تعديلها. لا يُحفظ شيء إلا بزر حفظ توثيق التحقيق. مقترحات بانتظار اعتماد الجودة.":"Templates by event type and department: factors, root causes, 5-Whys and suggested CAPA fill the fields and stay editable. Nothing saves until you press save. Suggestions pending Quality approval.")+"</p>"
+  +"<input id='rcaSearch' type='search' aria-label='"+esc(ar?"ابحث في مكتبة RCA":"Search RCA library")+"' placeholder='"+esc(ar?"ابحث: ثلاجة، سقوط، تسليم، LASA…":"Search: fridge, fall, handover, LASA…")+"'>"
+  +"<div class='rca-group'><span>"+esc(ar?"القالب (★ مقترح لهذا البلاغ)":"Template (★ suggested for this report)")+"</span><div class='rca-chips'>"
+  +sug.map(function(x){return "<button type='button' class='rca-chip rca-tpl"+(x.t.id===t.id?" on":"")+"' data-rca-tpl='"+x.t.id+"' aria-pressed='"+(x.t.id===t.id)+"'>"+(x.s>0?"★ ":"")+esc(ar?x.t.ar:x.t.en)+"</button>";}).join("")
+  +"</div></div>"
+  +"<div class='rca-group'><span>"+esc(ar?"عبارات خط زمني جاهزة":"Ready timeline phrases")+"</span><div class='rca-chips'>"
+  +RCA_TIMELINE.map(function(p){return rcaChip("qwInvTimeline",p,ar);}).join("")+"</div></div>"
+  +"<div class='rca-group'><span>"+esc(ar?"عوامل مساهمة — اضغط للإضافة/الإزالة":"Contributory factors — tap to add/remove")+"</span><div class='rca-chips'>"
+  +t.f.map(function(p){return rcaChip("qwInvFactors",p,ar);}).join("")+"</div></div>"
+  +"<div class='rca-group'><span>"+esc(ar?"أسباب جذرية محتملة":"Possible root causes")+"</span><div class='rca-chips'>"
+  +t.r.map(function(p){return rcaChip("qwInvRoot",p,ar);}).join("")+"</div></div>"
+  +"<div class='rca-group'><span>"+esc(ar?"أسئلة لماذا (5 Whys) — تُضاف للسبب الجذري لتكمل الإجابة":"5 Whys — added to root cause for you to answer")+"</span><div class='rca-chips'>"
+  +t.w.map(function(p){return rcaChip("qwInvRoot",p,ar,ar?"لماذا؟ ":"Why? "," ← ");}).join("")+"</div></div>"
+  +"<div class='rca-group'><span>"+esc(ar?"CAPA مقترحة — تُضاف لوصف الإجراء التصحيحي":"Suggested CAPA — added to corrective action")+"</span><div class='rca-chips'>"
+  +t.c.map(function(p){return rcaChip("qwCapaDesc",p,ar);}).join("")+"</div></div></div>";
+ return h;}
+function rcaRefreshChips(){var lib=$("rcaLib");if(!lib)return;
+ lib.querySelectorAll("[data-rca-add]").forEach(function(b){var f=$(b.getAttribute("data-rca-add"));
+  var on=!!(f&&f.value.indexOf(b.getAttribute("data-rca-text"))>-1);
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});}
+function bindRcaLib(){var lib=$("rcaLib");if(!lib)return;rcaRefreshChips();
+ lib.querySelectorAll("[data-rca-tpl]").forEach(function(b){b.addEventListener("click",function(){
+  qwRcaTpl=b.getAttribute("data-rca-tpl");
+  var c={id:qwRcaCtx?qwRcaCtx.id:"",deptLabel:qwRcaCtx?qwRcaCtx.deptLabel:""};
+  var r={cat:qwRcaCtx?qwRcaCtx.cat:null};
+  lib.outerHTML=rcaLibHTML(c,r,lang==="ar");bindRcaLib();
+  var n=$("rcaLib");if(n){var s=n.querySelector("[data-rca-tpl='"+qwRcaTpl+"']");if(s)s.focus();}});});
+ lib.querySelectorAll("[data-rca-add]").forEach(function(b){b.addEventListener("click",function(){
+  var f=$(b.getAttribute("data-rca-add")),txt=b.getAttribute("data-rca-text");if(!f)return;
+  if(f.value.indexOf(txt)>-1){f.value=f.value.replace("• "+txt,"").replace(txt,"").replace(/\n{2,}/g,"\n").trim();}
+  else f.value=(f.value.trim()?f.value.trim()+"\n":"")+"• "+txt;
+  rcaRefreshChips();
+  if(b.getAttribute("data-rca-add")==="qwCapaDesc")toast(lang==="ar"?"أُضيف لوصف CAPA بالأسفل — أكمل المسؤول والموعد والدليل.":"Added to CAPA description below — complete owner, due date, evidence.");});});
+ var s=$("rcaSearch");if(s)s.addEventListener("input",function(){var q=s.value.trim().toLowerCase();
+  lib.querySelectorAll(".rca-group").forEach(function(g){var any=false;
+   g.querySelectorAll(".rca-chip").forEach(function(ch){var show=!q||ch.textContent.toLowerCase().indexOf(q)>-1;
+    ch.style.display=show?"":"none";if(show)any=true;});
+   g.style.display=any?"":"none";});});}
+
 function qwClsLabel(code,ar){var m={NEAR_MISS:["حدث كاد يقع","Near miss"],HARM_INCIDENT:["حدث بضرر","Harm incident"],NO_HARM_INCIDENT:["حدث دون ضرر","No-harm incident"],UNSAFE_CONDITION:["ظرف غير آمن","Unsafe condition"],NON_PATIENT_INCIDENT:["واقعة غير مرتبطة بمريض","Non-patient incident"],PENDING_CLASSIFICATION:["بانتظار تصنيف الجودة","Pending Quality classification"]};var x=m[code];return x?(ar?x[0]:x[1]):(code||"—");}
 function qwSevLabel(sev,ar){var m={MILD:["ضرر خفيف","Mild harm"],MODERATE:["ضرر متوسط","Moderate harm"],SEVERE:["ضرر جسيم","Severe harm"],DEATH:["وفاة مرتبطة محتملًا","Possibly related death"],UNKNOWN:["ضرر غير مؤكد","Uncertain harm"],NONE:["لم يُلاحظ ضرر","No observed harm"]};var x=m[sev];return x?(ar?x[0]:x[1]):"";}
 function qwStatusLabel(st,ar){var m={new:["جديد","New"],triage:["قيد الفرز","In triage"],review:["قيد المراجعة","In review"],resolved:["مغلق","Closed"]};var x=m[st];return x?(ar?x[0]:x[1]):(st||"—");}
@@ -1966,12 +2147,13 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"مبرر القرار":"Decision rationale")+"<input id='qwEscNote' maxlength='300'></label>"
         +"<button type='button' data-qwesc='"+esc(c.id)+"'>"+esc(ar?"تسجيل حسم التصعيد":"Record escalation resolution")+"</button>")+"</div></details>";
       h2+="<details class='qw-eff'"+(openSec==="inv"?" open":"")+"><summary>"+esc((ar?"توثيق التحقيق":"Investigation documentation")+" — "+c.id)+"</summary><div class='qw-form'>"
-        +"<label>"+esc(ar?"الخط الزمني":"Timeline")+"<textarea id='qwInvTimeline' maxlength='400' rows='2'>"+esc(inv.timeline||"")+"</textarea></label>"
-        +"<label>"+esc(ar?"العوامل المساهمة":"Contributory factors")+"<textarea id='qwInvFactors' maxlength='400' rows='2'>"+esc(inv.factors||"")+"</textarea></label>"
-        +"<label>"+esc(ar?"السبب الجذري / خلاصة التحقيق":"Root cause / investigation summary")+"<textarea id='qwInvRoot' maxlength='400' rows='2'>"+esc(inv.rootCause||"")+"</textarea></label>"
+        +rcaLibHTML(c,r,ar)
+        +"<label>"+esc(ar?"الخط الزمني":"Timeline")+"<textarea id='qwInvTimeline' maxlength='1500' rows='2'>"+esc(inv.timeline||"")+"</textarea></label>"
+        +"<label>"+esc(ar?"العوامل المساهمة":"Contributory factors")+"<textarea id='qwInvFactors' maxlength='1500' rows='2'>"+esc(inv.factors||"")+"</textarea></label>"
+        +"<label>"+esc(ar?"السبب الجذري / خلاصة التحقيق":"Root cause / investigation summary")+"<textarea id='qwInvRoot' maxlength='1500' rows='2'>"+esc(inv.rootCause||"")+"</textarea></label>"
         +"<button type='button' data-qwinv='"+esc(c.id)+"'>"+esc(ar?"حفظ توثيق التحقيق":"Save investigation documentation")+"</button></div></details>"
         +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary>"+esc((ar?"تنفيذ CAPA":"CAPA implementation")+" — "+c.id)+"</summary><div class='qw-form'>"
-        +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea id='qwCapaDesc' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
+        +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
         +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input id='qwCapaOwner' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"
         +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'></label>"
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
@@ -2236,7 +2418,7 @@ function renderPanel(){
       qwPendingRef=b.getAttribute("data-qi-ref");currentScreen="cases";saveUserSettings();renderApp();});});}
   if(s.id==="capa"&&currentRole==="quality")bindCapaFollow();
   if(s.id==="scheme"&&currentRole==="quality")bindScheme();
-  bindExportBar();
+  bindExportBar();bindRcaLib();
   if(s.id==="inspect")bindInspect();
   if(s.id==="inspectRes")bindQualityInspect();
   if(s.id==="assistants")bindAssistants();

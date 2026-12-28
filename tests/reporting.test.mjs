@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v59') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v60') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -695,6 +695,28 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { T('QM-overdue-follow','responsible follows overdue request: ready problem/causes/actions/contact + new deadline, notified',
     login.includes('متابعة الطلب المتأخر — اسأل القسم واختر')&&login.includes('نقص قطع غيار')&&
     login.includes('data-req-follow-save')&&login.includes('reqOverdue')&&login.includes('الموعد الجديد الملزم')); }
+
+/* RCA ready library 2026-12-28 (Sally): tap-to-select templates by event/department */
+{ const libSrc=login.slice(login.indexOf('var RCA_TIMELINE='),login.indexOf('var qwRcaTpl='));
+  const RCA_LIBRARY=new Function(libSrc+';return RCA_LIBRARY;')();
+  const cats=new Set(RCA_LIBRARY.flatMap(t=>t.cats));
+  const items=RCA_LIBRARY.reduce((n,t)=>n+t.f.length+t.r.length+t.w.length+t.c.length,0);
+  T('RCA-library','23 templates (15 event types + 8 departments), all categories covered, 250+ tap items',
+    RCA_LIBRARY.length===23&&cats.size===15&&[...Array(15).keys()].every(i=>cats.has(i))&&items>=250&&
+    RCA_LIBRARY.every(t=>t.f.length>=3&&t.r.length>=2&&t.w.length>=1&&t.c.length>=2&&t.ar&&t.en));
+  const sugSrc=login.slice(login.indexOf('function rcaSuggest('),login.indexOf('function rcaChip('));
+  const rcaSuggest=new Function('RCA_LIBRARY',sugSrc+';return rcaSuggest;')(RCA_LIBRARY);
+  T('RCA-suggest','suggested template follows event category + department (medication/pharmacy first)',
+    rcaSuggest({deptLabel:'الصيدلية — تحضير كيماوي'},{cat:0})[0].t.id==='med'&&
+    rcaSuggest({deptLabel:'التمريض والإقامة'},{cat:2})[0].t.id==='falls'&&
+    rcaSuggest({deptLabel:'بنك الدم'},{cat:4})[0].t.id==='blood');
+  T('RCA-wiring','library inside investigation form, chips fill timeline/factors/root/CAPA, search, no auto-save',
+    login.includes('+rcaLibHTML(c,r,ar)')&&login.includes('data-rca-tpl')&&login.includes('data-rca-add')&&
+    login.includes('rcaChip("qwInvFactors"')&&login.includes('rcaChip("qwInvRoot"')&&
+    login.includes('rcaChip("qwCapaDesc"')&&login.includes('rcaChip("qwInvTimeline"')&&
+    login.includes("id='rcaSearch'")&&login.includes('لا يُحفظ شيء إلا بزر حفظ توثيق التحقيق')&&
+    login.includes('bindExportBar();bindRcaLib();')); }
+
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
