@@ -756,7 +756,7 @@ function viewIndicators(){
  var months=lang==="ar"?["يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]:["Jul","Aug","Sep","Oct","Nov","Dec"];
  /* V3.6: card, chart, rate, completeness all from the SAME shared records
     (lib/incidents/demo-records.js) and period — no independent numbers. */
- var recs=window.OVRDemo?OVRDemo.records:[];
+ var recs=window.OVRDemo?OVRDemo.indicatorRecords(sharedStore(),180):[]; /* P0: same session+demo records and 180d period as Quality account */
  var severe=window.OVRDemo?OVRDemo.severeIn(recs):[];
  var rate=window.OVRDemo?OVRDemo.severeRatePer1000(recs):null;
  var pd=window.OVRDemo?OVRDemo.patientDays:0;

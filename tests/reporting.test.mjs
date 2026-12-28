@@ -248,7 +248,7 @@ T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo 
 
 /* V4.1: sentinel filter reset/default unresolved, empty state, shortcuts, owner, badges */
 T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('qwFilter=s.id==="sentinel"?"unresolved":"open"') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
-T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=cases[qwSel]||null'));
+T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=qwNotFound?null:(cases[qwSel]||null)'));
 T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
 T('V41-card-badges','urgent+overdue both badged (card height superseded by P0 auto-height)', login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{grid-template-columns:repeat(auto-fit'));
@@ -307,6 +307,29 @@ T('QI-four-quality','four indicators in Quality account from same shared source'
    D.completenessPct(D.records)===92 &&
    D.monthly(D.records,r=>r.severity==='SEVERE'||r.severity==='DEATH').reduce((a,b)=>a+b,0)===4); }
 
+
+/* P0 binding/indicators/card-overflow (2026-12-28 review) */
+T('P0-bind-ref','استكمال/فرز bound to row reference, pending resolved exactly, no first-case substitute',
+ login.includes('data-view-ref=') && login.includes('qwPendingRef=b.getAttribute("data-view-ref")') &&
+ login.includes('qwNotFound=pRef') && login.includes('لم يُفتح أي بلاغ بديل') &&
+ login.includes('quickReports["OVR-DEMO-1009"]'));
+T('P0-bind-verify','verify ref before assign/info/start/esc/inv/capa/eff/close; form titles carry ref',
+ (login.match(/qwVerify\(/g)||[]).length>=9 && login.includes('توقف الحفظ: رقم البلاغ في النموذج لا يطابق') &&
+ login.includes('"توثيق التحقيق":"Investigation documentation")+" — "+c.id') &&
+ login.includes('"تنفيذ CAPA":"CAPA implementation")+" — "+c.id') &&
+ login.includes('"فحص فعالية CAPA":"CAPA effectiveness check")+" — "+c.id'));
+{ /* session severe today must count identically in both interfaces */
+  const sess={'OVR-DEMO-9999':{classification:'HARM_INCIDENT',severity:'SEVERE',sentinel:true,dept:1,stage:1,status:'triage',submittedAt:new Date().toISOString()},
+              'OVR-DEMO-1100':{classification:'NEAR_MISS',severity:null,dept:0,stage:2,status:'review',submittedAt:new Date().toISOString()}};
+  const recs=D.indicatorRecords(sess,180);
+  T('P0-ind-unified','unified indicators: session severe counts once, dedupe by ref, same period both interfaces',
+   D.severeIn(recs).length===5 && D.severeRatePer1000(recs)===0.4 && D.daysSinceSevere(recs)===0 &&
+   recs.filter(r=>r.ref==='OVR-DEMO-1100').length===1 &&
+   proto.includes('OVRDemo.indicatorRecords(sharedStore(),180)') && login.includes('indicatorRecords(180)') &&
+   demoSrc.includes('function indicatorRecords(session, periodDays)')); }
+T('P0-card-rows','queue grid rows size to content, card never shrinks below content',
+ login.includes('.quality-ws .qw-queue{grid-auto-rows:max-content;align-content:start}') &&
+ login.includes('.quality-ws .qw-case{flex-shrink:0;min-height:88px;height:auto}'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
