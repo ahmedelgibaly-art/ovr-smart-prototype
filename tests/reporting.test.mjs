@@ -312,7 +312,7 @@ T('QI-four-quality','four indicators in Quality account from same shared source'
 /* P0 binding/indicators/card-overflow (2026-12-28 review) */
 T('P0-bind-ref','استكمال/فرز bound to row reference, pending resolved exactly, no first-case substitute',
  login.includes('data-view-ref=') && login.includes('qwPendingRef=b.getAttribute("data-view-ref")') &&
- login.includes('qwNotFound=pRef') && login.includes('لم يُفتح أي بلاغ بديل') &&
+ login.includes('qwNotFound=qwPendingExact') && login.includes('لم يُفتح أي بلاغ بديل') &&
  login.includes('quickReports["OVR-DEMO-1009"]'));
 T('P0-bind-verify','verify ref before assign/info/start/esc/inv/capa/eff/close; form titles carry ref',
  (login.match(/qwVerify\(/g)||[]).length>=9 && login.includes('توقف الحفظ: رقم البلاغ في النموذج لا يطابق') &&
@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v69',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v70',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=69') && proto.includes('demo-records.js?v=69') &&
-   sw.includes('ovr-shell-v69') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=70') && proto.includes('demo-records.js?v=70') &&
+   sw.includes('ovr-shell-v70') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -921,6 +921,26 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('ui-compact-20261229')&&login.includes('missingByStep')&&login.includes('المتبقي: ')&&
     index.includes('min-height:218px')&&index.includes('ابدأ بلاغًا الآن')&&
     support.includes('id="loginOpen"')&&support.includes('class="icon-btn" href="support.html"'));
+}
+
+/* Quality Manager workspace review (2026-12-29): مهامي default + exact
+   indicator CAPA records + sticky identity + collapsible sidebar */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const D=require('../lib/incidents/demo-records.js');
+  const overdueRefs=D.overdueCapa(D.indicatorRecords({},180)).map(r=>r.ref);
+  T('QM-tasks-default','Quality lands on مهامي اليوم; #go/tasks resolves dash exactly, no other-role toast',
+    login.includes('tasks:["dash","tasks","triage"]')&&
+    login.includes('if(currentRole==="quality")currentScreen="dash";applyPendingIntent()')&&
+    login.includes('currentScreen!=="triage"'));
+  T('QM-exact-capa-records','1102/1106/1134 are the overdue CAPA set and open by exact ref from full source, not displayed list',
+    JSON.stringify(overdueRefs)===JSON.stringify(['OVR-DEMO-1102','OVR-DEMO-1106','OVR-DEMO-1134'])&&
+    login.includes('qwRecord(qwPendingExact)||indicatorRecords(180)')&&
+    login.includes('allCases.unshift(qwCaseFromRecord(pRec,ar))')&&
+    login.includes("data-qi-ref")&&login.includes("data-capa-open"));
+  T('QM-sticky-wide-collapsible','sticky ref/department/severity, wider investigation, collapsible sidebar',
+    login.includes('qw-case-sticky')&&login.includes('c.deptLabel')&&login.includes('qwSevLabel(c.severity,ar)')&&
+    login.includes('minmax(280px,.72fr) minmax(0,1.68fr)')&&login.includes('id="sideToggle"')&&
+    login.includes('ovrSideCollapsed')&&login.includes('side-collapsed'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
