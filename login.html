@@ -681,7 +681,7 @@ img,svg,video,canvas{max-width:100%}
 </div></header>
 
 <main>
-<div class="demo-note" id="demoNote"><b>نموذج تجريبي ببيانات وهمية</b> — حساب العرض admin / admin، ولا بيانات مرضى.</div>
+<div class="demo-note" id="demoNote"><b>نموذج تجريبي ببيانات وهمية</b> — حساب العرض admin / admin، وحساب اختبار الجودة quality_demo / admin، ولا بيانات مرضى.</div>
 
 <section id="loginView">
 <div class="reassure" id="reassureLogin" hidden></div>
@@ -959,8 +959,8 @@ director:{user:"director",ar:"مدير المركز",en:"Center Director",nameAr
  ]},
 admin:{user:"admin",ar:"Admin — مصمم البرنامج",en:"Admin — Program Designer",nameAr:"أحمد الجبالي (تجريبي)",nameEn:"Ahmed Elgibaly (demo)",deptAr:"إدارة تقنية البرنامج",deptEn:"Program Technical Administration",
  stats:[[42,"حساب نشط","Active accounts"],[4,"مستويات أدوار","Role levels"],[0,"تنبيهات أمان اليوم","Security alerts today"]],
- cannotAr:["محتوى أي بلاغ أو تفاصيله","إنشاء حساب مديرة جودة أو إعادة تعيين كلمة مرورها","توزيع مهام الجودة أو قرارات سلامة سريرية","حذف سجل التدقيق أو تعديله أو هوية المُبلّغ"],
- cannotEn:["Any report content or details","Creating a Quality Manager account or resetting her password","Assigning quality tasks or clinical safety decisions","Deleting or editing the audit log, or reporter identity"],
+ cannotAr:["محتوى أي بلاغ أو تفاصيله","إنشاء حساب مديرة جودة أو إعادة تعيين كلمة مرورها أو منح نفسه صلاحيات الجودة","توزيع مهام الجودة أو قرارات سلامة سريرية","حذف سجل التدقيق أو تعديله أو هوية المُبلّغ"],
+ cannotEn:["Any report content or details","Creating a Quality Manager account, resetting her password, or granting himself quality permissions","Assigning quality tasks or clinical safety decisions","Deleting or editing the audit log, or reporter identity"],
  screens:[
   S("dash","home","لوحة Admin","Admin Dashboard","أدوات واختيارات الإدارة التقنية للمصمم، بلا محتوى بلاغات إطلاقًا.","The designer technical administration tools and options, never any report content.",
    [["أدوات التصميم ونظام التصميم والوحدات","Design tools, design system, and modules"],["اختيارات الإعدادات والجلسات والقفل","Settings, session, and lockout options"],["سجل تدقيق بسلسلة تجزئة لا تُعدّل","Hash-chained audit log that cannot be edited"],["نسخ احتياطي واستعادة بفحص سلامة","Backup and restore with integrity check"]],
@@ -973,6 +973,7 @@ admin:{user:"admin",ar:"Admin — مصمم البرنامج",en:"Admin — Progr
   S("users","users","المستخدمون والصلاحيات","Users & Permissions","أربعة مستويات؛ إنشاء المستخدمين بيد مديرة الجودة، وAdmin يضبط الأدوات التقنية فقط.","Four levels; user creation belongs to the Quality Manager, and Admin sets technical tools only.",[],
    [R("الموظفون — 36 حسابًا","Employees — 36 accounts",["نشط","Active"],"","تنفيذي ومُبلّغ ومشرف قسم (بيانات وهمية)","Executive, reporter, and supervisor (dummy data)","عرض","View"),
     R("مديرة الجودة — حساب محمي","Quality Manager — protected account",["محمي","Protected"],"warn","لا ينشئه Admin ولا يعيد كلمة مروره","Admin cannot create it or reset her password","عرض","View"),
+    R("quality_demo — مديرة جودة للاختبار (بيانات وهمية فقط)","quality_demo — Quality Manager test account (dummy data only)",["تجريبي","Demo test"],"info","فرز وتحقيق وRCA وCAPA ومؤشرات في البيئة التجريبية فقط؛ حساب مديرة الجودة الأساسي يبقى محميًا","Triage, investigation, RCA, CAPA, and indicators in the demo environment only; the primary Quality Manager account stays protected","عرض","View"),
     R("مدير المركز — نتائج وإنجازات فقط","Center Director — results and achievements only",["مجمع","Aggregate"],"info","لا محتوى بلاغات","No report content","عرض","View")]),
   S("settings","gear","إعدادات النظام","System Settings","جلسات وقفل وسياسة كلمة مرور.","Sessions, lockout, and password policy.",[],
    [R("انتهاء جلسة خاملة وحد أقصى 12 ساعة","Idle timeout and 12-hour absolute limit",["مفعّل","On"],"info","في البرنامج الحقيقي","In the real program","عرض","View"),
@@ -985,10 +986,16 @@ admin:{user:"admin",ar:"Admin — مصمم البرنامج",en:"Admin — Progr
 };
 var ROLE_ORDER=["admin","director","quality","assistant","employee","reporter","supervisor"];
 var ACCOUNTS = {}; Object.keys(ROLES).forEach(function(k){ACCOUNTS[ROLES[k].user]=k;});
+/* quality_demo: dedicated TEST account (dummy data only, demo environment only)
+   with the Quality Manager role — triage/investigation/RCA/CAPA/indicators.
+   The primary quality account stays protected: Admin cannot create it, reset
+   its password, or grant himself quality permissions. */
+ACCOUNTS["quality_demo"]="quality";
+var ACCOUNT_NAMES={"quality_demo":{nameAr:"مديرة الجودة — حساب اختبار تجريبي",nameEn:"Quality Manager — demo test account"}};
 /* V3.5 P0: department comes from the employee profile (per username), never from role.
    Two employees with the same role can have different profile departments. */
 var PROFILES={reporter:{dept:0,subDept:4},employee:{dept:0,subDept:6},supervisor:{dept:0,subDept:4},
- assistant:{dept:10,subDept:1},quality:{dept:10,subDept:1},director:null,admin:null};
+ assistant:{dept:10,subDept:1},quality:{dept:10,subDept:1},quality_demo:{dept:10,subDept:1},director:null,admin:null};
 /* V3.5 P0: ONE demo record source for every indicator (quality KPIs, director
    dashboard, analytics, role stats) filtered by the SAME period. Dummy data only. */
 var DEMO_RECORDS=(window.OVRDemo?OVRDemo.records:[]); /* V3.6: shared source lib/incidents/demo-records.js */
@@ -1051,7 +1058,7 @@ if(typeof module!=="undefined" && module.exports){module.exports={authenticate:a
 var anaState={period:"30",dept:"all"}; /* shared indicator period (V3.5) */
 var lang="ar", currentRole=null, currentScreen=null, attempts={}, lockedUntil={}, myReports=[];
 var T={
- ar:{note:"<b>نموذج تجريبي ببيانات وهمية</b> — حساب العرض admin / admin، ولا بيانات مرضى.",
+ ar:{note:"<b>نموذج تجريبي ببيانات وهمية</b> — حساب العرض admin / admin، وحساب اختبار الجودة quality_demo / admin، ولا بيانات مرضى.",
   title:"تسجيل الدخول",sub:"ادخل بحسابك لتصل إلى واجهتك ووظائف دورك.",
   user:"اسم المستخدم",pass:"كلمة المرور",show:"إظهار",hide:"إخفاء",login:"دخول",
   accTitle:"حسابات العرض التجريبية",accSub:"اضغط أي حساب لملء بياناته تلقائيًا، ثم اضغط «دخول».",
@@ -1083,7 +1090,7 @@ var T={
    faceTitle:"تغطية الوجه قبل الإرفاق",faceHint:"راجع الصورة بعينك: أي وجه أو بيانات تعريفية غطّها بالسحب عليها. المراجعة البصرية إلزامية قبل الإرسال.",faceAuto:"كشف تلقائي: غطّينا الوجوه المكتشفة — راجعها وغطِّ أي وجه فاته الكشف.",faceNone:"الكشف التلقائي غير متاح أو لم يجد وجهًا في هذا المتصفح — غطِّ أي وجه يدويًا بالسحب عليه.",faceConfirm:"اعتماد الصورة المغطاة",faceCancel:"إلغاء الصورة",faceUndo:"تراجع عن آخر تغطية",faceDrag:"اسحب على أي وجه أو بيانات لتعتيمها",
    attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
    cats:["أخطاء الأدوية","تعريف المريض","السقوط والإصابات","الإجراءات والجراحة","الدم ومشتقاته","العينات والتحاليل","مكافحة العدوى","الأجهزة والمعدات","القساطر والأنابيب","الأكسجين والغازات","التواصل وتسليم الحالات","الطوارئ والإنعاش","الأمن وسلامة البيئة","شكاوى وحقوق المرضى","غير متأكد — يحتاج فرز الجودة"],subs:[["دواء خاطئ","مريض خاطئ","جرعة خاطئة","توقيت غير صحيح","طريق إعطاء خاطئ","تركيز غير صحيح","خطأ التحضير أو التخفيف","خطأ معدل التسريب","خطأ الوصفة","خطأ الصرف","جرعة مفقودة","تكرار الجرعة","خطأ الملصق الدوائي","خطأ التخزين","دواء منتهي الصلاحية","اشتباه تفاعل دوائي ضار","أخرى"],["مريض خاطئ","ملصق/سوار تعريف","مستند مريض آخر","أخرى"],["سقوط من السرير","سقوط أثناء المشي","إصابة أخرى","أخرى"],["موضع/إجراء خاطئ","تأخير إجراء","مضاعفة إجراء","أخرى"],["وحدة دم خاطئة","تفاعل نقل دم","تخزين/مناولة","أخرى"],["عينة خاطئة/مفقودة","نتيجة خاطئة/متأخرة","طلب خاطئ","أخرى"],["عدوى موضع جراحة","عدوى قسطرة","تعقيم/نظافة يدين","أخرى"],["عطل جهاز","إنذار جهاز","صيانة/معايرة","أخرى"],["انسداد/تسرب قسطرة","خروج أنبوب","عدوى موضع القسطرة","أخرى"],["نقص أكسجين","أسطوانة/توصيلة","غاز خاطئ","أخرى"],["تسليم ناقص","توثيق ناقص","أمر غير واضح","أخرى"],["تأخر استجابة","معدات إنعاش","نداء طارئ","أخرى"],["خطر بيئي","حريق/كهرباء","أمن/عنف","أخرى"],["شكوى خدمة","خصوصية/كرامة","موافقة مستنيرة","أخرى"],["يحتاج فرز الجودة"]]},
- en:{note:"<b>Demo with dummy data</b> — presentation account admin / admin, no patient data.",
+ en:{note:"<b>Demo with dummy data</b> — presentation account admin / admin, quality test account quality_demo / admin, no patient data.",
   title:"Sign in",sub:"Sign in to reach your interface and your role functions.",
   user:"Username",pass:"Password",show:"Show",hide:"Hide",login:"Sign in",
   accTitle:"Demo presentation accounts",accSub:"Tap any account to fill its details automatically, then press Sign in.",
@@ -1165,7 +1172,7 @@ $("loginForm").addEventListener("submit",function(ev){
     return;
   }
   attempts[u]=0;deviceMode=$("saveSettings").checked?"private":"shared";currentUser=u;currentRole=res.role;currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();if(!currentScreen)currentScreen=ROLES[res.role].screens[0].id;
-  try{var prevLogin=localStorage.getItem("ovrLastLogin:"+u);var sess={user:u,role:res.role,nameAr:ROLES[res.role].nameAr,nameEn:ROLES[res.role].nameEn,roleAr:ROLES[res.role].ar,roleEn:ROLES[res.role].en,deptAr:ROLES[res.role].deptAr||"",deptEn:ROLES[res.role].deptEn||"",profileDept:PROFILES[u]?PROFILES[u].dept:null,profileSubDept:PROFILES[u]?PROFILES[u].subDept:null,lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString()};sessionStorage.setItem("ovrSession",JSON.stringify(sess));localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
+  try{var prevLogin=localStorage.getItem("ovrLastLogin:"+u);var sess={user:u,role:res.role,nameAr:(ACCOUNT_NAMES[u]||ROLES[res.role]).nameAr,nameEn:(ACCOUNT_NAMES[u]||ROLES[res.role]).nameEn,roleAr:ROLES[res.role].ar,roleEn:ROLES[res.role].en,deptAr:ROLES[res.role].deptAr||"",deptEn:ROLES[res.role].deptEn||"",profileDept:PROFILES[u]?PROFILES[u].dept:null,profileSubDept:PROFILES[u]?PROFILES[u].subDept:null,lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString()};sessionStorage.setItem("ovrSession",JSON.stringify(sess));localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
   $("quickView").style.display="none";$("loginView").style.display="none";$("appView").style.display="block";
   deviceTexts();applyPendingIntent();renderApp();armIdleTimers();window.scrollTo(0,0);
 });

@@ -186,5 +186,14 @@ T('SHARED-track','tracking shows harm degree + escalation status',
 T('SHARED-success','success screen has no repeated category/department summary',
  login.includes('no repeated category/department summary'));
 
+/* quality_demo dedicated test account; primary quality account stays protected */
+T('QDEMO-account','quality_demo maps to quality role (triage/RCA/CAPA/indicators) in login+home, dummy-only labelled',
+ login.includes('ACCOUNTS["quality_demo"]="quality"') && login.includes('quality_demo:{dept:10,subDept:1}') &&
+ index.includes('"quality_demo":{profileDept:10,profileSubDept:1,role:"quality"') &&
+ login.includes('حساب اختبار تجريبي') && login.includes('quality_demo / admin'));
+T('QDEMO-protect','Admin cannot create/reset primary quality account or grant himself quality; quality screens present',
+ login.includes('إنشاء حساب مديرة جودة أو إعادة تعيين كلمة مرورها أو منح نفسه صلاحيات الجودة') &&
+ login.includes('لا ينشئه Admin ولا يعيد كلمة مروره') &&
+ ['"triage"','"rca"','"capa"','"ind"'].every(s=>login.includes('S('+s)));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
