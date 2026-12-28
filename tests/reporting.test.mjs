@@ -149,5 +149,13 @@ T('V36-cycle','reporter->triage->investigation->CAPA->effectiveness->closure gat
 T('V36-persist','full record persisted incl severity/owner/status', login.includes('function persistQuick') && login.includes('severity:r.severity') && login.includes('owner:r.owner'));
 T('V36-mobilebar','mobile bar back/submit only 64-80, discard in more-options', login.includes('qmore') && login.includes('max-height:80px') && login.includes('qSend:"إرسال البلاغ"') && !login.includes('إرسال البلاغ السريع التجريبي'));
 
+/* CSP fix: external same-origin engine/records must not be blocked */
+const cspOf=h=>{const m=h.match(/Content-Security-Policy" content="([^"]+)"/);return m?m[1]:'';};
+T('CSP-login','login CSP allows self scripts (engine+records load)', /script-src 'self' 'unsafe-inline'/.test(cspOf(login)) && login.includes('lib/incidents/reporting-engine.js') && login.includes('lib/incidents/demo-records.js'));
+T('CSP-proto','prototype CSP allows self scripts (engine+records load)', /script-src 'self' 'unsafe-inline'/.test(cspOf(proto)) && proto.includes('lib/incidents/reporting-engine.js') && proto.includes('lib/incidents/demo-records.js'));
+T('CSP-records48','shared demo source loads with 48 records', D.records.length===48);
+T('CSP-danger-refresh','immediate danger persisted + urgent after refresh', login.includes('immediateRisk:r.immediateRisk') && login.includes('r.immediateRisk==="YES"') && login.includes('immediateRisk:payload.immediateRisk'));
+T('CSP-close-gate','no closure without documented effectiveness (record-level)', login.includes('لا إغلاق قبل فحص الفعالية الموثقة') && login.includes('effectivenessCheckedAt') && login.includes('quickReports[id].effectivenessChecked'));
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

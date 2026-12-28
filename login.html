@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="OVR Smart — صفحة دخول تجريبية بشجرة أدوار OVR Smart، مركز أورام طنطا، قسم الجودة">
 <title>تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا</title>
@@ -1004,7 +1004,7 @@ function quickToRecord(code,r){
  return {ref:code,dept:(r.dept===null||r.dept===undefined?0:r.dept),subDept:(r.subDept===undefined?null:r.subDept),
   daysAgo:days,monthIndex:Math.min(5,Math.floor(days/30)),
   status:r.status||(stage>=4?"resolved":stage===3?"review":stage===2?"review":stage===1?"triage":"new"),stage:stage,
-  urgent:!!(crit||p.sentinelSuspected||r.sentinel||p.immediateRisk==="YES"||p.immediateRisk==="UNKNOWN"),
+  urgent:!!(crit||p.sentinelSuspected||r.sentinel||p.immediateRisk==="YES"||p.immediateRisk==="UNKNOWN"||r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN"),
   overdue:!!r.overdue,responded:stage>0||!!r.responded,external:!!r.external,
   owner:r.owner||"reporter",cls:r.classification||p.classification||"PENDING_CLASSIFICATION",
   severity:sev,sentinel:!!(p.sentinelSuspected||r.sentinel),
@@ -1447,9 +1447,9 @@ function renderPanel(){
   $("panel").querySelectorAll("[data-qwinfo]").forEach(function(b){b.addEventListener("click",function(){qwInfo[b.getAttribute("data-qwinfo")]=1;qwAdvance(b.getAttribute("data-qwinfo"),{stage:1,status:"triage",responded:true});saveUserSettings({qwInfo:qwInfo});toast(lang==="ar"?"طُلبت معلومات إضافية (تجريبي).":"Additional information requested (demo).");renderPanel();});});
   $("panel").querySelectorAll("[data-qwstart]").forEach(function(b){b.addEventListener("click",function(){qwStarted[b.getAttribute("data-qwstart")]=1;qwAdvance(b.getAttribute("data-qwstart"),{stage:2,status:"review",responded:true});saveUserSettings({qwStarted:qwStarted});toast(lang==="ar"?"بدأ التحقيق (تجريبي).":"Investigation started (demo).");renderPanel();});});
   $("panel").querySelectorAll("[data-qwcapa]").forEach(function(b){b.addEventListener("click",function(){qwAdvance(b.getAttribute("data-qwcapa"),{stage:3,status:"review",responded:true});toast(lang==="ar"?"سُجّل إجراء CAPA (تجريبي).":"CAPA action recorded (demo).");renderPanel();});});
-  $("panel").querySelectorAll("[data-qweff]").forEach(function(b){b.addEventListener("click",function(){qwEff[b.getAttribute("data-qweff")]=1;qwAdvance(b.getAttribute("data-qweff"),{effectivenessChecked:true});saveUserSettings({qwEff:qwEff});toast(lang==="ar"?"فُحصت الفعالية (تجريبي).":"Effectiveness checked (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qweff]").forEach(function(b){b.addEventListener("click",function(){qwEff[b.getAttribute("data-qweff")]=1;qwAdvance(b.getAttribute("data-qweff"),{effectivenessChecked:true,effectivenessCheckedAt:new Date().toISOString(),effectivenessCheckedBy:(typeof currentUser!=="undefined"&&currentUser)||"quality"});saveUserSettings({qwEff:qwEff});toast(lang==="ar"?"فُحصت الفعالية (تجريبي).":"Effectiveness checked (demo).");renderPanel();});});
   $("panel").querySelectorAll("[data-qwclose]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qwclose");
-    if(!qwEff[id]){toast(lang==="ar"?"لا إغلاق قبل فحص الفعالية.":"No closure before the effectiveness check.");return;}
+    if(!qwEff[id]&&!(quickReports[id]&&quickReports[id].effectivenessChecked)){toast(lang==="ar"?"لا إغلاق قبل فحص الفعالية الموثقة.":"No closure before a documented effectiveness check.");return;}
     qwAdvance(id,{stage:4,status:"resolved",responded:true});toast(lang==="ar"?"أُغلق البلاغ بعد فحص الفعالية (تجريبي).":"Report closed after effectiveness check (demo).");renderPanel();});});
   if($("newReportForm"))bindAttach("account",$("panel"));
   if(s.id==="analytics")bindAnalytics();
@@ -2427,6 +2427,9 @@ function persistQuick(){try{var persist={};Object.keys(quickReports).forEach(fun
  persist[k]={cat:r.cat,sub:r.sub,dept:r.dept,subDept:(r.subDept===undefined?null:r.subDept),outcome:r.outcome,
  classification:r.classification,notes:r.notes||[],stage:r.stage,status:r.status,owner:r.owner,
  severity:r.severity,sentinel:!!r.sentinel,escalation:r.escalation||null,occurredAt:r.occurredAt||null,
+ immediateRisk:r.immediateRisk||(r.payload&&r.payload.immediateRisk)||null,effectivenessChecked:!!r.effectivenessChecked,
+ effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null,
+ responded:!!r.responded,external:!!r.external,overdue:!!r.overdue,
  time:r.time,submittedAt:r.submittedAt||r.time,photoCount:r.photoCount||0};});
  sessionStorage.setItem("ovrQuickDemo",JSON.stringify(persist));}catch(e){}}
 var qStore=window.OVRReporting?OVRReporting.createSubmissionStore():(function(){var by={};return{submit:function(id,make){if(by[id])return{record:by[id],duplicate:true};var r=make();by[id]=r;return{record:r,duplicate:false};}};})();
@@ -2458,7 +2461,7 @@ function submitQuick(){
     while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
     return {code:code,cat:qState.cat,sub:qState.sub,dept:qState.dept,subDept:qState.subDept,
       outcome:qOutcome(t),classification:payload.classification,notes:[],stage:0,status:"new",
-      severity:payload.actualHarmSeverity,sentinel:!!payload.sentinelSuspected,
+      severity:payload.actualHarmSeverity,sentinel:!!payload.sentinelSuspected,immediateRisk:payload.immediateRisk||null,
       escalation:payload.escalation,occurredAt:payload.occurredAt||null,
       owner:(function(){try{var ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");return ss&&ss.user?ss.user:"reporter";}catch(e){return "reporter";}})(),
       time:new Date().toISOString(),submittedAt:new Date().toISOString(),
