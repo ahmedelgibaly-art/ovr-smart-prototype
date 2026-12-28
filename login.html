@@ -1145,8 +1145,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/reporting-engine.js?v=63"></script>
-<script src="lib/incidents/demo-records.js?v=63"></script>
+<script src="lib/incidents/moh-dictionary.js?v=65"></script>
+<script src="lib/incidents/reporting-engine.js?v=65"></script>
+<script src="lib/incidents/demo-records.js?v=65"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3205,11 +3206,9 @@ function monthlyReportHTML(){
    Marking «sent» is a demo status only: no approved channel to the
    Ministry exists yet, nothing is actually submitted. ===== */
 function mohClsLabel(code,ar){
- return {UNSAFE_CONDITION:ar?"حالة غير آمنة":"Unsafe condition",NEAR_MISS:ar?"حدث كاد يقع":"Near miss",
-  NO_HARM_INCIDENT:ar?"حدث دون ضرر":"No-harm incident",HARM_INCIDENT:ar?"حدث بضرر":"Harm incident",
-  NON_PATIENT_INCIDENT:ar?"واقعة غير مرتبطة بمريض":"Non-patient incident",
-  PENDING_CLASSIFICATION:ar?"بانتظار التصنيف":"Pending classification",
-  NOT_RECORDED:ar?"غير مسجل في السجل":"Not recorded"}[code]||code;
+ if(code==="NOT_RECORDED")return ar?"غير مسجل في السجل":"Not recorded";
+ var o=(window.OVRMOH?OVRMOH.classification:[]).filter(function(x){return x.code===code;})[0];
+ return o?(ar?o.ar:o.en):code;
 }
 function mohReportTable(title,bucket,labelFn,ar){
  var keys=Object.keys(bucket).sort(function(a,b){return bucket[b]-bucket[a];});
@@ -3250,7 +3249,7 @@ function ministryHTML(){
    var r=quickReports[code];
    var lock=window.OVRReporting?OVRReporting.ministryEditLock(r):{locked:false};
    var sent=r.ministryStatus==="SENT_TO_MINISTRY";
-   var status=sent?(ar?"مرسل إلى الوزارة":"Sent to the Ministry"):(ar?"لم يُرسل إلى الوزارة بعد":"Not sent to the Ministry yet");
+   var status=sent?(ar?"مرسل الى الوزارة":"Sent to the Ministry"):(ar?"مفتوح — لم يُرسل إلى الوزارة بعد":"Open — not sent to the Ministry yet");
    var lockTxt=lock.locked?(lock.reason==="SENT_TO_MINISTRY"?(ar?"التعديل مغلق — أُرسل إلى الوزارة":"Editing locked — sent to the Ministry"):(ar?"التعديل مغلق — مرت 48 ساعة":"Editing locked — 48 hours passed"))
      :(ar?("التعديل مفتوح — يتبقى نحو "+Math.max(0,Math.round(lock.hoursLeft||48))+" ساعة أو حتى الإرسال"):("Editing open — about "+Math.max(0,Math.round(lock.hoursLeft||48))+"h left or until sending"));
    var dis=lock.locked?" disabled":"";
@@ -3261,7 +3260,7 @@ function ministryHTML(){
     +MOH_SEVERITY.map(function(o){return "<option value='"+o[0]+"'"+(r.officialSeverity===o[0]?" selected":"")+">"+esc(ar?o[1]:o[2])+"</option>";}).join("")+"</select></div>"
     +"<div class='field'><label for='mohCat-"+esc(code)+"'>"+esc(ar?"الفئة الرئيسية":"Main category")+"</label>"
     +"<select id='mohCat-"+esc(code)+"' data-moh-cat='"+esc(code)+"'"+dis+">"
-    +t.cats.map(function(c,i){return "<option value='"+i+"'"+(r.cat===i?" selected":"")+">"+esc(c)+"</option>";}).join("")+"</select></div>"
+    +(window.OVRMOH?OVRMOH.categories:[]).map(function(c,i){var cur=(r.payload&&r.payload.ministryForm?r.payload.ministryForm.category:r.ministryCategory);return "<option value='"+i+"'"+(cur===i?" selected":"")+">"+esc(ar?c.ar:c.en)+"</option>";}).join("")+"</select></div>"
     +"<button class='btn ghost small' type='button' data-moh-save='"+esc(code)+"'"+dis+">"+esc(ar?"حفظ تعديل المستوى الأعلى":"Save top-level edit")+"</button> "
     +"<button class='btn small' type='button' data-moh-send='"+esc(code)+"'"+(sent?" disabled":"")+">"+esc(ar?"وسم: مرسل إلى الوزارة (تجريبي)":"Mark: Sent to the Ministry (demo)")+"</button></div>";
  }).join("");
@@ -3269,20 +3268,21 @@ function ministryHTML(){
  h+="<h2>"+esc(ar?"تقارير الوزارة الثمانية — من نفس السجلات":"The eight Ministry reports — from the same records")+"</h2>"
   +"<p class='sub'>"+esc(ar?("النطاق: آخر 180 يومًا، نفس مجموعة سجلات المؤشرات ("+rep.total+" سجلًا). البعد غير المسجل في سجل قديم يظهر «غير مسجل» ولا يُخترع.")
    :("Scope: last 180 days, the same indicator record set ("+rep.total+" records). A dimension missing in an old record shows as Not recorded, never invented."))+"</p>"
+  +"<p class='sub'>"+esc(ar?"أعمدة التقارير الرسمية: العام · المنشأة · بُعد التصنيف · عدد البلاغات · نوع المنشأة · المحافظة · الإدارة · القطاع — المنشأة: مركز أورام طنطا، وباقي بيانات المنشأة غير موثقة من حساب المركز الرسمي فلا تُخترع.":"Official report columns: Year · Facility · Classification dimension · Report count · Facility type · Governorate · Administration · Sector — Facility: Tanta Cancer Center; other facility metadata is not documented from the official center account and is never invented.")+"</p>"
   +"<div class='stat'><b>"+rep.total+"</b><span>"+esc(ar?"١. العدد الكلي للبلاغات":"1. Total report count")+"</span></div>"
   +mohReportTable(ar?"٢. التقرير الشهري":"2. Monthly report",rep.monthly,function(k){
      if(k==="NOT_RECORDED")return ar?"غير مسجل":"Not recorded";
      if(k.indexOf("M-")===0){var n=+k.slice(2);return ar?(n===0?"الشهر الحالي (تجريبي)":"قبل "+n+" شهر (تجريبي)"):(n===0?"Current month (demo)":n+" month(s) ago (demo)");}
      return k;},ar)
-  +mohReportTable(ar?"٣. الفئات الرئيسية":"3. Main categories",rep.categories,function(k){return k==="NOT_RECORDED"?(ar?"غير مسجل":"Not recorded"):(t.cats[+k]||k);},ar)
+  +mohReportTable(ar?"٣. الفئات الرئيسية":"3. Main categories",rep.categories,function(k){var c=window.OVRMOH&&OVRMOH.categories[+k];return k==="NOT_RECORDED"?(ar?"غير مسجل":"Not recorded"):(c?(ar?c.ar:c.en):k);},ar)
   +mohReportTable(ar?"٤. تصنيف الحدث":"4. Event classification",rep.classification,function(k){return mohClsLabel(k,ar);},ar)
   +mohReportTable(ar?"٥. الفئات الفرعية":"5. Subcategories",rep.subcategories,function(k){
      if(k==="NOT_RECORDED")return ar?"غير مسجل":"Not recorded";
-     var p=k.split(":");return (t.cats[+p[0]]||p[0])+" — "+((t.subs[+p[0]]&&t.subs[+p[0]][+p[1]])||p[1]);},ar)
+     var p=k.split(":");var c=window.OVRMOH&&OVRMOH.categories[+p[0]];var sub=c&&c.subcategories[+p[1]];return (c?(ar?c.ar:c.en):p[0])+" — "+(sub?(ar?sub.ar:sub.en):p[1]);},ar)
   +mohReportTable(ar?"٦. الخطورة":"6. Severity",rep.severity,function(k){
      var lbl=mohLabel(MOH_SEVERITY,k,ar);if(lbl!=="—")return lbl;
      return {SEVERE:ar?"جسيم":"Severe",MODERATE:ar?"متوسط":"Moderate",MILD:ar?"خفيف":"Mild",DEATH:ar?"وفاة":"Death",NONE:ar?"لا ضرر":"None",NOT_RECORDED:ar?"غير مسجل":"Not recorded"}[k]||k;},ar)
-  +mohReportTable(ar?"٧. قسم المُبلِّغ":"7. Reporter department",rep.reporterDepartments,function(k){return k==="NOT_RECORDED"?(ar?"غير مسجل":"Not recorded"):(t.depts[+k]||k);},ar)
+  +mohReportTable(ar?"٧. قسم المُبلِّغ":"7. Reporter department",rep.reporterDepartments,function(k){var d=window.OVRMOH&&OVRMOH.departments[+k];return k==="NOT_RECORDED"?(ar?"غير مسجل":"Not recorded"):(d?(ar?d.ar:d.en):k);},ar)
   +mohReportTable(ar?"٨. تخصص المُبلِّغ":"8. Reporter specialty",rep.reporterSpecialties,function(k){return k==="NOT_RECORDED"?(ar?"غير مسجل":"Not recorded"):specialtyLabel(t,k);},ar);
  return h;
 }
@@ -3301,12 +3301,14 @@ function bindMinistry(){
     r.officialSeverity=sevEl.value;
     if(r.payload&&r.payload.ministryForm)r.payload.ministryForm.severity=sevEl.value;
     if(r.payload)r.payload.officialSeverity=sevEl.value;}
-  if(catEl&&+catEl.value!==r.cat){
+  var curMohCat=(r.payload&&r.payload.ministryForm?r.payload.ministryForm.category:r.ministryCategory);
+  if(catEl&&+catEl.value!==curMohCat){
+    var mohCats=window.OVRMOH?OVRMOH.categories:[];
     r.ministryEdits.push({at:new Date().toISOString(),by:currentUser||"quality",level:"TOP",
       field:"category",fieldLabel:ar?"الفئة الرئيسية":"Main category",
-      from:t.cats[r.cat]||"—",to:t.cats[+catEl.value]||"—"});
-    r.cat=+catEl.value;
-    if(r.payload){r.payload.category=r.cat;if(r.payload.ministryForm)r.payload.ministryForm.category=r.cat;}}
+      from:(mohCats[curMohCat]?(ar?mohCats[curMohCat].ar:mohCats[curMohCat].en):"—"),to:(mohCats[+catEl.value]?(ar?mohCats[+catEl.value].ar:mohCats[+catEl.value].en):"—")});
+    r.ministryCategory=+catEl.value;r.ministrySubcategory=0;
+    if(r.payload){r.payload.ministryCategory=r.ministryCategory;if(r.payload.ministryForm){r.payload.ministryForm.category=r.ministryCategory;r.payload.ministryForm.subcategory=0;}}}
   r.eventLog=r.eventLog||[];r.eventLog.push({at:new Date().toISOString(),event:"تعديل مستوى أعلى (وزارة)",eventEn:"Top-level edit (Ministry)",by:currentUser||"quality"});
   persistQuick();toast(ar?"حُفظ تعديل المستوى الأعلى وسُجّل في آخر 48 ساعة.":"Top-level edit saved and logged in the last-48-hours list.");renderPanel();});});
  $("panel").querySelectorAll("[data-moh-send]").forEach(function(b){b.addEventListener("click",function(){
@@ -4008,7 +4010,7 @@ if(!quickReports["OVR-DEMO-1009"]){var seedAt=new Date(Date.now()-48*3600000).to
  quickReports["OVR-DEMO-1009"]={cat:0,sub:2,dept:0,subDept:4,classification:"NEAR_MISS",outcome:"حدث كاد يقع — لم يصل إلى المريض",stage:2,status:"review",owner:"quality",submittedBy:"reporter",severity:null,sentinel:false,immediateRisk:"NO",submittedAt:seedAt,time:seedAt,desc:"جرعة دواء كادت تصل لمريض واكتُشفت قبل الإعطاء (بيانات وهمية).",investigationStarted:true,investigation:{timeline:"اكتُشف اختلاف الجرعة أثناء المراجعة قبل الإعطاء.",factors:"",rootCause:""},notes:[],eventLog:[{at:seedAt,event:"بدأ التحقيق",eventEn:"Investigation started",by:"quality"}]};
  try{var allQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");allQ["OVR-DEMO-1009"]=quickReports["OVR-DEMO-1009"];sessionStorage.setItem("ovrQuickDemo",JSON.stringify(allQ));}catch(e){}}
 
-var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null};
+var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null,affectedWho:null,preventability:"PREVENTABLE",officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null};
 var qDeptPrefilled=false;
 var qOpenGroups={},qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDraftChoice=false,qDeptQuery="",qDeptShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null;
 function draftKey(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");return "ovrQuickDraft:"+(sess&&sess.user?sess.user:"anon");}catch(e){return "ovrQuickDraft:anon";}}
@@ -4043,22 +4045,23 @@ function qCleanup(){
   if(qState.harm!==0)qState.degree=null;
 }
 /* ===== Ministry-form layer (2026-12-28) =====
-   Official field names as relayed; the literal Ministry dictionary
-   (46 departments / 39 specialties / 15 categories / 200 subcategories)
-   has NOT been received — reporter department/specialty and category/
-   subcategory choices are the program's CURRENT lists only, declared
-   in the form; no literal-match claim. Internal additions (immediate
-   risk / escalation / photos / medication details) stay a separate,
-   declared internal section. */
-var MOH_SHIFTS=[["MORNING","صباحي","Morning"],["EVENING","مسائي","Evening"],["NIGHT","ليلي","Night"]];
-var MOH_AFFECTED=[["PATIENT","مريض","Patient"],["STAFF","موظف","Staff"],["VISITOR","زائر","Visitor"],["COMPANION","مرافق","Companion"],["FACILITY_DEVICE","منشأة أو جهاز","Facility or device"],["MULTIPLE","أكثر من شخص","More than one person"],["NONE","لا أحد","No one"],["OTHER","أخرى","Other"]];
-var MOH_PREVENT=[["PREVENTABLE","قابلة للوقاية","Preventable"],["POSSIBLY_PREVENTABLE","ربما قابلة للوقاية","Possibly preventable"],["NOT_PREVENTABLE","غير قابلة للوقاية","Not preventable"],["UNKNOWN","غير معروف","Unknown"]];
-var MOH_SEVERITY=[["LOW","منخفضة","Low"],["MODERATE","متوسطة","Moderate"],["HIGH","عالية","High"],["CRITICAL","حرجة","Critical"],["UNKNOWN","غير مؤكدة","Uncertain"]];
+   Literal Ministry dictionary extracted read-only: 46 reporter departments,
+   39 reporter specialties, 15 categories, 200 subcategories and every
+   extracted choice list (lib/incidents/moh-dictionary.js). Internal
+   additions stay a separate declared internal section. */
+function mohChoices(list){return (list||[]).map(function(o){return [o.code,o.ar,o.en];});}
+var MOH_SHIFTS=mohChoices(window.OVRMOH&&OVRMOH.shifts);
+var MOH_AFFECTED=mohChoices(window.OVRMOH&&OVRMOH.affected);
+var MOH_PREVENT=mohChoices(window.OVRMOH&&OVRMOH.preventability);
+var MOH_SEVERITY=mohChoices(window.OVRMOH&&OVRMOH.severity);
+var MOH_CLASSIFICATION=mohChoices(window.OVRMOH&&OVRMOH.classification);
+var MOH_HARM=mohChoices(window.OVRMOH&&OVRMOH.harm);
+var MOH_NOTIFIED=mohChoices(window.OVRMOH&&OVRMOH.notified);
 function mohLabel(list,code,ar){var o=list.filter(function(x){return x[0]===code;})[0];return o?(ar?o[1]:o[2]):"—";}
 function mohNoteHTML(ar){
  return '<p class="conf-note" role="note"><b>'+esc(ar?"طبقة حقول نموذج وزارة الصحة الرسمي":"Official Ministry of Health form fields")+'</b> — '
-  +esc(ar?"المنشأة تلقائية: مركز أورام طنطا. تنبيه صريح: قاموس الوزارة الحرفي (46 قسمًا / 39 تخصصًا / 15 فئة / 200 فئة فرعية) لم يصل بعد، فاختيارات قسم/تخصص المُبلِّغ والفئة/الفرعية من قوائم البرنامج الحالية فقط، ولا ندّعي مطابقة حرفية."
-         :"Facility is automatic: Tanta Cancer Center. Explicit note: the literal Ministry dictionary (46 departments / 39 specialties / 15 categories / 200 subcategories) has not been received yet, so reporter department/specialty and category/subcategory choices come from the program's current lists only; we do not claim literal matching.")
+  +esc(ar?"المنشأة تلقائية: مركز أورام طنطا. القوائم مطابقة حرفيًا لقاموس الوزارة المستخرج: 46 قسم مُبلِّغ / 39 تخصص مُبلِّغ / 15 فئة رئيسية / 200 فئة فرعية، مع كل اختيارات المتأثر وتصنيف الحدث والضرر والخطورة والنوبتجية وقابلية الوقاية وهل تم إعلام."
+         :"Facility is automatic: Tanta Cancer Center. Lists literally match the extracted Ministry dictionary: 46 reporter departments / 39 reporter specialties / 15 categories / 200 subcategories, with every affected, classification, harm, severity, shift, preventability and notified choice.")
   +'</p>';
 }
 function mohChoiceHTML(list,val,attr,ar){
@@ -4067,16 +4070,17 @@ function mohChoiceHTML(list,val,attr,ar){
 }
 function specialtyOptionsHTML(t,ar){
  var h='<option value="">'+esc(ar?"— اختر تخصص المُبلِّغ —":"— Choose reporter specialty —")+'</option>';
- t.depts.forEach(function(d,di){
-  h+='<optgroup label="'+esc(d)+'">'+(t.subDepts[di]||[]).map(function(sd,si){
-   var v=di+":"+si;return '<option value="'+v+'"'+(qState.reporterSpecialty===v?" selected":"")+'>'+esc(sd)+'</option>';}).join("")+'</optgroup>';});
+ (window.OVRMOH?OVRMOH.specialties:[]).forEach(function(sp,i){
+  h+='<option value="'+i+'"'+(String(qState.reporterSpecialty)===String(i)?" selected":"")+'>'+esc(ar?sp.ar:sp.en)+'</option>';});
  return h;
 }
 function specialtyLabel(t,v){
- if(!v)return "—";var p=String(v).split(":");var d=+p[0],sd=+p[1];
- if(t.depts[d]&&t.subDepts[d]&&t.subDepts[d][sd])return t.depts[d]+" — "+t.subDepts[d][sd];
- return t.depts[d]||"—";
+ if(v===""||v===null||v===undefined)return "—";
+ var sp=window.OVRMOH&&OVRMOH.specialties[+v];return sp?sp.ar:"—";
 }
+function mohDeptLabel(v,ar){var d=window.OVRMOH&&OVRMOH.departments[+v];return d?(ar?d.ar:d.en):"—";}
+function mohCategoryLabel(v,ar){var c=window.OVRMOH&&OVRMOH.categories[+v];return c?(ar?c.ar:c.en):"—";}
+function mohSubcategoryLabel(cat,sub,ar){var c=window.OVRMOH&&OVRMOH.categories[+cat];var x=c&&c.subcategories[+sub];return x?(ar?x.ar:x.en):"—";}
 function qEngineState(){
   var yn=function(v){return v===0?"YES":v===1?"NO":v===2?"UNKNOWN":null;};
   var sev=["MILD","MODERATE","SEVERE","DEATH","UNKNOWN"];
@@ -4089,23 +4093,24 @@ function qEngineState(){
    affected:qState.affected,interception:qState.intercept,description:qState.desc,immediateAction:qState.action,
    escalation:{who:qState.escWho,notifiedAt:qState.escTime,action:(qState.action||qState.escAction),status:qState.escStatus,history:qState.escHistory},
    notified:qState.notified,occurredAt:qState.occurredAt,discoveredAt:qState.discoveredAt,
-   facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true},
+   facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true,facilityGroup:null,facilityType:null,governorate:null,administration:null,sector:null,metadataStatus:"غير موثق من حساب المركز الرسمي"},
    shift:qState.shift,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,
    affectedWho:qState.affectedWho,preventability:qState.preventability,officialSeverity:qState.officialSeverity,
    notifiedYN:qState.notifiedYN,categoryReason:qState.categoryReason,suggestions:qState.suggestions,
+   ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
    ministryStatus:"NOT_SENT",ministrySentAt:null,ministryEdits:[],
-   ministryForm:{facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true},
+   ministryForm:{facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true,facilityGroup:null,facilityType:null,governorate:null,administration:null,sector:null,metadataStatus:"غير موثق من حساب المركز الرسمي"},
     occurredAt:qState.occurredAt||null,shift:qState.shift,
     reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,
     affectedWho:qState.affectedWho,description:qState.desc,
-    category:qState.cat,subcategory:qState.sub,categoryReason:qState.categoryReason,
-    eventClassification:(window.OVRReporting?OVRReporting.deriveClassification({eventOccurred:yn(qState.occurred),patientRelated:yn(qState.related),patientReached:yn(qState.reached),observedHarm:yn(qState.harm)}):null),
+    category:qState.mohCategory,subcategory:qState.mohSubcategory,categoryLabel:mohCategoryLabel(qState.mohCategory,true),subcategoryLabel:mohSubcategoryLabel(qState.mohCategory,qState.mohSubcategory,true),categoryReason:qState.categoryReason,
+eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
     preventability:qState.preventability,
     harm:yn(qState.harm),harmDegree:(qState.degree!==null?sev[qState.degree]:(qState.harm===1?"NONE":null)),
     severity:qState.officialSeverity,immediateAction:qState.action,
     notifiedYN:qState.notifiedYN,notified:qState.notified,suggestions:qState.suggestions,
     ministryStatus:"NOT_SENT",ministrySentAt:null,
-    dictionaryGap:{departments:46,specialties:39,categories:15,subcategories:200,received:false,literalMatchClaimed:false}},
+    dictionary:{departments:46,specialties:39,categories:15,subcategories:200,received:true,literalMatch:true,source:"docs/MOH-DICTIONARY-EXTRACTED.md"}},
    internal:{immediateRisk:(qState.danger===0?"YES":qState.danger===1?"NO":qState.danger===2?"UNKNOWN":null),
     sentinelSuspected:!!qState.sentinel,escalationStatus:qState.escStatus,
     medication:qState.med,adrReference:qState.adrRef,photoCount:(typeof quickPhotos!=="undefined"?quickPhotos.length:0)},
@@ -4209,12 +4214,16 @@ function renderLiveSummary(){
   rows.push([ar?"المنشأة (تلقائي)":"Facility (automatic)",ar?"مركز أورام طنطا":"Tanta Cancer Center"]);
   rows.push([ar?"تاريخ/وقت الحدوث":"Event date/time",qState.occurredAt?qState.occurredAt.replace("T"," "):"—"]);
   rows.push([ar?"النوبتجية":"Shift",mohLabel(MOH_SHIFTS,qState.shift,ar)]);
-  rows.push([ar?"قسم المُبلِّغ":"Reporter department",qState.reporterDept===null?"—":t.depts[qState.reporterDept]]);
+  rows.push([ar?"قسم المُبلِّغ":"Reporter department",qState.reporterDept===null?"—":mohDeptLabel(qState.reporterDept,ar)]);
+  rows.push([ar?"الفئة الرئيسية (وزارة)":"Main category (Ministry)",mohCategoryLabel(qState.mohCategory,ar)]);
+  rows.push([ar?"الفئة الفرعية (وزارة)":"Subcategory (Ministry)",mohSubcategoryLabel(qState.mohCategory,qState.mohSubcategory,ar)]);
+  rows.push([ar?"تصنيف الحدث":"Event classification",mohLabel(MOH_CLASSIFICATION,qState.mohClassification,ar)]);
+  rows.push([ar?"الضرر الناتج":"Resulting harm",mohLabel(MOH_HARM,qState.mohHarm,ar)]);
   rows.push([ar?"تخصص المُبلِّغ":"Reporter specialty",specialtyLabel(t,qState.reporterSpecialty)]);
   rows.push([ar?"المتأثر":"Affected",mohLabel(MOH_AFFECTED,qState.affectedWho,ar)]);
   rows.push([ar?"قابلية الوقاية":"Preventability",mohLabel(MOH_PREVENT,qState.preventability,ar)]);
   rows.push([ar?"الخطورة":"Severity",mohLabel(MOH_SEVERITY,qState.officialSeverity,ar)]);
-  rows.push([ar?"هل تم إعلام؟":"Was anyone notified?",qState.notifiedYN===null?"—":mohLabel([["YES","نعم","Yes"],["NO","لا","No"],["UNKNOWN","غير معروف","Unknown"]],qState.notifiedYN,ar)]);
+  rows.push([ar?"هل تم إعلام؟":"Was anyone notified?",qState.notifiedYN===null?"—":mohLabel(MOH_NOTIFIED,qState.notifiedYN,ar)]);
   rows.push([ar?"حالة الوزارة":"Ministry status",ar?"لم يُرسل إلى الوزارة بعد":"Not sent to the Ministry yet"]);
   if(qState.sentinel||qCritical())rows.push([ar?"التصعيد (داخلي)":"Escalation (internal)",ar?"ظاهر — مراجعة عاجلة":"Visible — urgent review"]);
   el.innerHTML="<ul>"+rows.map(function(r){return "<li><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></li>";}).join("")+"</ul>";
@@ -4303,16 +4312,22 @@ function renderStep(){
     else html+='<h2>'+esc(t.qDept)+'</h2>'+deptPickerHTML(t);
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
     html+='<h2>'+esc(ar?"حقول نموذج الوزارة الرسمي":"Official Ministry form fields")+'</h2>'
-     +'<p class="conf-note">'+esc(ar?"المنشأة (تلقائية ومعلنة): مركز أورام طنطا":"Facility (automatic, declared): Tanta Cancer Center")+'</p>'
+     +'<p class="conf-note">'+esc(ar?"بيانات المنشأة التلقائية — مجموعة المنشأة: غير موثق · المنشأة: مركز أورام طنطا · نوع المنشأة: غير موثق · المحافظة: غير موثق · الإدارة: غير موثق · القطاع: غير موثق (قيم حساب المركز الرسمي لم تُستخرج)":"Automatic facility data — Facility group: not documented · Facility: Tanta Cancer Center · Facility type: not documented · Governorate: not documented · Administration: not documented · Sector: not documented (official center-account values were not extracted)")+'</p>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
      +'<input id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
      +'<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
      +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
-     +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ * (من قوائم البرنامج الحالية)":"Reporter department * (from the program's current lists)")+'</label>'
+     +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
      +'<select id="qReporterDept"><option value="">'+esc(ar?"— اختر قسم المُبلِّغ —":"— Choose reporter department —")+'</option>'
-     +t.depts.map(function(d,i){return '<option value="'+i+'"'+(qState.reporterDept===i?" selected":"")+'>'+esc(d)+'</option>';}).join("")+'</select></div>'
-     +'<div class="field"><label for="qReporterSpecialty">'+esc(ar?"تخصص المُبلِّغ * (من فروع أقسام البرنامج الحالية — القاموس الحرفي لم يصل)":"Reporter specialty * (from current program sub-departments — literal dictionary not received)")+'</label>'
+     +(window.OVRMOH?OVRMOH.departments:[]).map(function(d,i){return '<option value="'+i+'"'+(qState.reporterDept===i?" selected":"")+'>'+esc(ar?d.ar:d.en)+'</option>';}).join("")+'</select></div>'
+     +'<div class="field"><label for="qReporterSpecialty">'+esc(ar?"تخصص المُبلِّغ *":"Reporter specialty *")+'</label>'
      +'<select id="qReporterSpecialty">'+specialtyOptionsHTML(t,ar)+'</select></div>'
+     +'<div class="field"><label for="qMohCategory">'+esc(ar?"الفئة الرئيسية للحدث *":"Main event category *")+'</label>'
+     +'<select id="qMohCategory"><option value="">'+esc(ar?"— اختر الفئة الرئيسية —":"— Choose main category —")+'</option>'
+     +(window.OVRMOH?OVRMOH.categories:[]).map(function(c,i){return '<option value="'+i+'"'+(qState.mohCategory===i?" selected":"")+'>'+esc(ar?c.ar:c.en)+'</option>';}).join("")+'</select></div>'
+     +'<div class="field"><label for="qMohSubcategory">'+esc(ar?"الفئة الفرعية للحدث *":"Event subcategory *")+'</label>'
+     +'<select id="qMohSubcategory"'+(qState.mohCategory===null?" disabled":"")+'><option value="">'+esc(ar?"— اختر الفئة الفرعية —":"— Choose subcategory —")+'</option>'
+     +((window.OVRMOH&&qState.mohCategory!==null)?OVRMOH.categories[qState.mohCategory].subcategories:[]).map(function(c,i){return '<option value="'+i+'"'+(qState.mohSubcategory===i?" selected":"")+'>'+esc(ar?c.ar:c.en)+'</option>';}).join("")+'</select></div>'
      +'<div class="field"><label for="qCategoryReason">'+esc(ar?"سبب اختيار الفئة *":"Reason for choosing this category *")+'</label>'
      +'<textarea id="qCategoryReason" rows="2" maxlength="600" autocomplete="off" placeholder="'+esc(ar?"لماذا اخترت هذه الفئة؟ جملة قصيرة":"Why did you choose this category? One short sentence")+'">'+esc(qState.categoryReason)+'</textarea></div>';
     html+=nav;
@@ -4336,7 +4351,8 @@ function renderStep(){
     html+='<h2>'+esc(ar?"المتأثر *":"Who was affected? *")+'</h2>'+mohChoiceHTML(MOH_AFFECTED,qState.affectedWho,"mohaffected",ar)
      +'<h2>'+esc(ar?"قابلية الوقاية *":"Preventability *")+'</h2>'+mohChoiceHTML(MOH_PREVENT,qState.preventability,"mohprevent",ar)
      +'<h2>'+esc(ar?"خطورة الواقعة *":"Event severity *")+'</h2>'+mohChoiceHTML(MOH_SEVERITY,qState.officialSeverity,"mohseverity",ar)
-     +'<p class="conf-note" aria-live="polite"><b>'+esc(ar?"تصنيف الحدث (رسمي — مشتق من إجاباتك ويراجعه فرز الجودة): ":"Event classification (official — derived from your answers, reviewed by Quality triage): ")+'</b>'+esc(qOutcome(t))+'</p>'
+     +'<h2>'+esc(ar?"تصنيف الحدث *":"Event classification *")+'</h2>'+mohChoiceHTML(MOH_CLASSIFICATION,qState.mohClassification,"mohclassification",ar)
+     +'<h2>'+esc(ar?"الضرر الناتج عن الحدث *":"Resulting harm *")+'</h2>'+mohChoiceHTML(MOH_HARM,qState.mohHarm,"mohharm",ar) '
      +'<p class="conf-note" aria-live="polite"><b>'+esc(t.autoClass)+'</b> '+esc(qOutcome(t))+'</p>'+nav;
   }else{
     /* V3.8 UX: ONE summary only — the live summary beside the form */
@@ -4352,7 +4368,7 @@ function renderStep(){
       +(qState.eventChoice===3?'<p class="sub">'+esc(ar?"تاريخ/وقت الحدوث الرسمي في الخطوة الأولى: ":"Official event date/time is in step one: ")+esc(qState.occurredAt?qState.occurredAt.replace("T"," "):"—")+'</p>':"")
       +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"></div>'
       +'</details>'+(qState.cat===0?medDetailsHTML(ar):"")
-      +'<h2>'+esc(ar?"هل تم إعلام أي جهة؟ *":"Was anyone notified? *")+'</h2>'+mohChoiceHTML([["YES","نعم","Yes"],["NO","لا","No"],["UNKNOWN","غير معروف","Unknown"]],qState.notifiedYN,"mohnotified",ar)
+      +'<h2>'+esc(ar?"هل تم إعلام أي جهة؟ *":"Was anyone notified? *")+'</h2>'+mohChoiceHTML(MOH_NOTIFIED,qState.notifiedYN,"mohnotified",ar)
       +'<div class="field"><label for="qSuggestions">'+esc(ar?"المقترحات (اختيارية)":"Suggestions (optional)")+'</label>'
       +'<textarea id="qSuggestions" rows="2" maxlength="1000" autocomplete="off" placeholder="'+esc(ar?"اقتراح لمنع التكرار أو تحسين العمل":"A suggestion to prevent recurrence or improve work")+'">'+esc(qState.suggestions)+'</textarea></div>'
       +'<h2>'+esc(ar?"قسم داخلي — إضافاتنا (ليست من حقول الوزارة): تفاصيل الإبلاغ، الدواء، الصور":"Internal section — our additions (not Ministry fields): notification details, medication, photos")+'</h2>'
@@ -4394,7 +4410,7 @@ function renderStep(){
   var ca=$("qCatAll");if(ca)ca.addEventListener("click",function(){qCatShowAll=!qCatShowAll;renderStep();});
   var sa=$("qSubAll");if(sa)sa.addEventListener("click",function(){qSubShowAll=!qSubShowAll;qSubQuery="";renderStep();});
   var ss=$("qSubSearch");if(ss)ss.addEventListener("input",function(){qSubQuery=ss.value;var pos=ss.selectionStart;renderStep();var n=$("qSubSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
-  [["mohshift","shift"],["mohaffected","affectedWho"],["mohprevent","preventability"],["mohseverity","officialSeverity"],["mohnotified","notifiedYN"]].forEach(function(pr){
+  [["mohshift","shift"],["mohaffected","affectedWho"],["mohprevent","preventability"],["mohseverity","officialSeverity"],["mohclassification","mohClassification"],["mohharm","mohHarm"],["mohnotified","notifiedYN"]].forEach(function(pr){
     box.querySelectorAll("[data-"+pr[0]+"]").forEach(function(b){b.addEventListener("click",function(){
       qState[pr[1]]=b.getAttribute("data-"+pr[0]);
       if(pr[1]==="notifiedYN"&&qState.notifiedYN==="NO")qState.notified=[7];
@@ -4402,6 +4418,8 @@ function renderStep(){
       saveDraft();renderStep();});});});
   var rd=$("qReporterDept");if(rd)rd.addEventListener("change",function(){qState.reporterDept=rd.value===""?null:+rd.value;saveDraft();renderLiveSummary();});
   var rs=$("qReporterSpecialty");if(rs)rs.addEventListener("change",function(){qState.reporterSpecialty=rs.value;saveDraft();renderLiveSummary();});
+  var mc=$("qMohCategory");if(mc)mc.addEventListener("change",function(){qState.mohCategory=mc.value===""?null:+mc.value;qState.mohSubcategory=null;saveDraft();renderStep();});
+  var ms=$("qMohSubcategory");if(ms)ms.addEventListener("change",function(){qState.mohSubcategory=ms.value===""?null:+ms.value;saveDraft();renderLiveSummary();});
   [["qCategoryReason","categoryReason"],["qSuggestions","suggestions"]].forEach(function(pr){
     var el=$(pr[0]);if(el)el.addEventListener("input",function(){qState[pr[1]]=el.value;saveDraft();});});
   box.querySelectorAll("[data-notified]").forEach(function(b){b.addEventListener("click",function(){
@@ -4430,7 +4448,9 @@ function renderStep(){
       else if(new Date(qState.occurredAt)>new Date()){err=ar?"تاريخ/وقت الحدوث لا يمكن أن يكون في المستقبل.":"Event date/time cannot be in the future.";miss="#qOccurredAt";}
       else if(!qState.shift){err=ar?"اختر النوبتجية: صباحي / مسائي / ليلي.":"Choose the shift: morning / evening / night.";miss="[data-mohshift]";}
       else if(qState.reporterDept===null){err=ar?"اختر قسم المُبلِّغ.":"Choose the reporter department.";miss="#qReporterDept";}
-      else if(!qState.reporterSpecialty){err=ar?"اختر تخصص المُبلِّغ.":"Choose the reporter specialty.";miss="#qReporterSpecialty";}
+      else if(qState.reporterSpecialty===""||qState.reporterSpecialty===null){err=ar?"اختر تخصص المُبلِّغ.":"Choose the reporter specialty.";miss="#qReporterSpecialty";}
+      else if(qState.mohCategory===null){err=ar?"اختر الفئة الرئيسية للحدث.":"Choose the main event category.";miss="#qMohCategory";}
+      else if(qState.mohSubcategory===null){err=ar?"اختر الفئة الفرعية للحدث.":"Choose the event subcategory.";miss="#qMohSubcategory";}
       else if(!qState.categoryReason.trim()){err=ar?"اكتب سبب اختيار الفئة.":"Write the reason for choosing this category.";miss="#qCategoryReason";}}
     else if(qState.outcome===null){err=ar?"اختر نتيجة الواقعة.":"Choose the incident outcome.";miss="[data-outcome]";qReopen.outcome=true;}
     else if(qState.occurred===null){err=t.needOccurred;miss="[data-occurred]";}
@@ -4442,6 +4462,8 @@ function renderStep(){
     else if(!qState.affectedWho){err=ar?"اختر المتأثر (حقل رسمي إلزامي).":"Choose who was affected (mandatory official field).";miss="[data-mohaffected]";}
     else if(!qState.preventability){err=ar?"اختر قابلية الوقاية.":"Choose preventability.";miss="[data-mohprevent]";}
     else if(!qState.officialSeverity){err=ar?"اختر خطورة الواقعة.":"Choose the event severity.";miss="[data-mohseverity]";}
+    else if(!qState.mohClassification){err=ar?"اختر تصنيف الحدث.":"Choose the event classification.";miss="[data-mohclassification]";}
+    else if(!qState.mohHarm){err=ar?"اختر الضرر الناتج عن الحدث.":"Choose the resulting harm.";miss="[data-mohharm]";}
     if(err){renderStep();qShowError(err,miss);return;}
     qStep=Math.min(2,qStep+1);renderStep();window.scrollTo(0,0);
   });
@@ -4496,7 +4518,7 @@ function submitQuick(){
   if(!qState.action.trim()){qShowError(ar?"اكتب الإجراء الفوري المتخذ (أو اختر «لا إجراء بعد»).":"Write the immediate action taken (or choose 'No action yet').","#qAction");return;}
   if(!qState.notifiedYN){qShowError(ar?"اختر: هل تم إعلام أي جهة؟":"Choose: was anyone notified?","[data-mohnotified]");return;}
   if(window.OVRReporting){var _errs=OVRReporting.validateIncident(qEngineState(),new Date());
-    var _official=_errs.filter(function(e){return ["subcategory","occurredAt","shift","reporterDepartment","reporterSpecialty","affectedWho","preventability","officialSeverity","categoryReason","immediateAction","notifiedYN","description","category"].indexOf(e)>-1;});
+    var _official=_errs.filter(function(e){return ["subcategory","occurredAt","shift","reporterDepartment","reporterSpecialty","affectedWho","preventability","officialSeverity","categoryReason","immediateAction","notifiedYN","description","category","ministryCategory","ministrySubcategory","eventClassification","harmResult"].indexOf(e)>-1;});
     if(_official.length){qShowError((ar?"حقول رسمية إلزامية ناقصة: ":"Missing mandatory official fields: ")+_official.join(", ")+(ar?" — ارجع للخطوات السابقة وأكملها.":" — go back and complete them."),null);return;}}
   if(qState.occurredAt&&new Date(qState.occurredAt)>new Date()){
     qShowError(ar?"وقت الواقعة لا يمكن أن يكون في المستقبل.":"Incident time cannot be in the future.","#qOccurredAt");return;}
@@ -4631,7 +4653,7 @@ function renderTrack(code){
   html+="</ol>"+(r.outcome?'<p><b>'+esc(t.autoClass)+'</b> '+esc(r.outcome)+'</p>':"")
     +(sevLbl!==undefined?'<p><b>'+esc(t.qDegree)+':</b> '+esc(t.degrees[sevLbl])+'</p>':"")
     +'<p><b>'+esc(ar?"حالة التصعيد":"Escalation status")+':</b> '+esc(escState)+'</p>'
-    +'<p><b>'+esc(ar?"حالة الوزارة":"Ministry status")+':</b> '+esc(r.ministryStatus==="SENT_TO_MINISTRY"?(ar?"مرسل إلى الوزارة — التعديل مغلق":"Sent to the Ministry — editing locked"):(function(){var lk=window.OVRReporting?OVRReporting.ministryEditLock(r):{locked:false};return lk.locked?(ar?"لم يُرسل بعد — التعديل مغلق بعد 48 ساعة":"Not sent yet — editing locked after 48 hours"):(ar?"لم يُرسل إلى الوزارة بعد — التعديل مفتوح حتى الإرسال أو مرور 48 ساعة":"Not sent to the Ministry yet — editing open until sending or 48 hours pass");})())+'</p>' 
+    +'<p><b>'+esc(ar?"حالة الوزارة":"Ministry status")+':</b> '+esc(r.ministryStatus==="SENT_TO_MINISTRY"?(ar?"مرسل الى الوزارة — التعديل مغلق":"Sent to the Ministry — editing locked"):(function(){var lk=window.OVRReporting?OVRReporting.ministryEditLock(r):{locked:false};return lk.locked?(ar?"لم يُرسل بعد — التعديل مغلق بعد 48 ساعة":"Not sent yet — editing locked after 48 hours"):(ar?"مفتوح — لم يُرسل إلى الوزارة بعد، والتعديل مفتوح حتى الإرسال أو مرور 48 ساعة":"Open — not sent to the Ministry yet; editing open until sending or 48 hours pass");})())+'</p>' 
     +((r.notes&&r.notes.length)?'<ul>'+r.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul>':"")
     +'<div class="field"><label for="addInfoText">'+esc(t.addInfo)+'</label><p class="sub">'+esc(t.addInfoHint)+'</p><textarea id="addInfoText" rows="2" maxlength="1000"></textarea></div>'
     +'<button class="btn ghost" id="addInfoBtn" type="button">'+esc(t.addInfoBtn)+'</button> <span id="addInfoMsg" aria-live="polite"></span>'
