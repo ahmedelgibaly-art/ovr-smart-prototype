@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v53') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v54') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -518,6 +518,13 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('MHDR3-budget','360px EN row budget fits; signed-in workspace hides brand text <=430',
    (16+46+6+62+15+82+78+44)<360 &&
    pages.every(p=>p.includes('header .nav:has(.hdr-login[data-user="1"]) .brand>span{display:none}')));
+  T('MHDR4-report-row','report stays in header row 1 beside login/menu (legacy grid-area:btn cannot create implicit row) 360-430 all header pages',
+   pages.every(p=>p.includes('mobile-header-fix4-20261228') &&
+     p.includes('grid-template-rows:64px!important;grid-auto-rows:0!important;row-gap:0!important') &&
+     p.includes('header .nav>.hdr-report{grid-area:report!important;grid-row:1!important;align-self:center;position:static!important;transform:none!important;margin:0!important}') &&
+     p.includes('header .nav>.util-links,header .nav>.acct-wrap,header .nav>.hdr-login,header .nav>.user-chip{grid-area:login!important;grid-row:1!important') &&
+     p.includes('header .nav>.menu-btn{grid-area:menu!important;grid-row:1!important') &&
+     p.includes('header .nav>.brand{grid-area:brand!important;grid-row:1!important')));
   T('WHEEL-focus','OVR 360 no blue tap/focus shadow; calm teal segment focus + underline, selected green stroke',
    pages.every(p=>p.includes('.wheel,.wheel .seg{-webkit-tap-highlight-color:transparent}') &&
      p.includes('.wheel .seg:focus,.wheel .seg:focus-visible{outline:none!important;box-shadow:none!important;filter:none!important}') &&

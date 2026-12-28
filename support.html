@@ -364,6 +364,20 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
  header .nav:has(.hdr-login[data-user="1"]) .brand>span{display:none}
 }
 </style>
+<style id="mobile-header-fix4-20261228">
+/* Sally phone screenshot 4: legacy header .nav>.btn{grid-area:btn} outranked
+   fix3's .hdr-report{grid-area:report}; "btn" is absent from the new template,
+   so report fell into an implicit row below/floating over content. Pin every
+   header control to row 1 with child selectors + !important on all 5 pages. */
+@media(max-width:760px){
+ header .nav{grid-template-rows:64px!important;grid-auto-rows:0!important;row-gap:0!important;height:64px!important;min-height:64px!important}
+ header .nav>.brand{grid-area:brand!important;grid-row:1!important;align-self:center}
+ header .nav>.util-links,header .nav>.acct-wrap,header .nav>.hdr-login,header .nav>.user-chip{grid-area:login!important;grid-row:1!important;align-self:center}
+ header .nav>.hdr-report{grid-area:report!important;grid-row:1!important;align-self:center;position:static!important;transform:none!important;margin:0!important}
+ header .nav>.menu-btn{grid-area:menu!important;grid-row:1!important;align-self:center}
+ header .nav>nav.links{position:absolute!important;top:100%!important}
+}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
