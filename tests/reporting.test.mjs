@@ -253,5 +253,25 @@ T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh,
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
 T('V41-card-badges','case card 72-88px, urgent+overdue both badged, less scroll', login.includes('.quality-ws .qw-case{min-height:72px;max-height:88px') && login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{display:grid;grid-template-columns:1fr 1fr'));
 
+/* Smart Workflow: real My Reports, duty/unassigned escalation owner, minutes/hours, sticky next */
+T('SW-my-reports','real My Reports page: own submitted auto-listed, search-by-number extra, row opens tracking',
+ login.includes('function myReportsList') && login.includes('function myReportsHTML') && login.includes('data-myopen') &&
+ login.includes('تظهر هنا تلقائيًا') && login.includes('البحث بالرقم اختيار إضافي') && login.includes('submittedBy===currentUser') &&
+ login.includes('["dash","mine"]') && (login.match(/S\("mine"/g)||[]).length>=5);
+{ const mine=D.records.filter(r=>r.submittedBy==='quality_demo');
+  T('SW-my-demo','demo source submittedBy/cat/ageHours; quality_demo owns reports; 1100 is hours not 0 days',
+   mine.length===8 && D.records.every(r=>r.submittedBy&&typeof r.cat==='number'&&typeof r.ageHours==='number') &&
+   D.records.find(r=>r.ref==='OVR-DEMO-1100').ageHours===3); }
+T('SW-esc-owner','escalation owner named/duty/unassigned + direct assign in SLA head',
+ login.includes('function qwEscAssigned') && login.includes('مسؤول الجودة المناوب') &&
+ login.includes('إسناد مسؤول التصعيد مباشرة') && login.includes('employee/supervisor/reporter are never escalation owner'));
+T('SW-time','age minutes/hours first day + overdue-by amount, never 0 days',
+ login.includes('function qwAgeText') && login.includes('دقيقة') && login.includes('تجاوز المهلة بـ') &&
+ !login.includes('منذ "+x.daysAgo+" يوم'));
+T('SW-sticky-viewport','sticky next action + full-height workspace + sticky side nav',
+ login.includes('Smart Workflow: real My Reports, sticky next action, full-height workspace') &&
+ login.includes('height:calc(100dvh - 345px)') && login.includes('.side{position:sticky;top:150px') &&
+ login.includes('.qw-next{box-shadow'));
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
