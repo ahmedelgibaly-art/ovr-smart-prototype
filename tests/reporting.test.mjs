@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v44',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v62') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=63') && proto.includes('demo-records.js?v=63') &&
+   sw.includes('ovr-shell-v63') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -743,6 +743,72 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     support.includes('إنشاء المستخدمين بيد مديرة الجودة')&&!support.includes('إنشاء حسابات الأدوار العادية')&&
     support.includes('href="login.html#go/rca"')&&support.includes('href="login.html#go/indicators"')&&
     support.includes('Relation to the official Ministry system')); }
+
+
+/* Ministry-form layer 2026-12-28: official fields, dictionary gap declared,
+   internal additions separate, sent/48h edit lock, eight reports. */
+{ const D2=require('../lib/incidents/demo-records.js');
+  const full=S({immediateRisk:'NO',category:0,subcategory:2,department:0,subDepartment:7,
+    eventOccurred:'YES',patientRelated:'YES',patientReached:'NO',description:'وصف',
+    occurredAt:'2026-12-28T10:00',shift:'MORNING',reporterDepartment:0,reporterSpecialty:'0:4',
+    affectedWho:'PATIENT',preventability:'PREVENTABLE',officialSeverity:'LOW',
+    categoryReason:'جرعة',immediateAction:'أبلغت المشرف',notifiedYN:'YES'});
+  T('MOH-validate','official core fields mandatory; complete official state passes',
+    E.validateIncident(full,new Date('2026-12-28T12:00')).length===0 &&
+    ['occurredAt','shift','reporterDepartment','reporterSpecialty','affectedWho','preventability',
+     'officialSeverity','categoryReason','immediateAction','notifiedYN','subcategory']
+     .every(k=>E.validateIncident(S({}),new Date()).includes(k)));
+  T('MOH-gap','literal dictionary gap declared (46/39/15/200), no literal-match claim, facility auto TCC',
+    E.MINISTRY_DICTIONARY_GAP.departments===46&&E.MINISTRY_DICTIONARY_GAP.specialties===39&&
+    E.MINISTRY_DICTIONARY_GAP.categories===15&&E.MINISTRY_DICTIONARY_GAP.subcategories===200&&
+    E.MINISTRY_DICTIONARY_GAP.received===false&&E.MINISTRY_DICTIONARY_GAP.literalMatchClaimed===false&&
+    E.FACILITY.ar==='مركز أورام طنطا'&&E.FACILITY.auto===true&&
+    login.includes('قاموس الوزارة الحرفي (46 قسمًا / 39 تخصصًا / 15 فئة / 200 فئة فرعية) لم يصل بعد')&&
+    login.includes('ولا ندّعي مطابقة حرفية')&&login.includes('المنشأة (تلقائية ومعلنة): مركز أورام طنطا')&&
+    login.includes('literal Ministry dictionary (46 departments / 39 specialties / 15 categories / 200 subcategories) has not been received'));
+  T('MOH-form','form fields ar/en: date+shift, reporter dept/specialty, affected, preventability, severity, notified, category reason, suggestions',
+    login.includes('تاريخ ووقت حدوث الواقعة')&&login.includes('النوبتجية')&&login.includes('صباحي')&&login.includes('مسائي')&&login.includes('ليلي')&&
+    login.includes('قسم المُبلِّغ')&&login.includes('تخصص المُبلِّغ')&&login.includes('سبب اختيار الفئة')&&
+    login.includes('المتأثر')&&login.includes('قابلية الوقاية')&&login.includes('خطورة الواقعة')&&
+    login.includes('هل تم إعلام أي جهة؟')&&login.includes('المقترحات (اختيارية)')&&
+    login.includes('Reporter department')&&login.includes('Reporter specialty')&&login.includes('Preventability')&&
+    login.includes('Was anyone notified?')&&login.includes('qReporterSpecialty')&&login.includes('specialtyOptionsHTML'));
+  T('MOH-internal','internal additions separate declared section (risk/escalation/medication/photos)',
+    login.includes('قسم داخلي — خطر فوري وتصعيد (إضافة داخلية، ليست من حقول الوزارة)')&&
+    login.includes('قسم داخلي — إضافاتنا (ليست من حقول الوزارة)')&&
+    login.includes('تفاصيل الخطأ الدوائي — قسم داخلي')&&login.includes('صور الواقعة — قسم داخلي')&&
+    login.includes('internal:{immediateRisk'));
+  T('MOH-payload-draft-summary','fields saved in payload ministryForm + draft QDEF + live summary',
+    login.includes('ministryForm:{facility:')&&login.includes('dictionaryGap:{departments:46')&&
+    login.includes('shift:null,reporterDept:null,reporterSpecialty:""')&&
+    login.includes('affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:""')&&
+    login.includes('قسم المُبلِّغ":"Reporter department"')&&login.includes('حالة الوزارة":"Ministry status"')&&
+    login.includes('payload:r.payload||null'));
+  const now=new Date('2026-12-28T12:00:00Z');
+  T('MOH-lock','edit locks on Sent-to-Ministry or after 48h, open before',
+    E.ministryEditLock({ministryStatus:'SENT_TO_MINISTRY',submittedAt:now.toISOString()},now).locked===true&&
+    E.ministryEditLock({submittedAt:new Date(now-49*3600000).toISOString()},now).reason==='AFTER_48H'&&
+    E.ministryEditLock({submittedAt:new Date(now-47*3600000).toISOString()},now).locked===false&&
+    login.includes('مرسل إلى الوزارة')&&login.includes('التعديل مغلق — مرت 48 ساعة')&&
+    login.includes('data-moh-send')&&login.includes('data-moh-save'));
+  const recs=D2.indicatorRecords({'OVR-DEMO-9001':{cat:0,sub:2,dept:0,subDept:7,classification:'NEAR_MISS',
+    submittedAt:now.toISOString(),reporterDept:0,reporterSpecialty:'0:4',officialSeverity:'LOW',
+    ministryStatus:'NOT_SENT',suggestions:'فحص مزدوج',payload:{classification:'NEAR_MISS',
+    ministryForm:{category:0,subcategory:2,reporterDepartment:0,reporterSpecialty:'0:4',severity:'LOW',suggestions:'فحص مزدوج'}}}},180);
+  const rep=E.ministryReports(recs);
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  T('MOH-reports8','eight Ministry reports from same records; every dimension sums to total',
+    rep.total===recs.length&&rep.total>48&&
+    [rep.monthly,rep.categories,rep.classification,rep.subcategories,rep.severity,
+     rep.reporterDepartments,rep.reporterSpecialties].every(o=>sum(o)===rep.total)&&
+    rep.reporterSpecialties['0:4']>=1&&rep.subcategories['0:2']>=1&&
+    login.includes('تقارير الوزارة الثمانية — من نفس السجلات')&&login.includes('٧. قسم المُبلِّغ')&&login.includes('٨. تخصص المُبلِّغ'));
+  T('MOH-screen','quality screen: top-level edits 48h + suggestions + status/lock + reports, nav wired',
+    login.includes('S("moh"')&&login.includes('آخر تعديلات المستوى الأعلى خلال 48 ساعة')&&
+    login.includes('function ministryHTML()')&&login.includes('function bindMinistry()')&&
+    login.includes('["ind","moh","ready"]')&&login.includes('ministryEdits')&&
+    login.includes('وسم تجريبي داخل النظام فقط'));
+}
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
