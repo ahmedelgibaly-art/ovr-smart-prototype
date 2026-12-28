@@ -1145,9 +1145,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=65"></script>
-<script src="lib/incidents/reporting-engine.js?v=65"></script>
-<script src="lib/incidents/demo-records.js?v=65"></script>
+<script src="lib/incidents/moh-dictionary.js?v=66"></script>
+<script src="lib/incidents/reporting-engine.js?v=66"></script>
+<script src="lib/incidents/demo-records.js?v=66"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4352,7 +4352,7 @@ function renderStep(){
      +'<h2>'+esc(ar?"قابلية الوقاية *":"Preventability *")+'</h2>'+mohChoiceHTML(MOH_PREVENT,qState.preventability,"mohprevent",ar)
      +'<h2>'+esc(ar?"خطورة الواقعة *":"Event severity *")+'</h2>'+mohChoiceHTML(MOH_SEVERITY,qState.officialSeverity,"mohseverity",ar)
      +'<h2>'+esc(ar?"تصنيف الحدث *":"Event classification *")+'</h2>'+mohChoiceHTML(MOH_CLASSIFICATION,qState.mohClassification,"mohclassification",ar)
-     +'<h2>'+esc(ar?"الضرر الناتج عن الحدث *":"Resulting harm *")+'</h2>'+mohChoiceHTML(MOH_HARM,qState.mohHarm,"mohharm",ar) '
+     +'<h2>'+esc(ar?"الضرر الناتج عن الحدث *":"Resulting harm *")+'</h2>'+mohChoiceHTML(MOH_HARM,qState.mohHarm,"mohharm",ar)
      +'<p class="conf-note" aria-live="polite"><b>'+esc(t.autoClass)+'</b> '+esc(qOutcome(t))+'</p>'+nav;
   }else{
     /* V3.8 UX: ONE summary only — the live summary beside the form */

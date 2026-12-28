@@ -116,6 +116,16 @@ T('tracking rejects wrong code', r.status===404);
 r=await call(jars.test_assistant,'GET','/api/reports');
 T('assistant scope excludes unassigned Laboratory report', !r.data.reports.some(x=>x.ref===qRef));
 
+/* duplicate-submit protection */
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,department:'Laboratory'},{'Idempotency-Key':'quick-dup-test-1'});
+const dupRef=r.data.ref;
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,department:'Laboratory'},{'Idempotency-Key':'quick-dup-test-1'});
+T('same idempotency key does not duplicate quick report', r.status===200&&r.data.duplicate===true&&r.data.ref===dupRef&&!r.data.trackingCode);
+r=await call(jars.test_reporter,'POST','/api/reports',reportBody,{'Idempotency-Key':'auth-dup-test-1'});
+const dupId=r.data.id;
+r=await call(jars.test_reporter,'POST','/api/reports',reportBody,{'Idempotency-Key':'auth-dup-test-1'});
+T('same idempotency key does not duplicate account report', r.status===200&&r.data.duplicate===true&&r.data.id===dupId);
+
 /* inspections / tasks / defects RBAC */
 r=await call(jars.test_assistant,'POST','/api/inspections',{department:'Laboratory',criteria:[{key:'a',rating:3}]});
 T('assistant cannot inspect unassigned department', r.status===403);

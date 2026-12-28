@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v65',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=65') && proto.includes('demo-records.js?v=65') &&
-   sw.includes('ovr-shell-v65') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=66') && proto.includes('demo-records.js?v=66') &&
+   sw.includes('ovr-shell-v66') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -835,5 +835,23 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('metadataStatus:"غير موثق من حساب المركز الرسمي"'));
 }
 
+/* P0 syntax/central resilience (2026-12-28 review) */
+{ const vm=require('node:vm');
+  const files=['index.html','login.html','modules.html','account.html','support.html','prototype.html','central-test.html'];
+  let syntaxOk=true,scriptCount=0;
+  for(const f of files){const html=readFileSync(new URL(f,root),'utf8');
+    for(const m of html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi)){
+      scriptCount++;try{new vm.Script(m[1],{filename:f})}catch(e){syntaxOk=false;console.log('SYNTAX FAIL',f,e.message)}}}
+  for(const f of ['lib/incidents/moh-dictionary.js','lib/incidents/reporting-engine.js','lib/incidents/demo-records.js','sw.js']){
+    scriptCount++;try{new vm.Script(readFileSync(new URL(f,root),'utf8'),{filename:f})}catch(e){syntaxOk=false;console.log('SYNTAX FAIL',f,e.message)}}
+  T('P0-syntax','every inline script + shared lib + SW parses (no SyntaxError in login.html)',syntaxOk&&scriptCount>=40);
+  const central=readFileSync(new URL('central-test.html',root),'utf8');
+  const worker=readFileSync(new URL('cloudflare/worker.js',root),'utf8');
+  T('P0-central-resilience','central client catches Failed to fetch/timeout, clear unsaved message, busy lock, idempotency key; old worker declared unproven',
+    central.includes('AbortController')&&central.includes('لم يتأكد الحفظ')&&central.includes('لا تضغط مرة أخرى')&&
+    central.includes('Idempotency-Key')&&central.includes('keyFor("quick")')&&central.includes('إصدار قديم')&&
+    central.includes('Worker الجديد وربط D1 غير مثبتين')&&worker.includes('idempotency_hash')&&
+    worker.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key'"));
+}
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

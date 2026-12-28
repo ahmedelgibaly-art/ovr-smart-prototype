@@ -70,38 +70,80 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <script>
 var API="https://ovr-smart-api.ahmedelgibaly2024.workers.dev/api";
 function $(id){return document.getElementById(id)}
-async function api(path,method,body){
-  var r=await fetch(API+path,{method:method||"GET",credentials:"include",
-    headers:{"Content-Type":"application/json","X-OVR-Client":"1"},
-    body:body?JSON.stringify(body):undefined});
-  var d={};try{d=await r.json()}catch(e){}
-  return {status:r.status,data:d};
+var busy={},idem={};
+function newKey(scope){return scope+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2))}
+function keyFor(scope){if(!idem[scope])idem[scope]=newKey(scope);return idem[scope]}
+async function api(path,method,body,opts){
+  opts=opts||{};var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},15000);
+  try{
+    var headers={"Content-Type":"application/json","X-OVR-Client":"1"};
+    if(opts.idempotencyKey)headers["Idempotency-Key"]=opts.idempotencyKey;
+    var r=await fetch(API+path,{method:method||"GET",credentials:"include",headers:headers,
+      body:body?JSON.stringify(body):undefined,signal:ctl.signal});
+    var d={};try{d=await r.json()}catch(e){}
+    if(!r.ok&&!d.error)d.error="رفض الخادم الطلب (رمز "+r.status+") — لم يُحفظ شيء، راجع البيانات وحاول مرة أخرى.";
+    return {status:r.status,data:d};
+  }catch(e){
+    var timeout=e&&e.name==="AbortError";
+    return {status:0,data:{ok:false,error:timeout?
+      "انتهت مهلة الاتصال بالخادم المركزي (15 ثانية) — لم يتأكد الحفظ. لا تعتبر البلاغ مرسلًا؛ تحقق من الإنترنت ثم أعد المحاولة، ولن يتكرر الإرسال لنفس النموذج.":
+      "تعذر الاتصال بالخادم المركزي — لم يتأكد الحفظ ولم يُعتبر البلاغ مرسلًا. قد يكون Worker غير منشور بالإصدار الجديد أو إعداد CORS/الشبكة غير مكتمل. تحقق من الإنترنت ثم أعد المحاولة؛ إعادة المحاولة بنفس النموذج لا تكرر البلاغ."}};
+  }finally{clearTimeout(timer)}
 }
-function show(id,obj,err){var el=$(id);el.textContent=typeof obj==="string"?obj:JSON.stringify(obj,null,2);
+function show(id,obj,err){var el=$(id);el.textContent=typeof obj==="string"?obj:(obj&&obj.error?obj.error:JSON.stringify(obj,null,2));
   el.className="msg"+(err?" err":"");}
-$("healthBtn").onclick=async()=>{var r=await api("/health");show("healthMsg",r.data,r.status!==200)};
-$("loginBtn").onclick=async()=>{var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:$("p").value});
-  show("meMsg",r.status===200?("مسجل: "+r.data.user.username+" — "+r.data.user.role+" — بيئة "+r.data.environment):r.data,r.status!==200)};
-$("logoutBtn").onclick=async()=>{await api("/auth/logout","POST",{});show("meMsg","تم الخروج")};
+async function run(btnId,msgId,fn){
+  if(busy[btnId])return;busy[btnId]=true;var b=$(btnId),old=b.textContent;
+  b.disabled=true;b.textContent="جارٍ التنفيذ… لا تضغط مرة أخرى";
+  try{await fn()}catch(e){show(msgId,"حدث خطأ غير متوقع — لم يتأكد تنفيذ الطلب. أعد المحاولة.",true)}
+  finally{busy[btnId]=false;b.disabled=false;b.textContent=old}
+}
+$("healthBtn").onclick=function(){run("healthBtn","healthMsg",async function(){
+  var r=await api("/health");
+  if(r.status===200&&r.data.environment&&r.data.demoCredentialsAccepted===false)
+    show("healthMsg","الاتصال يعمل — بيئة "+r.data.environment+" — حسابات العرض مرفوضة مركزيًا. هذا وحده لا يثبت حفظ D1؛ الإثبات بحفظ بلاغ وهمي واسترجاعه.");
+  else if(r.status===200)
+    show("healthMsg","الخادم يرد لكن بإصدار قديم: لا يعلن بيئة الاختبار ولا رفض حسابات العرض. Worker الجديد وربط D1 غير مثبتين بعد — يلزم نشر Worker الجديد وتطبيق الترحيلات قبل أي ادعاء بالحفظ المركزي.",true);
+  else show("healthMsg",r.data,true);
+})};
+$("loginBtn").onclick=function(){run("loginBtn","meMsg",async function(){
+  var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:$("p").value});
+  show("meMsg",r.status===200?("مسجل: "+r.data.user.username+" — "+r.data.user.role+" — بيئة "+r.data.environment):r.data,r.status!==200);
+})};
+$("logoutBtn").onclick=function(){run("logoutBtn","meMsg",async function(){
+  var r=await api("/auth/logout","POST",{});show("meMsg",r.status===200?"تم الخروج":r.data,r.status!==200);
+})};
 function reportBody(){return{category:$("cat").value.trim(),department:$("dept").value.trim(),
   description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:"unknown",
   severity:"near_miss",harm:"none"}}
-$("createBtn").onclick=async()=>{var r=await api("/reports","POST",reportBody());
-  show("createMsg",r.status===201?("حُفظ مركزيًا: "+r.data.ref):r.data,r.status!==201)};
-$("listBtn").onclick=async()=>{var r=await api("/reports");var box=$("list");box.innerHTML="";
+["cat","dept","desc"].forEach(function(id){$(id).addEventListener("input",function(){delete idem.create;delete idem.quick})});
+$("createBtn").onclick=function(){run("createBtn","createMsg",async function(){
+  var r=await api("/reports","POST",reportBody(),{idempotencyKey:keyFor("create")});
+  if(r.status===201||r.status===200){delete idem.create;
+    show("createMsg",(r.data.duplicate?"كان محفوظًا من قبل ولم يتكرر: ":"حُفظ مركزيًا: ")+r.data.ref);}
+  else show("createMsg",r.data,true);
+})};
+$("listBtn").onclick=function(){run("listBtn","detailMsg",async function(){
+  var r=await api("/reports");var box=$("list");box.innerHTML="";
   if(r.status!==200){show("detailMsg",r.data,true);return}
   if(!r.data.reports.length)box.textContent="لا بلاغات في نطاقك";
   r.data.reports.forEach(function(x){var d=document.createElement("div");d.className="item";
     d.textContent=x.ref+" — "+x.category+" — "+x.department+" — "+x.status;
-    d.onclick=async()=>{var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200)};
-    box.appendChild(d);});};
-$("quickBtn").onclick=async()=>{var r=await api("/reports/quick","POST",reportBody());
-  if(r.status===201){$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
+    d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200)};
+    box.appendChild(d);});
+})};
+$("quickBtn").onclick=function(){run("quickBtn","quickMsg",async function(){
+  var r=await api("/reports/quick","POST",reportBody(),{idempotencyKey:keyFor("quick")});
+  if(r.status===201){delete idem.quick;$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
     show("quickMsg","حُفظ: "+r.data.ref+" — احتفظ برمز المتابعة المعروض مرة واحدة");}
-  else show("quickMsg",r.data,true)};
-$("trackBtn").onclick=async()=>{var r=await api("/reports/track","POST",
-  {ref:$("trackRef").value.trim(),trackingCode:$("trackCode").value.trim()});
-  show("trackMsg",r.data,r.status!==200)};
+  else if(r.status===200&&r.data.duplicate){delete idem.quick;$("trackRef").value=r.data.ref;
+    show("quickMsg","هذا النموذج كان محفوظًا من قبل ولم يتكرر: "+r.data.ref+" — رمز المتابعة لا يُعاد عرضه؛ استخدم الرمز الذي حصلت عليه أول مرة.");}
+  else show("quickMsg",r.data,true);
+})};
+$("trackBtn").onclick=function(){run("trackBtn","trackMsg",async function(){
+  var r=await api("/reports/track","POST",{ref:$("trackRef").value.trim(),trackingCode:$("trackCode").value.trim()});
+  show("trackMsg",r.data,r.status!==200);
+})};
 </script>
 </body>
 </html>

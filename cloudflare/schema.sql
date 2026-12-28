@@ -59,11 +59,13 @@ CREATE TABLE IF NOT EXISTS reports (
   reporter_id TEXT REFERENCES users(id),   -- NULL = quick no-account report
   tracking_hash TEXT,                       -- hash of tracking code, never the code
   assignee_id TEXT REFERENCES users(id),
+  idempotency_hash TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
 CREATE INDEX IF NOT EXISTS idx_reports_dept ON reports(department);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_idempotency ON reports(idempotency_hash) WHERE idempotency_hash IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS inspections (
   id TEXT PRIMARY KEY,

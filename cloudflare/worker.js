@@ -64,7 +64,7 @@ function corsHeaders(req, env){
   const origin = req.headers.get('Origin')||'';
   if (!allowedOrigins(env).includes(origin)) return {};
   return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true',
-    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
     'Vary':'Origin'};
 }
 function json(req, env, data, status=200, headers={}){
@@ -141,7 +141,12 @@ function closureBlockers(r){
   if (!(eff.result==='effective'&&eff.evidence&&eff.date&&eff.by)) missing.push('effective effectiveness check');
   return missing;
 }
-async function insertReport(env, b, reporterId){
+async function insertReport(env, b, reporterId, idempotencyKey=''){
+  const idemHash = idempotencyKey ? await sha256((reporterId||'anonymous')+'|'+idempotencyKey) : null;
+  if (idemHash){
+    const existing = await env.DB.prepare('SELECT id,ref FROM reports WHERE idempotency_hash=?').bind(idemHash).first();
+    if (existing) return {id:existing.id,ref:existing.ref,duplicate:true};
+  }
   const danger = oneOf(b.immediateDanger,['yes','no','unsure']);
   const occurred = oneOf(b.eventOccurred,['yes','no','unknown']);
   const related = oneOf(b.patientRelated,['yes','no','unknown']);
@@ -151,11 +156,11 @@ async function insertReport(env, b, reporterId){
   const ref = `OVR-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
   const id = uid();
   await env.DB.prepare(`INSERT INTO reports(id,ref,category,subcategory,department,subdepartment,description,immediate_action,
-    immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,reporter_id,created_at,updated_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
+    immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,reporter_id,idempotency_hash,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
     str(b.department,120),str(b.subdepartment,120),str(b.description,4000),str(b.immediateAction,1000),
     danger,occurred,related,oneOf(b.severity,['near_miss','no_harm','mild','moderate','severe','death'])||'',
-    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,reporterId,now(),now()).run();
+    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,reporterId,idemHash,now(),now()).run();
   return {id,ref};
 }
 
@@ -238,8 +243,9 @@ export default {
       /* Anonymous quick report + tracking (central, no identity stored). */
       if (route==='reports/quick' && method==='POST'){
         const b = await body(req);
-        const r = await insertReport(env,b,null);
+        const r = await insertReport(env,b,null,str(req.headers.get('Idempotency-Key'),120));
         if (r.error) return F(400,r.error);
+        if (r.duplicate) return json(req,env,{ok:true,ref:r.ref,duplicate:true,note:'Already saved; tracking code is not shown again.'},200);
         const code = uid().replaceAll('-','').slice(0,10).toUpperCase();
         await env.DB.prepare('UPDATE reports SET tracking_hash=? WHERE id=?')
           .bind(await sha256(code),r.id).run();
@@ -340,10 +346,10 @@ export default {
 
       if (route==='reports' && method==='POST'){
         if (['admin','director'].includes(user.role)) return F(403,'this role cannot create reports');
-        const r = await insertReport(env, await body(req), user.id);
+        const r = await insertReport(env, await body(req), user.id, str(req.headers.get('Idempotency-Key'),120));
         if (r.error) return F(400,r.error);
         await audit(env.DB,user.id,'reports.create',r.ref);
-        return json(req,env,{ok:true,ref:r.ref,id:r.id},201);
+        return json(req,env,{ok:true,ref:r.ref,id:r.id,duplicate:!!r.duplicate},r.duplicate?200:201);
       }
       if (route==='reports' && method==='GET'){
         if (['admin','director'].includes(user.role)) return F(403,'this role cannot read report content');
