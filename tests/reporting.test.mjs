@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v68',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v69',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=68') && proto.includes('demo-records.js?v=68') &&
-   sw.includes('ovr-shell-v68') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=69') && proto.includes('demo-records.js?v=69') &&
+   sw.includes('ovr-shell-v69') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -907,6 +907,20 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('تناقض يجب تصحيحه')&&login.includes('consistencyErrors(qEngineState())')&&
     login.includes('allowedOutcomeValues(qEngineState())')&&
     !login.includes('rows.push([ar?"حالة الوزارة"'));
+}
+
+/* UI review: open queue/archive, compact cases, remaining by step, hero/support header */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const index=readFileSync(new URL('index.html',root),'utf8');
+  const support=readFileSync(new URL('support.html',root),'utf8');
+  const proto=readFileSync(new URL('prototype.html',root),'utf8');
+  T('UI-queue-archive','open triage queue separated from closed archive in login + prototype',
+    login.includes('data-qwfilter=\'archive\'')&&login.includes('أرشيف مغلق')&&login.includes('qwArchive?r.status==="resolved":r.status!=="resolved"')&&
+    proto.includes('أرشيف الحالات المغلقة')&&proto.includes('c.status!=="closed"'));
+  T('UI-compact-summary-hero-header','compact cases; remaining count by step; shorter hero + start CTA; support header unified',
+    login.includes('ui-compact-20261229')&&login.includes('missingByStep')&&login.includes('المتبقي: ')&&
+    index.includes('min-height:218px')&&index.includes('ابدأ بلاغًا الآن')&&
+    support.includes('id="loginOpen"')&&support.includes('class="icon-btn" href="support.html"'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

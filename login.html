@@ -1027,7 +1027,7 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
  header .nav:has(.acct-wrap) .brand img{max-width:42px}
 }
 </style>
-</head>
+<style id="ui-compact-20261229">.quality-ws .qw-case{min-height:58px;padding:7px 10px;gap:1px;line-height:1.35;border-radius:10px}.qw-case-head{gap:4px 8px}.qw-case-title{font-size:.94rem;line-height:1.35}.qw-case .qw-meta{font-size:.8rem;line-height:1.35}.qw-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.qw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.quality-ws .qw-case{min-height:56px}}</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -1145,9 +1145,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=68"></script>
-<script src="lib/incidents/reporting-engine.js?v=68"></script>
-<script src="lib/incidents/demo-records.js?v=68"></script>
+<script src="lib/incidents/moh-dictionary.js?v=69"></script>
+<script src="lib/incidents/reporting-engine.js?v=69"></script>
+<script src="lib/incidents/demo-records.js?v=69"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2068,7 +2068,10 @@ function qualityWorkspaceHTML(s){
   /* V3.5: queue + KPIs from the same records and period as every indicator */
   var sum=indicatorSummary(+anaState.period);
   /* V3.7.1 P0-02/03: canonical form dept ids via deptLabel; ALL open reports, search + pagination */
-  var allCases=indicatorRecords(+anaState.period).filter(function(r){return r.status!=="resolved";})
+  var qwArchive=qwFilter==="archive";
+  var allRecords=indicatorRecords(+anaState.period);
+  var archiveCount=allRecords.filter(function(r){return r.status==="resolved"&&(!(s&&s.id==="sentinel")||r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH");}).length;
+  var allCases=allRecords.filter(function(r){return qwArchive?r.status==="resolved":r.status!=="resolved";})
     .sort(function(a,b){return (b.urgent-a.urgent)||(a.daysAgo-b.daysAgo);})
     .map(function(r){var dl=(typeof deptLabel==="function")?deptLabel(T[lang],r):(deptNames[r.dept]||"");
       return {id:r.ref,title:r.ref+" — "+qwClsLabel(r.cls,ar),clsCode:r.cls,      chip:qwCaseMatch(r,"urgent")?(ar?"عاجل":"Urgent"):qwOverdueInfo(r)?qwOverdueLabel(qwOverdueInfo(r),ar):r.status==="new"?(ar?"جديد":"New"):(ar?"قيد المراجعة":"In review"),
@@ -2088,8 +2091,8 @@ function qualityWorkspaceHTML(s){
     else qwNotFound=pRef;}
   /* V3.9 P0: counters scoped to current screen — sentinel counters count sentinel cases only, matching the list */
   /* counter = list: both from qwCaseMatch on the record itself */
-  var qwCounts={urgent:allCases.filter(function(x){return qwCaseMatch(x.rec,"urgent");}).length,fresh:allCases.filter(function(x){return qwCaseMatch(x.rec,"new");}).length,overdue:allCases.filter(function(x){return qwCaseMatch(x.rec,"overdue");}).length,open:allCases.length,unresolved:allCases.filter(function(x){return qwCaseMatch(x.rec,"unresolved");}).length};
-  if(qwFilter!=="open")allCases=allCases.filter(function(x){return qwCaseMatch(x.rec,qwFilter);});
+  var qwCounts={urgent:allCases.filter(function(x){return qwCaseMatch(x.rec,"urgent");}).length,fresh:allCases.filter(function(x){return qwCaseMatch(x.rec,"new");}).length,overdue:allCases.filter(function(x){return qwCaseMatch(x.rec,"overdue");}).length,open:(qwArchive?allRecords.filter(function(r){return r.status!=="resolved"&&(!(s&&s.id==="sentinel")||r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH");}).length:allCases.length),archive:archiveCount,unresolved:allCases.filter(function(x){return qwCaseMatch(x.rec,"unresolved");}).length};
+  if(qwFilter!=="open"&&qwFilter!=="archive")allCases=allCases.filter(function(x){return qwCaseMatch(x.rec,qwFilter);});
   var qwQ=qwQuery.trim();
   if(qwQ)allCases=allCases.filter(function(x){return qwSearchMatch(qwQ,[x.id,x.title,x.deptLabel,x.chip,x.severity||"",qwClsLabel(x.clsCode,true),qwClsLabel(x.clsCode,false)]);});
   var qwTotal=allCases.length;
@@ -2106,16 +2109,17 @@ function qualityWorkspaceHTML(s){
     +"<button type='button' class='qw-kpi urgent' data-qwfilter='urgent' aria-pressed='"+(qwFilter==="urgent")+"'><b>"+urgent+"</b><span>"+esc(ar?"عاجل الآن":"Urgent now")+"</span></button>"
     +(isSentinel?"":"<button type='button' class='qw-kpi new' data-qwfilter='new' aria-pressed='"+(qwFilter==="new")+"'><b>"+fresh+"</b><span>"+esc(ar?"جديد":"New")+"</span></button>")
     +"<button type='button' class='qw-kpi overdue' data-qwfilter='overdue' aria-pressed='"+(qwFilter==="overdue")+"'><b>"+overdue+"</b><span>"+esc(ar?"متأخر":"Overdue")+"</span></button>"
-    +"<button type='button' class='qw-kpi open' data-qwfilter='open' aria-pressed='"+(qwFilter==="open")+"'><b>"+qwCounts.open+"</b><span>"+esc(ar?"مفتوح":"Open")+"</span></button></div>"
+    +"<button type='button' class='qw-kpi open' data-qwfilter='open' aria-pressed='"+(qwFilter==="open")+"'><b>"+qwCounts.open+"</b><span>"+esc(ar?"طابور مفتوح":"Open queue")+"</span></button>"
+    +"<button type='button' class='qw-kpi archive' data-qwfilter='archive' aria-pressed='"+(qwFilter==="archive")+"'><b>"+qwCounts.archive+"</b><span>"+esc(ar?"أرشيف مغلق":"Closed archive")+"</span></button></div>"
     +(isSentinel?"<p class='sub' role='status' style='margin:0 0 6px'>"+esc(ar?"العدادات والقائمة لهذه الشاشة فقط — الافتراضي: غير المحسوم، و«مفتوح» يعرض كل الجسيمة.":"Counters and list are for this screen only — default: unresolved; Open shows all sentinel.")+"</p>":"")
-    +"<div class='qw-searchrow'><div class='field'><input id='qwSearch' type='search' aria-label='"+esc(ar?"ابحث في كل البلاغات المفتوحة":"Search all open reports")+"' value='"+esc(qwQuery)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو التصنيف…":"Search by reference, department, or classification…")+"'></div>"
-    +"<p class='sub' role='status'>"+esc(ar?("عرض "+cases.length+" من "+qwTotal+" مفتوح"):("Showing "+cases.length+" of "+qwTotal+" open"))+"</p></div>";
+    +"<div class='qw-searchrow'><div class='field'><input id='qwSearch' type='search' aria-label='"+esc(qwArchive?(ar?"ابحث في الأرشيف المغلق":"Search closed archive"):(ar?"ابحث في كل البلاغات المفتوحة":"Search all open reports"))+"' value='"+esc(qwQuery)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو التصنيف…":"Search by reference, department, or classification…")+"'></div>"
+    +"<p class='sub' role='status'>"+esc(ar?("عرض "+cases.length+" من "+qwTotal+(qwArchive?" في الأرشيف المغلق":" في الطابور المفتوح")):("Showing "+cases.length+" of "+qwTotal+(qwArchive?" in closed archive":" in open queue")))+"</p></div>";
   h+="<div class='quality-ws' aria-label='"+esc(ar?"مساحة عمل الجودة الموحدة":"Unified Quality workspace")+"'><div class='qw-queue' role='listbox' aria-label='"+esc(ar?"قائمة البلاغات":"Report queue")+"'>";
   if(qwNotFound||!cases.length){ /* V4.1/P0 empty or bound ref missing: clear message + clear, preview has NO actions/forms */
     var emptyMsg=qwNotFound?(ar?("البلاغ "+qwNotFound+" غير موجود في قائمة هذه الشاشة — لم يُفتح أي بلاغ بديل، ولم تُعرض نماذج تحقيق/CAPA لبلاغ آخر."):("Report "+qwNotFound+" is not in this screen's queue — no substitute report was opened and no investigation/CAPA forms for another report are shown."))
       :qwQ?(ar?"لا نتائج مطابقة لبحثك في هذه الشاشة.":"No results match your search on this screen.")
       :(isSentinel&&qwFilter==="unresolved")?(ar?"لا أحداث جسيمة غير محسومة الآن.":"No unresolved sentinel events right now.")
-      :(ar?"لا حالات مطابقة للفلتر الحالي.":"No cases match the current filter.");
+      :qwArchive?(ar?"لا حالات مغلقة في الأرشيف لهذه الشاشة.":"No closed cases in this screen archive."):(ar?"لا حالات مطابقة للفلتر الحالي.":"No cases match the current filter.");
     h+="<div class='qw-empty' role='status'><p>"+esc(emptyMsg)+"</p>"
       +"<button type='button' data-qwclear>"+esc(ar?"مسح الفلاتر والبحث":"Clear filters and search")+"</button></div></div>"
       +"<div class='qw-preview qw-preview-empty' aria-live='polite'><p class='sub'>"+esc(qwNotFound?(ar?"لا بلاغ مختار — تحقق من الرقم أو امسح الفلاتر لعرض القائمة.":"No report selected — check the reference or clear filters to view the queue."):(ar?"لا بلاغ مختار — الإجراءات مخفية حتى توجد حالة.":"No report selected — actions stay hidden until a case exists."))+"</p></div></div>";
@@ -4228,14 +4232,17 @@ function renderLiveSummary(){
     [ar?"الإجراء الفوري":"Immediate action",(qState.action||"").trim()?(ar?"مكتوب":"Written"):""],
     [ar?"هل تم إعلام؟":"Was anyone notified?",qState.notifiedYN?mohLabel(MOH_NOTIFIED,qState.notifiedYN,ar):""]
   ];
+  var fieldSteps=[1,1,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3];
+  fields.forEach(function(r,i){r[2]=fieldSteps[i];});
   var done=fields.filter(function(r){return r[1];}),missing=fields.filter(function(r){return !r[1];});
+  var missingByStep=[1,2,3].map(function(st){return missing.filter(function(r){return r[2]===st;}).length;});
   var pct=Math.round(done.length/fields.length*100);
   var contra=window.OVRReporting?OVRReporting.consistencyErrors(qEngineState()):[];
   var h='<p><b>'+esc(ar?"اكتمال البلاغ":"Report completeness")+': '+pct+'%</b></p><div class="qprog"><i style="width:'+pct+'%"></i></div>';
   if(contra.length)h+='<p class="conf-note" role="alert" style="border-color:var(--red);color:var(--red)"><b>'+esc(ar?"تناقض يجب تصحيحه: ":"Contradiction to fix: ")+'</b>'+esc(ar?"النتيجة لا تتفق مع تصنيف الحدث أو الضرر الناتج.":"Outcome does not agree with event classification or resulting harm.")+'</p>';
   if(qState.qualityReviewRequired)h+='<p class="conf-note">'+esc(ar?"غير متأكد — تُحال للجودة لتأكيد التصنيف والضرر.":"Uncertain — referred to Quality to confirm classification and harm.")+'</p>';
   if(done.length)h+='<h3>'+esc(ar?"المكتمل":"Completed")+'</h3><ul>'+done.map(function(r){return "<li><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></li>";}).join("")+"</ul>";
-  if(missing.length)h+='<h3>'+esc(ar?"المتبقي":"Remaining")+'</h3><p>'+missing.map(function(r){return esc(r[0]);}).join(" · ")+'</p>';
+  if(missing.length)h+='<h3>'+esc(ar?("المتبقي: "+missing.length+" حقل"):("Remaining: "+missing.length+" fields"))+'</h3><p>'+[1,2,3].filter(function(st){return missingByStep[st-1];}).map(function(st){return esc(ar?("الخطوة "+st+": "+missingByStep[st-1]):("Step "+st+": "+missingByStep[st-1]));}).join(" · ")+'</p><details><summary>'+esc(ar?"عرض أسماء الحقول المتبقية":"Show remaining field names")+'</summary><p>'+missing.map(function(r){return esc(r[0]);}).join(" · ")+'</p></details>';
   el.innerHTML=h;
 }
 function qDoneRow(label,val,key,ar){return '<p class="qdone"><span>✓ '+esc(label)+' — <b>'+esc(val)+'</b></span><button type="button" data-reopen="'+key+'" aria-label="'+esc((ar?"تعديل ":"Edit ")+label)+'">'+esc(ar?"تعديل":"Edit")+'</button></p>';}

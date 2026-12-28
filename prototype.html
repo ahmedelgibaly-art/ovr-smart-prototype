@@ -217,7 +217,7 @@ img,svg,video,canvas{max-width:100%}
 .ux-results{display:grid;gap:6px;margin-top:8px}.ux-results a{background:#fff;border:1px solid #cfe0d8;border-radius:12px;padding:11px 14px;color:#07303d;font-weight:700;text-decoration:none}
 body.ux-compact #resources,body.ux-compact #faq{display:none}
 .ux-more{display:block;margin:18px auto}
-</style></head>
+</style><style id="ui-compact-20261229">.case-row{padding:7px 10px;gap:5px 10px;margin:5px 0;line-height:1.35}.case-row .small{font-size:.8rem}</style></head>
 <body>
 <div class="demo-banner" id="demoBanner"></div>
 <header class="top">
@@ -238,9 +238,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=68"></script>
-<script src="lib/incidents/reporting-engine.js?v=68"></script>
-<script src="lib/incidents/demo-records.js?v=68"></script>
+<script src="lib/incidents/moh-dictionary.js?v=69"></script>
+<script src="lib/incidents/reporting-engine.js?v=69"></script>
+<script src="lib/incidents/demo-records.js?v=69"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -651,13 +651,14 @@ function slaBadge(c){
 }
 function viewTriage(){
  var order={urgent:0,high:1,normal:2};
- var list=cases.slice().sort(function(a,b){return order[a.prio]-order[b.prio]||b.ageH-a.ageH});
+ var sorted=cases.slice().sort(function(a,b){return order[a.prio]-order[b.prio]||b.ageH-a.ageH});
+ var list=sorted.filter(function(c){return c.status!=="closed"}),archive=sorted.filter(function(c){return c.status==="closed"});
  var h=head(L("طابور فرز إدارة الجودة","Quality triage queue"),
   L("مرتب بالأولوية: خطر قائم، ضرر فعلي، حدث جسيم محتمل، تكرار. تجاوز المهلة يُصعَّد تلقائيًا في النظام الحقيقي.",
     "Sorted by priority: ongoing danger, actual harm, possible sentinel event, recurrence. SLA breaches auto-escalate in the real system."));
  h+='<div class="row" style="margin-bottom:14px"><span class="badge b-danger">🚨 '+list.filter(function(c){return c.prio==="urgent"&&c.status!=="closed"}).length+" "+esc(L("عاجل","urgent"))+"</span>"+
   '<span class="badge b-warn">⏰ '+list.filter(function(c){return c.ageH>c.slaH&&c.status!=="closed"}).length+" "+esc(L("متجاوز المهلة","SLA breached"))+"</span>"+
-  '<span class="badge b-info">'+list.filter(function(c){return c.status==="new"}).length+" "+esc(L("جديد","new"))+"</span></div>";
+  '<span class="badge b-info">'+list.filter(function(c){return c.status==="new"}).length+" "+esc(L("جديد","new"))+"</span>"+'<span class="badge b-ok">'+list.length+" "+esc(L("طابور مفتوح","open queue"))+"</span>"+'<span class="badge b-grey">'+archive.length+" "+esc(L("أرشيف مغلق","closed archive"))+"</span></div><h2>"+esc(L("الطابور المفتوح","Open queue"))+"</h2>";
  list.forEach(function(c){
   h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+"</span>"+
    (c.sentinel?' <span class="badge b-danger">🚨 '+esc(L("اشتباه حدث جسيم","Suspected sentinel"))+"</span>":"")+
@@ -665,6 +666,9 @@ function viewTriage(){
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
    prioBadge(c)+slaBadge(c)+badge(c.status)+"</button>";
  });
+ h+='<details><summary><b>'+esc(L("أرشيف الحالات المغلقة","Closed-case archive"))+" ("+archive.length+")</b></summary>";
+ archive.forEach(function(c){h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+'</span><br><span class="small muted">'+esc(L(c.desc[0],c.desc[1]))+'</span></span>'+badge(c.status)+"</button>";});
+ h+="</details>";
  h+='<p class="small muted">'+esc(L("هوية المُبلِّغ لا تظهر هنا؛ نموذجها (مجهول أم سري للجودة) قرار مؤسسي قبل البناء الإنتاجي.",
   "Reporter identity is not shown here; its model (anonymous vs confidential-to-quality) is an institutional decision before production build."))+"</p>";
  return h;
