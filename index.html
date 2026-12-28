@@ -863,6 +863,8 @@ texts();
 </script><script>
 /* V3.1 role-customized homepage: known session role gets its workspace first */
 (function(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");if(!sess||!sess.role)return;
+/* V3.8 UX: signed-in user lands in own workspace first (once per session; homepage stays reachable after) */
+if(location.search.indexOf("home=1")<0&&!sessionStorage.getItem("ovrHomeRedirected")){sessionStorage.setItem("ovrHomeRedirected","1");location.replace("login.html#app");return;}
 var names={reporter:["مساحة المُبلّغ: بلاغاتي ومسوداتي ومطلوب منك","Reporter workspace: my reports, drafts, required from you"],quality:["مساحة الجودة: عاجل وجديد ومتأخر وفرز الحالات","Quality workspace: urgent, new, overdue, triage"],assistant:["مساحة مساعد الجودة: أقسامي ومهامي","Assistant workspace: my departments and tasks"],supervisor:["مساحة المشرف: مهام قسمي وCAPA","Supervisor workspace: department tasks and CAPA"],employee:["مساحة الموظف: مهامي اليوم","Employee workspace: my tasks today"],director:["لوحة مدير المركز: مؤشرات وإنجازات فقط","Director dashboard: indicators and achievements only"],admin:["لوحة Admin: مستخدمون وصلاحيات وإعدادات","Admin dashboard: users, permissions, settings"]};
 var n=names[sess.role];if(!n)return;var en=document.documentElement.lang==="en";
 var el=document.getElementById("roleHome");el.hidden=false;

@@ -37,7 +37,7 @@ E.cleanupIncident(changed);
 T(19,'severe->near miss cleanup, escalation kept', changed.actualHarmSeverity === null && changed.escalation.history.length === 1);
 T(20,'category change clears details', login.includes('qState.med={}'));
 T(21,'back preserves answers (draft state)', login.includes('saveDraft()') && login.includes('qBackBtn'));
-T(22,'summary edit goto', login.includes('data-goto'));
+T(22,'one live summary (V3.8 UX)', login.includes('id="liveSummary"') && login.includes('ONE summary only'));
 T(23,'independent success screen', login.includes('renderSuccess') && login.includes('تم استلام بلاغك التجريبي بنجاح'));
 T(24,'no form under success', login.includes('$("quickSteps").innerHTML=""'));
 T(25,'copy reference + fallback', login.includes('qCopyRef') && login.includes('fallbackCopy'));
@@ -90,7 +90,7 @@ T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', p
 T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if((o===0||o===2)&&!qCritical())qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
 T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('sess.profileDept')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
-T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=4);
+T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=3);
 T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
 T('V3-09','unified quality workspace queue+preview+assign', login.includes('qualityWorkspaceHTML') && login.includes('data-qwassign') && login.includes('data-qwcase'));
 /* Click measurement, simple Near Miss, signed-in (dept prefilled 0):
@@ -120,7 +120,7 @@ T('V32-P0-outcome','no repeated reached/harm outside guided', login.includes('qS
 T('V32-notify','action suggests notified party, confirm required', login.includes('notifySuggest') && login.includes('qNotifyConfirm') && login.includes('لن يُسجَّل إخطار لم تؤكده'));
 T('V32-crit-stage','escalation text by stage', login.includes('أنت في مرحلة الإرسال'));
 T('V32-track','tracking separate view, form hidden, #track', login.includes('tracking is its own view') && login.includes('history.replaceState(null,"","#track")'));
-T('V32-demo','demo account note hidden in quick report', login.includes('function showQuick(){prefillDept();var dn=$("demoNote");if(dn)dn.style.display="none"'));
+T('V32-demo','demo account note hidden in quick report', login.includes('classList.remove("track-mode");prefillDept();var dn=$("demoNote");if(dn)dn.style.display="none"'));
 /* Signed-in click measure incl. entry: new report1 danger2 category3 subcategory4
    near-miss5 pharmacist-review6 notified-supervisor7 submit8 (typing excluded) */
 const clicksV32=8; console.log('CLICKS V3.2 signed-in incl entry',clicksV32);
@@ -201,5 +201,13 @@ T('V38-capa-doc','CAPA description/owner/due/evidence mandatory, no one-click', 
 T('V38-eff-neutral','effectiveness select starts neutral', login.includes("حدد نتيجة الفحص") && login.includes("<option value=''>"));
 T('V38-signed-title','signed-in report title', login.includes('تسجيل بلاغ جديد'));
 T('V38-event-log','event/change log on record', login.includes('function qwLog') && login.includes('سجل الأحداث والتغييرات') && login.includes('eventLog'));
+T('V38UX-quality-first','quality dash workspace first, admin under More', login.includes("qw-more") && login.includes("first urgent visible without scrolling") && login.includes("المزيد: إدارة وإعدادات"));
+T('V38UX-filters','KPI counters are filters urgent/new/overdue/open', login.includes("data-qwfilter='urgent'") && login.includes("data-qwfilter='open'") && login.includes('qwFilter==="overdue"'));
+T('V38UX-next','smart next action by state', login.includes("function qwNextAction") && login.includes("الإجراء التالي: ابدأ الفرز") && login.includes("data-qwnext"));
+T('V38UX-sentinel-filter','sentinel screen independent filter', login.includes('s.id==="sentinel")allCases=allCases.filter') && login.includes("فلتر الأحداث الجسيمة"));
+T('V38UX-labels','no raw program terms: localized cls/severity/status/owner + semantic chips', login.includes("function qwClsLabel") && login.includes("حدث كاد يقع") && login.includes("ضرر جسيم") && login.includes("chipCls") && !login.includes('title:r.ref+" — "+r.cls'));
+T('V38UX-track900','tracking centered 900, form card hidden, head grid', login.includes("track-mode .quick-grid{grid-template-columns:minmax(0,900px)") && login.includes('id="quickCard"') && login.includes("track-head"));
+T('V38UX-home-workspace','signed-in homepage lands in workspace once', index.includes("ovrHomeRedirected") && index.includes('location.replace("login.html#app")'));
+T('V38UX-one-summary','one live summary only, step3 summary removed', login.includes("ONE summary only") && !login.includes("data-goto"));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
