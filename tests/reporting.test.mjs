@@ -235,7 +235,7 @@ T('V4-draft-choice-minimal','draft choice shows date+stage only, details after r
   login.includes('مهلة') && login.includes('مسودة بانتظار اعتماد الجودة') && login.includes('function qwSla'));
 }
 T('V4-sentinel-head','sentinel head: owner, escalation start, draft deadline, remaining/overdue, last action',
- login.includes('qw-sla') && login.includes('المسؤول الحالي') && login.includes('بدء التصعيد') &&
+ login.includes('qw-sla') && login.includes('مسؤول التصعيد') && login.includes('بدء التصعيد') &&
  login.includes('المتبقي / التجاوز') && login.includes('آخر إجراء موثق') && login.includes('qwLastAction'));
 T('V4-compact-board','compact app-head/KPIs/search row, independent queue+preview scroll, sticky next',
  login.includes('.app-head{min-height:56px') && login.includes('button.qw-kpi{min-height:65px') &&
@@ -245,6 +245,13 @@ T('V4-nav-groups','quality side nav 6 groups, sentinel shortcut with open count 
 T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo code button, workspace return',
  !login.includes('esc(t.stNow)+esc(steps[r.stage])') && login.includes('لا يوجد تحديث مسجل') &&
  login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
+
+/* V4.1: sentinel filter reset/default unresolved, empty state, shortcuts, owner, badges */
+T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('qwFilter=s.id==="sentinel"?"unresolved":"open"') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
+T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=cases[qwSel]||null'));
+T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
+T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
+T('V41-card-badges','case card 72-88px, urgent+overdue both badged, less scroll', login.includes('.quality-ws .qw-case{min-height:72px;max-height:88px') && login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{display:grid;grid-template-columns:1fr 1fr'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
