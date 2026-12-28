@@ -114,7 +114,7 @@ T('V31-fold','completed question folded with edit/reopen', login.includes('qdone
 T('V31-valid','validation not early, cleared on typing', login.includes('de.textContent=""') && login.includes('id="qStepErr" role="alert"></p>'));
 T('V31-track','unified tracking path openTrack', (login.match(/openTrack\(/g)||[]).length>=3 && login.includes('trackToggle'));
 T('V31-height','compact heights 48px choices', login.includes('.qbig button{min-height:48px') && login.includes('V3.1 compact heights'));
-T('V31-home','homepage less duplication, shorter cards, role strip', index.includes('id="roleHome"') && index.includes('min-height:84px') && (index.split('بلاغ جديد').length-1)<=4);
+T('V31-home','homepage less duplication, shorter cards, role strip', index.includes('id="roleHome"') && index.includes('min-height:84px') && (index.split('بلاغ جديد').length-1)<=6 /* +direct-search index */);
 
 T('V32-P0-cat','category stays visible after danger folded', login.includes('V3.2 P0: fold only the completed danger question'));
 T('V32-P0-valid','validation opens+focuses first missing field', login.includes('miss="#qCatSearch"') && login.includes('f.focus({preventScroll:true})'));
@@ -165,7 +165,7 @@ T('V371-close','closure requires investigation/CAPA by path + effective document
 T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+radiotherapy grouped)',
  login.includes('deptIds:[3]') && login.includes('deptIds:[2,4]') && login.includes('indicatorRecords(+anaState.period,d.deptIds)') && login.includes('indicatorSummary(p,[0,3])') && !login.includes('indicatorRecords(+anaState.period,[i])'));
 T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
- login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('data-qwall') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
+ login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
 T('V371-urgent','urgent open now separated from period total',
  login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل الآن'));
 { /* numeric: urgent-open excludes resolved urgent */
@@ -203,7 +203,7 @@ T('V38-capa-doc','CAPA description/owner/due/evidence mandatory, no one-click', 
 T('V38-eff-neutral','effectiveness select starts neutral', login.includes("حدد نتيجة الفحص") && login.includes("<option value=''>"));
 T('V38-signed-title','signed-in report title', login.includes('تسجيل بلاغ جديد'));
 T('V38-event-log','event/change log on record', login.includes('function qwLog') && login.includes('سجل الأحداث والتغييرات') && login.includes('eventLog'));
-T('V38UX-quality-first','quality dash workspace first, admin under More', login.includes("qw-more") && login.includes("first urgent visible without scrolling") && login.includes("المزيد: إدارة وإعدادات"));
+T('V38UX-quality-first','quality dash workspace first, admin under More', login.includes("qw-more") && login.includes("todayHTML()") && login.includes("المزيد: إدارة وإعدادات"));
 T('V38UX-filters','KPI counters are filters urgent/new/overdue/open', login.includes("data-qwfilter='urgent'") && login.includes("data-qwfilter='open'") && login.includes('qwFilter==="overdue"'));
 T('V38UX-next','smart next action by state', login.includes("function qwNextAction") && login.includes("الإجراء التالي: ابدأ الفرز") && login.includes("data-qwnext"));
 T('V38UX-sentinel-filter','sentinel screen independent filter', login.includes('s.id==="sentinel")allCases=allCases.filter') && login.includes("العدادات والقائمة لهذه الشاشة فقط"));
@@ -242,13 +242,13 @@ T('V4-compact-board','compact app-head/KPIs/search row, independent queue+previe
  login.includes('.app-head{min-height:56px') && login.includes('button.qw-kpi{min-height:65px') &&
  login.includes('qw-searchrow') && login.includes('max-height:calc(100vh - 330px)') && login.includes('.qw-next{position:sticky'));
 T('V4-nav-groups','quality side nav 6 groups, sentinel shortcut with open count badge',
- login.includes('QGROUPS') && login.includes('التحقيق والتحسين') && login.includes('nav-badge') && login.includes('sentinelOpen'));
+ login.includes('QGROUPS') && login.includes('التحقيقات')&&login.includes('التخطيط') && login.includes('nav-badge') && login.includes('sentinelOpen'));
 T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo code button, workspace return',
  !login.includes('esc(t.stNow)+esc(steps[r.stage])') && login.includes('لا يوجد تحديث مسجل') &&
  login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
 
 /* V4.1: sentinel filter reset/default unresolved, empty state, shortcuts, owner, badges */
-T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('qwFilter=s.id==="sentinel"?"unresolved":"open"') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
+T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('qwPresetFilter||(s.id==="sentinel"?"unresolved":"open")') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
 T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=qwNotFound?null:(cases[qwSel]||null)'));
 T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
@@ -258,7 +258,7 @@ T('V41-card-badges','urgent+overdue both badged (card height superseded by P0 au
 T('SW-my-reports','real My Reports page: own submitted auto-listed, search-by-number extra, row opens tracking',
  login.includes('function myReportsList') && login.includes('function myReportsHTML') && login.includes('data-myopen') &&
  login.includes('تظهر هنا تلقائيًا') && login.includes('البحث بالرقم اختيار إضافي') && login.includes('submittedBy===currentUser') &&
- login.includes('["dash","mine"]') && (login.match(/S\("mine"/g)||[]).length>=5);
+ (login.match(/S\("mine"/g)||[]).length>=5);
 { const mine=D.records.filter(r=>r.submittedBy==='quality_demo');
   T('SW-my-demo','demo source submittedBy/cat/ageHours; quality_demo owns reports; 1100 is hours not 0 days',
    mine.length===8 && D.records.every(r=>r.submittedBy&&typeof r.cat==='number'&&typeof r.ageHours==='number') &&
@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=46') && proto.includes('demo-records.js?v=46') &&
-   sw.includes('ovr-shell-v49') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v51') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -462,7 +462,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
    D2.patientDaysForPeriod(180)===12480 && D2.patientDaysForPeriod(30)===2080 &&
    D2.severeRatePer1000(r30,30)===+(D2.severeIn(r30).length/2080*1000).toFixed(2) &&
    login.includes('النطاق: آخر ١٨٠ يومًا كالمؤشرات') && login.includes('CAPA المتأخرة (نطاق ٣٠ يومًا)') &&
-   login.includes('patientDaysForPeriod(30)') && login.includes('patientDaysForPeriod(180)'));
+   login.includes('patientDaysForPeriod(30)') && login.includes('patientDaysForPeriod(qiState.period)'));
   T('CAPA-filters','clickable counters + search + overdue/mine/nearest/clear + progress basis',
    login.includes('data-capa-overdue') && login.includes('data-capa-mine') && login.includes('data-capa-nearest') &&
    login.includes('data-capa-clear') && login.includes('capaSearch') && login.includes('مهامي') &&
@@ -522,6 +522,46 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('CENTRAL-page','central-test page labelled fictitious, no demo credentials shown',
     central.includes('بيانات وهمية فقط')&&!central.includes('admin / admin')&&
     central.includes('ovr-smart-api.ahmedelgibaly2024.workers.dev'));
+}
+/* UX review 2026-12-28 */
+{ const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html']
+    .map(f=>readFileSync(new URL(f,root),'utf8'));
+  T('UX-home','homepage 4 functions + direct search + informational collapsed',
+    index.includes('id="homeSearch"')&&index.includes('ux-compact')&&index.includes('id="uxMoreInfo"')&&
+    (index.match(/class="daily"/g)||[]).length===1);
+  T('UX-track','tracking links unified to login.html#track on every page',
+    pages.every(p=>!/(href="[^"]*#track)/.test(p.replaceAll('href="login.html#track"','')))&&
+    pages[3].includes('login.html#track'));
+  T('UX-form','compact form, unified transition, radiogroup/radio choices',
+    login.includes('role="radiogroup"')&&login.includes('role="radio" aria-checked')&&
+    login.includes('ux-step')&&login.includes('.qnav{position:sticky'));
+  T('UX-draft','no draft before data + shared-device privacy + visible delete',
+    login.includes('لا مسودة بعد')&&login.includes('خصوصية جهاز مشترك')&&
+    login.includes('حذف المسودة الآن')&&login.includes('qDraftDelete'));
+  T('UX-error','validation error under its question',
+    login.includes('function qShowError')&&login.includes('q-inline-err')&&login.includes('h.after(p)'));
+  T('UX-contrast','AA contrast tokens + focus ring on all pages',
+    pages.every(p=>p.includes('--green:#0b6b45')&&p.includes('--mut:#3d545e')&&p.includes(':focus-visible')));
+  T('UX-indicators','indicator period/department filters + record links',
+    login.includes('qiState')&&login.includes("id='qiPeriod'")&&login.includes("id='qiDept'")&&
+    login.includes('data-qi-ref')&&login.includes('patientDaysForPeriod(qiState.period)'));
+}
+/* UX frame/today/CAPA-filters 2026-12-28 */
+{ T('UX-frame','viewport workspace: no outer scroll, independent queue/preview, static counters',
+    login.includes('body.qw-frame{overflow:hidden}')&&login.includes('body.qw-frame .qw-kpis{position:static}')&&
+    login.includes('classList.toggle("qw-frame"'));
+  T('UX-today','مهامي اليوم priority list + direct stage action + counter preset',
+    login.includes('function todayHTML')&&login.includes('data-today-open')&&login.includes('qwPresetFilter')&&
+    login.includes('"مهامي اليوم","My Tasks Today"'));
+  T('UX-nav6','six sidebar groups, settings foot, mine not duplicated in nav',
+    login.includes('["مهامي اليوم","My Tasks Today",["dash"]]')&&login.includes('QFOOT=["users","assistants"]')&&
+    !login.includes('["dash","mine"]'));
+  T('UX-capa-filters','CAPA filters exclusive by default, combine declared, active chips, scoped counters',
+    login.includes('combine:false')&&login.includes('data-capa-unfilter')&&login.includes('الفلاتر النشطة')&&
+    login.includes('scoped counters')&&login.includes('capaFilter.bucket="all"'));
+  T('UX-dedup-stage','single show-more, no duplicate go row/quicknav, investigation closed pre-triage',
+    !login.includes('data-qwall')&&!login.includes("data-qwgo='rca'")&&
+    login.includes('nxT.indexOf("qwInv")===0&&c.status!=="new"'));
 }
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
