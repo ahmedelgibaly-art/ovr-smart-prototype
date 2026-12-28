@@ -301,7 +301,7 @@ function saveShared(code,rec){try{var all=sharedStore();all[code]=rec;sessionSto
    status:r.status==="resolved"||stage>=4?"closed":stage>=3?"capa":stage>=2?"invest":stage>=1?"triage":"new",
    prio:urgent?"urgent":"normal",ageH:ageH,slaH:urgent?4:72,
    dept:SHARED_DEPTS[r.dept]||SHARED_DEPTS[12],sev:sev==="none"?"":sev,sentinel:!!r.sentinel,
-   desc:[r.desc||r.outcome||code,r.desc||r.outcome||code],mine:true,shared:true});
+   desc:[r.desc||r.outcome||code,r.desc||r.outcome||code],mine:true,shared:true,escalationResolved:r.escalationResolved||null,eventLog:r.eventLog||[]});
  });
 })();
 var capas=[
@@ -616,7 +616,7 @@ function submitReport(){
   notes:[],stage:0,status:"new",owner:"reporter",desc:f.desc,action:f.action,
   severity:f.sev?f.sev.toUpperCase():null,sentinel:!!f.sentinel,
   immediateRisk:f.danger==="yes"?"YES":f.danger==="unsure"?"UNKNOWN":"NO",
-  time:new Date().toISOString(),submittedAt:new Date().toISOString(),photoCount:0});
+  time:new Date().toISOString(),submittedAt:new Date().toISOString(),photoCount:0,eventLog:[{at:new Date().toISOString(),event:"استُلم البلاغ",eventEn:"Report received",by:"reporter"}]});
  form={danger:"",cat:"",sub:"",event:"",patient:"",reached:"",harm:"",sev:"",desc:"",action:"",notified:"",
   sentinel:false,dept:"pharmacy",when:"",draftSaved:false};
  render();window.scrollTo(0,0);

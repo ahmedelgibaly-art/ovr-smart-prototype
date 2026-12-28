@@ -195,5 +195,11 @@ T('QDEMO-protect','Admin cannot create/reset primary quality account or grant hi
  login.includes('إنشاء حساب مديرة جودة أو إعادة تعيين كلمة مرورها أو منح نفسه صلاحيات الجودة') &&
  login.includes('لا ينشئه Admin ولا يعيد كلمة مروره') &&
  ['"triage"','"rca"','"capa"','"ind"'].every(s=>login.includes('S('+s)));
+T('V38-escalation-gate','no closure with unresolved escalation, history kept', login.includes('escalationResolved') && login.includes('data-qwesc') && login.includes('qwEscDecision') && login.includes('حسم التصعيد') && login.includes('تاريخ التصعيد محفوظ'));
+T('V38-investigation-doc','documented investigation timeline/factors/root cause before CAPA', login.includes('qwInvTimeline') && login.includes('qwInvFactors') && login.includes('qwInvRoot') && login.includes('لا CAPA قبل توثيق التحقيق'));
+T('V38-capa-doc','CAPA description/owner/due/evidence mandatory, no one-click', login.includes('qwCapaDesc') && login.includes('qwCapaOwner') && login.includes('qwCapaDue') && login.includes('qwCapaEvidence') && login.includes('تسجيل تنفيذ CAPA الموثق'));
+T('V38-eff-neutral','effectiveness select starts neutral', login.includes("حدد نتيجة الفحص") && login.includes("<option value=''>"));
+T('V38-signed-title','signed-in report title', login.includes('تسجيل بلاغ جديد'));
+T('V38-event-log','event/change log on record', login.includes('function qwLog') && login.includes('سجل الأحداث والتغييرات') && login.includes('eventLog'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

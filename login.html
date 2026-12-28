@@ -1016,7 +1016,7 @@ function quickToRecord(code,r){
   owner:r.owner||"reporter",cls:r.classification||p.classification||"PENDING_CLASSIFICATION",
   severity:sev,sentinel:!!(p.sentinelSuspected||r.sentinel),
   escalation:p.escalation||r.escalation||null,occurredAt:p.occurredAt||r.occurredAt||null,
-  submittedAt:when,complete:true,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null};
+  submittedAt:when,complete:true,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,investigation:r.investigation||null,capa:r.capa||null,escalationResolved:r.escalationResolved||null,eventLog:r.eventLog||[],immediateRisk:r.immediateRisk||null,investigation:r.investigation||null,capa:r.capa||null,escalationResolved:r.escalationResolved||null,eventLog:r.eventLog||[],closedAt:r.closedAt||null,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null};
 }
 function indicatorRecords(periodDays,deptList){
  var recs=DEMO_RECORDS.filter(function(r){return r.daysAgo<=periodDays&&(!deptList||deptList.indexOf(r.dept)>-1);});
@@ -1340,17 +1340,23 @@ function qwRecord(id){return (typeof quickReports!=="undefined"&&quickReports[id
 function qwEffOf(id){var r=qwRecord(id);var e=(qwEff[id]&&typeof qwEff[id]==="object")?qwEff[id]:null;
  return {result:(r&&r.effectivenessResult)||(e&&e.result)||null,evidence:(r&&r.effectivenessEvidence)||(e&&e.evidence)||"",
   at:(r&&r.effectivenessCheckedAt)||(e&&e.at)||null,by:(r&&r.effectivenessCheckedBy)||(e&&e.by)||null};}
-function qwMissing(c){ /* V3.7.1 P0-01: closure requires investigation/CAPA by path + documented effective check */
- var r=qwRecord(c.id),stage=Math.max(c.stage||0,(r&&r.stage)||0),m=[];
- var investigated=!!qwStarted[c.id]||stage>=2||!!(r&&r.investigationStarted);
- var capaDone=stage>=3||!!(r&&r.capaDone);
- var capaRequired=!!(c.sentinel||c.cls==="danger"||c.severity==="SEVERE"||c.severity==="DEATH"||/HARM/.test(c.title||""));
- if(!investigated)m.push("investigation");
- if(capaRequired&&!capaDone)m.push("capa");
+function qwEscalated(c,r){return !!((c&&c.sentinel)||(r&&r.sentinel)||(c&&(c.severity==="SEVERE"||c.severity==="DEATH"))||(r&&(r.severity==="SEVERE"||r.severity==="DEATH"))||(r&&(r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN")));}
+function qwCapaRequired(c,r){return !!(qwEscalated(c,r)||(c&&c.cls==="danger")||/HARM/.test((c&&c.title)||""));}
+function qwInvDoc(r,full){var v=(r&&r.investigation)||{};return full?!!(v.timeline&&v.factors&&v.rootCause):!!(v.rootCause||v.timeline);}
+function qwCapaDoc(r){var v=(r&&r.capa)||{};return !!(v.description&&v.owner&&v.due&&v.evidence);}
+function qwLog(id,ar,en){var r=qwRecord(id);if(!r)return;r.eventLog=r.eventLog||[];r.eventLog.push({at:new Date().toISOString(),event:ar,eventEn:en,by:(typeof currentUser!=="undefined"&&currentUser)||"quality"});if(typeof persistQuick==="function")persistQuick();}
+function qwMissing(c){ /* V3.8 P0: no closure with unresolved escalation; documented investigation + CAPA by path + effective check */
+ var r=qwRecord(c.id),m=[];
+ var capaRequired=qwCapaRequired(c,r);
+ if(qwEscalated(c,r)&&!(r&&r.escalationResolved))m.push("escalation");
+ if(!qwInvDoc(r,capaRequired))m.push("investigation");
+ if(capaRequired&&!qwCapaDoc(r))m.push("capa");
  var e=qwEffOf(c.id);
  if(!e.result||!e.evidence||!e.at||!e.by)m.push("effectiveness");
  else if(e.result!=="effective")m.push("ineffective");
  return m;}
+var QW_MISS_AR={escalation:"حسم التصعيد بقرار الجودة (تأكيد/استبعاد) مع الاحتفاظ بتاريخه",investigation:"توثيق التحقيق (خط زمني وعوامل مساهمة وسبب جذري)",capa:"توثيق CAPA (وصف ومسؤول وموعد نهائي ودليل تنفيذ)",effectiveness:"فحص فعالية موثق (نتيجة ودليل وتاريخ ومسؤول)",ineffective:"إثبات الفعالية (النتيجة الحالية لا تسمح بالإغلاق)"};
+var QW_MISS_EN={escalation:"resolve escalation by Quality decision (confirm/dismiss), history kept",investigation:"documented investigation (timeline, contributory factors, root cause)",capa:"documented CAPA (description, owner, due date, implementation evidence)",effectiveness:"documented effectiveness check (result, evidence, date, owner)",ineffective:"prove effectiveness (current result blocks closure)"};
 function qualityWorkspaceHTML(s){
   var ar=lang==="ar";
   /* V3.5: queue + KPIs from the same records and period as every indicator */
@@ -1394,15 +1400,36 @@ function qualityWorkspaceHTML(s){
     +"<div class='qw-actions'>"
     +"<button type='button' data-qwinfo='"+esc(c.id)+"'>"+esc(qwInfo[c.id]?(ar?"✓ طُلبت معلومات":"✓ Information requested"):(ar?"طلب معلومات":"Request information"))+"</button>"
     +"<button type='button' class='primary' data-qwstart='"+esc(c.id)+"'>"+esc(qwStarted[c.id]?(ar?"✓ بدأ التحقيق":"✓ Investigation started"):(ar?"بدء تحقيق":"Start investigation"))+"</button>"
-    +"<button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"إجراء CAPA":"CAPA action")+"</button>"
     +"<button type='button' data-qweff='"+esc(c.id)+"'>"+esc(ar?"تسجيل فحص الفعالية":"Record effectiveness check")+"</button>"
     +"<button type='button' data-qwclose='"+esc(c.id)+"'>"+esc(ar?"إغلاق البلاغ":"Close report")+"</button></div>"
+    +(function(){var r=qwRecord(c.id)||{},inv=r.investigation||{},cp=r.capa||{},escR=r.escalationResolved;
+      var h2="";
+      if(qwEscalated(c,r))h2+="<div class='qw-eff'><h4>"+esc(ar?"حسم التصعيد":"Escalation resolution")+"</h4>"
+        +(escR?"<p class='sub' role='status'>"+esc((ar?"حُسم التصعيد: ":"Escalation resolved: ")+(escR.decision==="confirmed"?(ar?"مؤكد":"Confirmed"):(ar?"مستبعد":"Dismissed"))+" · "+(escR.at||"").slice(0,10)+" · "+(escR.by||"")+(escR.note?" · "+escR.note:"")+(ar?" — تاريخ التصعيد السابق محفوظ في سجل الأحداث.":" — prior escalation history kept in the event log."))+"</p>"
+        :"<p class='sub' role='alert'>"+esc(ar?"تصعيد غير محسوم — لا إغلاق قبل قرار الجودة.":"Unresolved escalation — no closure before a Quality decision.")+"</p>"
+        +"<label>"+esc(ar?"قرار الجودة":"Quality decision")+"<select id='qwEscDecision'><option value=''>"+esc(ar?"حدد القرار":"Select decision")+"</option><option value='confirmed'>"+esc(ar?"تأكيد الحدث الجسيم":"Confirm sentinel event")+"</option><option value='dismissed'>"+esc(ar?"استبعاد — ليس حدثًا جسيمًا":"Dismiss — not a sentinel event")+"</option></select></label>"
+        +"<label>"+esc(ar?"مبرر القرار":"Decision rationale")+"<input id='qwEscNote' maxlength='300'></label>"
+        +"<button type='button' data-qwesc='"+esc(c.id)+"'>"+esc(ar?"تسجيل حسم التصعيد":"Record escalation resolution")+"</button>")+"</div>";
+      h2+="<div class='qw-eff'><h4>"+esc(ar?"توثيق التحقيق":"Investigation documentation")+"</h4>"
+        +"<label>"+esc(ar?"الخط الزمني":"Timeline")+"<input id='qwInvTimeline' maxlength='400' value='"+esc(inv.timeline||"")+"'></label>"
+        +"<label>"+esc(ar?"العوامل المساهمة":"Contributory factors")+"<input id='qwInvFactors' maxlength='400' value='"+esc(inv.factors||"")+"'></label>"
+        +"<label>"+esc(ar?"السبب الجذري / خلاصة التحقيق":"Root cause / investigation summary")+"<input id='qwInvRoot' maxlength='400' value='"+esc(inv.rootCause||"")+"'></label>"
+        +"<button type='button' data-qwinv='"+esc(c.id)+"'>"+esc(ar?"حفظ توثيق التحقيق":"Save investigation documentation")+"</button></div>"
+        +"<div class='qw-eff'><h4>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</h4>"
+        +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<input id='qwCapaDesc' maxlength='400' value='"+esc(cp.description||"")+"'></label>"
+        +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input id='qwCapaOwner' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"
+        +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'></label>"
+        +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<input id='qwCapaEvidence' maxlength='400' value='"+esc(cp.evidence||"")+"'></label>"
+        +"<button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div>";
+      var log=(r.eventLog||[]).slice(-8);
+      if(log.length)h2+="<div class='qw-eff'><h4>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</h4><ul>"+log.map(function(x){return "<li>"+esc((x.at||"").slice(0,16).replace("T"," "))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul></div>";
+      return h2;})()
     +(function(){var e=qwEffOf(c.id),miss=qwMissing(c);
-      var missTxt=miss.length?miss.map(function(k){return ar?({investigation:"بدء التحقيق",capa:"تنفيذ CAPA",effectiveness:"فحص فعالية موثق (نتيجة ودليل وتاريخ ومسؤول)",ineffective:"الفعالية غير مؤكدة — لا إغلاق"}[k]):({investigation:"start investigation",capa:"complete CAPA",effectiveness:"documented effectiveness check (result, evidence, date, owner)",ineffective:"effectiveness not confirmed — no closure"}[k]);}).join(" · "):(ar?"اكتملت شروط الإغلاق":"Closure conditions complete");
+      var missTxt=miss.length?miss.map(function(k){return (ar?QW_MISS_AR:QW_MISS_EN)[k]||k;}).join(" · "):(ar?"اكتملت شروط الإغلاق":"Closure conditions complete");
       return "<div class='qw-eff'><h4>"+esc(ar?"فحص فعالية CAPA":"CAPA effectiveness check")+"</h4>"
       +"<p class='sub' role='status'>"+esc((ar?"قبل الإغلاق يلزم: ":"Before closure: ")+missTxt)+"</p>"
       +(e.result?"<p class='sub'>"+esc((ar?"آخر فحص: ":"Last check: ")+e.result+" · "+(e.at||"")+" · "+(e.by||"")+" · "+e.evidence)+"</p>":"")
-      +"<label>"+esc(ar?"نتيجة الفحص":"Check result")+"<select id='qwEffResult'><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
+      +"<label>"+esc(ar?"نتيجة الفحص":"Check result")+"<select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
       +"<label>"+esc(ar?"دليل التحقق":"Verification evidence")+"<input id='qwEffEvidence' maxlength='300' placeholder='"+esc(ar?"ماذا تحققت منه وكيف؟":"What did you verify and how?")+"'></label>"
       +"<label>"+esc(ar?"تاريخ التحقق":"Verification date")+"<input id='qwEffDate' type='date' value='"+new Date().toISOString().slice(0,10)+"'></label>"
       +"<label>"+esc(ar?"المسؤول عن الفحص":"Checked by")+"<input id='qwEffBy' maxlength='80' value='"+esc((typeof currentUser!=="undefined"&&currentUser)||"quality")+"'></label></div>";})()
@@ -1481,24 +1508,46 @@ function renderPanel(){
   $("panel").querySelectorAll("[data-qwcase]").forEach(function(b){b.addEventListener("click",function(){qwSel=+b.getAttribute("data-qwcase");renderPanel();});});
   $("panel").querySelectorAll("[data-qwassign]").forEach(function(b){b.addEventListener("click",function(){
     var cases2=ROLES.quality.screens.filter(function(x){return x.id===currentScreen;})[0].rows;
-    var key=b.getAttribute("data-qwcaseid")||("case-"+qwSel);qwAssigned[key]=b.getAttribute("data-qwassign");qwAdvance(key,{owner:qwAssigned[key],stage:Math.max(1,(quickReports[key]&&quickReports[key].stage)||0),status:"triage",responded:true});saveUserSettings({qwAssigned:qwAssigned});
+    var key=b.getAttribute("data-qwcaseid")||("case-"+qwSel);qwAssigned[key]=b.getAttribute("data-qwassign");qwAdvance(key,{owner:qwAssigned[key],stage:Math.max(1,(quickReports[key]&&quickReports[key].stage)||0),status:"triage",responded:true});saveUserSettings({qwAssigned:qwAssigned});qwLog(key,"أُسند محقق: "+qwAssigned[key],"Investigator assigned: "+qwAssigned[key]);
     var m=$("qwAssignMsg");if(m)m.textContent=(lang==="ar"?"أُسند إلى ":"Assigned to ")+qwAssigned[key];
     toast(lang==="ar"?"أُسند المحقق وحُفظ على جهازك (تجريبي).":"Investigator assigned and saved on this device (demo).");});});
   $("panel").querySelectorAll("[data-qwgo]").forEach(function(b){b.addEventListener("click",function(){currentScreen=b.getAttribute("data-qwgo");qwSel=0;saveUserSettings();renderApp();});});
-  $("panel").querySelectorAll("[data-qwinfo]").forEach(function(b){b.addEventListener("click",function(){qwInfo[b.getAttribute("data-qwinfo")]=1;qwAdvance(b.getAttribute("data-qwinfo"),{stage:1,status:"triage",responded:true});saveUserSettings({qwInfo:qwInfo});toast(lang==="ar"?"طُلبت معلومات إضافية (تجريبي).":"Additional information requested (demo).");renderPanel();});});
-  $("panel").querySelectorAll("[data-qwstart]").forEach(function(b){b.addEventListener("click",function(){qwStarted[b.getAttribute("data-qwstart")]=1;qwAdvance(b.getAttribute("data-qwstart"),{stage:2,status:"review",responded:true,investigationStarted:true,investigationStartedAt:new Date().toISOString()});saveUserSettings({qwStarted:qwStarted});toast(lang==="ar"?"بدأ التحقيق (تجريبي).":"Investigation started (demo).");renderPanel();});});
-  $("panel").querySelectorAll("[data-qwcapa]").forEach(function(b){b.addEventListener("click",function(){qwAdvance(b.getAttribute("data-qwcapa"),{stage:3,status:"review",responded:true,capaDone:true,capaDoneAt:new Date().toISOString()});toast(lang==="ar"?"سُجّل إجراء CAPA (تجريبي).":"CAPA action recorded (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwinfo]").forEach(function(b){b.addEventListener("click",function(){qwInfo[b.getAttribute("data-qwinfo")]=1;qwAdvance(b.getAttribute("data-qwinfo"),{stage:1,status:"triage",responded:true});saveUserSettings({qwInfo:qwInfo});qwLog(b.getAttribute("data-qwinfo"),"طُلبت معلومات إضافية","Additional information requested");toast(lang==="ar"?"طُلبت معلومات إضافية (تجريبي).":"Additional information requested (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwstart]").forEach(function(b){b.addEventListener("click",function(){qwStarted[b.getAttribute("data-qwstart")]=1;qwAdvance(b.getAttribute("data-qwstart"),{stage:2,status:"review",responded:true,investigationStarted:true,investigationStartedAt:new Date().toISOString()});saveUserSettings({qwStarted:qwStarted});qwLog(b.getAttribute("data-qwstart"),"بدأ التحقيق","Investigation started");toast(lang==="ar"?"بدأ التحقيق (تجريبي).":"Investigation started (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwesc]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qwesc");
+    var dec=($("qwEscDecision")||{}).value||"",note=(($("qwEscNote")||{}).value||"").trim();
+    if(!dec||!note){toast(lang==="ar"?"حدد قرار حسم التصعيد ومبرره أولًا.":"Select the escalation decision and its rationale first.");var f=$("qwEscDecision");if(f)f.focus();return;}
+    qwAdvance(id,{escalationResolved:{decision:dec,note:note,at:new Date().toISOString(),by:(typeof currentUser!=="undefined"&&currentUser)||"quality"}});
+    qwLog(id,dec==="confirmed"?"حُسم التصعيد: تأكيد الحدث الجسيم":"حُسم التصعيد: استبعاد الحدث الجسيم",dec==="confirmed"?"Escalation resolved: sentinel confirmed":"Escalation resolved: sentinel dismissed");
+    toast(lang==="ar"?"سُجّل حسم التصعيد وتاريخه محفوظ (تجريبي).":"Escalation resolution recorded; history kept (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwinv]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qwinv");
+    var tl=(($("qwInvTimeline")||{}).value||"").trim(),fa=(($("qwInvFactors")||{}).value||"").trim(),rc=(($("qwInvRoot")||{}).value||"").trim();
+    var rec=qwRecord(id),full=qwCapaRequired({id:id,sentinel:!!(rec&&rec.sentinel),severity:(rec&&rec.severity)||null,cls:(rec&&rec.urgent)?"danger":"",title:(rec&&rec.cls)||""},rec);
+    if(full?(!tl||!fa||!rc):!rc){toast(lang==="ar"?(full?"وثّق التحقيق كاملًا: خط زمني وعوامل مساهمة وسبب جذري.":"اكتب خلاصة التحقيق/السبب الجذري على الأقل."):(full?"Document the full investigation: timeline, factors, root cause.":"Write at least the investigation summary/root cause."));return;}
+    qwStarted[id]=1;saveUserSettings({qwStarted:qwStarted});
+    qwAdvance(id,{stage:Math.max(2,(rec&&rec.stage)||0),status:"review",responded:true,investigationStarted:true,investigation:{timeline:tl,factors:fa,rootCause:rc,at:new Date().toISOString(),by:(typeof currentUser!=="undefined"&&currentUser)||"quality"}});
+    qwLog(id,"وُثّق التحقيق","Investigation documented");
+    toast(lang==="ar"?"حُفظ توثيق التحقيق (تجريبي).":"Investigation documentation saved (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-qwcapa]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qwcapa");
+    var rec=qwRecord(id),full=qwCapaRequired({id:id,sentinel:!!(rec&&rec.sentinel),severity:(rec&&rec.severity)||null,cls:(rec&&rec.urgent)?"danger":"",title:(rec&&rec.cls)||""},rec);
+    if(!qwInvDoc(rec,full)){toast(lang==="ar"?"لا CAPA قبل توثيق التحقيق أولًا.":"No CAPA before documenting the investigation first.");return;}
+    var d=(($("qwCapaDesc")||{}).value||"").trim(),o=(($("qwCapaOwner")||{}).value||"").trim(),due=($("qwCapaDue")||{}).value||"",ev=(($("qwCapaEvidence")||{}).value||"").trim();
+    if(!d||!o||!due||!ev){toast(lang==="ar"?"أكمل وصف CAPA والمسؤول والموعد النهائي ودليل التنفيذ.":"Complete CAPA description, owner, due date, and implementation evidence.");var f=$("qwCapaDesc");if(f)f.focus();return;}
+    qwAdvance(id,{stage:3,status:"review",responded:true,capaDone:true,capaDoneAt:new Date().toISOString(),capa:{description:d,owner:o,due:due,evidence:ev,at:new Date().toISOString(),by:(typeof currentUser!=="undefined"&&currentUser)||"quality"}});
+    qwLog(id,"سُجّل تنفيذ CAPA موثق","Documented CAPA recorded");
+    toast(lang==="ar"?"سُجّل تنفيذ CAPA الموثق (تجريبي).":"Documented CAPA recorded (demo).");renderPanel();});});
   $("panel").querySelectorAll("[data-qweff]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qweff");
     var res=($("qwEffResult")||{}).value||"",ev=(($("qwEffEvidence")||{}).value||"").trim(),dt=($("qwEffDate")||{}).value||"",by=(($("qwEffBy")||{}).value||"").trim();
-    if(!res||!ev||!dt||!by){toast(lang==="ar"?"أكمل نتيجة الفحص ودليله وتاريخه والمسؤول عنه أولًا.":"Complete check result, evidence, date, and owner first.");var f=$("qwEffEvidence");if(f)f.focus();return;}
+    if(!res||!ev||!dt||!by){toast(lang==="ar"?"حدد نتيجة الفحص وأكمل دليله وتاريخه والمسؤول عنه أولًا.":"Select the check result and complete evidence, date, and owner first.");var f=res?$("qwEffEvidence"):$("qwEffResult");if(f)f.focus();return;}
+    var recE=qwRecord(id);if(qwCapaRequired({id:id,sentinel:!!(recE&&recE.sentinel),severity:(recE&&recE.severity)||null,cls:(recE&&recE.urgent)?"danger":"",title:(recE&&recE.cls)||""},recE)&&!qwCapaDoc(recE)){toast(lang==="ar"?"لا فحص فعالية قبل توثيق تنفيذ CAPA.":"No effectiveness check before documented CAPA implementation.");return;}
     qwEff[id]={result:res,evidence:ev,at:dt,by:by};
     qwAdvance(id,{effectivenessChecked:true,effectivenessResult:res,effectivenessEvidence:ev,effectivenessCheckedAt:dt,effectivenessCheckedBy:by});
-    saveUserSettings({qwEff:qwEff});
+    saveUserSettings({qwEff:qwEff});qwLog(id,"سُجّل فحص فعالية: "+res,"Effectiveness check recorded: "+res);
     toast(res==="effective"?(lang==="ar"?"سُجّل فحص فعالية موثق (تجريبي).":"Documented effectiveness check recorded (demo)."):(lang==="ar"?"سُجّل الفحص — لا إغلاق حتى تثبت الفعالية.":"Check recorded — no closure until effectiveness is proven."));renderPanel();});});
   $("panel").querySelectorAll("[data-qwclose]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qwclose");
     var rec=qwRecord(id),miss=qwMissing({id:id,stage:(rec&&rec.stage)||0,sentinel:!!(rec&&rec.sentinel),cls:(rec&&rec.urgent)?"danger":"",severity:(rec&&rec.severity)||null,title:(rec&&rec.cls)||""});
-    if(miss.length){toast(lang==="ar"?"لا إغلاق بعد — يلزم: "+miss.map(function(k){return {investigation:"بدء التحقيق",capa:"تنفيذ CAPA",effectiveness:"فحص فعالية موثق بنتيجة ودليل وتاريخ ومسؤول",ineffective:"إثبات الفعالية (النتيجة الحالية لا تسمح بالإغلاق)"}[k];}).join(" · "):"Cannot close yet — required: "+miss.join(", "));return;}
-    qwAdvance(id,{stage:4,status:"resolved",responded:true});toast(lang==="ar"?"أُغلق البلاغ بعد فحص الفعالية (تجريبي).":"Report closed after effectiveness check (demo).");renderPanel();});});
+    if(miss.length){toast(lang==="ar"?"لا إغلاق بعد — يلزم: "+miss.map(function(k){return QW_MISS_AR[k]||k;}).join(" · "):"Cannot close yet — required: "+miss.map(function(k){return QW_MISS_EN[k]||k;}).join("; "));return;}
+    qwAdvance(id,{stage:4,status:"resolved",responded:true,closedAt:new Date().toISOString()});qwLog(id,"أُغلق البلاغ بعد استكمال الشروط","Report closed after all conditions met");toast(lang==="ar"?"أُغلق البلاغ بعد فحص الفعالية (تجريبي).":"Report closed after effectiveness check (demo).");renderPanel();});});
   if($("newReportForm"))bindAttach("account",$("panel"));
   if(s.id==="analytics")bindAnalytics();
   if(s.id==="inspect")bindInspect();
@@ -2183,7 +2232,9 @@ function qEngineState(){
 }
 function renderQuickTexts(){
   var t=T[lang];
-  $("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;
+  var _ss=null;try{_ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
+  if(_ss&&_ss.user){$("quickTitle").textContent=lang==="ar"?"تسجيل بلاغ جديد":"New report";$("quickSub").textContent=lang==="ar"?"هويتك سرية عند الجودة فقط — لا تكتب بيانات مريض حقيقية.":"Your identity is confidential with Quality only — do not enter real patient data.";}
+  else{$("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;}
   $("quickBack").textContent=t.backLogin;
   $("trackTitle").textContent=t.trackTitle;$("trackSub").textContent=t.trackSub;
   $("trackLabel").textContent=t.trackLabel;$("trackBtn").textContent=t.trackBtn;
@@ -2514,7 +2565,7 @@ function submitQuick(){
       escalation:payload.escalation,occurredAt:payload.occurredAt||null,
       owner:(function(){try{var ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");return ss&&ss.user?ss.user:"reporter";}catch(e){return "reporter";}})(),
       time:new Date().toISOString(),submittedAt:new Date().toISOString(),
-      photoCount:quickPhotos.length,photos:quickPhotos.slice(),payload:payload};
+      photoCount:quickPhotos.length,photos:quickPhotos.slice(),payload:payload,eventLog:[{at:new Date().toISOString(),event:"استُلم البلاغ",eventEn:"Report received",by:"reporter"}]};
   });}catch(e){made=null;}
   if(!made||!made.record){qState.submissionState="FAILED";qSubmitting=false;saveDraft();
     var fb=$("quickSuccess");fb.innerHTML='<b role="alert">'+esc(ar?"لم يُرسل البلاغ بعد":"Report not sent yet")+'</b><p>'+esc(ar?"حدث خطأ أثناء الإرسال. بياناتك ومسودتك محفوظة كما هي؛ أعد المحاولة دون تكرار.":"A submission error occurred. Your data and draft are preserved; retry without duplication.")+'</p><button class="btn" type="button" id="qRetryFail">'+esc(ar?"إعادة المحاولة":"Retry")+'</button> <button class="btn ghost" type="button" id="qBackFail">'+esc(ar?"العودة إلى المسودة":"Back to draft")+'</button>';
@@ -2583,7 +2634,7 @@ function backFromQuick(){var sess=null;try{sess=JSON.parse(sessionStorage.getIte
  showLogin();}
 function showQuick(){prefillDept();var dn=$("demoNote");if(dn)dn.style.display="none";var tp2=$("trackPanel");if(tp2&&location.hash!=="#track")tp2.hidden=true;$("loginView").style.display="none";$("appView").style.display="none";$("quickView").style.display="block";
   var qs=$("quickSteps");if(qs)qs.style.display="";var qt=$("quickTitle");if(qt)qt.style.display="";var qsub=$("quickSub");if(qsub)qsub.style.display="";var qb=$("quickBack");if(qb)qb.style.display="";
-  var lt=$("liveTitle");if(lt)lt.style.display="";var lv=$("liveSummary");if(lv)lv.style.display="";var qb2=$("quickBack");if(qb2){var ss=null;try{ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}qb2.textContent=(ss&&ss.user)?(lang==="ar"?"عودة لمساحة عملي":"Back to my workspace"):(lang==="ar"?"رجوع لتسجيل الدخول":"Back to sign-in");}window.scrollTo(0,0);}
+  var lt=$("liveTitle");if(lt)lt.style.display="";applyLang();var lv=$("liveSummary");if(lv)lv.style.display="";var qb2=$("quickBack");if(qb2){var ss=null;try{ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}qb2.textContent=(ss&&ss.user)?(lang==="ar"?"عودة لمساحة عملي":"Back to my workspace"):(lang==="ar"?"رجوع لتسجيل الدخول":"Back to sign-in");}window.scrollTo(0,0);}
 function showLogin(){var dn=$("demoNote");if(dn)dn.style.display="";$("quickView").style.display="none";$("appView").style.display="none";$("loginView").style.display="block";window.scrollTo(0,0);}
 $("quickBtn").addEventListener("click",showQuick);
 $("quickBack").addEventListener("click",backFromQuick);
@@ -2598,7 +2649,9 @@ function renderTrack(code){
     +((r.photos&&r.photos.length)?thumbsHTML(r.photos,false):"")+'<ol class="status-steps">';
   steps.forEach(function(st,i){html+='<li class="'+(i<r.stage?"done":(i===r.stage?"now":""))+'">'+esc(st)+'</li>';});
   var sevLbl={MILD:0,MODERATE:1,SEVERE:2,DEATH:3,UNKNOWN:4}[r.severity];
-  var escState=(r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH")?(ar?"تصعيد عاجل ظاهر — اشتباه حدث جسيم/ضرر جسيم، بانتظار تأكيد الجودة":"Urgent escalation visible — suspected sentinel/severe harm, awaiting Quality confirmation")
+  var escState=r.escalationResolved?(ar?("حُسم التصعيد بقرار الجودة ("+(r.escalationResolved.decision==="confirmed"?"تأكيد الحدث الجسيم":"استبعاد الحدث الجسيم")+") — تاريخ التصعيد محفوظ"):("Escalation resolved by Quality decision ("+(r.escalationResolved.decision==="confirmed"?"sentinel confirmed":"sentinel dismissed")+") — escalation history kept"))
+    :(r.stage>=4&&(r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH"))?(ar?"أُغلق البلاغ — تاريخ التصعيد محفوظ في سجل الأحداث":"Report closed — escalation history kept in the event log")
+    :(r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH")?(ar?"تصعيد عاجل ظاهر — اشتباه حدث جسيم/ضرر جسيم، بانتظار تأكيد الجودة":"Urgent escalation visible — suspected sentinel/severe harm, awaiting Quality confirmation")
     :(r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN")?(ar?"خطر قائم/غير مؤكد — يُعامل عاجلًا حتى الفرز":"Ongoing/uncertain risk — treated as urgent until triage")
     :(ar?"لا تصعيد عاجل مسجل":"No urgent escalation recorded");
   html+="</ol>"+(r.outcome?'<p><b>'+esc(t.autoClass)+'</b> '+esc(r.outcome)+'</p>':"")
