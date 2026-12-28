@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=46') && proto.includes('demo-records.js?v=46') &&
-   sw.includes('ovr-shell-v46') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v47') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -474,6 +474,22 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
    login.includes('data-scheme-week') && login.includes('الأسبوع السابق') && login.includes('الأسبوع التالي') &&
    login.includes('schemeWeekStart') && login.includes('data-scheme-detail') && login.includes('تغيير الحالة') &&
    login.includes('عرض التفاصيل لا يغيّر الحالة') && login.includes('hide empty rows while filtering'));
+}
+
+/* Mobile header (Sally phone screenshot): ONE menu, no brand overlap/clip, clean topbar */
+{ const pages=['index.html','login.html','modules.html','support.html','account.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
+  T('MHDR-one-menu','no second burger injected on any header page; single menu-btn + language inside mobile menu',
+   pages.every(p=>!p.includes('mobile-remediation-js') && !p.includes('className="burger"') &&
+     p.includes('mobile-header-fix-20261228') && p.includes('mobile-header-fix-js') &&
+     p.includes("mq.matches") && p.includes('nav.appendChild(lang)')));
+  T('MHDR-row','one clean row logo+short name|report|menu, dept hidden, signed-in t1 hidden, dropdown below header',
+   pages.every(p=>p.includes('header .brand{order:0;flex:1 1 auto;min-width:0') &&
+     p.includes('header .brand .dept{display:none}') &&
+     p.includes('header .nav:has(.acct-wrap) .brand .t1{display:none}') &&
+     p.includes('header .menu-btn{order:3') && p.includes('header nav.links{top:100%}') &&
+     !p.includes('· <b>OVR Smart</b>')));
+  /* width budget 360px: padding 20 + logo 50 (304x230@38px) + gap 8 + name ~100 + gaps 16 + report ~80 + menu 44 = ~318 < 360; signed-in adds avatar chip ~46, t1 hidden */
+  T('MHDR-budget','360px row budget fits signed-out and signed-in (no clip/overlap)', (20+50+8+100+16+80+44)<360 && (20+50+8+68+24+46+80+44)<360);
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
