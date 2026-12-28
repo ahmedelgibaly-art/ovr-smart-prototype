@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v67',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v68',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=67') && proto.includes('demo-records.js?v=67') &&
-   sw.includes('ovr-shell-v67') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=68') && proto.includes('demo-records.js?v=68') &&
+   sw.includes('ovr-shell-v68') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -879,6 +879,34 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.indexOf('html+="<h2>"+esc(t.qDanger)')<login.indexOf('qDoneRow(t.newCat')&&login.includes('id="qSentinel"')&&
     login.includes('Do not wait for electronic submission')&&
     !login.includes('46 قسم مُبلِّغ / 39 تخصص')&&support.includes('46 قسم مُبلِّغ'));
+}
+
+/* P0 outcome/harm/classification consistency + compact summary */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const base={...E.createIncidentState(),eventOccurred:'YES',patientRelated:'YES'};
+  const near={...base,patientReached:'NO',eventClassification:'NEAR_MISS',harmResult:'PERMANENT_HARM'};
+  T('P0-consistency-near','near miss + permanent harm is contradiction, cleanup clears harm, validation blocks',
+    E.consistencyErrors(near).includes('harmContradiction')&&
+    E.cleanupIncident({...near}).harmResult===null&&
+    E.validateIncident(near).includes('harmContradiction'));
+  const unsafe={...base,eventOccurred:'NO',eventClassification:'SEVERE_HARM',harmResult:'SEVERE_HARM'};
+  const noHarm={...base,patientReached:'YES',observedHarm:'NO',eventClassification:'MINOR_HARM',harmResult:'MINOR_HARM'};
+  T('P0-consistency-unsafe-noharm','unsafe/no-harm exclude patient harm classifications and degrees',
+    E.allowedOutcomeValues(unsafe).harmResult.join()==='NO_HARM'&&
+    E.cleanupIncident({...unsafe}).eventClassification===null&&
+    E.cleanupIncident({...noHarm}).harmResult===null&&
+    E.allowedOutcomeValues(noHarm).classification.join()==='NO_HARM');
+  const harm={...base,patientReached:'YES',observedHarm:'YES',actualHarmSeverity:'SEVERE',eventClassification:'SEVERE_HARM',harmResult:'PERMANENT_HARM'};
+  const unknown={...base,patientReached:'UNKNOWN',eventClassification:'OTHER'};
+  T('P0-consistency-harm-unknown','harm shows matching degrees; uncertain outcome referred to Quality',
+    E.consistencyErrors(harm).length===0&&E.allowedOutcomeValues(harm).classification.join()==='SEVERE_HARM'&&
+    E.allowedOutcomeValues(unknown).qualityReview===true&&
+    E.cleanupIncident({...unknown}).qualityReviewRequired===true);
+  T('P0-compact-summary','live summary = completed + remaining + contradictions + completion % only',
+    login.includes('اكتمال البلاغ')&&login.includes('المكتمل')&&login.includes('المتبقي')&&
+    login.includes('تناقض يجب تصحيحه')&&login.includes('consistencyErrors(qEngineState())')&&
+    login.includes('allowedOutcomeValues(qEngineState())')&&
+    !login.includes('rows.push([ar?"حالة الوزارة"'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
