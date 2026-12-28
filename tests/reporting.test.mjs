@@ -209,5 +209,6 @@ T('V38UX-labels','no raw program terms: localized cls/severity/status/owner + se
 T('V38UX-track900','tracking centered 900, form card hidden, head grid', login.includes("track-mode .quick-grid{grid-template-columns:minmax(0,900px)") && login.includes('id="quickCard"') && login.includes("track-head"));
 T('V38UX-home-workspace','signed-in homepage lands in workspace once', index.includes("ovrHomeRedirected") && index.includes('location.replace("login.html#app")'));
 T('V38UX-one-summary','one live summary only, step3 summary removed', login.includes("ONE summary only") && !login.includes("data-goto"));
+T('V38UX-organized-details','selected-report forms stacked labeled cards, no inline overlap', login.includes('Selected-report details organized') && login.includes('.qw-preview .qw-eff label{display:grid') && login.includes("<textarea id='qwInvTimeline'") && login.includes("<textarea id='qwCapaDesc'") && login.includes("<textarea id='qwEffEvidence'") && login.includes('.qw-preview .qw-actions{display:grid;grid-template-columns:repeat(2'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
