@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v58') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v59') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -691,6 +691,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('صيانة لم تُنفذ')&&login.includes('طلب/بلاغ رئيس القسم إلى الجودة')&&
     login.includes('data-req-forward')&&login.includes('ovrDeptRequests')&&
     login.includes('حوّلت الجودة طلبك')&&login.includes('تأكيد وإغلاق')); }
+
+{ T('QM-overdue-follow','responsible follows overdue request: ready problem/causes/actions/contact + new deadline, notified',
+    login.includes('متابعة الطلب المتأخر — اسأل القسم واختر')&&login.includes('نقص قطع غيار')&&
+    login.includes('data-req-follow-save')&&login.includes('reqOverdue')&&login.includes('الموعد الجديد الملزم')); }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

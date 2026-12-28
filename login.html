@@ -2646,6 +2646,8 @@ var roundingTasks=lsGet("ovrRoundingTasks",[]);
 var recurringVisits=lsGet("ovrRecurringVisits",[]);
 var deptRequests=lsGet("ovrDeptRequests",[]);
 var reqState={type:"صيانة لم تُنفذ",fromDept:4,targetDept:null,urgency:"normal",note:"",due:""};
+var reqFollowState={};
+function reqOverdue(r){return r.status!=="done"&&r.status!=="closed"&&((r.due&&r.due<new Date().toISOString().slice(0,10))||(r.forwardedAt&&(Date.now()-new Date(r.forwardedAt).getTime())>48*3600000));}
 var roundState={dept:null,note:"",due:""};
 var recurState={user:"assistant",dept:0,day:0,time:"09:00"};
 function nextWeekly(day,time,from){var d=from?new Date(from):new Date();d.setHours(0,0,0,0);
@@ -3332,8 +3334,34 @@ function deptRequestHTML(mode){
    +(mode==="quality"&&r.status==="new"?"<div class='field'><label>"+esc(ar?"حوّلي إلى قسم":"Forward to department")
       +"<select data-req-forward-dept='"+i+"'>"+deptOptions(r.targetDept,true)+"</select></label></div>"
       +"<button class='btn small act' type='button' data-req-forward='"+i+"'>"+esc(ar?"تحويل للمسؤول وإشعاره":"Forward to responsible & notify")+"</button>":"")
-   +(mode==="assignee"&&(r.status==="forwarded"||r.status==="doing")?"<button class='btn ghost small act' type='button' data-req-status='"+i+":doing'>"+esc(ar?"بدأت التنفيذ":"Started")+"</button>"
-      +"<button class='btn small act' type='button' data-req-status='"+i+":done'>"+esc(ar?"تم التنفيذ":"Done")+"</button>":"")
+   +(reqOverdue(r)?"<span class='chip danger'>"+esc(ar?"طلب متأخر — يحتاج متابعة القسم":"Overdue request — department follow-up needed")+"</span>":"")
+   +((r.followups&&r.followups.length)?"<p class='sub'>"+esc(ar?"آخر متابعة: ":"Last follow-up: ")
+      +esc(r.followups[0].at.slice(0,16).replace("T"," ")+" · "+r.followups[0].problem+" · "+(ar?"الأسباب: ":"Causes: ")+r.followups[0].causes.join("، ")
+      +" · "+(ar?"الإجراء: ":"Action: ")+r.followups[0].actions.join("، ")+" · "+(ar?"الموعد الجديد: ":"New due: ")+(r.followups[0].due||"—"))+"</p>":"")
+   +(mode==="assignee"&&(r.status==="forwarded"||r.status==="doing")?(function(){
+      var f=reqFollowState[r.id]||(reqFollowState[r.id]={problem:"",causes:[],actions:[],due:r.due||"",contact:""});
+      var chip=function(group,val,label){var on=group==="problem"||group==="contact"?f[group]===val:f[group].indexOf(val)>-1;
+        return "<button type='button' data-req-follow='"+i+":"+group+"' data-val='"+esc(val)+"' class='"+(on?"on":"")+"' aria-pressed='"+on+"'>"+esc(label)+"</button>";};
+      var problems=[["القسم لم يبدأ التنفيذ","Department has not started"],["بدأ ولم يكتمل","Started, not complete"],["ينتظر قطعة غيار/مستلزمات","Awaiting spare part/supplies"],["ينتظر موافقة/اعتماد","Awaiting approval"],["لا يوجد فني/موظف متاح","No technician/staff available"],["المشكلة عادت بعد الإصلاح","Problem recurred after repair"],["يحتاج قسمًا آخر","Needs another department"]];
+      var causes=[["نقص قطع غيار","Spare-part shortage"],["نقص مستلزمات","Supplies shortage"],["عطل متكرر","Recurring fault"],["نقص عمالة/فنيين","Staff/technician shortage"],["ضغط عمل/أولويات أخرى","Workload/other priorities"],["إجراء/موافقة متأخرة","Delayed procedure/approval"],["عدم وضوح المطلوب","Requirement unclear"],["سبب خارجي","External cause"]];
+      var actions=[["تواصلت مع القسم اليوم","Contacted department today"],["حددت مسؤول تنفيذ بالاسم","Named implementation owner"],["طلبت قطعة الغيار/المستلزمات","Ordered spare part/supplies"],["صعّدت لمديرة الجودة","Escalated to Quality Manager"],["حددت موعد زيارة/تنفيذ","Set visit/implementation date"],["أعدت الجدولة بموعد جديد","Rescheduled with new date"]];
+      var contacts=[["سألت القسم مباشرة","Asked department directly"],["اتصال هاتفي","Phone call"],["رسالة/واتساب","Message/WhatsApp"],["زيارة ميدانية","Field visit"]];
+      return "<details class='req-follow'"+(reqOverdue(r)?" open":"")+"><summary><b>"+esc(ar?"متابعة الطلب المتأخر — اسأل القسم واختر":"Overdue follow-up — ask department & choose")+"</b></summary>"
+       +"<p class='sub'>"+esc(ar?"أقل كتابة: اختر المشكلة وأسبابها والإجراء والموعد فقط.":"Least typing: choose problem, causes, action, and date only.")+"</p>"
+       +"<h4>"+esc(ar?"١) سألت القسم — المشكلة الآن؟":"1) Asked department — problem now?")+"</h4><div class='scheme-filters'>"
+       +problems.map(function(x){return chip("problem",x[0],ar?x[0]:x[1]);}).join("")+"</div>"
+       +"<h4>"+esc(ar?"٢) أسباب التأخير (اختر كل المنطبق)":"2) Delay causes (choose all that apply)")+"</h4><div class='scheme-filters'>"
+       +causes.map(function(x){return chip("causes",x[0],ar?x[0]:x[1]);}).join("")+"</div>"
+       +"<h4>"+esc(ar?"٣) الإجراء المتخذ (اختر كل المنطبق)":"3) Action taken (choose all that apply)")+"</h4><div class='scheme-filters'>"
+       +actions.map(function(x){return chip("actions",x[0],ar?x[0]:x[1]);}).join("")+"</div>"
+       +"<h4>"+esc(ar?"٤) كيف سألت القسم؟":"4) How did you ask?")+"</h4><div class='scheme-filters'>"
+       +contacts.map(function(x){return chip("contact",x[0],ar?x[0]:x[1]);}).join("")+"</div>"
+       +"<div class='field'><label>"+esc(ar?"٥) الموعد الجديد الملزم للتنفيذ":"5) New binding implementation date")
+       +"<input type='date' data-req-follow-due='"+i+"' value='"+esc(f.due||"")+"'></label></div>"
+       +"<p class='form-err' id='reqFollowErr"+i+"' role='alert'></p>"
+       +"<button class='btn w-full' type='button' data-req-follow-save='"+i+"'>"+esc(ar?"حفظ المتابعة وإشعار الجودة ورئيس القسم":"Save follow-up & notify Quality + department head")+"</button></details>"
+       +"<button class='btn ghost small act' type='button' data-req-status='"+i+":doing'>"+esc(ar?"بدأت التنفيذ":"Started")+"</button>"
+       +"<button class='btn small act' type='button' data-req-status='"+i+":done'>"+esc(ar?"تم التنفيذ":"Done")+"</button>";})():"")
    +((mode==="mine"||mode==="quality")&&r.status==="done"?"<button class='btn small act' type='button' data-req-status='"+i+":closed'>"+esc(ar?"تأكيد وإغلاق":"Confirm & close")+"</button>":"")
    +"</div>";}).join("")+"</div>";
  return h;
@@ -3375,6 +3403,30 @@ function bindDeptRequests(){
   notifyQuality("dept-request-forward",r.fromUser,"حوّلت الجودة طلبك "+r.id+" إلى "+employeeName(r.assignee,true)+" — "+r.targetDeptAr,
     "Quality forwarded your request "+r.id+" to "+employeeName(r.assignee,false),{ref:r.id});
   renderPanel();toast(lang==="ar"?("حُوّل الطلب إلى "+employeeName(r.assignee,true)+" وأُشعر هو ورئيس القسم."):("Forwarded to "+employeeName(r.assignee,false)+"; both notified."));
+ });});
+ document.querySelectorAll("[data-req-follow]").forEach(function(b){b.addEventListener("click",function(){
+  var parts=b.getAttribute("data-req-follow").split(":"),r=deptRequests[+parts[0]];if(!r)return;
+  var f=reqFollowState[r.id]||(reqFollowState[r.id]={problem:"",causes:[],actions:[],due:r.due||"",contact:""});
+  var group=parts[1],val=b.getAttribute("data-val");
+  if(group==="problem"||group==="contact")f[group]=f[group]===val?"":val;
+  else{var j=f[group].indexOf(val);if(j>-1)f[group].splice(j,1);else f[group].push(val);}
+  renderPanel();});});
+ document.querySelectorAll("[data-req-follow-due]").forEach(function(inp){inp.addEventListener("input",function(){
+  var r=deptRequests[+inp.getAttribute("data-req-follow-due")];if(!r)return;
+  var f=reqFollowState[r.id]||(reqFollowState[r.id]={problem:"",causes:[],actions:[],due:"",contact:""});f.due=inp.value;});});
+ document.querySelectorAll("[data-req-follow-save]").forEach(function(b){b.addEventListener("click",function(){
+  var i=+b.getAttribute("data-req-follow-save"),r=deptRequests[i];if(!r)return;
+  var f=reqFollowState[r.id]||{};
+  if(!f.problem||!(f.causes||[]).length||!(f.actions||[]).length||!f.due){
+    var e=$("reqFollowErr"+i);if(e){e.textContent=lang==="ar"?"اختر المشكلة وسببًا واحدًا على الأقل وإجراءً والموعد الجديد.":"Choose problem, at least one cause, an action, and new date.";e.classList.add("on");}return;}
+  var entry={at:new Date().toISOString(),by:currentUser,problem:f.problem,causes:f.causes.slice(),
+    actions:f.actions.slice(),contact:f.contact||"",due:f.due};
+  r.followups=r.followups||[];r.followups.unshift(entry);
+  r.due=f.due;r.status="doing";r.updatedAt=entry.at;lsSet("ovrDeptRequests",deptRequests);
+  var msg="متابعة طلب متأخر "+r.id+": "+f.problem+" — الأسباب: "+f.causes.join("، ")+" — الإجراء: "+f.actions.join("، ")+" — الموعد الجديد "+f.due;
+  notifyQuality("dept-request-follow","quality",msg,"Overdue request follow-up "+r.id+": "+f.problem,{ref:r.id});
+  notifyQuality("dept-request-follow",r.fromUser,msg,"Overdue request follow-up "+r.id+": "+f.problem,{ref:r.id});
+  renderPanel();toast(lang==="ar"?"حُفظت متابعة الطلب المتأخر وأُشعرت الجودة ورئيس القسم.":"Overdue follow-up saved; Quality and department head notified.");
  });});
  document.querySelectorAll("[data-req-status]").forEach(function(b){b.addEventListener("click",function(){
   var parts=b.getAttribute("data-req-status").split(":"),r=deptRequests[+parts[0]];if(!r)return;
