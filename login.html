@@ -1062,7 +1062,7 @@ var T={
   funcs:"وظائف هذا الدور",screensNote:"شاشات تجريبية ببيانات وهمية موسومة.",
   toast:"تم (تجريبي) — بيانات وهمية، لم يُحفظ شيء حقيقي.",
   newCat:"الفئة",newInvolved:"هل المريض طرف في الحدث؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
-  newDesc:"وصف الخطر أو الحدث",newAction:"الإجراء الأولي المتخذ",send:"إرسال البلاغ التجريبي",
+  newDesc:"وصف الخطر أو الحدث",newAction:"الإجراء الفوري / الأولي المتخذ (حقل واحد)",send:"إرسال البلاغ التجريبي",
   needDesc:"اكتب وصفًا قصيرًا للخطر أو الحدث.",sent:"أُرسل بلاغك التجريبي برقم ",sent2:" — بيانات وهمية، لم يصل لجهة حقيقية.",
   reassure:"يمكنك تجربة الإبلاغ دون إدخال اسمك. هذه نسخة تجريبية، وسياسة السرية والخصوصية بانتظار الاعتماد المؤسسي. لا تدخل بيانات مرضى حقيقية.",reassureLim:"سياسة السرية بانتظار الاعتماد المؤسسي قبل أي تشغيل حقيقي.",conf:"هوية المُبلّغ بحساب سرية عند قسم الجودة فقط، ولا تظهر لمشرف القسم.",or:"أو",
    quickBtn:"بلاغ سريع بدون حساب",quickHint:"من غير اسم ولا حساب — تاخد رقم متابعة وتتابع حالة بلاغك بيه.",
@@ -1094,7 +1094,7 @@ var T={
   funcs:"This role's functions",screensNote:"Demo screens with labeled dummy data.",
   toast:"Done (demo) — dummy data, nothing real was saved.",
   newCat:"Category",newInvolved:"Was the patient involved in the event?",yes:"Yes",no:"No",unsure:"Not sure",
-  newDesc:"Description of the hazard or event",newAction:"Immediate action taken",send:"Send demo report",
+  newDesc:"Description of the hazard or event",newAction:"Immediate / initial action taken (one field)",send:"Send demo report",
   needDesc:"Write a short description of the hazard or event.",sent:"Your demo report was sent as ",sent2:" — dummy data, it reached no real party.",
   reassure:"You can try reporting without entering your name. This is a demo; the confidentiality and privacy policy is pending institutional approval. Do not enter real patient data.",reassureLim:"Honest limits: this is a demo with dummy data, and the confidentiality policy is still a draft pending institutional approval before any real operation.",conf:"A reporter with an account stays confidential to the Quality Department only, and is never shown to the department supervisor.",or:"or",
    quickBtn:"Quick report — no account",quickHint:"No name and no account — you get a tracking number and follow your report with it.",
@@ -2170,7 +2170,7 @@ function qEngineState(){
    potentialHarmSeverity:null,recurrenceLikelihood:null,sentinelSuspected:!!qState.sentinel,
    sentinelReviewStatus:qState.sentinel?"SUSPECTED_PENDING_QUALITY":"NOT_SUSPECTED",
    affected:qState.affected,interception:qState.intercept,description:qState.desc,immediateAction:qState.action,
-   escalation:{who:qState.escWho,notifiedAt:qState.escTime,action:qState.escAction,status:qState.escStatus,history:qState.escHistory},
+   escalation:{who:qState.escWho,notifiedAt:qState.escTime,action:(qState.action||qState.escAction),status:qState.escStatus,history:qState.escHistory},
    notified:qState.notified,occurredAt:qState.occurredAt,discoveredAt:qState.discoveredAt,
    classificationVersion:"draft-2026-12-27",severityVersion:"draft-2026-12-27",taxonomyVersion:"draft-2026-12-27"};
 }
@@ -2273,7 +2273,7 @@ function renderStep(){
       +'<p class="sub">'+esc(ar?"بيانات الاتصال المؤسسية بانتظار الاعتماد.":"Institutional contact details are pending approval.")+'</p>'
       +'<div class="field"><label for="qEscWho">'+esc(ar?"من تم إبلاغه؟":"Who was notified?")+'</label><input id="qEscWho" value="'+esc(qState.escWho)+'" autocomplete="off"></div>'
       +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"></div>'
-      +'<div class="field"><label for="qEscAction">'+esc(ar?"الإجراء الفوري المتخذ":"Immediate action taken")+'</label><input id="qEscAction" value="'+esc(qState.escAction)+'" autocomplete="off"></div>'
+      +'<div class="field"><label for="qEscAction">'+esc(ar?"الإجراء الفوري المتخذ":"Immediate action taken")+'</label><input id="qEscAction" value="'+esc(qState.action||qState.escAction)+'" autocomplete="off"></div>'
       +'<div class="field"><label for="qEscStatus">'+esc(ar?"حالة الإبلاغ":"Notification status")+'</label><select id="qEscStatus">'
       +[["NOT_NOTIFIED",ar?"لم يتم الإبلاغ بعد":"Not notified yet"],["NOTIFICATION_ATTEMPTED",ar?"حاولت الإبلاغ":"Notification attempted"],["NOTIFIED",ar?"تم الإبلاغ":"Notified"],["ACKNOWLEDGED",ar?"تم الاستلام والتأكيد":"Acknowledged"],["UNKNOWN",ar?"غير معروف":"Unknown"]].map(function(o){return '<option value="'+o[0]+'"'+(qState.escStatus===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")
       +'</select></div></div>';
@@ -2385,8 +2385,9 @@ function renderStep(){
   box.querySelectorAll("[data-reopen]").forEach(function(b){b.addEventListener("click",function(){qReopen[b.getAttribute("data-reopen")]=true;renderStep();});});
   var sen=$("qSentinel");if(sen)sen.addEventListener("change",function(){qState.sentinel=sen.checked;
     qState.escHistory.push({at:new Date().toISOString(),sentinel:sen.checked});saveDraft();renderStep();});
-  [["qEscWho","escWho"],["qEscTime","escTime"],["qEscAction","escAction"],["qEscStatus","escStatus"]].forEach(function(p){
+  [["qEscWho","escWho"],["qEscTime","escTime"],["qEscStatus","escStatus"]].forEach(function(p){
     var el=$(p[0]);if(el)el.addEventListener("input",function(){qState[p[1]]=el.value;saveDraft();});});
+  var ea=$("qEscAction");if(ea)ea.addEventListener("input",function(){qState.action=ea.value;qState.escAction=ea.value;saveDraft();}); /* unified immediate/initial action */
   var ca=$("qCatAll");if(ca)ca.addEventListener("click",function(){qCatShowAll=!qCatShowAll;renderStep();});
   var sa=$("qSubAll");if(sa)sa.addEventListener("click",function(){qSubShowAll=!qSubShowAll;qSubQuery="";renderStep();});
   var ss=$("qSubSearch");if(ss)ss.addEventListener("input",function(){qSubQuery=ss.value;var pos=ss.selectionStart;renderStep();var n=$("qSubSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
@@ -2443,13 +2444,13 @@ function renderStep(){
   box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
     var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");qState.desc=d.value;saveDraft();d.focus();updateSuggest();});});
   box.querySelectorAll("[data-actionchip]").forEach(function(b){b.addEventListener("click",function(){
-    var a=$("qAction");a.value=b.getAttribute("data-actionchip");qState.action=a.value;
+    var a=$("qAction");a.value=b.getAttribute("data-actionchip");qState.action=a.value;qState.escAction=a.value;
     qState.notifySuggest=(a.value==="أبلغت المشرف"||a.value==="Notified supervisor")?3:null;saveDraft();renderStep();});});
   var nc=$("qNotifyConfirm");if(nc)nc.addEventListener("click",function(){if(qState.notified.indexOf(3)<0)qState.notified.push(3);qState.notifySuggest=null;saveDraft();renderStep();});
   var descEl=$("qDesc");
   if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;var df=$("qDescField"),de=$("qDescErr");if(df)df.classList.remove("bad");if(de)de.textContent="";saveDraft();updateSuggest();renderLiveSummary();});
   var actEl=$("qAction");
-  if(actEl)actEl.addEventListener("input",function(){qState.action=actEl.value;saveDraft();});
+  if(actEl)actEl.addEventListener("input",function(){qState.action=actEl.value;qState.escAction=actEl.value;saveDraft();});
   updateSuggest();
   saveDraft();
   if($("quickCam"))bindAttach("quick",box);
@@ -2463,10 +2464,10 @@ function updateSuggest(){
     $("qApplyCat").addEventListener("click",function(){qState.cat=sug;saveDraft();renderStep();});
   }else box.innerHTML="";
 }
-function saveText(){var d=$("qDesc"),a=$("qAction");if(d)qState.desc=d.value;if(a)qState.action=a.value;}
+function saveText(){var d=$("qDesc"),a=$("qAction"),e=$("qEscAction");if(d)qState.desc=d.value;if(a&&a.value)qState.action=a.value;else if(e&&e.value)qState.action=e.value;qState.escAction=qState.action;}
 function persistQuick(){try{var persist={};Object.keys(quickReports).forEach(function(k){var r=quickReports[k];
  persist[k]={cat:r.cat,sub:r.sub,dept:r.dept,subDept:(r.subDept===undefined?null:r.subDept),outcome:r.outcome,
- classification:r.classification,notes:r.notes||[],stage:r.stage,status:r.status,owner:r.owner,
+ classification:r.classification,notes:r.notes||[],stage:r.stage,status:r.status,owner:r.owner,desc:r.desc||(r.payload&&r.payload.description)||"",action:r.action||(r.payload&&r.payload.immediateAction)||"",
  severity:r.severity,sentinel:!!r.sentinel,escalation:r.escalation||null,occurredAt:r.occurredAt||null,
  immediateRisk:r.immediateRisk||(r.payload&&r.payload.immediateRisk)||null,effectivenessChecked:!!r.effectivenessChecked,
  effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,
@@ -2501,7 +2502,7 @@ function submitQuick(){
     var code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
     while(quickReports[code])code="OVR-DEMO-"+Math.floor(1000+Math.random()*9000);
     return {code:code,cat:qState.cat,sub:qState.sub,dept:qState.dept,subDept:qState.subDept,
-      outcome:qOutcome(t),classification:payload.classification,notes:[],stage:0,status:"new",
+      outcome:qOutcome(t),classification:payload.classification,notes:[],stage:0,status:"new",desc:qState.desc,action:qState.action,
       severity:payload.actualHarmSeverity,sentinel:!!payload.sentinelSuspected,immediateRisk:payload.immediateRisk||null,
       escalation:payload.escalation,occurredAt:payload.occurredAt||null,
       owner:(function(){try{var ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");return ss&&ss.user?ss.user:"reporter";}catch(e){return "reporter";}})(),
@@ -2529,8 +2530,7 @@ function renderSuccess(rec){
     +'<div class="track-code" id="qRefCode">'+esc(rec.code)+'</div>'
     +'<button class="btn ghost small" type="button" id="qCopyRef">'+esc(ar?"نسخ رقم البلاغ":"Copy reference number")+'</button> <span id="qCopyMsg" aria-live="polite"></span>'
     +'<p>'+esc(ar?"وقت الإرسال: ":"Submitted: ")+esc(when)+' (Africa/Cairo)<br>'
-    +esc(ar?"الحالة: جديد — بانتظار الفرز":"Status: New — awaiting triage")+'<br>'
-    +esc(t.trackCat)+esc(t.cats[rec.cat])+' · '+esc(t.trackDept)+esc(deptLabel(t,rec))+'</p>'
+    +esc(ar?"الحالة: جديد — بانتظار الفرز":"Status: New — awaiting triage")+'</p>' /* no repeated category/department summary */
     +'<p class="sub">'+esc(ar?"الخطوة التالية: فرز إدارة الجودة. احتفظ بالرقم للمتابعة. بيانات وهمية — لم يصل لجهة حقيقية.":"Next step: Quality triage. Keep the number to track it. Dummy data — it reached no real party.")+'</p>'
     +'<button class="btn w-full" type="button" id="qGoTrack">'+esc(ar?"متابعة البلاغ":"Track report")+'</button>'
     +'<div style="display:flex;gap:.6rem;margin-top:.6rem"><button class="btn ghost" type="button" id="qAnother" style="flex:1">'+esc(ar?"تسجيل بلاغ آخر":"New report")+'</button>'
@@ -2583,14 +2583,20 @@ $("quickBack").addEventListener("click",backFromQuick);
 function qErr(field,err,msg){$(field).classList.add("bad");$(err).textContent=msg;}
 function qClear(){["qDangerField","qCatField","qDeptField","qInvField","qDescField","trackField"].forEach(function(f){var e=$(f);if(e)e.classList.remove("bad");});}
 function renderTrack(code){
-  var t=T[lang],r=quickReports[code];
+  var t=T[lang],ar=lang==="ar",r=quickReports[code];
   if(!r){$("trackResult").innerHTML="";return false;}
   var steps=[t.stReceived,t.stTriage,t.stReview,t.stAction,t.stClosed];
   var html='<p style="margin-top:1rem"><b>'+esc(t.stNow)+esc(steps[r.stage])+'</b><br>'+esc(t.trackCat)+esc(t.cats[r.cat])+' · '+esc(t.trackDept)+esc(deptLabel(t,{dept:(r.subDept===undefined&&r.dept===5?12:r.dept),subDept:r.subDept}))
     +((r.photoCount||0)?'<br>'+esc(t.attCount)+r.photoCount+' — '+esc(t.attOnDevice):"")+'</p>'
     +((r.photos&&r.photos.length)?thumbsHTML(r.photos,false):"")+'<ol class="status-steps">';
   steps.forEach(function(st,i){html+='<li class="'+(i<r.stage?"done":(i===r.stage?"now":""))+'">'+esc(st)+'</li>';});
+  var sevLbl={MILD:0,MODERATE:1,SEVERE:2,DEATH:3,UNKNOWN:4}[r.severity];
+  var escState=(r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH")?(ar?"تصعيد عاجل ظاهر — اشتباه حدث جسيم/ضرر جسيم، بانتظار تأكيد الجودة":"Urgent escalation visible — suspected sentinel/severe harm, awaiting Quality confirmation")
+    :(r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN")?(ar?"خطر قائم/غير مؤكد — يُعامل عاجلًا حتى الفرز":"Ongoing/uncertain risk — treated as urgent until triage")
+    :(ar?"لا تصعيد عاجل مسجل":"No urgent escalation recorded");
   html+="</ol>"+(r.outcome?'<p><b>'+esc(t.autoClass)+'</b> '+esc(r.outcome)+'</p>':"")
+    +(sevLbl!==undefined?'<p><b>'+esc(t.qDegree)+':</b> '+esc(t.degrees[sevLbl])+'</p>':"")
+    +'<p><b>'+esc(ar?"حالة التصعيد":"Escalation status")+':</b> '+esc(escState)+'</p>' 
     +((r.notes&&r.notes.length)?'<ul>'+r.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul>':"")
     +'<div class="field"><label for="addInfoText">'+esc(t.addInfo)+'</label><p class="sub">'+esc(t.addInfoHint)+'</p><textarea id="addInfoText" rows="2" maxlength="1000"></textarea></div>'
     +'<button class="btn ghost" id="addInfoBtn" type="button">'+esc(t.addInfoBtn)+'</button> <span id="addInfoMsg" aria-live="polite"></span>';

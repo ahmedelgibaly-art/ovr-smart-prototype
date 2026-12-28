@@ -279,6 +279,31 @@ var cases=[
  {ref:"OVR-DEMO-1008",cat:"comm",outcome:"unknown",status:"closed",prio:"normal",ageH:400,slaH:72,dept:["الطوارئ (وهمي)","Emergency (demo)"],sev:"",sentinel:false,
   desc:["تسليم حالة ناقص، أُغلق بعد مراجعة جودة وسبب مكتوب.","Incomplete handover; closed after quality review with written reason."],mine:false}
 ];
+/* Shared session data: reports submitted in login.html (same tab/session,
+   sessionStorage ovrQuickDemo) appear in this quality triage queue, and
+   reports submitted here are written back to the same store so the signed-in
+   Quality workspace and tracking see them. One dataset, two views. */
+var SHARED_DEPTS=[["الصيدلية","Pharmacy"],["التمريض","Nursing"],["الأشعة","Radiology"],["المعمل","Laboratory"],["العلاج الإشعاعي","Radiotherapy"],["الأورام الطبية والعلاج الكيماوي","Medical Oncology & Chemotherapy"],["الجراحة والعمليات","Surgery & Operating Theatres"],["الطوارئ والعناية المركزة","Emergency & Intensive Care"],["العيادات الخارجية","Outpatient Clinics"],["بنك الدم","Blood Bank"],["مكافحة العدوى والجودة","Infection Control & Quality"],["الإدارة والخدمات المساندة","Administration & Support Services"],["أخرى","Other"]];
+var CAT_BY_INDEX=["med","id","fall","surgery","blood","lab","infection","device","lines","oxygen","comm","emergency","env","rights","unsure"];
+function sharedStore(){try{return JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}")}catch(e){return{}}}
+function saveShared(code,rec){try{var all=sharedStore();all[code]=rec;sessionStorage.setItem("ovrQuickDemo",JSON.stringify(all));}catch(e){}}
+(function mergeSharedReports(){
+ var all=sharedStore();
+ Object.keys(all).forEach(function(code){
+  if(cases.some(function(c){return c.ref===code}))return;
+  var r=all[code]; if(!r||!r.classification)return;
+  var outcome={UNSAFE_CONDITION:"unsafe",NEAR_MISS:"near",NO_HARM_INCIDENT:"noharm",HARM_INCIDENT:"harm",NON_PATIENT_INCIDENT:"nonpatient"}[r.classification]||"unknown";
+  var sev=(r.severity||"").toLowerCase();
+  var urgent=!!(r.sentinel||sev==="severe"||sev==="death"||r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN");
+  var when=r.submittedAt||r.time, ageH=when?Math.max(0,Math.round((Date.now()-new Date(when).getTime())/3600000)):0;
+  var stage=(typeof r.stage==="number"?r.stage:0);
+  cases.unshift({ref:code,cat:CAT_BY_INDEX[r.cat]||"unsure",outcome:outcome,
+   status:r.status==="resolved"||stage>=4?"closed":stage>=3?"capa":stage>=2?"invest":stage>=1?"triage":"new",
+   prio:urgent?"urgent":"normal",ageH:ageH,slaH:urgent?4:72,
+   dept:SHARED_DEPTS[r.dept]||SHARED_DEPTS[12],sev:sev==="none"?"":sev,sentinel:!!r.sentinel,
+   desc:[r.desc||r.outcome||code,r.desc||r.outcome||code],mine:true,shared:true});
+ });
+})();
 var capas=[
  {id:"CAPA-DEMO-01",title:["فصل الأدوية المتشابهة بأرفف وملصقات Tall Man","Separate look-alike drugs with Tall Man labels"],owner:["مسؤول الصيدلية (وهمي)","Pharmacy lead (demo)"],due:["منذ 41 يومًا","41 days ago"],over:41,status:"overdue",eff:""},
  {id:"CAPA-DEMO-02",title:["لافتات أرضية مبللة + جولة تفتيش بيئية","Wet-floor signs + environment rounds"],owner:["مشرف الخدمات (وهمي)","Services supervisor (demo)"],due:["منذ 12 يومًا","12 days ago"],over:12,status:"overdue",eff:""},
@@ -583,7 +608,15 @@ function submitReport(){
  cases.unshift({ref:confirmRef,cat:f.cat,outcome:derivedOutcome(),status:"new",
   prio:(f.danger==="yes"||f.danger==="unsure"||f.sentinel)?"urgent":"normal",ageH:0,slaH:24,
   dept:["قسم المُبلِّغ التجريبي","Demo reporter dept"],sev:f.sev,sentinel:f.sentinel,
-  desc:[f.desc,f.desc],mine:true});
+  desc:[f.desc,f.desc],mine:true,shared:true});
+ saveShared(confirmRef,{cat:Math.max(0,CAT_BY_INDEX.indexOf(f.cat)),sub:null,
+  dept:{pharmacy:0,ward:1,icu:7,er:7,other:12}[f.dept]||0,subDept:null,
+  outcome:L(OUTCOME[derivedOutcome()][0],OUTCOME[derivedOutcome()][1]),
+  classification:{unsafe:"UNSAFE_CONDITION",near:"NEAR_MISS",noharm:"NO_HARM_INCIDENT",harm:"HARM_INCIDENT",nonpatient:"NON_PATIENT_INCIDENT",unknown:"PENDING_CLASSIFICATION"}[derivedOutcome()],
+  notes:[],stage:0,status:"new",owner:"reporter",desc:f.desc,action:f.action,
+  severity:f.sev?f.sev.toUpperCase():null,sentinel:!!f.sentinel,
+  immediateRisk:f.danger==="yes"?"YES":f.danger==="unsure"?"UNKNOWN":"NO",
+  time:new Date().toISOString(),submittedAt:new Date().toISOString(),photoCount:0});
  form={danger:"",cat:"",sub:"",event:"",patient:"",reached:"",harm:"",sev:"",desc:"",action:"",notified:"",
   sentinel:false,dept:"pharmacy",when:"",draftSaved:false};
  render();window.scrollTo(0,0);
@@ -942,6 +975,7 @@ function bind(){
   if(triageFields.validation==="waiting")c.status="waiting";
   else if(triageFields.validation==="merged")c.status="merged";
   else if(c.status==="new")c.status="triage";
+  if(c.shared){var all=sharedStore();if(all[c.ref]){all[c.ref].stage=c.status==="closed"?4:c.status==="capa"?3:c.status==="invest"?2:1;all[c.ref].status=c.status==="closed"?"resolved":c.status==="new"?"new":"triage";try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(all));}catch(e){}}}
   toast(L("حُفظ فرز الحالة التجريبية ","Demo triage saved for ")+c.ref); render()};
  var tr=q("#toRca"); if(tr)tr.onclick=function(){go("rca")};
  var tc=q("#toCapa"); if(tc)tc.onclick=function(){go("capa")};

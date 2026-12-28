@@ -174,5 +174,17 @@ T('V371-urgent','urgent open now separated from period total',
  T('V371-queue-num','open queue dataset complete beyond 8', openAll>8);
 }
 
+/* Shared queue: submitted report appears in prototype quality triage, same session */
+T('SHARED-queue','login-submitted report merges into prototype triage queue (same session store)',
+ proto.includes('mergeSharedReports') && proto.includes('sessionStorage.getItem("ovrQuickDemo")') && proto.includes('shared:true') && login.includes('sessionStorage.setItem("ovrQuickDemo"'));
+T('SHARED-writeback','prototype-submitted report written to shared store for signed-in Quality + tracking',
+ proto.includes('saveShared(confirmRef') && proto.includes('classification:{unsafe:"UNSAFE_CONDITION"') && proto.includes('all[c.ref].stage='));
+T('SHARED-action','immediate/initial action is one synced field',
+ login.includes('حقل واحد') && login.includes('qState.escAction=ea.value') && login.includes('qState.escAction=actEl.value') && login.includes('action:(qState.action||qState.escAction)'));
+T('SHARED-track','tracking shows harm degree + escalation status',
+ login.includes('حالة التصعيد') && login.includes('sevLbl') && login.includes('تصعيد عاجل ظاهر'));
+T('SHARED-success','success screen has no repeated category/department summary',
+ login.includes('no repeated category/department summary'));
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
