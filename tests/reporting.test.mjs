@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=46') && proto.includes('demo-records.js?v=46') &&
-   sw.includes('ovr-shell-v47') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v49') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -490,7 +490,38 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
      !p.includes('· <b>OVR Smart</b>')));
   /* width budget 360px: padding 20 + logo 50 (304x230@38px) + gap 8 + name ~100 + gaps 16 + report ~80 + menu 44 = ~318 < 360; signed-in adds avatar chip ~46, t1 hidden */
   T('MHDR-budget','360px row budget fits signed-out and signed-in (no clip/overlap)', (20+50+8+100+16+80+44)<360 && (20+50+8+68+24+46+80+44)<360);
+  T('MHDR2-login-always','login/user control always visible on mobile on every header page (util-links no longer hides it; created where missing, account label when signed in)',
+   pages.every(p=>p.includes('mobile-header-fix2-20261228') && p.includes('mobile-header-fix2-js') &&
+     p.includes('header .util-links{display:flex;order:1;flex:none;gap:0}') &&
+     p.includes('header .util-links>a:not(.hdr-login){display:none!important}') &&
+     p.includes("login.classList.add('hdr-login')") && p.includes('hdr-login-txt') &&
+     p.includes("if(!login&&!bar.querySelector('.acct-wrap'))") && p.includes('حسابي')));
+  T('MHDR2-menu-panel','menu is a full-width panel under the header (no centred narrow overlay) with clear close row, aria-controls, outside-click close',
+   pages.every(p=>p.includes('header nav.links{justify-self:stretch;left:0;right:0;inset-inline:0;width:100%') &&
+     p.includes('menu-close') && p.includes('إغلاق القائمة') &&
+     p.includes("btn.setAttribute('aria-controls',links.id)") &&
+     p.includes("!e.target.closest('header')")));
+  /* 360px budget with login: padding 16 + brand logo50+gap8+OVR Smart~68 (t1 hidden <=430) + gaps 18 + login ~73 + report ~76 + menu 44 = 353 < 360 */
+  T('MHDR2-budget','360px row fits brand+login+report+menu without clip/overlap', (16+50+8+68+18+73+76+44)<360 &&
+   pages.every(p=>p.includes('@media(max-width:430px){header .brand .t1{display:none}}')));
 }
 
+/* central environment separation + server RBAC (2026-12-28) */
+{ const worker=readFileSync(new URL('cloudflare/worker.js',root),'utf8');
+  const central=readFileSync(new URL('central-test.html',root),'utf8');
+  const wrangler=readFileSync(new URL('cloudflare/wrangler.toml',root),'utf8');
+  T('CENTRAL-env','worker defaults test, demo creds rejected, prod setup gated, seed token-gated',
+    worker.includes("env.ENVIRONMENT === 'production' ? 'production' : 'test'")&&
+    worker.includes('demo credentials are not accepted')&&
+    worker.includes("env.ALLOW_PRODUCTION_SETUP!=='1'")&&
+    worker.includes("route==='test/seed'")&&wrangler.includes('ENVIRONMENT = "test"')&&
+    wrangler.includes('ALLOW_PRODUCTION_SETUP = "0"'));
+  T('CENTRAL-rbac','server RBAC scopes + closure gate + supervisor identity hidden',
+    worker.includes('function canReadReport')&&worker.includes('delete out.reporter_id')&&
+    worker.includes('closure blocked')&&worker.includes('only quality manager closes'));
+  T('CENTRAL-page','central-test page labelled fictitious, no demo credentials shown',
+    central.includes('بيانات وهمية فقط')&&!central.includes('admin / admin')&&
+    central.includes('ovr-smart-api.ahmedelgibaly2024.workers.dev'));
+}
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

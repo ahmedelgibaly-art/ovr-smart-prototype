@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVR Smart — بيئة الاختبار المركزية</title>
+<style>
+:root{--teal:#083640;--green:#0b7a5c;--bg:#eef6f4;--card:#fff;--mut:#5a6b68;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#123}
+header{background:var(--teal);color:#fff;padding:14px 18px}header b{font-size:19px}
+.warn{background:#fff3cd;border-bottom:2px solid #e6a700;padding:10px 18px;font-weight:600}
+main{max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 6px #0002}
+h2{margin:0 0 10px;font-size:17px}label{display:block;margin:8px 0 4px;color:var(--mut);font-size:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9ccc7;border-radius:9px;font:inherit}
+button{background:var(--green);color:#fff;border:0;border-radius:9px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+button.ghost{background:#e3efec;color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+.msg{white-space:pre-wrap;background:#f2f8f6;border-radius:9px;padding:10px;margin-top:10px;font-size:14px}
+.err{background:#fdecea;color:var(--bad)} .item{border-top:1px solid #e2ece9;padding:9px 0;cursor:pointer}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><b>OVR Smart</b> — بيئة الاختبار المركزية (Worker + D1)</header>
+<div class="warn">بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا.</div>
+<main>
+<section class="card"><h2>حالة الخادم المركزي</h2>
+<button id="healthBtn">فحص الاتصال</button><div class="msg" id="healthMsg">لم يُفحص بعد</div></section>
+
+<section class="card"><h2>تسجيل الدخول (حسابات اختبار مركزية فقط)</h2>
+<div class="row"><div><label>اسم المستخدم</label><input id="u" autocomplete="username"></div>
+<div><label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password"></div></div>
+<button id="loginBtn">دخول</button><button class="ghost" id="logoutBtn">خروج</button>
+<div class="msg" id="meMsg">غير مسجل</div></section>
+
+<section class="card"><h2>بلاغ مركزي جديد (بيانات وهمية)</h2>
+<div class="row"><div><label>التصنيف</label><input id="cat" value="medication"></div>
+<div><label>القسم</label><input id="dept" value="Pharmacy"></div></div>
+<label>الوصف الوهمي</label><textarea id="desc" rows="3">بلاغ اختبار مركزي وهمي</textarea>
+<button id="createBtn">حفظ مركزيًا</button><div class="msg" id="createMsg"></div></section>
+
+<section class="card"><h2>بلاغاتي / نطاق صلاحيتي (من الخادم)</h2>
+<button id="listBtn">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div></section>
+
+<section class="card"><h2>بلاغ سريع بدون حساب + متابعة</h2>
+<button id="quickBtn">إرسال سريع وهمي</button><div class="msg" id="quickMsg"></div>
+<div class="row"><div><label>الرقم المرجعي</label><input id="trackRef"></div>
+<div><label>رمز المتابعة</label><input id="trackCode"></div></div>
+<button id="trackBtn">متابعة</button><div class="msg" id="trackMsg"></div></section>
+<small>الصلاحيات تُفرض من الخادم: Admin ومدير المركز لا يقرآن محتوى البلاغات، والمشرف لا يرى هوية المُبلّغ، والمساعد لأقسامه المسندة فقط.</small>
+</main>
+<script>
+var API="https://ovr-smart-api.ahmedelgibaly2024.workers.dev/api";
+function $(id){return document.getElementById(id)}
+async function api(path,method,body){
+  var r=await fetch(API+path,{method:method||"GET",credentials:"include",
+    headers:{"Content-Type":"application/json","X-OVR-Client":"1"},
+    body:body?JSON.stringify(body):undefined});
+  var d={};try{d=await r.json()}catch(e){}
+  return {status:r.status,data:d};
+}
+function show(id,obj,err){var el=$(id);el.textContent=typeof obj==="string"?obj:JSON.stringify(obj,null,2);
+  el.className="msg"+(err?" err":"");}
+$("healthBtn").onclick=async()=>{var r=await api("/health");show("healthMsg",r.data,r.status!==200)};
+$("loginBtn").onclick=async()=>{var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:$("p").value});
+  show("meMsg",r.status===200?("مسجل: "+r.data.user.username+" — "+r.data.user.role+" — بيئة "+r.data.environment):r.data,r.status!==200)};
+$("logoutBtn").onclick=async()=>{await api("/auth/logout","POST",{});show("meMsg","تم الخروج")};
+function reportBody(){return{category:$("cat").value.trim(),department:$("dept").value.trim(),
+  description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:"unknown",
+  severity:"near_miss",harm:"none"}}
+$("createBtn").onclick=async()=>{var r=await api("/reports","POST",reportBody());
+  show("createMsg",r.status===201?("حُفظ مركزيًا: "+r.data.ref):r.data,r.status!==201)};
+$("listBtn").onclick=async()=>{var r=await api("/reports");var box=$("list");box.innerHTML="";
+  if(r.status!==200){show("detailMsg",r.data,true);return}
+  if(!r.data.reports.length)box.textContent="لا بلاغات في نطاقك";
+  r.data.reports.forEach(function(x){var d=document.createElement("div");d.className="item";
+    d.textContent=x.ref+" — "+x.category+" — "+x.department+" — "+x.status;
+    d.onclick=async()=>{var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200)};
+    box.appendChild(d);});};
+$("quickBtn").onclick=async()=>{var r=await api("/reports/quick","POST",reportBody());
+  if(r.status===201){$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
+    show("quickMsg","حُفظ: "+r.data.ref+" — احتفظ برمز المتابعة المعروض مرة واحدة");}
+  else show("quickMsg",r.data,true)};
+$("trackBtn").onclick=async()=>{var r=await api("/reports/track","POST",
+  {ref:$("trackRef").value.trim(),trackingCode:$("trackCode").value.trim()});
+  show("trackMsg",r.data,r.status!==200)};
+</script>
+</body>
+</html>

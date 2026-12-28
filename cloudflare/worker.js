@@ -2,19 +2,35 @@
  * OVR Smart — Cloudflare Worker API (D1 + optional R2)
  * Tanta Cancer Center — Quality Department
  *
- * Bindings (wrangler.toml): DB (D1), ATTACHMENTS (R2, optional)
- * Secrets: SETUP_TOKEN (one-time first-admin setup), never in code.
- * No published/weak password: first admin needs the setup token and a
- * 12+ character password. Sessions are HttpOnly Secure cookies; only
- * token hashes are stored. admin/director never read report content.
+ * ENVIRONMENT SEPARATION (2026-12-28):
+ * - Default environment is "test". Production requires ENVIRONMENT=production.
+ * - Demo/presentation credentials (admin/admin, quality_demo, ...) are NEVER
+ *   accepted by this API, in any environment, even if such a user row exists.
+ * - First production Admin setup additionally requires
+ *   ALLOW_PRODUCTION_SETUP=1 + SETUP_TOKEN; it is disabled in test.
+ * - Fictitious test users are seeded only in test via POST /api/test/seed
+ *   guarded by the TEST_SEED_TOKEN secret; passwords come from the caller,
+ *   never from code, and are never returned.
+ * - No real patient data before signed institutional approval.
+ *
+ * RBAC is enforced here, server-side, for every operation and record scope:
+ * admin/director never read report content; reporter/employee see only
+ * their own reports; supervisor sees own department without reporter
+ * identity; assistant only assigned departments; quality all reports.
+ * Sessions: HttpOnly Secure cookies, only token hashes stored.
+ * Cross-origin (Pages -> Workers) mutations require an allow-listed Origin
+ * plus the X-OVR-Client header (CSRF defence for SameSite=None cookies).
  */
 const ROLES = ['admin','director','quality','assistant','employee','reporter','supervisor'];
+const DEMO_USERNAMES = new Set(['admin','director','quality','quality_demo','assistant','employee','reporter','supervisor']);
 const SESSION_HOURS = 8, IDLE_MINUTES = 20, MAX_FAILS = 5, LOCK_MINUTES = 15;
+const STATUSES = ['new','triage','investigation','capa','effectiveness_check','awaiting_info','merged','out_of_scope','closed'];
 const enc = new TextEncoder();
 const now = () => new Date().toISOString();
 const uid = () => crypto.randomUUID();
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const environment = env => env.ENVIRONMENT === 'production' ? 'production' : 'test';
 
 async function sha256(s){ return b64(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
 async function hashPassword(pw){
@@ -33,17 +49,31 @@ async function verifyPassword(pw, stored){
   let diff = 0; for (let i=0;i<a.length;i++) diff |= a[i]^b[i];
   return diff === 0;
 }
-const validPassword = pw => typeof pw==='string' && pw.length>=12 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
-const validUsername = u => typeof u==='string' && /^[a-z][a-z0-9._-]{2,39}$/.test(u);
+const validPassword = pw => typeof pw==='string' && pw.length>=12 && /[A-Za-z]/.test(pw) && /\d/.test(pw) && pw!=='admin';
+const validUsername = u => typeof u==='string' && /^[a-z][a-z0-9._-]{2,39}$/.test(u) && !DEMO_USERNAMES.has(u);
 const str = (v,n) => typeof v==='string' ? v.trim().slice(0,n) : '';
 const oneOf = (v,list) => list.includes(v) ? v : null;
+const jsonField = v => { try { return typeof v==='string' ? JSON.parse(v||'{}') : (v||{}); } catch { return {}; } };
+const safeJson = (v,n=8000) => { const s = JSON.stringify(v&&typeof v==='object'?v:{}); return s.length<=n ? s : null; };
 
-function json(data, status=200, headers={}){
+function allowedOrigins(env){
+  return String(env.ALLOWED_ORIGINS||'https://ovr-smart.pages.dev,https://ahmedelgibaly-art.github.io')
+    .split(',').map(s=>s.trim()).filter(Boolean);
+}
+function corsHeaders(req, env){
+  const origin = req.headers.get('Origin')||'';
+  if (!allowedOrigins(env).includes(origin)) return {};
+  return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true',
+    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
+    'Vary':'Origin'};
+}
+function json(req, env, data, status=200, headers={}){
   return new Response(JSON.stringify(data), {status, headers:{
     'Content-Type':'application/json; charset=utf-8',
-    'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-store', ...headers}});
+    'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-store',
+    ...corsHeaders(req,env), ...headers}});
 }
-const fail = (status,error) => json({ok:false,error}, status);
+const fail = (req,env,status,error) => json(req,env,{ok:false,error,environment:environment(env)},status);
 
 async function audit(db, actorId, action, target='', detail=''){
   const last = await db.prepare('SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1').first();
@@ -60,15 +90,18 @@ async function currentUser(req, env){
   const row = await env.DB.prepare(
     `SELECT s.*, u.username,u.display_name,u.department,u.role,u.active
      FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).bind(th).first();
-  if (!row || !row.active) return null;
+  if (!row || !row.active || DEMO_USERNAMES.has(row.username)) return null;
   const t = Date.now();
   if (Date.parse(row.expires_at) < t || Date.parse(row.last_seen_at) + IDLE_MINUTES*60000 < t){
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(th).run();
     return null;
   }
   await env.DB.prepare('UPDATE sessions SET last_seen_at=? WHERE token_hash=?').bind(now(),th).run();
+  const depts = row.role==='assistant'
+    ? (await env.DB.prepare('SELECT department FROM assistant_departments WHERE user_id=?').bind(row.user_id).all())
+        .results.map(r=>r.department) : [];
   return {id:row.user_id, username:row.username, displayName:row.display_name,
-          department:row.department, role:row.role};
+          department:row.department, role:row.role, departments:depts};
 }
 async function body(req){
   const len = Number(req.headers.get('Content-Length')||0);
@@ -78,37 +111,156 @@ async function body(req){
 const publicUser = u => ({id:u.id, username:u.username, displayName:u.display_name||u.displayName,
   department:u.department, role:u.role, active:!!u.active, lastLoginAt:u.last_login_at||null});
 
+/* ---- record-scope RBAC ---- */
+function canReadReport(user, r){
+  if (!r) return false;
+  switch(user.role){
+    case 'quality': return true;
+    case 'assistant': return user.departments.includes(r.department);
+    case 'supervisor': return r.department===user.department;
+    case 'employee': case 'reporter': return r.reporter_id===user.id;
+    default: return false; /* admin, director: no report content, ever */
+  }
+}
+function presentReport(user, r){
+  const out = {...r};
+  if (user.role==='supervisor') delete out.reporter_id; /* identity confidential to Quality */
+  delete out.tracking_hash;
+  for (const k of ['payload_json','investigation_json','capa_json','effectiveness_json','escalation_json'])
+    out[k.replace('_json','')] = jsonField(r[k]), delete out[k];
+  return out;
+}
+function closureBlockers(r){
+  const missing = [];
+  const esc = jsonField(r.escalation_json), inv = jsonField(r.investigation_json),
+        capa = jsonField(r.capa_json), eff = jsonField(r.effectiveness_json);
+  const severePath = r.severity==='severe'||r.severity==='death'||!!r.sentinel||['moderate','severe','death'].includes(r.harm);
+  if ((r.immediate_danger==='yes'||severePath) && !esc.resolved) missing.push('unresolved escalation');
+  if (!(inv.timeline&&inv.factors&&inv.rootCause)) missing.push('documented investigation');
+  if (severePath && !(capa.description&&capa.owner&&capa.dueDate&&capa.evidence)) missing.push('documented CAPA');
+  if (!(eff.result==='effective'&&eff.evidence&&eff.date&&eff.by)) missing.push('effective effectiveness check');
+  return missing;
+}
+async function insertReport(env, b, reporterId){
+  const danger = oneOf(b.immediateDanger,['yes','no','unsure']);
+  const occurred = oneOf(b.eventOccurred,['yes','no','unknown']);
+  const related = oneOf(b.patientRelated,['yes','no','unknown']);
+  if (!danger||!occurred||!related||!str(b.category,60)||!str(b.description,4000)||!str(b.department,120))
+    return {error:'missing or invalid fields'};
+  const payload = safeJson(b.payload); if (payload===null) return {error:'payload too large'};
+  const ref = `OVR-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
+  const id = uid();
+  await env.DB.prepare(`INSERT INTO reports(id,ref,category,subcategory,department,subdepartment,description,immediate_action,
+    immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,reporter_id,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
+    str(b.department,120),str(b.subdepartment,120),str(b.description,4000),str(b.immediateAction,1000),
+    danger,occurred,related,oneOf(b.severity,['near_miss','no_harm','mild','moderate','severe','death'])||'',
+    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,reporterId,now(),now()).run();
+  return {id,ref};
+}
+
 export default {
   async fetch(req, env){
     const url = new URL(req.url);
-    const route = url.pathname.replace(/^\/api\//,'');
+    const route = url.pathname.replace(/^\/api\//,'').replace(/\/$/,'');
     const method = req.method;
+    const F = (s,e)=>fail(req,env,s,e);
     try {
-      if (route==='health' && method==='GET') return json({ok:true,service:'ovr-smart',time:now()});
+      if (method==='OPTIONS'){
+        const h = corsHeaders(req,env);
+        return Object.keys(h).length ? new Response(null,{status:204,headers:h}) : F(403,'origin not allowed');
+      }
+      /* CSRF: cookie-authenticated mutations from a browser must carry the
+         custom header and an allow-listed Origin when one is present. */
+      const origin = req.headers.get('Origin');
+      if (origin && !allowedOrigins(env).includes(origin)) return F(403,'origin not allowed');
+      if (['POST','PATCH'].includes(method) && origin && req.headers.get('X-OVR-Client')!=='1'
+          && !['auth/login','reports/quick','reports/track','setup','test/seed'].includes(route))
+        return F(403,'missing client header');
+
+      if (route==='health' && method==='GET')
+        return json(req,env,{ok:true,service:'ovr-smart',environment:environment(env),
+          demoCredentialsAccepted:false,time:now()});
 
       if (route==='setup/status' && method==='GET'){
         const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
-        return json({ok:true, needsSetup: c.n===0});
+        return json(req,env,{ok:true,environment:environment(env),needsSetup:c.n===0,
+          setupEnabled:environment(env)==='production'&&env.ALLOW_PRODUCTION_SETUP==='1'&&!!env.SETUP_TOKEN});
       }
       if (route==='setup' && method==='POST'){
-        if (!env.SETUP_TOKEN) return fail(503,'setup token not configured');
-        if (req.headers.get('X-Setup-Token') !== env.SETUP_TOKEN) return fail(403,'invalid setup token');
+        if (environment(env)!=='production'||env.ALLOW_PRODUCTION_SETUP!=='1')
+          return F(403,'production setup is disabled (test environment or not approved)');
+        if (!env.SETUP_TOKEN) return F(503,'setup token not configured');
+        if (req.headers.get('X-Setup-Token') !== env.SETUP_TOKEN) return F(403,'invalid setup token');
         const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
-        if (c.n>0) return fail(409,'setup already completed');
+        if (c.n>0) return F(409,'setup already completed');
         const b = await body(req);
-        if (!validUsername(b.username)) return fail(400,'invalid username');
-        if (!validPassword(b.password)) return fail(400,'password must be 12+ chars with letter and digit');
+        if (!validUsername(b.username)) return F(400,'invalid or reserved username');
+        if (!validPassword(b.password)) return F(400,'password must be 12+ chars with letter and digit');
         const admin = {id:uid(), username:b.username, display_name:str(b.displayName,120)||'Admin',
           department:str(b.department,120)||'Quality', role:'admin'};
         await env.DB.prepare(`INSERT INTO users(id,username,display_name,department,role,password_hash,created_at)
           VALUES(?,?,?,?,?,?,?)`).bind(admin.id,admin.username,admin.display_name,admin.department,
           'admin', await hashPassword(b.password), now()).run();
         await audit(env.DB, admin.id, 'setup.first_admin', admin.username);
-        return json({ok:true,user:publicUser({...admin,active:1})},201);
+        return json(req,env,{ok:true,user:publicUser({...admin,active:1})},201);
+      }
+
+      /* Fictitious test seed: test environment + secret token only. */
+      if (route==='test/seed' && method==='POST'){
+        if (environment(env)!=='test') return F(403,'test seed is disabled in production');
+        if (!env.TEST_SEED_TOKEN) return F(503,'test seed token not configured');
+        if (req.headers.get('X-Test-Seed-Token') !== env.TEST_SEED_TOKEN) return F(403,'invalid test seed token');
+        const b = await body(req);
+        if (!validPassword(b.password)) return F(400,'seed password must be 12+ chars with letter and digit');
+        const seed = [
+          ['test_admin','admin','Quality'],['test_director','director','Management'],
+          ['test_quality','quality','Quality'],['test_assistant','assistant','Quality'],
+          ['test_employee','employee','Pharmacy'],['test_reporter','reporter','Pharmacy'],
+          ['test_supervisor','supervisor','Pharmacy'],['test_other_supervisor','supervisor','Laboratory']];
+        const created = [];
+        for (const [username,role,department] of seed){
+          const exists = await env.DB.prepare('SELECT id FROM users WHERE username=?').bind(username).first();
+          if (exists) continue;
+          const id = uid();
+          await env.DB.prepare(`INSERT INTO users(id,username,display_name,department,role,password_hash,created_at)
+            VALUES(?,?,?,?,?,?,?)`).bind(id,username,`Fictitious ${role}`,department,role,
+            await hashPassword(b.password),now()).run();
+          if (role==='assistant')
+            await env.DB.prepare('INSERT OR IGNORE INTO assistant_departments(user_id,department) VALUES(?,?)')
+              .bind(id,'Pharmacy').run();
+          created.push(username);
+        }
+        await audit(env.DB,null,'test.seed',created.join(','));
+        return json(req,env,{ok:true,environment:'test',created,usernames:seed.map(s=>s[0])},201);
+      }
+
+      /* Anonymous quick report + tracking (central, no identity stored). */
+      if (route==='reports/quick' && method==='POST'){
+        const b = await body(req);
+        const r = await insertReport(env,b,null);
+        if (r.error) return F(400,r.error);
+        const code = uid().replaceAll('-','').slice(0,10).toUpperCase();
+        await env.DB.prepare('UPDATE reports SET tracking_hash=? WHERE id=?')
+          .bind(await sha256(code),r.id).run();
+        await audit(env.DB,null,'reports.quick_create',r.ref);
+        return json(req,env,{ok:true,ref:r.ref,trackingCode:code,
+          note:'Keep the tracking code; it is shown once.'},201);
+      }
+      if (route==='reports/track' && method==='POST'){
+        const b = await body(req);
+        const r = await env.DB.prepare('SELECT ref,category,department,status,created_at,updated_at,tracking_hash FROM reports WHERE ref=?')
+          .bind(str(b.ref,40)).first();
+        if (!r||!r.tracking_hash||r.tracking_hash!==await sha256(str(b.trackingCode,40).toUpperCase()))
+          return F(404,'report not found');
+        delete r.tracking_hash;
+        return json(req,env,{ok:true,report:r});
       }
 
       if (route==='auth/login' && method==='POST'){
         const b = await body(req);
+        if (DEMO_USERNAMES.has(str(b.username,40))||b.password==='admin')
+          return F(401,'demo credentials are not accepted by the central API');
         const u = await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(str(b.username,40)).first();
         const locked = u && u.locked_until && Date.parse(u.locked_until) > Date.now();
         if (!u || !u.active || locked || !(await verifyPassword(String(b.password||''), u.password_hash))){
@@ -117,7 +269,7 @@ export default {
             await env.DB.prepare('UPDATE users SET failed_logins=?, locked_until=? WHERE id=?')
               .bind(fails, fails>=MAX_FAILS ? new Date(Date.now()+LOCK_MINUTES*60000).toISOString() : null, u.id).run();
           }
-          return fail(401,'invalid credentials');
+          return F(401,'invalid credentials');
         }
         await env.DB.prepare('UPDATE users SET failed_logins=0, locked_until=NULL, last_login_at=? WHERE id=?')
           .bind(now(),u.id).run();
@@ -126,68 +278,76 @@ export default {
           .bind(await sha256(token), u.id, now(),
                 new Date(Date.now()+SESSION_HOURS*3600000).toISOString(), now()).run();
         await audit(env.DB, u.id, 'auth.login', u.username);
-        return json({ok:true,user:publicUser(u)},200,{
-          'Set-Cookie':`ovr_session=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_HOURS*3600}`});
+        return json(req,env,{ok:true,user:publicUser(u),environment:environment(env)},200,{
+          'Set-Cookie':`ovr_session=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_HOURS*3600}`});
       }
 
       const user = await currentUser(req, env);
-      if (!user) return fail(401,'authentication required');
+      if (!user) return F(401,'authentication required');
 
-      if (route==='auth/me' && method==='GET') return json({ok:true,user});
+      if (route==='auth/me' && method==='GET') return json(req,env,{ok:true,user,environment:environment(env)});
       if (route==='auth/logout' && method==='POST'){
         const m = (req.headers.get('Cookie')||'').match(/ovr_session=([^;]+)/);
         if (m) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?')
           .bind(await sha256(decodeURIComponent(m[1]))).run();
-        return json({ok:true},200,{'Set-Cookie':'ovr_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+        return json(req,env,{ok:true},200,{'Set-Cookie':'ovr_session=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0'});
       }
 
       if (route==='users' && method==='GET'){
-        if (!['admin','quality'].includes(user.role)) return fail(403,'forbidden');
+        if (!['admin','quality'].includes(user.role)) return F(403,'forbidden');
         const {results} = await env.DB.prepare(
           'SELECT id,username,display_name,department,role,active,last_login_at FROM users ORDER BY role,username').all();
-        return json({ok:true,users:results.map(publicUser)});
+        return json(req,env,{ok:true,users:results.map(publicUser)});
       }
       if (route==='users' && method==='POST'){
-        if (!['admin','quality'].includes(user.role)) return fail(403,'forbidden');
+        if (!['admin','quality'].includes(user.role)) return F(403,'forbidden');
         const b = await body(req);
-        if (b.role==='admin' && user.role!=='admin') return fail(403,'only admin creates admin');
-        if (b.role==='quality' && user.role==='admin') return fail(403,'quality manager account is protected');
-        if (!validUsername(b.username) || !oneOf(b.role,ROLES)) return fail(400,'invalid username or role');
-        if (!validPassword(b.password)) return fail(400,'password must be 12+ chars with letter and digit');
+        if (b.role==='quality') return F(403,'quality manager account is protected and created once by secure setup');
+        if (user.role==='quality' && !['assistant','employee','reporter','supervisor'].includes(b.role))
+          return F(403,'quality manager creates her team only');
+        if (!validUsername(b.username) || !oneOf(b.role,ROLES)) return F(400,'invalid or reserved username or role');
+        if (!validPassword(b.password)) return F(400,'password must be 12+ chars with letter and digit');
         const id = uid();
         try {
           await env.DB.prepare(`INSERT INTO users(id,username,display_name,department,role,password_hash,created_at,created_by)
             VALUES(?,?,?,?,?,?,?,?)`).bind(id,b.username,str(b.displayName,120)||b.username,
             str(b.department,120),b.role,await hashPassword(b.password),now(),user.id).run();
-        } catch { return fail(409,'username already exists'); }
+        } catch { return F(409,'username already exists'); }
         for (const d of (Array.isArray(b.departments)?b.departments.slice(0,20):[]))
           await env.DB.prepare('INSERT OR IGNORE INTO assistant_departments(user_id,department) VALUES(?,?)')
             .bind(id,str(d,120)).run();
         await audit(env.DB,user.id,'users.create',b.username,b.role);
-        return json({ok:true,id},201);
+        return json(req,env,{ok:true,id},201);
+      }
+      const userMatch = route.match(/^users\/([0-9a-f-]{36})$/);
+      if (userMatch && method==='PATCH'){
+        if (user.role!=='admin') return F(403,'only admin manages accounts');
+        const target = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(userMatch[1]).first();
+        if (!target) return F(404,'user not found');
+        if (target.role==='quality') return F(403,'quality manager account is protected');
+        const b = await body(req);
+        if (b.role!==undefined && (b.role==='quality'||!oneOf(b.role,ROLES))) return F(403,'role change forbidden');
+        await env.DB.prepare('UPDATE users SET active=?,department=?,display_name=?,role=? WHERE id=?')
+          .bind(b.active===undefined?target.active:(b.active?1:0),
+                b.department===undefined?target.department:str(b.department,120),
+                b.displayName===undefined?target.display_name:str(b.displayName,120),
+                b.role===undefined?target.role:b.role,target.id).run();
+        if (b.active===false)
+          await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id).run();
+        await audit(env.DB,user.id,'users.update',target.username);
+        return json(req,env,{ok:true});
       }
 
       if (route==='reports' && method==='POST'){
-        if (['admin','director'].includes(user.role)) return fail(403,'this role cannot create reports');
-        const b = await body(req);
-        const danger = oneOf(b.immediateDanger,['yes','no','unsure']);
-        const occurred = oneOf(b.eventOccurred,['yes','no','unknown']);
-        const related = oneOf(b.patientRelated,['yes','no','unknown']);
-        if (!danger||!occurred||!related||!str(b.category,60)||!str(b.description,4000)||!str(b.department,120))
-          return fail(400,'missing or invalid fields');
-        const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports').first();
-        const ref = `OVR-${new Date().getFullYear()}-${String(c.n+1).padStart(4,'0')}`;
-        const id = uid();
-        await env.DB.prepare(`INSERT INTO reports(id,ref,category,department,description,immediate_action,
-          immediate_danger,event_occurred,patient_related,reporter_id,created_at,updated_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.department,120),
-          str(b.description,4000),str(b.immediateAction,1000),danger,occurred,related,user.id,now(),now()).run();
-        await audit(env.DB,user.id,'reports.create',ref);
-        return json({ok:true,ref,id},201);
+        if (['admin','director'].includes(user.role)) return F(403,'this role cannot create reports');
+        const r = await insertReport(env, await body(req), user.id);
+        if (r.error) return F(400,r.error);
+        await audit(env.DB,user.id,'reports.create',r.ref);
+        return json(req,env,{ok:true,ref:r.ref,id:r.id},201);
       }
       if (route==='reports' && method==='GET'){
-        if (['admin','director'].includes(user.role)) return fail(403,'this role cannot read report content');
-        let sql = 'SELECT id,ref,category,department,status,created_at FROM reports';
+        if (['admin','director'].includes(user.role)) return F(403,'this role cannot read report content');
+        let sql = 'SELECT id,ref,category,department,status,severity,created_at,updated_at FROM reports';
         const binds = [];
         if (user.role==='reporter'||user.role==='employee'){ sql+=' WHERE reporter_id=?'; binds.push(user.id); }
         if (user.role==='supervisor'){ sql+=' WHERE department=?'; binds.push(user.department); }
@@ -197,19 +357,60 @@ export default {
         }
         sql += ' ORDER BY created_at DESC LIMIT 200';
         const {results} = await env.DB.prepare(sql).bind(...binds).all();
-        return json({ok:true,reports:results});
+        return json(req,env,{ok:true,reports:results});
+      }
+      const reportMatch = route.match(/^reports\/([0-9a-f-]{36})$/);
+      if (reportMatch && (method==='GET'||method==='PATCH')){
+        const r = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(reportMatch[1]).first();
+        if (!r) return F(404,'report not found');
+        if (!canReadReport(user,r)) return F(403,'forbidden for this role or scope');
+        if (method==='GET') return json(req,env,{ok:true,report:presentReport(user,r)});
+        const b = await body(req);
+        const merged = {...r};
+        const setJson = (key,col)=>{ if (b[key]!==undefined){ const s=safeJson(b[key]);
+          if (s===null) return false; merged[col]=s; } return true; };
+        if (user.role==='quality'||user.role==='assistant'){
+          if (b.status!==undefined){ if (!oneOf(b.status,STATUSES)) return F(400,'invalid status');
+            if (b.status==='closed'&&user.role!=='quality') return F(403,'only quality manager closes');
+            merged.status=b.status; }
+          if (b.assigneeId!==undefined) merged.assignee_id=str(b.assigneeId,60)||null;
+          for (const [k,c] of [['investigation','investigation_json'],['capa','capa_json'],
+              ['effectiveness','effectiveness_json'],['escalation','escalation_json']])
+            if (!setJson(k,c)) return F(400,'field too large');
+        } else if (user.role==='supervisor'){
+          if (b.immediateAction!==undefined) merged.immediate_action=str(b.immediateAction,1000);
+          if (b.status!==undefined&&b.status!=='awaiting_info') return F(403,'supervisor cannot change workflow status');
+          if (b.status!==undefined) merged.status=b.status;
+        } else { /* own report, before triage only */
+          if (r.status!=='new') return F(403,'report already in triage');
+          if (b.description!==undefined) merged.description=str(b.description,4000);
+          if (b.immediateAction!==undefined) merged.immediate_action=str(b.immediateAction,1000);
+        }
+        if (merged.status==='closed'&&r.status!=='closed'){
+          const missing = closureBlockers(merged);
+          if (missing.length) return json(req,env,{ok:false,error:'closure blocked',missing},409);
+        }
+        await env.DB.prepare(`UPDATE reports SET status=?,description=?,immediate_action=?,assignee_id=?,
+          investigation_json=?,capa_json=?,effectiveness_json=?,escalation_json=?,updated_at=? WHERE id=?`)
+          .bind(merged.status,merged.description,merged.immediate_action,merged.assignee_id||null,
+            merged.investigation_json||'{}',merged.capa_json||'{}',merged.effectiveness_json||'{}',
+            merged.escalation_json||'{}',now(),r.id).run();
+        await audit(env.DB,user.id,'reports.update',r.ref,merged.status);
+        const fresh = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(r.id).first();
+        return json(req,env,{ok:true,report:presentReport(user,fresh)});
       }
 
       if (route==='inspections' && method==='POST'){
-        if (!['quality','assistant'].includes(user.role)) return fail(403,'forbidden');
+        if (!['quality','assistant'].includes(user.role)) return F(403,'forbidden');
         const b = await body(req);
+        if (user.role==='assistant'&&!user.departments.includes(str(b.department,120)))
+          return F(403,'department not assigned to this assistant');
         const criteria = Array.isArray(b.criteria)?b.criteria.slice(0,40):[];
         if (!str(b.department,120)||!criteria.length||
             criteria.some(c=>!(Number(c.rating)>=1&&Number(c.rating)<=10)))
-          return fail(400,'department and criteria rated 1-10 required');
+          return F(400,'department and criteria rated 1-10 required');
         const pct = Math.round(criteria.reduce((s,c)=>s+Number(c.rating),0)/(criteria.length*10)*100);
-        const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM inspections').first();
-        const ref = `INSP-${new Date().getFullYear()}-${String(c.n+1).padStart(4,'0')}`;
+        const ref = `INSP-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
         const id = uid();
         await env.DB.prepare(`INSERT INTO inspections(id,ref,department,inspector_id,compliance_pct,criteria_json,scheduled_for,submitted_at)
           VALUES(?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.department,120),user.id,pct,
@@ -219,52 +420,105 @@ export default {
             VALUES(?,?,?,?,?,?,?)`).bind(uid(),id,str(b.department,120),str(crit.key,120),
             Number(crit.rating),user.id,now()).run();
         await audit(env.DB,user.id,'inspections.create',ref,String(pct));
-        return json({ok:true,ref,id,compliancePct:pct},201);
+        return json(req,env,{ok:true,ref,id,compliancePct:pct},201);
       }
       if (route==='inspections' && method==='GET'){
-        if (!['quality','assistant','director'].includes(user.role)) return fail(403,'forbidden');
-        const {results} = await env.DB.prepare(
-          'SELECT ref,department,compliance_pct,submitted_at FROM inspections ORDER BY submitted_at DESC LIMIT 200').all();
-        return json({ok:true,inspections:results});
+        if (!['quality','assistant'].includes(user.role)) return F(403,'forbidden; director sees aggregates only');
+        let sql='SELECT ref,department,compliance_pct,submitted_at FROM inspections', binds=[];
+        if (user.role==='assistant'){
+          sql+=' WHERE department IN (SELECT department FROM assistant_departments WHERE user_id=?)';
+          binds.push(user.id);
+        }
+        const {results} = await env.DB.prepare(sql+' ORDER BY submitted_at DESC LIMIT 200').bind(...binds).all();
+        return json(req,env,{ok:true,inspections:results});
+      }
+      if (route==='defects' && method==='GET'){
+        if (!['quality','assistant','supervisor'].includes(user.role)) return F(403,'forbidden');
+        let sql='SELECT * FROM defects', binds=[];
+        if (user.role==='assistant'){ sql+=' WHERE department IN (SELECT department FROM assistant_departments WHERE user_id=?)'; binds.push(user.id); }
+        if (user.role==='supervisor'){ sql+=' WHERE department=?'; binds.push(user.department); }
+        const {results} = await env.DB.prepare(sql+' ORDER BY created_at DESC LIMIT 200').bind(...binds).all();
+        return json(req,env,{ok:true,defects:results});
+      }
+      const defectMatch = route.match(/^defects\/([0-9a-f-]{36})$/);
+      if (defectMatch && method==='PATCH'){
+        const d = await env.DB.prepare('SELECT * FROM defects WHERE id=?').bind(defectMatch[1]).first();
+        if (!d) return F(404,'defect not found');
+        const inScope = user.role==='quality'||(user.role==='assistant'&&user.departments.includes(d.department))
+          ||(user.role==='supervisor'&&user.department===d.department);
+        if (!inScope) return F(403,'forbidden for this role or scope');
+        const b = await body(req);
+        const status = oneOf(b.status,['open','fixed','verified','closed']);
+        if (!status) return F(400,'invalid status');
+        if (['verified','closed'].includes(status)&&user.role==='supervisor')
+          return F(403,'repair verification belongs to quality');
+        await env.DB.prepare('UPDATE defects SET status=?,verified_at=?,verified_by=? WHERE id=?')
+          .bind(status,['verified','closed'].includes(status)?now():d.verified_at,
+                ['verified','closed'].includes(status)?user.id:d.verified_by,d.id).run();
+        await audit(env.DB,user.id,'defects.update',d.id,status);
+        return json(req,env,{ok:true});
       }
 
       if (route==='tasks' && method==='POST'){
-        if (user.role!=='quality') return fail(403,'quality manager assigns tasks');
+        if (user.role!=='quality') return F(403,'quality manager assigns tasks');
         const b = await body(req);
-        if (!str(b.title,200)||!str(b.ownerId,60)) return fail(400,'title and ownerId required');
+        if (!str(b.title,200)||!str(b.ownerId,60)) return F(400,'title and ownerId required');
+        const owner = await env.DB.prepare('SELECT id FROM users WHERE id=? AND active=1').bind(str(b.ownerId,60)).first();
+        if (!owner) return F(400,'owner not found');
         const id = uid();
         await env.DB.prepare(`INSERT INTO tasks(id,title,owner_id,assigned_by,department,due_at,created_at)
           VALUES(?,?,?,?,?,?,?)`).bind(id,str(b.title,200),str(b.ownerId,60),user.id,
           str(b.department,120),str(b.dueAt,40)||null,now()).run();
         await audit(env.DB,user.id,'tasks.create',id);
-        return json({ok:true,id},201);
+        return json(req,env,{ok:true,id},201);
       }
       if (route==='tasks' && method==='GET'){
+        if (['admin','director'].includes(user.role)) return F(403,'aggregates only for this role');
         const sql = user.role==='quality'
           ? 'SELECT * FROM tasks ORDER BY created_at DESC LIMIT 200'
           : 'SELECT * FROM tasks WHERE owner_id=? ORDER BY created_at DESC LIMIT 200';
         const stmt = env.DB.prepare(sql);
         const {results} = await (user.role==='quality'?stmt:stmt.bind(user.id)).all();
-        return json({ok:true,tasks:results});
+        return json(req,env,{ok:true,tasks:results});
+      }
+      const taskMatch = route.match(/^tasks\/([0-9a-f-]{36})$/);
+      if (taskMatch && method==='PATCH'){
+        const t = await env.DB.prepare('SELECT * FROM tasks WHERE id=?').bind(taskMatch[1]).first();
+        if (!t) return F(404,'task not found');
+        if (user.role!=='quality'&&t.owner_id!==user.id) return F(403,'forbidden');
+        const b = await body(req);
+        const status = oneOf(b.status,['open','done','verified','overdue']);
+        if (!status) return F(400,'invalid status');
+        if (status==='verified'&&user.role!=='quality') return F(403,'only quality verifies');
+        await env.DB.prepare('UPDATE tasks SET status=?,completed_at=?,evidence_note=? WHERE id=?')
+          .bind(status,status==='done'?now():t.completed_at,
+                b.evidenceNote===undefined?t.evidence_note:str(b.evidenceNote,1000),t.id).run();
+        await audit(env.DB,user.id,'tasks.update',t.id,status);
+        return json(req,env,{ok:true});
       }
 
+      if (route==='attachments' && method==='POST'){
+        if (!['quality','assistant','employee','reporter','supervisor'].includes(user.role)) return F(403,'forbidden');
+        if (!env.ATTACHMENTS) return F(503,'attachment storage is not configured; nothing was uploaded');
+        return F(501,'attachment upload requires the approved R2 flow');
+      }
       if (route==='metrics' && method==='GET'){
-        if (!['director','quality','admin'].includes(user.role)) return fail(403,'forbidden');
+        if (!['director','quality','admin'].includes(user.role)) return F(403,'forbidden');
         const r = await env.DB.prepare('SELECT status,COUNT(*) AS n FROM reports GROUP BY status').all();
         const i = await env.DB.prepare('SELECT department,AVG(compliance_pct) AS avg_pct,COUNT(*) AS n FROM inspections GROUP BY department').all();
         const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM defects WHERE status='open'").first();
-        return json({ok:true,reportsByStatus:r.results,inspectionsByDepartment:i.results,openDefects:d.n});
+        return json(req,env,{ok:true,reportsByStatus:r.results,inspectionsByDepartment:i.results,openDefects:d.n});
       }
       if (route==='audit' && method==='GET'){
-        if (!['admin','quality'].includes(user.role)) return fail(403,'forbidden');
+        if (!['admin','quality'].includes(user.role)) return F(403,'forbidden');
         const {results} = await env.DB.prepare(
           'SELECT id,actor_id,action,target,created_at,hash FROM audit_log ORDER BY id DESC LIMIT 200').all();
-        return json({ok:true,audit:results});
+        return json(req,env,{ok:true,audit:results});
       }
-      return fail(404,'not found');
+      return F(404,'not found');
     } catch (e){
-      return fail(e.message==='too-large'?413:500, e.message==='too-large'?'body too large':'internal error');
+      return F(e.message==='too-large'?413:500, e.message==='too-large'?'body too large':'internal error');
     }
   }
 };
-export { hashPassword, verifyPassword, validPassword, validUsername, ROLES };
+export { hashPassword, verifyPassword, validPassword, validUsername, canReadReport, closureBlockers, ROLES, DEMO_USERNAMES };

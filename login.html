@@ -864,6 +864,35 @@ img,svg,video,canvas{max-width:100%}
  header nav.links .lang{display:flex;width:100%;min-height:48px;align-items:center;justify-content:flex-start;padding:10px 4px;border:0;border-top:1px solid #eef4f0;border-radius:0;background:none;font-size:16px;font-weight:700;color:var(--deep,#07303d);cursor:pointer}
 }
 </style>
+<style id="mobile-header-fix2-20261228">
+/* Sally screenshot 2: login/user control must ALWAYS show on mobile (util-links was display:none,
+   hiding #loginOpen), and the menu opened as a narrow centred panel over the hero
+   (justify-self:center + margin-inline:auto on an absolutely-positioned grid item).
+   Menu = full-width panel directly under the header with a clear close row. */
+header .hdr-login-txt{display:none}
+header .menu-close{display:none}
+@media(max-width:1180px){
+ header nav.links{justify-self:stretch;left:0;right:0;inset-inline:0;width:100%;max-width:none;margin:0;top:100%;z-index:80;max-height:calc(100dvh - 110px);overflow:auto;align-items:stretch}
+ header nav.links .menu-close{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:10px 4px;border:0;border-bottom:2px solid #dce8e1;background:#fff;font:inherit;font-size:16px;font-weight:800;color:var(--deep,#07303d);cursor:pointer;text-align:start}
+ header nav.links .menu-close .x{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1.5px solid #b9d2dc;border-radius:10px;background:#eef6fb;font-size:20px;line-height:1;flex:none}
+}
+@media(max-width:760px){
+ header .nav{gap:6px;padding:0 8px}
+ header .util-links{display:flex;order:1;flex:none;gap:0}
+ header .util-links>a:not(.hdr-login){display:none!important}
+ header .hdr-login{display:inline-flex!important;align-items:center;gap:5px;height:44px;min-height:44px;padding:0 9px;border:1.5px solid #1668a0;border-radius:10px;color:#0b4f74;background:#eef6fb;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;flex:none}
+ header .hdr-login svg{width:19px;height:19px;flex:none}
+ header .hdr-login-txt{display:inline}
+ header .hdr-login-full{display:none}
+ header .hdr-report{order:2;padding:0 9px;gap:5px}
+ header .acct-wrap{order:1;flex:none}
+ header .nav>.hdr-login{order:1}
+ header .acct-menu{min-width:min(280px,calc(100vw - 16px))}
+ header .menu-btn{order:3}
+ [dir="ltr"] header .brand .t1{display:none}
+}
+@media(max-width:430px){header .brand .t1{display:none}}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -3603,5 +3632,47 @@ window.addEventListener("hashchange",routeHash);
 <script id="mobile-header-fix-js">
 /* One menu only (menu-btn above); language toggle lives inside the mobile menu so the header row never crowds/clips. */
 (function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(mq.matches){if(lang.parentNode!==nav)nav.appendChild(lang);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
-</script></body>
+</script><script id="mobile-header-fix2-js">
+/* Always-visible login/user control + full-width menu panel with clear close (Sally screenshot). */
+(function(){
+ var bar=document.querySelector('header .nav');if(!bar)return;
+ var en=document.documentElement.lang==='en';
+ var icon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+ var login=bar.querySelector('#loginOpen')||bar.querySelector('.util-links a[href="login.html"]');
+ if(!login&&!bar.querySelector('.acct-wrap')){
+  login=document.createElement('a');login.href='login.html';
+  var rep=bar.querySelector('.hdr-report');bar.insertBefore(login,rep||null);
+ }
+ if(login){
+  login.classList.add('hdr-login');
+  var sess=null;try{sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');}catch(e){}
+  if(sess&&sess.user&&login.id!=='loginOpen'){login.href='login.html#app';login.dataset.user='1';}
+  if(!login.querySelector('.hdr-login-txt')){
+   var full=login.textContent.trim();
+   var html=login.querySelector('svg')?login.innerHTML:icon;
+   var isUser=login.dataset.user==='1';
+   if(full||isUser)html+='<span class="hdr-login-full" data-ar="'+(isUser?'حسابي':'تسجيل الدخول')+'" data-en="'+(isUser?'My account':'Sign in')+'">'+(en?(isUser?'My account':'Sign in'):(isUser?'حسابي':'تسجيل الدخول'))+'</span>';
+   html+='<span class="hdr-login-txt" data-ar="'+(isUser?'حسابي':'دخول')+'" data-en="'+(isUser?'Account':'Sign in')+'">'+(en?(isUser?'Account':'Sign in'):(isUser?'حسابي':'دخول'))+'</span>';
+   login.innerHTML=html;
+   login.removeAttribute('data-ar');login.removeAttribute('data-en');
+  }
+ }
+ var links=bar.querySelector('nav.links'),btn=bar.querySelector('.menu-btn');
+ if(links&&btn){
+  if(!links.id)links.id='hdrLinks';
+  btn.setAttribute('aria-controls',links.id);
+  if(!links.querySelector('.menu-close')){
+   var c=document.createElement('button');c.className='menu-close';c.type='button';
+   c.innerHTML='<span data-ar="القائمة" data-en="Menu">'+(en?'Menu':'القائمة')+'</span><span class="x" aria-hidden="true">\u00d7</span>';
+   c.setAttribute('aria-label',en?'Close menu':'إغلاق القائمة');
+   links.insertBefore(c,links.firstChild);
+   c.addEventListener('click',function(){links.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.focus();});
+  }
+  document.addEventListener('click',function(e){
+   if(links.classList.contains('open')&&!e.target.closest('header')){links.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  });
+ }
+})();
+</script>
+</body>
 </html>

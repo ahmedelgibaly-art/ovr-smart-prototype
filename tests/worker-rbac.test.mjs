@@ -1,0 +1,156 @@
+/* Central Worker/D1 RBAC test — fictitious data only.
+   Simulates D1 with node:sqlite and separate cookie jars ("devices"),
+   then exercises the real worker fetch handler end to end. */
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import worker from '../cloudflare/worker.js';
+
+let pass=0, fail=0;
+const T=(name,cond)=>{ console.log(cond?'PASS':'FAIL',name); cond?pass++:fail++; };
+
+function makeEnv(extra={}){
+  const db=new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../cloudflare/schema.sql',import.meta.url),'utf8'));
+  const DB={ prepare(sql){ let binds=[];
+    return { bind(...a){binds=a;return this;},
+      async first(){ return db.prepare(sql).get(...binds) ?? null; },
+      async all(){ return {results:db.prepare(sql).all(...binds)}; },
+      async run(){ db.prepare(sql).run(...binds); return {success:true}; } }; } };
+  return {DB, ENVIRONMENT:'test', TEST_SEED_TOKEN:'test-seed-secret-for-local-test',
+          ALLOWED_ORIGINS:'https://ovr-smart.pages.dev', ...extra};
+}
+const env=makeEnv();
+async function call(jar,method,path,body,headers={}){
+  const req=new Request('https://api.test'+path,{method,
+    headers:{'Content-Type':'application/json',Origin:'https://ovr-smart.pages.dev',
+      'X-OVR-Client':'1',...(jar.cookie?{Cookie:jar.cookie}:{}),...headers},
+    body:body===undefined?undefined:JSON.stringify(body)});
+  const res=await worker.fetch(req,env);
+  const set=res.headers.get('Set-Cookie');
+  if(set){ const m=set.match(/ovr_session=([^;]*)/); jar.cookie=m&&m[1]?`ovr_session=${m[1]}`:''; }
+  let data={}; try{ data=await res.json(); }catch{}
+  return {status:res.status,data};
+}
+const PW='Fictitious-Test-2026';
+const deviceA={}, deviceB={}, deviceC={}; /* separate devices/accounts */
+
+/* environment separation */
+let r=await call({},'GET','/api/health');
+T('health declares test env + demo credentials rejected', r.data.environment==='test'&&r.data.demoCredentialsAccepted===false);
+r=await call({},'POST','/api/setup',{username:'real_admin',password:PW},{'X-Setup-Token':'x'});
+T('production setup disabled in test env (no prod Admin)', r.status===403);
+r=await call({},'POST','/api/auth/login',{username:'admin',password:'admin'});
+T('demo admin/admin rejected by central API', r.status===401);
+r=await call({},'POST','/api/auth/login',{username:'quality_demo',password:'admin'});
+T('demo quality_demo rejected by central API', r.status===401);
+r=await call({},'POST','/api/test/seed',{password:PW});
+T('test seed requires secret token', r.status===403);
+r=await call({},'POST','/api/test/seed',{password:PW},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
+T('test seed creates fictitious role users', r.status===201&&r.data.usernames.length===8);
+r=await call({},'POST','/api/test/seed',{password:PW},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
+T('test seed idempotent', r.status===201&&r.data.created.length===0);
+
+/* multi-device central save/retrieve */
+const jars={};
+for(const u of ['test_admin','test_director','test_quality','test_assistant','test_employee','test_reporter','test_supervisor','test_other_supervisor']){
+  jars[u]={}; const lr=await call(jars[u],'POST','/api/auth/login',{username:u,password:PW});
+  T(`login ${u}`, lr.status===200&&!!jars[u].cookie);
+}
+const reportBody={category:'medication',department:'Pharmacy',description:'Fictitious central test report',
+  immediateDanger:'no',eventOccurred:'no',patientRelated:'unknown',severity:'near_miss',harm:'none'};
+r=await call(jars.test_reporter,'POST','/api/reports',reportBody); /* device A */
+T('reporter creates central report', r.status===201&&/^OVR-/.test(r.data.ref));
+const reportId=r.data.id, reportRef=r.data.ref;
+r=await call(jars.test_quality,'GET',`/api/reports/${reportId}`); /* device B, other account */
+T('quality retrieves same report centrally (multi-device)', r.status===200&&r.data.report.ref===reportRef);
+r=await call(jars.test_reporter,'GET','/api/reports');
+T('reporter list contains own report', r.data.reports.some(x=>x.ref===reportRef));
+
+/* RBAC matrix on report content */
+for(const [u,expected] of [['test_admin',403],['test_director',403],['test_assistant',200],
+    ['test_supervisor',200],['test_other_supervisor',403],['test_employee',403]]){
+  r=await call(jars[u],'GET',`/api/reports/${reportId}`);
+  T(`RBAC report read ${u} -> ${expected}`, r.status===expected);
+  if(u==='test_supervisor') T('supervisor never sees reporter identity', !('reporter_id' in r.data.report));
+}
+r=await call(jars.test_admin,'POST','/api/reports',reportBody);
+T('admin cannot create reports', r.status===403);
+r=await call(jars.test_director,'GET','/api/reports');
+T('director cannot list report content', r.status===403);
+r=await call(jars.test_director,'GET','/api/metrics');
+T('director sees aggregates only', r.status===200&&Array.isArray(r.data.reportsByStatus));
+r=await call(jars.test_employee,'GET','/api/metrics');
+T('employee cannot see metrics', r.status===403);
+r=await call(jars.test_employee,'GET','/api/users');
+T('employee cannot list users', r.status===403);
+r=await call(jars.test_quality,'POST','/api/users',{username:'test_new_admin',role:'admin',password:PW});
+T('quality cannot create admin', r.status===403);
+r=await call(jars.test_admin,'POST','/api/users',{username:'test_new_quality',role:'quality',password:PW});
+T('admin cannot create quality manager (protected)', r.status===403);
+r=await call(jars.test_admin,'POST','/api/users',{username:'quality_demo',role:'employee',password:PW});
+T('reserved demo username cannot be created centrally', r.status===400);
+
+/* workflow + closure gate server-side */
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'closed'});
+T('closure blocked server-side when requirements missing', r.status===409&&r.data.missing.length>0);
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${reportId}`,{status:'closed'});
+T('assistant cannot close', r.status===403);
+r=await call(jars.test_supervisor,'PATCH',`/api/reports/${reportId}`,{status:'investigation'});
+T('supervisor cannot change workflow status', r.status===403);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{
+  status:'effectiveness_check',
+  investigation:{timeline:'t',factors:'f',rootCause:'r'},
+  effectiveness:{result:'effective',evidence:'e',date:'2026-12-28',by:'test_quality'}});
+T('quality documents investigation+effectiveness', r.status===200);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'closed'});
+T('closure allowed only after documented requirements', r.status===200&&r.data.report.status==='closed');
+
+/* anonymous quick report central save + tracking */
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,department:'Laboratory'});
+T('anonymous quick report saved centrally', r.status===201&&!!r.data.trackingCode);
+const qRef=r.data.ref,qCode=r.data.trackingCode;
+r=await call(deviceC,'POST','/api/reports/track',{ref:qRef,trackingCode:qCode});
+T('tracking retrieves status with code', r.status===200&&r.data.report.status==='new');
+r=await call(deviceC,'POST','/api/reports/track',{ref:qRef,trackingCode:'WRONGCODE1'});
+T('tracking rejects wrong code', r.status===404);
+r=await call(jars.test_assistant,'GET','/api/reports');
+T('assistant scope excludes unassigned Laboratory report', !r.data.reports.some(x=>x.ref===qRef));
+
+/* inspections / tasks / defects RBAC */
+r=await call(jars.test_assistant,'POST','/api/inspections',{department:'Laboratory',criteria:[{key:'a',rating:3}]});
+T('assistant cannot inspect unassigned department', r.status===403);
+r=await call(jars.test_assistant,'POST','/api/inspections',{department:'Pharmacy',criteria:[{key:'a',rating:3},{key:'b',rating:9}]});
+T('assistant inspects assigned department', r.status===201&&r.data.compliancePct===60);
+r=await call(jars.test_director,'GET','/api/inspections');
+T('director cannot read inspection content', r.status===403);
+r=await call(jars.test_quality,'GET','/api/users');
+const empId=r.data.users.find(u=>u.username==='test_employee').id;
+r=await call(jars.test_employee,'POST','/api/tasks',{title:'x',ownerId:empId});
+T('employee cannot assign tasks', r.status===403);
+r=await call(jars.test_quality,'POST','/api/tasks',{title:'Fictitious task',ownerId:empId});
+T('quality assigns task', r.status===201);
+const taskId=r.data.id;
+r=await call(jars.test_reporter,'PATCH',`/api/tasks/${taskId}`,{status:'done'});
+T('non-owner cannot update task', r.status===403);
+r=await call(jars.test_employee,'PATCH',`/api/tasks/${taskId}`,{status:'verified'});
+T('owner cannot self-verify task', r.status===403);
+r=await call(jars.test_employee,'PATCH',`/api/tasks/${taskId}`,{status:'done',evidenceNote:'done'});
+T('owner completes own task', r.status===200);
+r=await call(jars.test_admin,'GET','/api/audit');
+T('admin reads audit log', r.status===200&&r.data.audit.length>0);
+r=await call(jars.test_employee,'GET','/api/audit');
+T('employee cannot read audit log', r.status===403);
+r=await call(jars.test_quality,'POST','/api/attachments',{});
+T('attachments honestly 503 without R2 (nothing faked)', r.status===503);
+
+/* CSRF / origin */
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});
+T('mutation without client header blocked (CSRF)', r.status===403);
+const badOrigin=new Request('https://api.test/api/reports',{headers:{Origin:'https://evil.example'}});
+const badRes=await worker.fetch(badOrigin,env);
+T('foreign origin blocked', badRes.status===403);
+r=await call({},'GET','/api/reports');
+T('unauthenticated blocked', r.status===401);
+
+console.log(`\nWorker RBAC total ${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);

@@ -8,7 +8,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "ovr-smart-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "c1fd559b-7c0b-464c-b1d0-211f0c39f32a"
 
 # Optional photo attachments (face-covered copies only).
 # Create bucket ovr-smart-attachments, then uncomment:
@@ -18,3 +18,9 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
 SESSION_HOURS = "8"
+# Environment separation: test by default. Production requires changing
+# ENVIRONMENT to "production" AND ALLOW_PRODUCTION_SETUP to "1" after
+# signed institutional approval; never for fictitious/demo data.
+ENVIRONMENT = "test"
+ALLOW_PRODUCTION_SETUP = "0"
+ALLOWED_ORIGINS = "https://ovr-smart.pages.dev,https://ahmedelgibaly-art.github.io"
