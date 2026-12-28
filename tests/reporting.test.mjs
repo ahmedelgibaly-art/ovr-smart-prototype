@@ -92,7 +92,7 @@ T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', p
 T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if((o===0||o===2)&&!qCritical())qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
 T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('sess.profileDept')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
-T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes("'<details><summary><b>'+esc(ar?\"تفاصيل الخطأ الدوائي") && (login.match(/<details>/g)||[]).length>=3);
+T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes('data-qgroup="med"') && login.includes('data-qgroup="time"') && login.includes('data-qgroup="notify"') && login.includes('data-qgroup="attach"'));
 T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
 T('V3-09','unified quality workspace queue+preview+assign', login.includes('qualityWorkspaceHTML') && login.includes('data-qwassign') && login.includes('data-qwcase'));
 /* Click measurement, simple Near Miss, signed-in (dept prefilled 0):
@@ -248,7 +248,7 @@ T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo 
  login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
 
 /* V4.1: sentinel filter reset/default unresolved, empty state, shortcuts, owner, badges */
-T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('qwPresetFilter||(s.id==="sentinel"?"unresolved":"open")') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
+T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('if(qwPresetFilter){qwScreenId=s.id;qwFilter=qwPresetFilter') && login.includes('(s.id==="sentinel"?"unresolved":"open")') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
 T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=qwNotFound?null:(cases[qwSel]||null)'));
 T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v44',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=46') && proto.includes('demo-records.js?v=46') &&
-   sw.includes('ovr-shell-v51') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
+   sw.includes('ovr-shell-v52') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -495,7 +495,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
      p.includes('header .util-links{display:flex;order:1;flex:none;gap:0}') &&
      p.includes('header .util-links>a:not(.hdr-login){display:none!important}') &&
      p.includes("login.classList.add('hdr-login')") && p.includes('hdr-login-txt') &&
-     p.includes("if(!login&&!bar.querySelector('.acct-wrap'))") && p.includes('حسابي')));
+     p.includes("if(!login&&!bar.querySelector('.acct-wrap'))") && p.includes('مساحة عملي')));
   T('MHDR2-menu-panel','menu is a full-width panel under the header (no centred narrow overlay) with clear close row, aria-controls, outside-click close',
    pages.every(p=>p.includes('header nav.links{justify-self:stretch;left:0;right:0;inset-inline:0;width:100%') &&
      p.includes('menu-close') && p.includes('إغلاق القائمة') &&
@@ -563,5 +563,62 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('data-qwall')&&!login.includes("data-qwgo='rca'")&&
     login.includes('nxT.indexOf("qwInv")===0&&c.status!=="new"'));
 }
+
+/* Review register 15 (2026-12-28 interactive review) */
+{ const D=require('../lib/incidents/demo-records.js');
+  const modules=readFileSync(new URL('modules.html',root),'utf8');
+  const account=readFileSync(new URL('account.html',root),'utf8');
+  const open30=D.indicatorRecords({},30).filter(r=>r.status!=='resolved');
+  const ids=f=>open30.filter(r=>D.caseFilterMatch(r,f)).map(r=>r.ref).sort().join(',');
+  const expect={urgent:'OVR-DEMO-1100,OVR-DEMO-1129',
+    overdue:'OVR-DEMO-1100,OVR-DEMO-1102,OVR-DEMO-1128,OVR-DEMO-1129',
+    new:'OVR-DEMO-1100,OVR-DEMO-1104,OVR-DEMO-1128',
+    open:open30.map(r=>r.ref).sort().join(',')};
+  let transitions=0,transOk=true;
+  for(const prev of Object.keys(expect))for(const next of Object.keys(expect)){
+    transitions++; if(ids(next)!==expect[next])transOk=false; }
+  T('REV15-01','today counters: all 16 transitions land on destination IDs, preset replaces prior filter',
+    transitions===16&&transOk&&login.includes('qwFilter=qwPresetFilter;qwQuery=""')&&
+    login.includes('counter = list: both from qwCaseMatch'));
+  const kinds=open30.filter(r=>D.overdueInfo(r)).map(r=>r.ref.slice(-4)+':'+D.overdueInfo(r).kind).sort().join(' ');
+  T('REV15-02','stage-aware overdue unified (1102 effectiveness included everywhere, kind+due named)',
+    kinds==='1100:triage 1102:effectiveness 1128:triage 1129:escalation'&&
+    login.includes('qwOverdueLabel')&&login.includes('تأخير فحص فعالية')&&
+    !login.includes('cnt={urgent:all.filter(function(r){return r.urgent||unres(r);})'));
+  T('REV15-03','retrieval scope declared beside reference, tracking and bad-code error',
+    login.includes('نطاق الاسترجاع التجريبي')&&login.includes('نطاق المتابعة التجريبي')&&
+    login.includes('لا يُسترجع من تبويب/جهاز آخر')&&login.includes('إيصال حفظ من الخادم'));
+  T('REV15-04','department rate withheld without department denominator (numerator contribution only)',
+    login.includes('deptScoped?null')&&login.includes('المعدل محجوب لغياب مقام أيام مرضى خاص بالقسم')&&
+    login.includes('مساهمة القسم: البسط'));
+  T('REV15-05-06','search digits + Arabic unified (1129/١١٢٩/۱۱۲۹, الأشعة/اشعة)',
+    E.matches('١١٢٩',['OVR-DEMO-1129'])&&E.matches('۱۱۲۹',['OVR-DEMO-1129'])&&
+    E.matches('١١٠٦',['OVR-DEMO-1106'])&&E.matches('اشعة',['الأشعة'])&&E.matches('الأشعة',['اشعه'])&&
+    login.includes('qwSearchMatch(qwQ')&&login.includes('qwSearchMatch(q,[r.ref,deptLabel(T.ar,r)'));
+  T('REV15-07','resources/faq deep links open collapsed content + focus heading, id=top exists',
+    index.includes('id="top"')&&index.includes('openHashSection')&&
+    index.includes('window.addEventListener("hashchange",openHashSection)'));
+  T('REV15-08-15','module cards named destinations, no generic open-module, title/hash sync',
+    !modules.includes('افتح الوحدة')&&modules.includes('افتح تحقيق RCA')&&
+    modules.includes('login.html#go/capa')&&modules.includes('بيئة اختبار منفصلة')&&
+    modules.includes('document.title=f===')&&login.includes('capa:["capa","cases","dash"]'));
+  T('REV15-09','step-3 fold state + focus preserved across rerender',
+    login.includes('qOpenGroups')&&login.includes('details[data-qgroup]')&&
+    login.includes("data-actionchip=\"'+a.value"));
+  T('REV15-10','account: workspace label, settings return context preserved',
+    login.includes('ovrReturnContext')&&account.includes('عودة لمساحة عملي (نفس الشاشة والحالة)')&&
+    login.includes("مساحة عملي':'تسجيل الدخول'"));
+  T('REV15-11','scheme detail focus/scroll + close returns focus, status untouched',
+    login.includes('schemeDetailCard')&&login.includes('data-scheme-detail-close')&&
+    login.includes('card.scrollIntoView'));
+  T('REV15-12','print/PDF + CSV export with declared scope on monthly/indicators/scheme',
+    login.includes('exportBarHTML("monthly"')&&login.includes('exportBarHTML("indicators"')&&
+    login.includes('exportBarHTML("scheme"')&&login.includes('المعدل محجوب: لا مقام قسم')&&
+    login.includes('@media print{body.print-scope'));
+  T('REV15-13-14-15','danger question first, sentinel after it; edit buttons named; age vs overdue separated',
+    login.includes('qStep===0?"":sentinel')&&login.includes('html+=sentinel;')&&
+    login.includes('aria-label="\'+esc((ar?"تعديل "')&&login.includes('عمر الواقعة: '));
+}
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

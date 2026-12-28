@@ -371,6 +371,10 @@ if(passToggle&&passPanel)passToggle.addEventListener("click",function(){var open
 var sess=null;try{sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
 if(!sess||!sess.user){document.getElementById("noSession").hidden=false;return;}
 document.getElementById("account").hidden=false;
+ var back=document.createElement("a");back.href="login.html#app";back.className="btn ghost";
+ back.textContent="عودة لمساحة عملي (نفس الشاشة والحالة)";
+ back.style.cssText="display:inline-block;margin:.6rem 0";
+ var acc=document.getElementById("account");acc.insertBefore(back,acc.firstChild);
 var name=sess.nameAr||sess.user;
 document.getElementById("avatar").textContent=(name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("")||sess.user.slice(0,2).toUpperCase());
 document.getElementById("myName").textContent=name;
@@ -564,8 +568,8 @@ document.getElementById("logout").addEventListener("click",function(){
    var full=login.textContent.trim();
    var html=login.querySelector('svg')?login.innerHTML:icon;
    var isUser=login.dataset.user==='1';
-   if(full||isUser)html+='<span class="hdr-login-full" data-ar="'+(isUser?'حسابي':'تسجيل الدخول')+'" data-en="'+(isUser?'My account':'Sign in')+'">'+(en?(isUser?'My account':'Sign in'):(isUser?'حسابي':'تسجيل الدخول'))+'</span>';
-   html+='<span class="hdr-login-txt" data-ar="'+(isUser?'حسابي':'دخول')+'" data-en="'+(isUser?'Account':'Sign in')+'">'+(en?(isUser?'Account':'Sign in'):(isUser?'حسابي':'دخول'))+'</span>';
+   if(full||isUser)html+='<span class="hdr-login-full" data-ar="'+(isUser?'مساحة عملي':'تسجيل الدخول')+'" data-en="'+(isUser?'My workspace':'Sign in')+'">'+(en?(isUser?'My workspace':'Sign in'):(isUser?'مساحة عملي':'تسجيل الدخول'))+'</span>';
+   html+='<span class="hdr-login-txt" data-ar="'+(isUser?'مساحة عملي':'دخول')+'" data-en="'+(isUser?'Workspace':'Sign in')+'">'+(en?(isUser?'Workspace':'Sign in'):(isUser?'مساحة عملي':'دخول'))+'</span>';
    login.innerHTML=html;
    login.removeAttribute('data-ar');login.removeAttribute('data-en');
   }

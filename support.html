@@ -706,8 +706,8 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
    var full=login.textContent.trim();
    var html=login.querySelector('svg')?login.innerHTML:icon;
    var isUser=login.dataset.user==='1';
-   if(full||isUser)html+='<span class="hdr-login-full" data-ar="'+(isUser?'حسابي':'تسجيل الدخول')+'" data-en="'+(isUser?'My account':'Sign in')+'">'+(en?(isUser?'My account':'Sign in'):(isUser?'حسابي':'تسجيل الدخول'))+'</span>';
-   html+='<span class="hdr-login-txt" data-ar="'+(isUser?'حسابي':'دخول')+'" data-en="'+(isUser?'Account':'Sign in')+'">'+(en?(isUser?'Account':'Sign in'):(isUser?'حسابي':'دخول'))+'</span>';
+   if(full||isUser)html+='<span class="hdr-login-full" data-ar="'+(isUser?'مساحة عملي':'تسجيل الدخول')+'" data-en="'+(isUser?'My workspace':'Sign in')+'">'+(en?(isUser?'My workspace':'Sign in'):(isUser?'مساحة عملي':'تسجيل الدخول'))+'</span>';
+   html+='<span class="hdr-login-txt" data-ar="'+(isUser?'مساحة عملي':'دخول')+'" data-en="'+(isUser?'Workspace':'Sign in')+'">'+(en?(isUser?'Workspace':'Sign in'):(isUser?'مساحة عملي':'دخول'))+'</span>';
    login.innerHTML=html;
    login.removeAttribute('data-ar');login.removeAttribute('data-en');
   }
