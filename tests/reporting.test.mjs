@@ -138,5 +138,16 @@ T('V35-indicators','one record source + one period for all indicators', login.in
 T('V35-profile','dept from employee profile not role', login.includes('PROFILES={reporter')&&login.includes('never inferred from role')&&!login.includes('map={reporter:[0,4]')&&index.includes('profileDept'));
 T('V35-step3','step3 compressed + sticky mobile submit in nav', login.includes('.qnav #quickSend')&&login.includes('safe-area-inset-bottom')&&login.includes('rows="2"')&&login.includes('V3.5 P1: compact step 3'));
 T('V35-unified','one reporting experience signed-in = quick form', login.includes('openUnifiedReport')&&login.includes('data-unified-report')&&!login.includes('html+=newReportForm()')&&login.includes('backFromQuick'));
+
+/* V3.6: transfer integrity + one indicator source + full cycle + mobile bar */
+const D=require('../lib/incidents/demo-records.js');
+const sev=D.severeIn(D.records), sevMonthly=D.monthly(D.records,r=>r.severity==='SEVERE'||r.severity==='DEATH');
+T('V36-indicators','card numerator = chart sum, rate from same records', sevMonthly.reduce((a,b)=>a+b,0)===sev.length && D.severeRatePer1000(D.records)===+(sev.length/D.patientDays*1000).toFixed(2) && login.includes('lib/incidents/demo-records.js') && proto.includes('lib/incidents/demo-records.js') && !proto.includes('0.24') && !proto.includes('barChart([1,0,2,1,0,0]'));
+T('V36-transfer','quick->quality preserves severity/dept/subDept/date/status/owner', login.includes('function quickToRecord') && login.includes('severity:sev') && login.includes('subDept:(r.subDept') && login.includes('owner:r.owner') && login.includes('submittedAt:when') && !login.includes('dept:0,daysAgo:0,status:"new",urgent:false'));
+T('V36-urgent','severe/sentinel/danger stays urgent in quality queue', login.includes('urgent:!!(crit||p.sentinelSuspected') && login.includes('اشتباه حدث جسيم — تصعيد'));
+T('V36-cycle','reporter->triage->investigation->CAPA->effectiveness->closure gate', login.includes('function qwAdvance') && login.includes('data-qwcapa') && login.includes('data-qweff') && login.includes('لا إغلاق قبل فحص الفعالية') && login.includes('stage:4,status:"resolved"'));
+T('V36-persist','full record persisted incl severity/owner/status', login.includes('function persistQuick') && login.includes('severity:r.severity') && login.includes('owner:r.owner'));
+T('V36-mobilebar','mobile bar back/submit only 64-80, discard in more-options', login.includes('qmore') && login.includes('max-height:80px') && login.includes('qSend:"إرسال البلاغ"') && !login.includes('إرسال البلاغ السريع التجريبي'));
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -221,6 +221,7 @@ img,svg,video,canvas{max-width:100%}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/incidents/reporting-engine.js"></script>
+<script src="lib/incidents/demo-records.js"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -719,16 +720,26 @@ function barChart(vals,labels,cls,unit){
 }
 function viewIndicators(){
  var months=lang==="ar"?["يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]:["Jul","Aug","Sep","Oct","Nov","Dec"];
+ /* V3.6: card, chart, rate, completeness all from the SAME shared records
+    (lib/incidents/demo-records.js) and period — no independent numbers. */
+ var recs=window.OVRDemo?OVRDemo.records:[];
+ var severe=window.OVRDemo?OVRDemo.severeIn(recs):[];
+ var rate=window.OVRDemo?OVRDemo.severeRatePer1000(recs):null;
+ var pd=window.OVRDemo?OVRDemo.patientDays:0;
+ var daysSince=window.OVRDemo?OVRDemo.daysSinceSevere(recs):null;
+ var completeness=window.OVRDemo?OVRDemo.completenessPct(recs):0;
+ var severeMonthly=window.OVRDemo?OVRDemo.monthly(recs,function(r){return r.severity==="SEVERE"||r.severity==="DEATH";}):[0,0,0,0,0,0];
+ var reportMonthly=window.OVRDemo?OVRDemo.monthly(recs,function(){return true;}):[0,0,0,0,0,0];
  var h=head(L("مؤشرات الجودة — أربعة فقط","Quality indicators — four only"),
   L("الفترة: آخر 6 أشهر (افتراضية) · المقام: أيام المرضى · آخر تحديث تجريبي. لا أسماء ولا معرفات مرضى، ولا ترتيب أقسام بعدد البلاغات.",
     "Period: last 6 months (demo) · Denominator: patient-days · Demo refresh time. No names or patient identifiers, and departments are never ranked by report count."));
  var overdue=capas.filter(function(a){return a.status==="overdue"});
  h+='<div class="grid g4">'+
-  '<div class="card kpi"><div class="lbl">'+esc(L("١. معدل الضرر الجسيم","1. Severe harm rate"))+'</div><div class="val num">0.24</div>'+
+  '<div class="card kpi"><div class="lbl">'+esc(L("١. معدل الضرر الجسيم","1. Severe harm rate"))+'</div><div class="val num">'+(rate===null?"—":rate)+'</div>'+
    '<div class="small muted">'+esc(L("لكل 1000 يوم مريض","per 1,000 patient-days"))+'</div><p class="note">'+
-   esc(L("البسط 3 أحداث ضرر جسيم / المقام 12,480 يوم مريض (افتراضي). بلا مقام يُعرض العدد فقط مع تنبيه غير صالح للمقارنة.",
-    "Numerator 3 severe-harm events / denominator 12,480 patient-days (demo). Without a denominator, show the count only with a not-comparable warning."))+"</p></div>"+
-  '<div class="card kpi"><div class="lbl">'+esc(L("٢. أيام منذ آخر ضرر جسيم","2. Days since last severe harm"))+'</div><div class="val num">47</div>'+
+   esc(L("البسط "+severe.length+" أحداث ضرر جسيم / المقام "+pd.toLocaleString("en-US")+" يوم مريض (افتراضي) — محسوبان من نفس السجلات والفترة كالرسم البياني. بلا مقام يُعرض العدد فقط مع تنبيه غير صالح للمقارنة.",
+    "Numerator "+severe.length+" severe-harm events / denominator "+pd.toLocaleString("en-US")+" patient-days (demo) — computed from the same records and period as the chart. Without a denominator, show the count only with a not-comparable warning."))+"</p></div>"+
+  '<div class="card kpi"><div class="lbl">'+esc(L("٢. أيام منذ آخر ضرر جسيم","2. Days since last severe harm"))+'</div><div class="val num">'+(daysSince===null?"—":daysSince)+'</div>'+
    '<div class="small muted">'+esc(L("يومًا (افتراضي)","days (demo)"))+'</div><p class="note">'+
    esc(L("معلومة سياقية فقط مقترنة بنشاط الإبلاغ — ليست هدف منافسة أو مكافأة، لأن الاحتفاء بها يحفز عدم الإبلاغ.",
     "Context only, read alongside reporting activity — never a competition or reward target, because celebrating it discourages reporting."))+"</p></div>"+
@@ -737,16 +748,16 @@ function viewIndicators(){
     overdue.filter(function(a){return a.over>30}).length+" overdue by more than 30 days"))+'</div><p class="note">'+
    esc(L("أقدمها متأخر "+Math.max.apply(null,overdue.map(function(a){return a.over}))+" يومًا ويُصعَّد لمالكه.",
     "Oldest is "+Math.max.apply(null,overdue.map(function(a){return a.over}))+" days overdue and escalates to its owner."))+"</p></div>"+
-  '<div class="card kpi"><div class="lbl">'+esc(L("٤. اكتمال البيانات","4. Data completeness"))+'</div><div class="val num">92%</div>'+
+  '<div class="card kpi"><div class="lbl">'+esc(L("٤. اكتمال البيانات","4. Data completeness"))+'</div><div class="val num">'+completeness+'%</div>'+
    '<div class="small muted">'+esc(L("حقول حرجة مكتملة (افتراضي)","critical fields complete (demo)"))+'</div><p class="note">'+
-   esc(L("غير المصنف 4% ونسبة Unknown تُراقب كمؤشر جودة بيانات، والفارغ لا يُعامل صفرًا أبدًا.",
-    "Unclassified 4%; Unknown rate is monitored as a data-quality signal, and blank is never treated as zero."))+"</p></div></div>";
+   esc(L("محسوب من نفس السجلات؛ نسبة Unknown تُراقب كمؤشر جودة بيانات، والفارغ لا يُعامل صفرًا أبدًا.",
+    "Computed from the same records; Unknown rate is monitored as a data-quality signal, and blank is never treated as zero."))+"</p></div></div>";
  h+='<div class="grid g2"><div class="card"><h2>'+esc(L("اتجاه الضرر الجسيم","Severe harm trend"))+'</h2>'+
-  '<p class="hint">'+esc(L("أحداث ضرر جسيم لكل شهر (افتراضية)","Severe-harm events per month (demo)"))+"</p>"+
-  barChart([1,0,2,1,0,0],months,"harm","")+"</div>"+
+  '<p class="hint">'+esc(L("أحداث ضرر جسيم لكل شهر (افتراضية) — مجموعها يساوي بسط البطاقة","Severe-harm events per month (demo) — sums to the card numerator"))+"</p>"+
+  barChart(severeMonthly,months,"harm","")+"</div>"+
   '<div class="card"><h2>'+esc(L("نشاط الإبلاغ وNear Miss","Reporting activity & near misses"))+'</h2>'+
   '<p class="hint">'+esc(L("بلاغات لكل شهر (افتراضية) — لوحة منفصلة عمدًا","Reports per month (demo) — deliberately a separate panel"))+"</p>"+
-  barChart([18,24,31,28,36,42],months,"","")+"</div></div>";
+  barChart(reportMonthly,months,"","")+"</div></div>";
  h+='<div class="alert alert-info"><p>ℹ '+esc(L("زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ. ممنوع هدف «تقليل إجمالي البلاغات» لأنه يخلق حافزًا للإخفاء، ولا محور مزدوج يوحي بعلاقة سببية.",
   "More reports can mean a better reporting culture, not worse safety. A “reduce total reports” target is forbidden because it rewards hiding, and no dual axis implies causation."))+"</p></div>";
  h+='<div class="card"><h2>'+esc(L("قائمة عمل مرتبة بالأولوية","Prioritised work list"))+"</h2>"+
