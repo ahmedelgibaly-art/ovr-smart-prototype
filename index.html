@@ -546,6 +546,12 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 .wheel .seg:focus-visible path{stroke:#07303d;stroke-width:6}
 .wheel .seg:focus-visible text{font-weight:900;text-decoration:underline}
 .wheel .seg.sel:focus-visible path{stroke:#0b6b45;stroke-width:6}
+/* Sally phone screenshot: selected wheel segment was near-black vs pale rest.
+   Medium green keeps selection clear without harsh contrast; white label,
+   calm green border, and selected state survives hover/focus/tap. */
+.wheel .seg.sel path{fill:#12805a;stroke:#0b6b45;stroke-width:4}
+.wheel .seg.sel:hover path,.wheel .seg.sel:focus path,.wheel .seg.sel:active path{fill:#0f7a4d}
+.wheel .seg.sel text{fill:#fff;font-weight:900}
 @media(max-width:760px){
  header .nav{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 44px;grid-template-areas:"brand login report menu";align-items:center;column-gap:5px;width:100%;max-width:none;padding-inline:8px;box-sizing:border-box}
  header .brand{grid-area:brand;min-width:0;overflow:hidden;gap:6px}

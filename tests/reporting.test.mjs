@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v55') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v56') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -546,6 +546,11 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
      p.includes('.wheel .seg:focus-visible path{stroke:#07303d;stroke-width:6}') &&
      p.includes('.wheel .seg:focus-visible text{font-weight:900;text-decoration:underline}') &&
      p.includes('.wheel .seg.sel:focus-visible path{stroke:#0b6b45;stroke-width:6}')));
+  T('WHEEL-selected','selected segment medium green + white bold label + calm border in hover/focus/tap, no blue shadow',
+   pages.every(p=>p.includes('.wheel .seg.sel path{fill:#12805a;stroke:#0b6b45;stroke-width:4}') &&
+     p.includes('.wheel .seg.sel:hover path,.wheel .seg.sel:focus path,.wheel .seg.sel:active path{fill:#0f7a4d}') &&
+     p.includes('.wheel .seg.sel text{fill:#fff;font-weight:900}') &&
+     p.indexOf('.wheel .seg.sel path{fill:#12805a')>p.indexOf('.wheel .seg:active path{fill:#9fcbb3}')));
 }
 
 /* central environment separation + server RBAC (2026-12-28) */
