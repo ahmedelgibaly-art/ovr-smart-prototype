@@ -389,7 +389,60 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=44') && proto.includes('demo-records.js?v=44') &&
-   sw.includes('ovr-shell-v44') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v45') && sw.includes('never a stale indicator engine')); }
+
+/* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
+{ const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
+    for(let k=j;k<login.length;k++){if(login[k]==='{')d++;else if(login[k]==='}'&&--d===0)return login.slice(i,k+1);}return '';};
+  const store={};
+  const qwRecord=id=>store[id]||null;
+  const qwEffOf=id=>{const r=store[id]||{};return{result:r.effectivenessResult||null,evidence:r.effectivenessEvidence||'',at:r.effectivenessCheckedAt||null,by:r.effectivenessCheckedBy||null};};
+  const src=['qwEscalated','qwCapaRequired','qwInvDoc','qwInvFirstMissing','qwCapaDoc','qwCapaStarted','qwCapaFirstMissing','qwNextAction','qwMissing','capaProgress'].map(grab).join('\n');
+  const F=new Function('qwRecord','qwEffOf',src+';return{qwNextAction,qwMissing,capaProgress};')(qwRecord,qwEffOf);
+  /* incomplete closure blocked at EVERY stage, in order */
+  store['OVR-DEMO-8888']={stage:1,status:'triage',severity:'SEVERE',sentinel:true};
+  const c8={id:'OVR-DEMO-8888',status:'triage',clsCode:'HARM_INCIDENT',title:'x',severity:'SEVERE',sentinel:true};
+  const m0=F.qwMissing(c8);
+  store['OVR-DEMO-8888'].escalationResolved={decision:'confirmed'};
+  store['OVR-DEMO-8888'].investigationStarted=true;
+  store['OVR-DEMO-8888'].investigation={timeline:'t',factors:'',rootCause:''};
+  const m1=F.qwMissing(c8), n1=F.qwNextAction(c8,store['OVR-DEMO-8888'],true).target;
+  store['OVR-DEMO-8888'].investigation={timeline:'t',factors:'f',rootCause:'r'};
+  const m2=F.qwMissing(c8), n2=F.qwNextAction(c8,store['OVR-DEMO-8888'],true).target;
+  store['OVR-DEMO-8888'].capa={description:'d',owner:'o',due:'',evidence:''};
+  const m3=F.qwMissing(c8), n3=F.qwNextAction(c8,store['OVR-DEMO-8888'],true).target;
+  const progMid=F.capaProgress(store['OVR-DEMO-8888']);
+  store['OVR-DEMO-8888'].capa={description:'d',owner:'o',due:'2027-01-01',evidence:'e'};
+  const m4=F.qwMissing(c8), n4=F.qwNextAction(c8,store['OVR-DEMO-8888'],true).target;
+  store['OVR-DEMO-8888'].effectivenessResult='followup';
+  store['OVR-DEMO-8888'].effectivenessEvidence='ev';store['OVR-DEMO-8888'].effectivenessCheckedAt='2026-12-28';store['OVR-DEMO-8888'].effectivenessCheckedBy='quality';
+  const m5=F.qwMissing(c8);
+  store['OVR-DEMO-8888'].effectivenessResult='effective';
+  const m6=F.qwMissing(c8), n6=F.qwNextAction(c8,store['OVR-DEMO-8888'],true).target;
+  T('CYCLE-full','closure blocked incomplete at every stage; full inv->CAPA->eff->close only when complete',
+   m0.includes('escalation')&&m0.includes('investigation')&&m0.includes('capa')&&m0.includes('effectiveness')&&
+   m1.includes('investigation')&&!m1.includes('escalation')&&n1==='qwInvFactors'&&
+   !m2.includes('investigation')&&m2.includes('capa')&&n2==='qwCapaDesc'&&
+   m3.includes('capa')&&n3==='qwCapaDue'&&progMid===55&&
+   !m4.includes('capa')&&m4.includes('effectiveness')&&n4==='qwEffResult'&&
+   m5.includes('ineffective')&&m6.length===0&&n6==='qwCloseBtn'&&F.capaProgress(store['OVR-DEMO-8888'])===100);
+}
+T('CAPA-follow','CAPA follow-up screen: form/evidence/log/progress from same records, partial vs documented',
+ login.includes('function capaFollowHTML') && login.includes('data-capa-save') && login.includes('data-capa-field') &&
+ login.includes('سجل أحداث الإجراء') && login.includes('capaProgress') && login.includes('لا متابعة CAPA قبل استكمال توثيق التحقيق') &&
+ login.includes('s.id==="capa"&&currentRole==="quality"') && login.includes('bindCapaFollow'));
+T('MONTH-report','detailed monthly report from shared 30d records, draft pending approval, no ranking',
+ login.includes('function monthlyReportHTML') && login.includes('indicatorRecords(30)') &&
+ login.includes('تقرير الشهر الأول للتجربة — تفصيلي') && login.includes('تصعيدات جسيمة غير محسومة') &&
+ login.includes('بلا ترتيب ولا مقارنة') && login.includes('monthlyReportHTML()') &&
+ !login.includes('مسودة بانتظار اعتماد إدارة الجودة — عرض فقط'));
+T('SCHEME-weekly','interactive weekly employee scheme: tasks/times/status, filters, tap cycles + saved',
+ login.includes('function schemeHTML') && login.includes('SCHEME_TASKS') && login.includes('data-scheme-task') &&
+ login.includes('data-scheme-emp') && login.includes('data-scheme-st') && login.includes('schemeState') &&
+ login.includes('مخطط أسبوعي تفاعلي') && login.includes('bindScheme'));
+T('SCROLL-counters','counters sticky below header+app-head, never hidden under header on scroll',
+ login.includes('.qw-kpis{position:sticky;top:132px') && login.includes('@media(max-width:760px){.qw-kpis{top:120px}}') &&
+ login.includes('scroll-margin-top:140px'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
