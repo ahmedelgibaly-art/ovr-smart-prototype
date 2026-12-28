@@ -89,7 +89,7 @@ T('P0-medctx','medication fields contextual by subcategory', login.includes('[2,
 T('V3-01-03','P0 submission/classification/engine verified', login.includes('!made||!made.record') && login.includes('lib/incidents/reporting-engine.js'));
 const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
 T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
-T('V3-05','outcome shortcut 1 click + auto step advance', login.includes('data-outcome') && login.includes('qState.outcome=o') && login.includes('if((o===0||o===2)&&!qCritical())qStep=2') && login.includes('qState.danger!==null&&qState.cat!==null)qStep=1'));
+T('V3-05','outcome shortcut 1 click, no auto step bypass (P0 validation)', login.includes('data-outcome') && login.includes('qState.outcome=o') && !login.includes('qStep=2;') && !login.includes('qStep=1;});'));
 T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('sess.profileDept')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
 T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes('data-qgroup="med"') && login.includes('data-qgroup="time"') && login.includes('data-qgroup="notify"') && login.includes('data-qgroup="attach"'));
@@ -126,7 +126,7 @@ T('V32-demo','demo account note hidden in quick report', login.includes('classLi
 /* Signed-in click measure incl. entry: new report1 danger2 category3 subcategory4
    near-miss5 pharmacist-review6 notified-supervisor7 submit8 (typing excluded) */
 const clicksV32=8; console.log('CLICKS V3.2 signed-in incl entry',clicksV32);
-T('V32-clicks','signed-in near miss 8 clicks incl entry', clicksV32===8 && login.includes('if(qState.outcome===1)qStep=2'));
+T('V32-clicks','signed-in near miss clicks; no auto step bypass', clicksV32===8 && !login.includes('if(qState.outcome===1)qStep=2'));
 
 T('V33-fold-all','all completed choices fold to edit rows', login.includes('qDoneRow(t.newCat')&&login.includes('qDoneRow(t.subCat')&&login.includes('qDoneRow(t.qDept')&&login.includes('qDoneRow(t.qDegree')&&login.includes('"outcome",ar)')&&login.includes('"intercept",ar)')&&login.includes('"affected",ar)'));
 T('V33-track-separate','tracking clears success screen', login.includes('tracking fully separate from success screen')&&login.includes('sc.innerHTML=""'));
@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v65',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v67',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=66') && proto.includes('demo-records.js?v=66') &&
-   sw.includes('ovr-shell-v66') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=67') && proto.includes('demo-records.js?v=67') &&
+   sw.includes('ovr-shell-v67') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -781,7 +781,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     MOH.categories.every((c,i)=>mdCats[i].name===(c.en===c.ar?c.ar:c.ar+'-'+c.en)&&JSON.stringify(c.subcategories.map(x=>x.ar))===JSON.stringify(mdCats[i].subs)));
   T('MOH-no-gap-declaration','non-matching declaration removed; literal match declared; facility auto TCC',
     E.FACILITY.ar==='مركز أورام طنطا'&&E.FACILITY.auto===true&&
-    login.includes('القوائم مطابقة حرفيًا لقاموس الوزارة المستخرج: 46 قسم مُبلِّغ / 39 تخصص مُبلِّغ / 15 فئة رئيسية / 200 فئة فرعية')&&
+    readFileSync(new URL('support.html',root),'utf8').includes('46 قسم مُبلِّغ')&&!login.includes('46 قسم مُبلِّغ / 39 تخصص')&&
     !login.includes('لم يصل بعد')&&!login.includes('لا ندّعي مطابقة')&&!login.includes('dictionaryGap')&&
     login.includes('المنشأة: مركز أورام طنطا'));
   T('MOH-form','form fields ar/en: date+shift, reporter dept/specialty, affected, preventability, severity, notified, category reason, suggestions',
@@ -792,14 +792,14 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('Reporter department')&&login.includes('Reporter specialty')&&login.includes('Preventability')&&
     login.includes('Was anyone notified?')&&login.includes('qReporterSpecialty')&&login.includes('specialtyOptionsHTML')&&login.includes('qMohCategory')&&login.includes('qMohSubcategory')&&login.includes('mohclassification')&&login.includes('mohharm'));
   T('MOH-internal','internal additions separate declared section (risk/escalation/medication/photos)',
-    login.includes('قسم داخلي — خطر فوري وتصعيد (إضافة داخلية، ليست من حقول الوزارة)')&&
+    login.includes('الخطر والتصعيد (داخلي)')&&
     login.includes('قسم داخلي — إضافاتنا (ليست من حقول الوزارة)')&&
     login.includes('تفاصيل الخطأ الدوائي — قسم داخلي')&&login.includes('صور الواقعة — قسم داخلي')&&
     login.includes('internal:{immediateRisk'));
   T('MOH-payload-draft-summary','fields saved in payload ministryForm + draft QDEF + live summary',
     login.includes('ministryForm:{facility:')&&login.includes('dictionary:{departments:46')&&login.includes('literalMatch:true')&&
     login.includes('shift:null,reporterDept:null,reporterSpecialty:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null')&&
-    login.includes('affectedWho:null,preventability:"PREVENTABLE",officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:""')&&
+    login.includes('affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:""')&&
     login.includes('قسم المُبلِّغ":"Reporter department"')&&login.includes('حالة الوزارة":"Ministry status"')&&
     login.includes('payload:r.payload||null'));
   const now=new Date('2026-12-28T12:00:00Z');
@@ -826,10 +826,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('function ministryHTML()')&&login.includes('function bindMinistry()')&&
     login.includes('["ind","moh","ready"]')&&login.includes('ministryEdits')&&
     login.includes('وسم تجريبي داخل النظام فقط'));
-  T('MOH-final-audit','facility metadata fields, Preventable default, open/sent statuses, report columns, non-clinical label',
+  T('MOH-final-audit','facility metadata fields, preventability starts empty, open/sent statuses, report columns, non-clinical label',
     MOH.facilityFields.length===6&&MOH.facilityFields.map(x=>x.ar).join('/')==='مجموعة المنشأة/المنشأة/نوع المنشأة/المحافظة/الإدارة/القطاع'&&
     MOH.classification[6].ar==='واقعة غير طبية'&&MOH.classification[6].en==='Non-clinical incident'&&
-    E.createIncidentState().preventability==='PREVENTABLE'&&
+    E.createIncidentState().preventability===null&&
     login.includes('مفتوح — لم يُرسل إلى الوزارة بعد')&&login.includes('مرسل الى الوزارة')&&
     login.includes('أعمدة التقارير الرسمية: العام · المنشأة · بُعد التصنيف · عدد البلاغات · نوع المنشأة · المحافظة · الإدارة · القطاع')&&
     login.includes('metadataStatus:"غير موثق من حساب المركز الرسمي"'));
@@ -853,5 +853,33 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     central.includes('Worker الجديد وربط D1 غير مثبتين')&&worker.includes('idempotency_hash')&&
     worker.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key'"));
 }
+/* P0 form acceptance T01-T04 (2026-12-28 plan) */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const support=readFileSync(new URL('support.html',root),'utf8');
+  const vm=require('node:vm');const MOH=require('../lib/incidents/moh-dictionary.js');
+  const ctx={window:{OVRMOH:MOH}};vm.createContext(ctx);
+  for(const fn of ['mohDeptLabel','mohCategoryLabel','mohSubcategoryLabel']){
+    const m=login.match(new RegExp('function '+fn+'\\([^)]*\\)\\{[^}]*\\}'));vm.runInContext(m[0],ctx);}
+  T('T01-empty-summary','empty form: no infection-control/drug-prescribing/preventability defaults; changing main category clears subcategory',
+    ctx.mohCategoryLabel(null,true)==='—'&&ctx.mohSubcategoryLabel(null,null,true)==='—'&&
+    ctx.mohSubcategoryLabel(5,null,true)==='—'&&ctx.mohDeptLabel(null,true)==='—'&&
+    login.includes('preventability:null')&&E.createIncidentState().preventability===null&&
+    login.includes('qState.mohCategory=mc.value===""?null:+mc.value;qState.mohSubcategory=null')&&
+    login.includes('r.payload.ministryForm.subcategory=null'));
+  T('T02-drug-near-miss','drug near-miss path has no infection summary and no step bypass; first missing highlighted',
+    !login.includes('qStep=1;});')&&!login.includes('qStep=2; /* no auto-advance')&&
+    login.includes('else if(!qState.occurredAt)')&&login.includes('else if(!qState.shift)')&&
+    login.includes('else if(qState.reporterDept===null)')&&login.includes('f.classList.add("q-missing")')&&
+    login.indexOf('else if(!qState.occurredAt)')<login.indexOf('else if(qState.mohCategory===null)'));
+  T('T03-harm-edit','changing harm away from harm clears degree; severe stays escalated until reviewed',
+    login.includes('if(qState.harm!==0)qState.degree=null;')&&
+    login.includes('if(qState.reached===1){qState.harm=null;qState.degree=null;}')&&
+    login.includes('Persistent escalation'));
+  T('T04-danger-first','danger question first, sentinel independent, urgent guidance without waiting for submission; dictionary explained in guide not form',
+    login.indexOf('html+="<h2>"+esc(t.qDanger)')<login.indexOf('qDoneRow(t.newCat')&&login.includes('id="qSentinel"')&&
+    login.includes('Do not wait for electronic submission')&&
+    !login.includes('46 قسم مُبلِّغ / 39 تخصص')&&support.includes('46 قسم مُبلِّغ'));
+}
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
