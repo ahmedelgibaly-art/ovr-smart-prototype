@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v60') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v61') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -717,6 +717,26 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes("id='rcaSearch'")&&login.includes('لا يُحفظ شيء إلا بزر حفظ توثيق التحقيق')&&
     login.includes('bindExportBar();bindRcaLib();')); }
 
+
+/* Illustrated bilingual support guide 2026-12-28 (Sally) */
+{ const support=readFileSync(new URL('support.html',root),'utf8');
+  const cards=(support.match(/data-guide-card/g)||[]).length;
+  T('GUIDE-overview','illustrated capabilities flow, dashboard/rating visuals, capability cards',
+    support.includes('id="guide-overview"')&&support.includes('guide-flow')&&
+    support.includes('شاشة مهامي اليوم — مثال توضيحي')&&support.includes('تقييم قسم — مثال صيدلية')&&
+    support.includes('مكتبة RCA جاهزة')&&cards>=29);
+  T('GUIDE-roles','infographic for reporter/employee/head/assistant/manager/director/Admin with limits',
+    support.includes('id="guide-roles"')&&support.includes('المُبلّغ بدون حساب')&&
+    support.includes('الموظف صاحب الحساب')&&support.includes('رئيس القسم / المشرف')&&
+    support.includes('موظف / مساعد الجودة')&&support.includes('مديرة الجودة')&&
+    support.includes('مدير المركز')&&support.includes('Admin — مسؤول النظام')&&
+    support.includes('لا ينشئ حساب مديرة الجودة')&&support.includes('لا محتوى بلاغات')&&
+    (support.match(/class="guide-limit"/g)||[]).length===7);
+  T('GUIDE-bilingual-journeys','Arabic/English guide, journeys, search and print/PDF',
+    support.includes('Role infographic — who does what?')&&support.includes('Quality Manager')&&
+    support.includes('id="guide-journeys"')&&support.includes('رحلة RCA وCAPA')&&
+    support.includes('id="guideSearch"')&&support.includes('renderGuide')&&
+    support.includes('id="guidePrint"')&&support.includes('@media print')); }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
