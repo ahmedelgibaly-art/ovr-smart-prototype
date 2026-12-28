@@ -301,10 +301,10 @@ T('QI-four-quality','four indicators in Quality account from same shared source'
  login.includes('CAPA المتأخرة') && login.includes('اكتمال البيانات') &&
  login.includes('currentRole==="quality"') && proto.includes('OVRDemo.overdueCapa(recs)'));
 { const capa=D.overdueCapa(D.records);
-  T('QI-numeric','severe 4, rate 0.32=4/12480, days-since 28, overdue CAPA 2, completeness 92, monthly sums to numerator',
+  T('QI-numeric','severe 4, rate 0.32=4/12480, days-since 28, overdue CAPA 3 (actual started past due), completeness 92, monthly sums to numerator',
    D.severeIn(D.records).length===4 && D.severeRatePer1000(D.records)===0.32 &&
    D.patientDays===12480 && D.daysSinceSevere(D.records)===28 &&
-   capa.length===2 && capa.every(r=>r.overdue&&r.status!=='resolved'&&r.stage>=2) &&
+   capa.length===3 && capa.every(r=>D.isOverdueCapa(r)) &&
    D.completenessPct(D.records)===92 &&
    D.monthly(D.records,r=>r.severity==='SEVERE'||r.severity==='DEATH').reduce((a,b)=>a+b,0)===4); }
 
@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v44',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=44') && proto.includes('demo-records.js?v=44') &&
-   sw.includes('ovr-shell-v45') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=46') && proto.includes('demo-records.js?v=46') &&
+   sw.includes('ovr-shell-v46') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -439,10 +439,42 @@ T('MONTH-report','detailed monthly report from shared 30d records, draft pending
 T('SCHEME-weekly','interactive weekly employee scheme: tasks/times/status, filters, tap cycles + saved',
  login.includes('function schemeHTML') && login.includes('SCHEME_TASKS') && login.includes('data-scheme-task') &&
  login.includes('data-scheme-emp') && login.includes('data-scheme-st') && login.includes('schemeState') &&
- login.includes('مخطط أسبوعي تفاعلي') && login.includes('bindScheme'));
+ login.includes('مخطط أسبوعي متكرر') && login.includes('bindScheme'));
 T('SCROLL-counters','counters sticky below header+app-head, never hidden under header on scroll',
  login.includes('.qw-kpis{position:sticky;top:132px') && login.includes('@media(max-width:760px){.qw-kpis{top:120px}}') &&
  login.includes('scroll-margin-top:140px'));
+
+/* Unified overdue-CAPA definition/scope, buckets, filters, scheme dates */
+{ const D2=require('../lib/incidents/demo-records.js');
+  const r180=D2.indicatorRecords({},180), r30=D2.indicatorRecords({},30);
+  const scr=r180.filter(x=>x.status!=='resolved'&&((x.stage||0)>=2||x.capa||x.sentinel||x.severity==='SEVERE'||x.severity==='DEATH'));
+  const b={}; scr.forEach(x=>b[D2.capaBucket(x)]=(b[D2.capaBucket(x)]||0)+1);
+  T('CAPA-def','one overdue definition: actual started CAPA past due, open, no eff result; awaiting-investigation excluded',
+   D2.overdueCapa(r180).length===3 && D2.overdueCapa(r30).length===1 &&
+   !D2.isOverdueCapa({status:'review',capa:null}) &&
+   !D2.isOverdueCapa({status:'review',capa:{description:'d',due:'2020-01-01'},effectivenessResult:'ineffective'}) &&
+   D2.isOverdueCapa({status:'review',capa:{description:'d',due:'2020-01-01'}},'2026-12-28') &&
+   login.includes('المنتظر للتحقيق لا يُحسب CAPA متأخرة') && proto.includes('OVRDemo.overdueCapa(recs)'));
+  T('CAPA-buckets','investigation/create/implementing/verify/ineffective separated with real seeded fields',
+   scr.length===16 && b.investigation===7 && b.create===2 && b.implementing===2 && b.verify===3 && b.ineffective===2 &&
+   login.includes('data-capa-bucket') && login.includes('بانتظار إنشاء CAPA') && login.includes('قيد التنفيذ'));
+  T('CAPA-scope-pd','scope declared per screen; denominator per period 180d=12480 30d=2080',
+   D2.patientDaysForPeriod(180)===12480 && D2.patientDaysForPeriod(30)===2080 &&
+   D2.severeRatePer1000(r30,30)===+(D2.severeIn(r30).length/2080*1000).toFixed(2) &&
+   login.includes('النطاق: آخر ١٨٠ يومًا كالمؤشرات') && login.includes('CAPA المتأخرة (نطاق ٣٠ يومًا)') &&
+   login.includes('patientDaysForPeriod(30)') && login.includes('patientDaysForPeriod(180)'));
+  T('CAPA-filters','clickable counters + search + overdue/mine/nearest/clear + progress basis',
+   login.includes('data-capa-overdue') && login.includes('data-capa-mine') && login.includes('data-capa-nearest') &&
+   login.includes('data-capa-clear') && login.includes('capaSearch') && login.includes('مهامي') &&
+   login.includes('الأقرب موعدًا') && login.includes('النسبة من حقول موثقة فعلًا'));
+  T('CLOSE-actual','actual close handler blocks incomplete (missing named) and only advances resolved when complete',
+   login.includes('لا إغلاق بعد — يلزم:') && login.includes('if(miss.length)') &&
+   login.indexOf('if(miss.length)')<login.indexOf('stage:4,status:"resolved",responded:true,closedAt'));
+  T('SCHEME-dates','week dates + prev/today/next + hide empty rows + details separate from status change',
+   login.includes('data-scheme-week') && login.includes('الأسبوع السابق') && login.includes('الأسبوع التالي') &&
+   login.includes('schemeWeekStart') && login.includes('data-scheme-detail') && login.includes('تغيير الحالة') &&
+   login.includes('عرض التفاصيل لا يغيّر الحالة') && login.includes('hide empty rows while filtering'));
+}
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

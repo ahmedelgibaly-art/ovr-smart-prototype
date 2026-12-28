@@ -221,8 +221,8 @@ img,svg,video,canvas{max-width:100%}
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/reporting-engine.js?v=44"></script>
-<script src="lib/incidents/demo-records.js?v=44"></script>
+<script src="lib/incidents/reporting-engine.js?v=46"></script>
+<script src="lib/incidents/demo-records.js?v=46"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -758,8 +758,8 @@ function viewIndicators(){
     (lib/incidents/demo-records.js) and period — no independent numbers. */
  var recs=window.OVRDemo?OVRDemo.indicatorRecords(sharedStore(),180):[]; /* P0: same session+demo records and 180d period as Quality account */
  var severe=window.OVRDemo?OVRDemo.severeIn(recs):[];
- var rate=window.OVRDemo?OVRDemo.severeRatePer1000(recs):null;
- var pd=window.OVRDemo?OVRDemo.patientDays:0;
+ var rate=window.OVRDemo?OVRDemo.severeRatePer1000(recs,180):null;
+ var pd=window.OVRDemo?OVRDemo.patientDaysForPeriod(180):0;
  var daysSince=window.OVRDemo?OVRDemo.daysSinceSevere(recs):null;
  var completeness=window.OVRDemo?OVRDemo.completenessPct(recs):0;
  var severeMonthly=window.OVRDemo?OVRDemo.monthly(recs,function(r){return r.severity==="SEVERE"||r.severity==="DEATH";}):[0,0,0,0,0,0];
@@ -778,7 +778,7 @@ function viewIndicators(){
    esc(L("معلومة سياقية فقط مقترنة بنشاط الإبلاغ — ليست هدف منافسة أو مكافأة، لأن الاحتفاء بها يحفز عدم الإبلاغ.",
     "Context only, read alongside reporting activity — never a competition or reward target, because celebrating it discourages reporting."))+"</p></div>"+
   '<div class="card kpi"><div class="lbl">'+esc(L("٣. CAPA المتأخرة","3. Overdue CAPA"))+'</div><div class="val num">'+overdue.length+'</div>'+
-   '<div class="small muted">'+esc(L("إجراءات بمرحلة التحقيق/CAPA تجاوزت موعدها وما زالت مفتوحة","Investigation/CAPA-stage actions past due and still open"))+'</div><p class="note">'+
+   '<div class="small muted">'+esc(L("نطاق ١٨٠ يومًا: إجراء فعلي بدأ توثيقه وتجاوز موعده ومفتوح دون نتيجة فعالية","180-day scope: actual started action past due, open, no effectiveness result"))+'</div><p class="note">'+
    esc(L("محسوب من مصدر السجلات المشترك نفسه كمساحة عمل الجودة — لا أرقام مستقلة.",
     "Computed from the same shared record source as the Quality workspace — no independent numbers."))+"</p></div>"+
   '<div class="card kpi"><div class="lbl">'+esc(L("٤. اكتمال البيانات","4. Data completeness"))+'</div><div class="val num">'+completeness+'%</div>'+

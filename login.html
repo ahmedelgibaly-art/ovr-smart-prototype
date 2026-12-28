@@ -748,6 +748,8 @@ button.qw-kpi{min-height:65px;padding:6px 8px}
 .scheme-emp{font-weight:900;color:var(--deep);white-space:nowrap}
 .scheme-task{display:block;width:100%;text-align:start;border:1.5px solid var(--line,#d7e5de);background:#fff;border-radius:10px;padding:.5rem .6rem;margin:.3rem 0;font:inherit;cursor:pointer;line-height:1.5;min-height:48px}
 .scheme-task small{display:block;color:#4d6570;font-weight:800}
+.scheme-task-title{display:block;width:100%;text-align:start;background:none;border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer;min-height:44px;padding:0}
+.scheme-task-status{display:block;width:100%;min-height:44px;margin-top:6px;border:1.5px solid var(--line,#d7e5de);background:#fff;border-radius:8px;font:inherit;font-weight:900;cursor:pointer}
 .scheme-task.done{border-color:#1d8a5f;background:#eef7f2}
 .scheme-task.doing{border-color:#176B87;background:#eef5fa}
 .scheme-task.overdue{border-color:#b42318;background:#fdf0ef}
@@ -953,8 +955,8 @@ img,svg,video,canvas{max-width:100%}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/reporting-engine.js?v=44"></script>
-<script src="lib/incidents/demo-records.js?v=44"></script>
+<script src="lib/incidents/reporting-engine.js?v=46"></script>
+<script src="lib/incidents/demo-records.js?v=46"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2365,26 +2367,53 @@ function capaStateLabel(r,ar){
  if(!qwInvDoc(r,full))return ar?"بانتظار استكمال توثيق التحقيق":"Awaiting investigation documentation";
  if(!qwCapaDoc(r))return qwCapaStarted(r)?(ar?"تنفيذ CAPA غير مكتمل — أكمل الناقص":"CAPA implementation incomplete — complete the missing fields"):(ar?"بانتظار إنشاء إجراء CAPA":"Awaiting CAPA action creation");
  return ar?"التنفيذ موثق — بانتظار فحص الفعالية":"Implementation documented — awaiting effectiveness check";}
+var capaFilter={bucket:"all",q:"",overdueOnly:false,mineOnly:false,nearest:false};
+function capaBucketOf(r){var D=window.OVRDemo||null;if(D&&D.capaBucket)return D.capaBucket(r);
+ if(r.effectivenessResult&&r.effectivenessResult!=="effective")return "ineffective";
+ var full=qwCapaRequired({id:r.ref,sentinel:!!r.sentinel,severity:r.severity||null,cls:r.urgent?"danger":"",clsCode:r.cls,title:r.cls},r);
+ if(!qwInvDoc(r,full))return "investigation";if(!qwCapaStarted(r))return "create";
+ if(!qwCapaDoc(r))return "implementing";return "verify";}
+function capaIsOverdue(r){var D=window.OVRDemo||null;if(D&&D.isOverdueCapa)return D.isOverdueCapa(r);
+ return !!(r.capa&&r.capa.due&&r.capa.due<new Date().toISOString().slice(0,10)&&!r.effectivenessResult&&r.status!=="resolved");}
 function capaFollowHTML(){
  var ar=lang==="ar";
- var recs=indicatorRecords(180).filter(function(r){return r.status!=="resolved"&&((r.stage||0)>=2||r.capa||r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH");})
-   .sort(function(a,b){return (b.overdue-a.overdue)||(a.daysAgo-b.daysAgo);});
- var overdue=recs.filter(function(r){return r.overdue||(r.capa&&r.capa.due&&r.capa.due<new Date().toISOString().slice(0,10)&&!r.effectivenessResult);}).length;
- var awaitEff=recs.filter(function(r){return qwCapaDoc(r)&&!r.effectivenessResult;}).length;
- var ineff=recs.filter(function(r){return r.effectivenessResult&&r.effectivenessResult!=="effective";}).length;
- var h="<p class='desc'>"+esc(ar?"متابعة تنفيذ كل إجراء CAPA من نفس سجلات البلاغات: نموذج التنفيذ ودليله وسجل أحداثه في مكان واحد. الحفظ الجزئي يوثّق التقدم، ولا يُعد التنفيذ موثقًا إلا باكتمال الوصف والمسؤول والموعد والدليل (بيانات وهمية).":"Follow every CAPA action from the same report records: implementation form, evidence, and event log in one place. Partial saves document progress; implementation counts as documented only with description, owner, due date, and evidence complete (dummy data).")+"</p>";
- h+="<div class='stats'><div class='stat'><b>"+recs.length+"</b><span>"+esc(ar?"إجراءات قيد المتابعة":"Actions in follow-up")+"</span></div>"
-   +"<div class='stat'><b>"+overdue+"</b><span>"+esc(ar?"متأخرة":"Overdue")+"</span></div>"
-   +"<div class='stat'><b>"+awaitEff+"</b><span>"+esc(ar?"بانتظار فحص الفعالية":"Awaiting effectiveness check")+"</span></div>"
-   +"<div class='stat'><b>"+ineff+"</b><span>"+esc(ar?"غير فعالة — تحتاج تعديلًا":"Ineffective — need revision")+"</span></div></div>";
- if(!recs.length)return h+"<div class='qw-empty' role='status'><p>"+esc(ar?"لا إجراءات CAPA قيد المتابعة الآن.":"No CAPA actions in follow-up right now.")+"</p></div>";
+ var all=indicatorRecords(180).filter(function(r){return r.status!=="resolved"&&((r.stage||0)>=2||r.capa||r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH");});
+ var buckets=["investigation","create","implementing","verify","ineffective"];
+ var bLabel={investigation:ar?"بانتظار التحقيق":"Awaiting investigation",create:ar?"بانتظار إنشاء CAPA":"Awaiting CAPA creation",
+  implementing:ar?"قيد التنفيذ":"Implementing",verify:ar?"بانتظار التحقق":"Awaiting verification",ineffective:ar?"غير فعالة":"Ineffective"};
+ var counts={all:all.length,overdue:all.filter(capaIsOverdue).length};
+ buckets.forEach(function(b){counts[b]=all.filter(function(r){return capaBucketOf(r)===b;}).length;});
+ var mine=function(r){var o=(r.capa&&r.capa.owner)||"";return o===currentUser||r.submittedBy===currentUser||/مديرة الجودة/.test(o);};
+ var recs=all.filter(function(r){
+   if(capaFilter.bucket!=="all"&&capaBucketOf(r)!==capaFilter.bucket)return false;
+   if(capaFilter.overdueOnly&&!capaIsOverdue(r))return false;
+   if(capaFilter.mineOnly&&!mine(r))return false;
+   var q=capaFilter.q.trim().toLowerCase();
+   if(q&&(r.ref+" "+deptLabel(T[lang],r)+" "+qwClsLabel(r.cls,ar)+" "+((r.capa&&r.capa.owner)||"")).toLowerCase().indexOf(q)<0)return false;
+   return true;});
+ recs.sort(function(a,b){
+   if(capaFilter.nearest){var da=(a.capa&&a.capa.due)||"9999",db=(b.capa&&b.capa.due)||"9999";return da<db?-1:da>db?1:0;}
+   return (capaIsOverdue(b)-capaIsOverdue(a))||(a.daysAgo-b.daysAgo);});
+ var h="<p class='desc'>"+esc(ar?"متابعة CAPA بمراحل منفصلة من نفس سجلات البلاغات. النطاق: آخر ١٨٠ يومًا كالمؤشرات. «متأخرة» = إجراء CAPA فعلي بدأ توثيقه وتجاوز موعده النهائي وما زال مفتوحًا دون نتيجة فحص فعالية — المنتظر للتحقيق لا يُحسب CAPA متأخرة. اضغط أي عدّاد للفلترة (بيانات وهمية).":"CAPA follow-up in separate stages from the same report records. Scope: last 180 days, same as indicators. Overdue = an actual CAPA action whose documentation started, past its due date, still open with no effectiveness result — awaiting-investigation cases are not overdue CAPA. Tap any counter to filter (dummy data).")+"</p>";
+ h+="<div class='qw-kpis' role='group' aria-label='"+esc(ar?"عدّادات CAPA — اضغط للفلترة":"CAPA counters — tap to filter")+"'>"
+   +"<button type='button' class='qw-kpi open' data-capa-bucket='all' aria-pressed='"+(capaFilter.bucket==="all")+"'><b>"+counts.all+"</b><span>"+esc(ar?"الكل":"All")+"</span></button>"
+   +buckets.map(function(b){return "<button type='button' class='qw-kpi "+(b==="ineffective"?"urgent":b==="verify"?"open":"new")+"' data-capa-bucket='"+b+"' aria-pressed='"+(capaFilter.bucket===b)+"'><b>"+counts[b]+"</b><span>"+esc(bLabel[b])+"</span></button>";}).join("")
+   +"<button type='button' class='qw-kpi overdue' data-capa-overdue='1' aria-pressed='"+capaFilter.overdueOnly+"'><b>"+counts.overdue+"</b><span>"+esc(ar?"متأخرة فقط":"Overdue only")+"</span></button></div>";
+ h+="<div class='qw-searchrow'><div class='field'><input id='capaSearch' type='search' aria-label='"+esc(ar?"ابحث في إجراءات CAPA":"Search CAPA actions")+"' value='"+esc(capaFilter.q)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو المسؤول…":"Search by reference, department, or owner…")+"'></div>"
+   +"<p class='sub' role='status'>"+esc(ar?("عرض "+recs.length+" من "+all.length):("Showing "+recs.length+" of "+all.length))+"</p></div>"
+   +"<div class='scheme-filters' role='group' aria-label='"+esc(ar?"فلاتر CAPA":"CAPA filters")+"'>"
+   +"<button type='button' data-capa-mine='1' class='"+(capaFilter.mineOnly?"on":"")+"' aria-pressed='"+capaFilter.mineOnly+"'>"+esc(ar?"مهامي":"My actions")+"</button>"
+   +"<button type='button' data-capa-nearest='1' class='"+(capaFilter.nearest?"on":"")+"' aria-pressed='"+capaFilter.nearest+"'>"+esc(ar?"الأقرب موعدًا":"Nearest due")+"</button>"
+   +"<button type='button' data-capa-clear='1'>"+esc(ar?"مسح الفلاتر والبحث":"Clear filters & search")+"</button></div>";
+ if(!recs.length)return h+"<div class='qw-empty' role='status'><p>"+esc(ar?"لا إجراءات مطابقة لهذا الفلتر/البحث في نطاق ١٨٠ يومًا.":"No actions match this filter/search in the 180-day scope.")+"</p></div>";
  recs.forEach(function(r){
-  var cp=r.capa||{},pct=capaProgress(r),log=(r.eventLog||[]).slice(-6);
-  var dueOver=cp.due&&cp.due<new Date().toISOString().slice(0,10)&&!r.effectivenessResult;
+  var cp=r.capa||{},pct=capaProgress(r),log=(r.eventLog||[]).slice(-6),bucket=capaBucketOf(r),dueOver=capaIsOverdue(r);
   h+="<details class='capa-card'><summary><span class='qw-case-ref'>"+esc(r.ref)+"</span>"
-    +"<span class='chip "+(r.overdue||dueOver?"overdue":r.effectivenessResult==="effective"?"ok":"warn")+"'>"+esc(capaStateLabel(r,ar))+"</span>"
+    +"<span class='chip "+(dueOver||bucket==="ineffective"?"overdue":bucket==="verify"?"ok":"warn")+"'>"+esc(capaStateLabel(r,ar))+"</span>"
+    +(dueOver?"<span class='chip overdue'>"+esc(ar?"متأخرة":"Overdue")+"</span>":"")
     +"<span>"+esc(qwClsLabel(r.cls,ar)+" · "+deptLabel(T[lang],r))+"</span><span>"+pct+"%</span></summary>"
     +"<div class='capa-prog' role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"نسبة إنجاز CAPA":"CAPA progress")+"'><i style='width:"+pct+"%'></i></div>"
+    +"<p class='sub'>"+esc((ar?"المرحلة: ":"Stage: ")+bLabel[bucket]+" · "+(ar?"النسبة من حقول موثقة فعلًا (تحقيق ٣٠٪ + CAPA ٥٥٪ + فعالية ١٥٪)":"Progress from actually documented fields (investigation 30% + CAPA 55% + effectiveness 15%)"))+"</p>"
     +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(cp.owner||qwOwnerLabel(r.owner||"reporter",ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
     +"<div class='capa-form'>"
     +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea data-capa-field='description' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
@@ -2399,6 +2428,12 @@ function capaFollowHTML(){
     +"</div></details>";});
  return h;}
 function bindCapaFollow(){
+ $("panel").querySelectorAll("[data-capa-bucket]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-capa-bucket");capaFilter.bucket=(capaFilter.bucket===v&&v!=="all")?"all":v;renderPanel();});});
+ $("panel").querySelectorAll("[data-capa-overdue]").forEach(function(b){b.addEventListener("click",function(){capaFilter.overdueOnly=!capaFilter.overdueOnly;renderPanel();});});
+ $("panel").querySelectorAll("[data-capa-mine]").forEach(function(b){b.addEventListener("click",function(){capaFilter.mineOnly=!capaFilter.mineOnly;renderPanel();});});
+ $("panel").querySelectorAll("[data-capa-nearest]").forEach(function(b){b.addEventListener("click",function(){capaFilter.nearest=!capaFilter.nearest;renderPanel();});});
+ $("panel").querySelectorAll("[data-capa-clear]").forEach(function(b){b.addEventListener("click",function(){capaFilter={bucket:"all",q:"",overdueOnly:false,mineOnly:false,nearest:false};renderPanel();});});
+ var cs=$("capaSearch");if(cs)cs.addEventListener("input",function(){capaFilter.q=cs.value;var pos=cs.selectionStart;renderPanel();var n=$("capaSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
  $("panel").querySelectorAll("[data-capa-open]").forEach(function(b){b.addEventListener("click",function(){
    qwPendingRef=b.getAttribute("data-capa-open");currentScreen="cases";saveUserSettings();renderApp();});});
  $("panel").querySelectorAll("[data-capa-save]").forEach(function(b){b.addEventListener("click",function(){
@@ -2439,14 +2474,22 @@ var SCHEME_TASKS=[
  {id:"t16",emp:"sup",day:1,time:"08:30",ar:"مراجعة مهام قسمه ومواعيدها",en:"Review department tasks and deadlines",st:"todo"},
  {id:"t17",emp:"sup",day:4,time:"10:00",ar:"تأكيد إصلاح عيوب وإعادة تصوير",en:"Confirm defect repair + re-photograph",st:"todo"}];
 var schemeFilter={emp:"all",st:"all"};
-var schemeSaved=null;
+var schemeSaved=null,schemeWeek=0,schemeDetail=null;
 function schemeState(){if(schemeSaved)return schemeSaved;var st=(typeof loadUserSettings==="function")?loadUserSettings():{};schemeSaved=st.schemeState||{};return schemeSaved;}
+function schemeWeekStart(offset){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+(offset||0)*7);return d;}
 function schemeHTML(){
  var ar=lang==="ar",days=ar?["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"]:["Sunday","Monday","Tuesday","Wednesday","Thursday"];
  var stLabel={todo:ar?"قادمة":"Upcoming",doing:ar?"قيد التنفيذ":"In progress",done:ar?"تمت":"Done",overdue:ar?"متأخرة":"Overdue"};
- var saved=schemeState();
- var tasks=SCHEME_TASKS.map(function(t){return {id:t.id,emp:t.emp,day:t.day,time:t.time,ar:t.ar,en:t.en,st:saved[t.id]||t.st};});
- var h="<p class='desc'>"+esc(ar?"مخطط أسبوعي تفاعلي حددته مديرة الجودة: مهام وأوقات وحالة كل موظف. اضغط أي مهمة لتبديل حالتها (قادمة ← قيد التنفيذ ← تمت) وتُحفظ على جهازك (بيانات وهمية).":"Interactive weekly scheme set by the Quality Manager: each employee's tasks, times, and status. Tap any task to cycle its status (upcoming → in progress → done), saved on this device (dummy data).")+"</p>";
+ var saved=schemeState(),start=schemeWeekStart(schemeWeek);
+ var dates=[0,1,2,3,4].map(function(d){var x=new Date(start);x.setDate(x.getDate()+d);return x;});
+ var fmt=function(x){return x.getDate()+"/"+(x.getMonth()+1)+"/"+x.getFullYear();};
+ var tasks=SCHEME_TASKS.map(function(t){return {id:t.id,emp:t.emp,day:t.day,time:t.time,ar:t.ar,en:t.en,st:saved[t.id+"@"+schemeWeek]||(schemeWeek===0?(saved[t.id]||t.st):"todo")};});
+ var h="<p class='desc'>"+esc(ar?"مخطط أسبوعي متكرر حددته مديرة الجودة: مهام وأوقات وحالة كل موظف. اضغط عنوان المهمة لعرض تفاصيلها فقط، وزر «تغيير الحالة» وحده يبدّل الحالة ويُحفظ لكل أسبوع على جهازك (بيانات وهمية).":"Recurring weekly scheme set by the Quality Manager: each employee's tasks, times, and status. Tap a task title to view details only; the separate Change-status button cycles status, saved per week on this device (dummy data).")+"</p>";
+ h+="<div class='scheme-filters' role='group' aria-label='"+esc(ar?"التنقل بين الأسابيع":"Week navigation")+"'>"
+   +"<button type='button' data-scheme-week='-1'>"+esc(ar?"الأسبوع السابق":"Previous week")+"</button>"
+   +"<button type='button' data-scheme-week='0' class='"+(schemeWeek===0?"on":"")+"'>"+esc(ar?"اليوم (هذا الأسبوع)":"Today (this week)")+"</button>"
+   +"<button type='button' data-scheme-week='1'>"+esc(ar?"الأسبوع التالي":"Next week")+"</button>"
+   +"<span class='sub' role='status'>"+esc((ar?"الأسبوع: ":"Week: ")+fmt(dates[0])+" — "+fmt(dates[4]))+"</span></div>";
  h+="<div class='scheme-filters' role='group' aria-label='"+esc(ar?"تصفية حسب الموظف":"Filter by employee")+"'>"
    +"<button type='button' data-scheme-emp='all' class='"+(schemeFilter.emp==="all"?"on":"")+"'>"+esc(ar?"كل الموظفين":"All employees")+"</button>"
    +SCHEME_EMP.map(function(e){return "<button type='button' data-scheme-emp='"+e.id+"' class='"+(schemeFilter.emp===e.id?"on":"")+"'>"+esc(ar?e.ar:e.en)+"</button>";}).join("")+"</div>";
@@ -2454,28 +2497,40 @@ function schemeHTML(){
    +"<button type='button' data-scheme-st='all' class='"+(schemeFilter.st==="all"?"on":"")+"'>"+esc(ar?"كل الحالات":"All statuses")+"</button>"
    +["todo","doing","done","overdue"].map(function(k){var n=tasks.filter(function(t){return t.st===k;}).length;
      return "<button type='button' data-scheme-st='"+k+"' class='"+(schemeFilter.st===k?"on":"")+"'>"+esc(stLabel[k])+" ("+n+")</button>";}).join("")+"</div>";
- var emps=SCHEME_EMP.filter(function(e){return schemeFilter.emp==="all"||schemeFilter.emp===e.id;});
+ var emps=SCHEME_EMP.filter(function(e){
+   if(schemeFilter.emp!=="all"&&schemeFilter.emp!==e.id)return false;
+   if(schemeFilter.st!=="all"&&!tasks.some(function(t){return t.emp===e.id&&t.st===schemeFilter.st;}))return false; /* hide empty rows while filtering */
+   return true;});
  h+="<div class='scheme-wrap'><table class='scheme-table'><thead><tr><th>"+esc(ar?"الموظف":"Employee")+"</th>"
-   +days.map(function(d){return "<th>"+esc(d)+"</th>";}).join("")+"</tr></thead><tbody>";
+   +days.map(function(d,i){return "<th>"+esc(d)+"<br><small>"+esc(fmt(dates[i]))+"</small></th>";}).join("")+"</tr></thead><tbody>";
  emps.forEach(function(e){
   h+="<tr><td class='scheme-emp'>"+esc(ar?e.ar:e.en)+"<br><small>"+esc(ar?e.deptAr:e.deptEn)+"</small></td>";
   for(var d=0;d<5;d++){
    var cell=tasks.filter(function(t){return t.emp===e.id&&t.day===d&&(schemeFilter.st==="all"||t.st===schemeFilter.st);});
    h+="<td>"+(cell.length?cell.map(function(t){
-     return "<button type='button' class='scheme-task "+t.st+"' data-scheme-task='"+t.id+"' aria-label='"+esc((ar?t.ar:t.en)+" — "+stLabel[t.st])+"'><small>"+esc(t.time+" · "+stLabel[t.st])+"</small>"+esc(ar?t.ar:t.en)+"</button>";}).join("")
+     return "<div class='scheme-task "+t.st+"'><button type='button' class='scheme-task-title' data-scheme-detail='"+t.id+"' aria-label='"+esc((ar?"تفاصيل: ":"Details: ")+(ar?t.ar:t.en))+"'><small>"+esc(t.time+" · "+stLabel[t.st])+"</small>"+esc(ar?t.ar:t.en)+"</button>"
+       +"<button type='button' class='scheme-task-status' data-scheme-task='"+t.id+"'>"+esc(ar?"تغيير الحالة":"Change status")+"</button></div>";}).join("")
      :"<span class='sub'>—</span>")+"</td>";}
   h+="</tr>";});
  h+="</tbody></table></div>";
+ if(!emps.length)h+="<div class='qw-empty' role='status'><p>"+esc(ar?"لا مهام مطابقة لهذا الفلتر في هذا الأسبوع.":"No tasks match this filter this week.")+"</p></div>";
+ if(schemeDetail){var t=tasks.filter(function(x){return x.id===schemeDetail;})[0];
+  if(t){var e=SCHEME_EMP.filter(function(x){return x.id===t.emp;})[0]||{};
+   h+="<div class='capa-card' role='status'><h4>"+esc(ar?"تفاصيل المهمة":"Task details")+"</h4><p>"+esc(ar?t.ar:t.en)+"</p><p class='sub'>"
+     +esc((ar?e.ar:e.en)+" · "+(ar?e.deptAr:e.deptEn)+" · "+days[t.day]+" "+fmt(dates[t.day])+" · "+t.time+" · "+(ar?"الحالة: ":"Status: ")+stLabel[t.st])+"</p>"
+     +"<p class='sub'>"+esc(ar?"عرض التفاصيل لا يغيّر الحالة؛ التغيير من زر «تغيير الحالة» فقط.":"Viewing details does not change status; only the Change-status button does.")+"</p></div>";}}
  return h;}
 function bindScheme(){
+ $("panel").querySelectorAll("[data-scheme-week]").forEach(function(b){b.addEventListener("click",function(){var v=+b.getAttribute("data-scheme-week");schemeWeek=(v===0?0:schemeWeek+v);schemeDetail=null;renderPanel();});});
  $("panel").querySelectorAll("[data-scheme-emp]").forEach(function(b){b.addEventListener("click",function(){schemeFilter.emp=b.getAttribute("data-scheme-emp");renderPanel();});});
  $("panel").querySelectorAll("[data-scheme-st]").forEach(function(b){b.addEventListener("click",function(){schemeFilter.st=b.getAttribute("data-scheme-st");renderPanel();});});
+ $("panel").querySelectorAll("[data-scheme-detail]").forEach(function(b){b.addEventListener("click",function(){schemeDetail=b.getAttribute("data-scheme-detail");renderPanel();});});
  $("panel").querySelectorAll("[data-scheme-task]").forEach(function(b){b.addEventListener("click",function(){
    var id=b.getAttribute("data-scheme-task"),saved=Object.assign({},schemeState());
    var base=SCHEME_TASKS.filter(function(t){return t.id===id;})[0];
-   var cur=saved[id]||(base&&base.st)||"todo";
+   var cur=saved[id+"@"+schemeWeek]||(schemeWeek===0?(saved[id]||(base&&base.st)):"todo")||"todo";
    var next=cur==="todo"?"doing":cur==="doing"?"done":cur==="overdue"?"doing":"todo";
-   saved[id]=next;schemeSaved=saved;saveUserSettings({schemeState:saved});
+   saved[id+"@"+schemeWeek]=next;schemeSaved=saved;saveUserSettings({schemeState:saved});
    toast(lang==="ar"?("حالة المهمة الآن: "+({todo:"قادمة",doing:"قيد التنفيذ",done:"تمت",overdue:"متأخرة"}[next])+" (تجريبي)."):("Task status now: "+next+" (demo)."));
    renderPanel();});});}
 /* ===== Detailed monthly report from the same shared records ===== */
@@ -2501,9 +2556,9 @@ function monthlyReportHTML(){
   +"<tr><th>"+esc(ar?"إجمالي البلاغات في الفترة":"Total reports in period")+"</th><td>"+recs.length+"</td></tr>"
   +"<tr><th>"+esc(ar?"مفتوحة الآن / أُغلقت":"Open now / closed")+"</th><td>"+open.length+" / "+resolved.length+" ("+pct(resolved.length,recs.length)+"%)</td></tr>"
   +"<tr><th>"+esc(ar?"عاجلة مفتوحة / متأخرة":"Urgent open / overdue")+"</th><td>"+urgentOpen.length+" / "+overdue.length+"</td></tr>"
-  +"<tr><th>"+esc(ar?"أحداث ضرر جسيم":"Severe-harm events")+"</th><td>"+severe.length+(D?" · "+(ar?"المعدل ":"rate ")+D.severeRatePer1000(recs)+(ar?" لكل 1000 يوم مريض (مقام وهمي ":" per 1,000 patient-days (demo denominator ")+D.patientDays.toLocaleString("en-US")+")":"")+"</td></tr>"
+  +"<tr><th>"+esc(ar?"أحداث ضرر جسيم":"Severe-harm events")+"</th><td>"+severe.length+(D?" · "+(ar?"المعدل ":"rate ")+D.severeRatePer1000(recs,30)+(ar?" لكل 1000 يوم مريض (مقام فترة ٣٠ يومًا الوهمي ":" per 1,000 patient-days (30-day demo denominator ")+D.patientDaysForPeriod(30).toLocaleString("en-US")+")":"")+"</td></tr>"
   +"<tr><th>"+esc(ar?"تصعيدات جسيمة غير محسومة":"Unresolved sentinel escalations")+"</th><td>"+sentinelOpen.length+"</td></tr>"
-  +"<tr><th>"+esc(ar?"CAPA المتأخرة":"Overdue CAPA")+"</th><td>"+capaOver.length+"</td></tr>"
+  +"<tr><th>"+esc(ar?"CAPA المتأخرة (نطاق ٣٠ يومًا)":"Overdue CAPA (30-day scope)")+"</th><td>"+capaOver.length+" — "+esc(ar?"إجراء فعلي بدأ توثيقه وتجاوز موعده ومفتوح دون نتيجة فعالية؛ يختلف عن نطاق ١٨٠ يومًا بالمؤشرات ومتابعة CAPA":"actual started action past due, open, no effectiveness result; differs from the 180-day indicators/CAPA scope")+"</td></tr>"
   +"<tr><th>"+esc(ar?"اكتمال البيانات":"Data completeness")+"</th><td>"+comp+"%</td></tr></tbody></table>";
  h+="<h4>"+esc(ar?"التصنيف المبدئي للبلاغات":"Preliminary classification")+"</h4><table><tbody>"
    +Object.keys(byCls).sort().map(function(k){return "<tr><th>"+esc(qwClsLabel(k,ar))+"</th><td>"+byCls[k]+" ("+pct(byCls[k],recs.length)+"%)</td></tr>";}).join("")+"</tbody></table>";
@@ -2524,11 +2579,11 @@ function qualityIndicatorsHTML(){
   var recs=indicatorRecords(180); /* last 6 months, demo period */
   var D=window.OVRDemo||null;
   var severe=D?D.severeIn(recs):recs.filter(function(r){return r.severity==="SEVERE"||r.severity==="DEATH";});
-  var pd=D?D.patientDays:0;
-  var rate=D?D.severeRatePer1000(recs):(pd?+(severe.length/pd*1000).toFixed(2):null);
+  var pd=D?D.patientDaysForPeriod(180):0;
+  var rate=D?D.severeRatePer1000(recs,180):(pd?+(severe.length/pd*1000).toFixed(2):null);
   var days=D?D.daysSinceSevere(recs):null;
   var comp=D?D.completenessPct(recs):0;
-  var capa=D&&D.overdueCapa?D.overdueCapa(recs):recs.filter(function(r){return r.overdue&&r.status!=="resolved"&&(r.stage||0)>=2;});
+  var capa=D&&D.overdueCapa?D.overdueCapa(recs):recs.filter(function(r){return capaIsOverdue(r);});
   var months=ar?["يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]:["Jul","Aug","Sep","Oct","Nov","Dec"];
   var severeMonthly=D?D.monthly(recs,function(r){return r.severity==="SEVERE"||r.severity==="DEATH";}):[0,0,0,0,0,0];
   var reportMonthly=D?D.monthly(recs,function(){return true;}):[0,0,0,0,0,0];
@@ -2538,7 +2593,7 @@ function qualityIndicatorsHTML(){
   h+="<div class='stats'>"
     +"<div class='stat'><b>"+(rate===null?"—":rate)+"</b><span>"+esc(ar?"١. معدل الضرر الجسيم لكل 1000 يوم مريض":"1. Severe harm rate per 1,000 patient-days")+"</span><p class='qi-note'>"+esc(ar?("البسط "+severe.length+" أحداث ضرر جسيم / المقام "+pd.toLocaleString("en-US")+" يوم مريض (وهمي)"):("Numerator "+severe.length+" severe-harm events / denominator "+pd.toLocaleString("en-US")+" patient-days (demo)"))+"</p></div>"
     +"<div class='stat'><b>"+(days===null?"—":days)+"</b><span>"+esc(ar?"٢. أيام منذ آخر ضرر جسيم":"2. Days since last severe harm")+"</span><p class='qi-note'>"+esc(ar?"معلومة سياقية مع نشاط الإبلاغ — ليست هدف منافسة.":"Context alongside reporting activity — never a competition target.")+"</p></div>"
-    +"<div class='stat'><b>"+capa.length+"</b><span>"+esc(ar?"٣. CAPA المتأخرة":"3. Overdue CAPA")+"</span><p class='qi-note'>"+esc(ar?"إجراءات بمرحلة التحقيق/CAPA تجاوزت موعدها وما زالت مفتوحة، من نفس السجلات.":"Investigation/CAPA-stage actions past due and still open, from the same records.")+"</p></div>"
+    +"<div class='stat'><b>"+capa.length+"</b><span>"+esc(ar?"٣. CAPA المتأخرة":"3. Overdue CAPA")+"</span><p class='qi-note'>"+esc(ar?"نطاق ١٨٠ يومًا كمتابعة CAPA: إجراء فعلي بدأ توثيقه وتجاوز موعده النهائي ومفتوح دون نتيجة فحص فعالية؛ المنتظر للتحقيق لا يُحسب.":"180-day scope as CAPA follow-up: actual started action past its due date, open, no effectiveness result; awaiting-investigation is not counted.")+"</p></div>"
     +"<div class='stat'><b>"+comp+"%</b><span>"+esc(ar?"٤. اكتمال البيانات":"4. Data completeness")+"</span><p class='qi-note'>"+esc(ar?"حقول حرجة مكتملة؛ الفارغ لا يُعامل صفرًا أبدًا.":"Critical fields complete; blank is never treated as zero.")+"</p></div></div>";
   h+="<h3>"+esc(ar?"اتجاه الضرر الجسيم — مجموع الأشهر يساوي بسط البطاقة":"Severe harm trend — months sum to the card numerator")+"</h3>"+bars(severeMonthly);
   h+="<h3>"+esc(ar?"نشاط الإبلاغ — لوحة منفصلة عمدًا":"Reporting activity — deliberately a separate panel")+"</h3>"+bars(reportMonthly);
