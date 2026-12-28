@@ -204,11 +204,19 @@ T('V38-event-log','event/change log on record', login.includes('function qwLog')
 T('V38UX-quality-first','quality dash workspace first, admin under More', login.includes("qw-more") && login.includes("first urgent visible without scrolling") && login.includes("المزيد: إدارة وإعدادات"));
 T('V38UX-filters','KPI counters are filters urgent/new/overdue/open', login.includes("data-qwfilter='urgent'") && login.includes("data-qwfilter='open'") && login.includes('qwFilter==="overdue"'));
 T('V38UX-next','smart next action by state', login.includes("function qwNextAction") && login.includes("الإجراء التالي: ابدأ الفرز") && login.includes("data-qwnext"));
-T('V38UX-sentinel-filter','sentinel screen independent filter', login.includes('s.id==="sentinel")allCases=allCases.filter') && login.includes("فلتر الأحداث الجسيمة"));
+T('V38UX-sentinel-filter','sentinel screen independent filter', login.includes('s.id==="sentinel")allCases=allCases.filter') && login.includes("العدادات والقائمة لهذه الشاشة فقط"));
 T('V38UX-labels','no raw program terms: localized cls/severity/status/owner + semantic chips', login.includes("function qwClsLabel") && login.includes("حدث كاد يقع") && login.includes("ضرر جسيم") && login.includes("chipCls") && !login.includes('title:r.ref+" — "+r.cls'));
 T('V38UX-track900','tracking centered 900, form card hidden, head grid', login.includes("track-mode .quick-grid{grid-template-columns:minmax(0,900px)") && login.includes('id="quickCard"') && login.includes("track-head"));
 T('V38UX-home-workspace','signed-in homepage lands in workspace once', index.includes("ovrHomeRedirected") && index.includes('location.replace("login.html#app")'));
 T('V38UX-one-summary','one live summary only, step3 summary removed', login.includes("ONE summary only") && !login.includes("data-goto"));
 T('V38UX-organized-details','selected-report forms stacked labeled cards, no inline overlap', login.includes('Selected-report details organized') && login.includes('.qw-preview .qw-eff label{display:grid') && login.includes("<textarea id='qwInvTimeline'") && login.includes("<textarea id='qwCapaDesc'") && login.includes("<textarea id='qwEffEvidence'") && login.includes('.qw-preview .qw-actions{display:grid;grid-template-columns:repeat(2'));
+
+/* V3.9: scoped counters, draft choice, smart fold, More actions, header offset, timeline */
+T('V39-scoped-counters','sentinel counters computed after sentinel filter, matching list', login.indexOf('counters scoped to current screen')>login.indexOf('s.id==="sentinel")allCases=allCases.filter') && login.includes('عاجل في هذه الشاشة'));
+T('V39-draft-choice','resume previous draft or start new, never mix incidents', login.includes('استكمال المسودة السابقة') && login.includes('بدء بلاغ جديد') && login.includes('qDraftHasContent') && login.includes('qDraftFresh'));
+T('V39-smart-fold','only current-stage form open; escalation visible while unresolved', login.includes('smart fold: only current-stage form open') && login.includes("openSec===\"inv\"") && login.includes('(!escR?" open":"")'));
+T('V39-more-actions','secondary actions under More, next primary + escalation stay visible', login.includes('qw-more-actions') && login.includes('المزيد: إجراءات أخرى') && login.includes('qw-next'));
+T('V39-header-offset','sticky header/app-head never cover screen title', login.includes('scroll-padding-top:150px') && login.includes('.app-head{top:76px}') && login.includes('scroll-margin-top:150px'));
+T('V39-timeline','tracking timeline aligned dots/line + state labels', login.includes('st-state') && login.includes('.status-steps::before') && login.includes('الحالية'));
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
