@@ -986,6 +986,27 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
  header .nav>nav.links{position:absolute!important;top:100%!important}
 }
 </style>
+<style id="mobile-header-fix5-20261228">
+/* Sally phone screenshot 5: signed-in mobile chip showed the avatar initial
+   only because legacy mobile rules hid .who. Show the short display name
+   beside the avatar; brand text yields first at 360-430px so the name,
+   report button and menu never overlap or clip. Full name stays in the
+   account menu and chip title. */
+@media(max-width:760px){
+ header .nav{column-gap:4px;padding-inline:6px}
+ header .acct-wrap{min-width:0;max-width:100%}
+ header .user-chip{display:flex!important;align-items:center;gap:4px;width:auto;max-width:100%;min-width:0;box-sizing:border-box;padding:3px 6px}
+ header .user-chip .avatar{width:34px;height:34px;flex:none}
+ header .user-chip .who{display:block!important;min-width:0}
+ header .user-chip .who b{display:block;max-width:clamp(76px,calc(100vw - 252px),140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2}
+ header .user-chip>span:last-child{flex:none}
+ header .hdr-report{padding-inline:6px}
+}
+@media(max-width:430px){
+ header .nav:has(.acct-wrap) .brand>span{display:none!important}
+ header .nav:has(.acct-wrap) .brand img{max-width:42px}
+}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -3807,7 +3828,9 @@ window.addEventListener("hashchange",routeHash);
 (function(){
  // Short account name in chip; full details stay in dropdown
  document.querySelectorAll('header .user-chip .who b').forEach(function(b){
-   b.textContent=b.textContent.replace(/\s*\([^)]*\)\s*$/,'').trim();
+   var full=b.textContent.trim(),chip=b.closest('.user-chip');
+   if(chip&&full)chip.title=full;
+   b.textContent=full.replace(/\s*\([^)]*\)\s*$/,'').split(' — ')[0].trim();
  });
  try{var sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');
   if(sess&&(sess.deptAr||sess.deptEn)){var en=document.documentElement.lang==='en';

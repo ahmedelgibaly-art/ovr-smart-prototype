@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v54') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v55') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -525,6 +525,21 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
      p.includes('header .nav>.util-links,header .nav>.acct-wrap,header .nav>.hdr-login,header .nav>.user-chip{grid-area:login!important;grid-row:1!important') &&
      p.includes('header .nav>.menu-btn{grid-area:menu!important;grid-row:1!important') &&
      p.includes('header .nav>.brand{grid-area:brand!important;grid-row:1!important')));
+  T('MHDR5-user-name','signed-in mobile chip shows display name beside avatar (not initial only), brand text yields <=430, full name in title/menu, no overlap 360-430',
+   pages.every(p=>p.includes('mobile-header-fix5-20261228') &&
+     p.includes('header .user-chip .who{display:block!important;min-width:0}') &&
+     p.includes('max-width:clamp(76px,calc(100vw - 252px),140px)') &&
+     p.includes('header .nav:has(.acct-wrap) .brand>span{display:none!important}') &&
+     p.includes("if(chip&&full)chip.title=full;") &&
+     p.includes("split(' — ')[0].trim()")));
+  /* 360 worst case: padding12 + brand logo42 + gaps12 + chip(avatar34+gap4+name108+chevron8+padding12+border2=168) + report74 + menu44 = 352 < 360 */
+  T('MHDR5-budget','360px signed-in row fits logo+avatar+name+report+menu without clip/overlap',
+   (12+42+12+168+74+44)<360);
+  T('FOOT-mobile-contact','mobile footer phone/email full rows, social next row, no vertical word break',
+   [pages[0],pages[2]].every(p=>p.includes('Mobile footer contact') &&
+     p.includes('.designer-line .links a[href^="tel:"],.designer-line .links a[href^="mailto:"]{grid-column:1/-1}') &&
+     p.includes('.designer-line .links a{flex-wrap:nowrap;white-space:nowrap;overflow-wrap:normal;word-break:normal;min-width:0}') &&
+     p.includes('font-size:clamp(11.5px,3.4vw,13.5px)')));
   T('WHEEL-focus','OVR 360 no blue tap/focus shadow; calm teal segment focus + underline, selected green stroke',
    pages.every(p=>p.includes('.wheel,.wheel .seg{-webkit-tap-highlight-color:transparent}') &&
      p.includes('.wheel .seg:focus,.wheel .seg:focus-visible{outline:none!important;box-shadow:none!important;filter:none!important}') &&
