@@ -764,6 +764,12 @@ button.qw-kpi{min-height:65px;padding:6px 8px}
 .chip-grid button:hover{border-color:var(--act)}
 .chip-grid button.sel{background:var(--deep);color:#fff;border-color:var(--deep)}
 @media(min-width:700px){.chip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.assign-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.5rem;margin:.6rem 0}
+.assign-grid label{display:flex;gap:.5rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:.65rem;background:#fbfdfc;font-weight:700;min-height:48px}
+.assign-grid input{width:22px;height:22px;flex:none}
+.schema-list{max-height:430px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:.6rem}
+.notif-unread{border-inline-start:5px solid #b42318}
+.round-task img{max-width:220px;border-radius:12px;display:block;margin:.5rem 0}
 </style><style id="mobile-remediation-20261228">
 /* Global mobile remediation (Sally screenshot): no horizontal scroll, compact header/profile */
 *,*::before,*::after{box-sizing:border-box}
@@ -2252,8 +2258,8 @@ function renderPanel(){
 
 /* ===== Incident photo attachments: on-device only in this demo ===== */
 var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
-var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[];
-function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:accountPhotos;}
+var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[],roundPhotos=[];
+function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:kind==="round"?roundPhotos:accountPhotos;}
 function thumbsHTML(photos,removable){
   if(!photos.length)return "";
   return '<div class="thumbs">'+photos.map(function(p,i){
@@ -2278,7 +2284,7 @@ function attachHTML(kind,title){
 function attachError(kind,msg){var e=$(kind+"AttErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function rerenderAttach(kind){
   if(kind==="quick"){saveText();renderStep();return;}
-  if(kind==="inspect"||kind==="paper"){renderPanel();return;}
+  if(kind==="inspect"||kind==="paper"||kind==="round"){renderPanel();return;}
   var keep={};["nrCat","nrInv","nrDesc","nrAction"].forEach(function(id){if($(id))keep[id]=$(id).value;});
   renderPanel();
   Object.keys(keep).forEach(function(id){if($(id))$(id).value=keep[id];});
@@ -2433,7 +2439,7 @@ function addPhotos(kind,files){
 }
 function clearPhotos(kind){
   photoStore(kind).forEach(function(p){URL.revokeObjectURL(p.url);});
-  if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else accountPhotos=[];
+  if(kind==="quick")quickPhotos=[];else if(kind==="inspect")inspectPhotos=[];else if(kind==="paper")paperPhotos=[];else if(kind==="round")roundPhotos=[];else accountPhotos=[];
 }
 
 
@@ -2515,7 +2521,7 @@ if("serviceWorker" in navigator){
 
 /* ===== Inspection & evaluation (demo): assistant visits assigned departments ===== */
 /* Criteria are a DRAFT pending Quality Manager approval — not institutional approval. */
-var INSP_DEPTS=[["الصيدلية الإكلينيكية","Clinical Pharmacy","pharm"],["صيدلية الطوارئ","Emergency Pharmacy","pharm"],["صيدلية الأقسام الداخلية","Inpatient Pharmacy","pharm"],["المعمل","Laboratory","lab"]];
+var INSP_DEPTS=[["صيدلية صرف داخلي","Inpatient Dispensing Pharmacy","pharm"],["صيدلية صرف خارجي","Outpatient Dispensing Pharmacy","pharm"],["صيدلية الألم","Pain Pharmacy","pharm"],["صيدلية التردد","Frequency Pharmacy","pharm"],["الكلينيكال الداخلي","Inpatient Clinical Pharmacy","pharm"],["الكلينيكال الخارجي","Outpatient Clinical Pharmacy","pharm"],["تحضير IV الداخلي","Inpatient IV Preparation","pharm"],["التحضير الكيماوي الداخلي","Inpatient Chemotherapy Preparation","pharm"],["التحضير الكيماوي الخارجي","Outpatient Chemotherapy Preparation","pharm"],["مخازن الصيدلية","Pharmacy Stores","pharm"],["المعمل","Laboratory","lab"],["التمريض والإقامة","Nursing & Inpatient","nursing"],["الطوارئ والرعاية المركزة","Emergency & ICU","nursing"],["الأشعة","Radiology","radio"],["العلاج الإشعاعي","Radiotherapy","radio"],["العمليات والجراحة","Surgery & Operating Theatres","general"],["العيادات الخارجية","Outpatient Clinics","general"],["بنك الدم","Blood Bank","lab"],["مكافحة العدوى والجودة","Infection Control & Quality","general"]];
 var INSP_CRITERIA={
 pharm:[
  ["حرارة","Temperature","حرارة الثلاجة مسجلة مرتين يوميًا وفي النطاق 2–8°م","Fridge temperature recorded twice daily and within 2–8°C"],
@@ -2548,10 +2554,122 @@ lab:[
  ["جداول","Schedules","جدول الورديات والمتابعة اليومية مكتمل وموقع","Shift and daily follow-up schedules complete and signed"],
  ["متابعة OVR","OVR follow-up","بلاغات OVR السابقة متابَعة ومهامها منفذة","Previous OVR reports followed up and tasks completed"],
  ["متابعة OVR","OVR follow-up","فريق القسم يعرف طريقة الإبلاغ السريع بدون حساب","Department team knows the quick no-account report route"]]};
+
+/* Wide selectable schema library (draft choices for Quality Manager; each item rated 1-10) */
+var SCHEMA_LIBRARY={
+pharm:[
+["ثلاجات وحرارة","Fridges & temperature","حرارة الثلاجة مسجلة مرتين يوميًا وفي النطاق 2–8°م","Fridge temperature recorded twice daily within 2–8°C"],
+["ثلاجات وحرارة","Fridges & temperature","ثلاجة الأدوية نظيفة ومرتبة وبلا أطعمة أو مشروبات","Medicine fridge clean, organized, no food or drinks"],
+["ثلاجات وحرارة","Fridges & temperature","حرارة الغرفة والرطوبة مسجلة وفي النطاق المعتمد","Room temperature and humidity recorded within approved range"],
+["ثلاجات وحرارة","Fridges & temperature","خطة بديلة عند عطل الثلاجة أو انقطاع الكهرباء معروفة وموثقة","Fridge/power failure contingency known and documented"],
+["تنظيم الرفوف","Shelf organization","تنظيم الرفوف بالاسم والتركيز والشكل الصيدلي","Shelves organized by name, strength, and dosage form"],
+["تنظيم الرفوف","Shelf organization","FEFO: الأقرب انتهاءً في المقدمة ويُصرف أولًا","FEFO: nearest expiry at front and dispensed first"],
+["تنظيم الرفوف","Shelf organization","لا أدوية منتهية أو تالفة أو مجهولة على الرف","No expired, damaged, or unidentified medicines on shelves"],
+["تنظيم الرفوف","Shelf organization","ملصقات الرفوف واضحة ومطابقة للمحتوى","Shelf labels clear and matching contents"],
+["سلامة الدواء","Medication safety","الأدوية عالية الخطورة مفصولة ومعلّمة بوضوح","High-alert medicines separated and clearly labeled"],
+["سلامة الدواء","Medication safety","أدوية LASA متشابهة الاسم/الشكل مفصولة ومميزة","LASA medicines separated and distinguished"],
+["سلامة الدواء","Medication safety","الإلكتروليتات المركزة مقيدة ومفصولة حسب السياسة","Concentrated electrolytes restricted and separated per policy"],
+["سلامة الدواء","Medication safety","أدوية الطوارئ كاملة وسارية وسهلة الوصول","Emergency medicines complete, in date, accessible"],
+["أدوية خاضعة للرقابة","Controlled medicines","الأدوية الخاضعة للرقابة مقفلة والمفتاح بمسؤول محدد","Controlled medicines locked with named key holder"],
+["أدوية خاضعة للرقابة","Controlled medicines","سجل الأدوية الخاضعة للرقابة مكتمل وموقّع ومتطابق مع الرصيد","Controlled register complete, signed, reconciled"],
+["تحضير","Preparation","منطقة التحضير نظيفة ومعقمة قبل وبعد العمل","Preparation area cleaned and disinfected before/after work"],
+["تحضير","Preparation","التحقق المزدوج من الدواء والجرعة والمريض قبل التحضير","Double check of drug, dose, patient before preparation"],
+["تحضير","Preparation","ملصق المحضر كامل: مريض ودواء وجرعة وتركيز ووقت وصلاحية","Prepared label complete: patient, drug, dose, concentration, time, expiry"],
+["تحضير","Preparation","وسائل الحماية وغسل الأيدي مطبقة أثناء التحضير","PPE and hand hygiene applied during preparation"],
+["تحضير كيماوي","Chemotherapy preparation","كابينة التحضير الكيماوي تعمل وسجل تنظيفها/فحصها موثق","Chemotherapy cabinet working; cleaning/check log documented"],
+["تحضير كيماوي","Chemotherapy preparation","عدة انسكاب الكيماوي موجودة وكاملة ومعروفة للفريق","Chemotherapy spill kit present, complete, known to team"],
+["تحضير كيماوي","Chemotherapy preparation","نفايات الكيماوي في حاويات مخصصة مغلقة ومعلّمة","Chemotherapy waste in dedicated closed labeled containers"],
+["صرف وتسليم","Dispensing & handover","مراجعة الوصفة/الأمر قبل الصرف موثقة","Prescription/order review before dispensing documented"],
+["صرف وتسليم","Dispensing & handover","ملصق الصرف واضح: مريض ودواء وجرعة وطريقة ومواعيد","Dispensing label clear: patient, drug, dose, route, times"],
+["صرف وتسليم","Dispensing & handover","تسليم الدواء للجهة الصحيحة مع توقيع الاستلام","Medicine handed to correct recipient with receipt signature"],
+["مخزون","Stock","الأرصدة الفعلية مطابقة للنظام/الكروت","Physical stock matches system/cards"],
+["مخزون","Stock","أدوية ناقصة/قريبة النفاد مبلغة ومتابعة","Shortages/near-stockouts reported and followed"],
+["مخزون","Stock","استلام الأدوية مفحوص: كمية وصلاحية وسلامة عبوة وحرارة نقل","Receipt checked: quantity, expiry, pack integrity, transport temperature"],
+["مخزون","Stock","المرتجعات معزولة ومعلّمة ولا تختلط بالمخزون الصالح","Returns segregated, labeled, not mixed with usable stock"],
+["وثائق","Documentation","سجلات الحرارة والتنظيف والمتابعة مكتملة وموقعة","Temperature, cleaning, follow-up logs complete and signed"],
+["وثائق","Documentation","السياسات وإجراءات العمل متاحة ومحدثة","Policies and SOPs available and current"],
+["وثائق","Documentation","بلاغات OVR ومهام CAPA السابقة متابعة ومنفذة","Previous OVR reports and CAPA tasks followed and completed"],
+["نظافة وسلامة","Cleanliness & safety","نظافة الأرضيات والأسطح وأماكن التحضير","Floors, surfaces, preparation areas clean"],
+["نظافة وسلامة","Cleanliness & safety","حاويات النفايات والأكياس الحمراء مغلقة ومعلّمة وغير ممتلئة","Waste/red-bag containers closed, labeled, not overfilled"],
+["نظافة وسلامة","Cleanliness & safety","Safety box للأدوات الحادة موجود وغير ممتلئ","Sharps safety box present and not overfilled"],
+["نظافة وسلامة","Cleanliness & safety","ممرات ومخارج الطوارئ خالية وطفايات الحريق سارية","Corridors/exits clear; fire extinguishers in date"],
+["فريق","Team","جدول الورديات معلّق ومحدّث والمسؤول المناوب معروف","Shift roster posted/current; duty responsible known"],
+["فريق","Team","الفريق يعرف الإبلاغ السريع وتصعيد الخطر الفوري","Team knows quick reporting and immediate-risk escalation"]],
+lab:[
+["عينات","Samples","تعريف العينات وملصقاتها كاملة بلا غموض","Sample identification and labels complete"],
+["عينات","Samples","رفض العينات غير المطابقة موثق ومبلغ","Unsuitable sample rejection documented and communicated"],
+["حرارة","Temperature","حرارة ثلاجات العينات والكواشف مسجلة وفي النطاق","Sample/reagent fridge temperatures recorded in range"],
+["كواشف","Reagents","تخزين الكواشف وصلاحياتها وFEFO مضبوطة","Reagent storage, expiry, FEFO controlled"],
+["جودة","Quality","سجلات QC مكتملة وموقعة وإجراءات الخروج عن النطاق موثقة","QC complete/signed; out-of-range actions documented"],
+["نتائج حرجة","Critical results","إبلاغ النتائج الحرجة موثق بالوقت والمستلم","Critical results notification documented with time/recipient"],
+["أجهزة","Equipment","معايرة وصيانة الأجهزة سارية وموثقة","Equipment calibration/maintenance current and documented"],
+["سلامة حيوية","Biosafety","نفايات حادة/حيوية مغلقة ومعلّمة ووسائل حماية مستخدمة","Sharps/biohazard closed/labeled; PPE used"],
+["نظافة","Cleanliness","أسطح العمل نظيفة ومطهرة","Work surfaces clean and disinfected"],
+["وثائق","Documentation","جداول الورديات والمتابعة مكتملة وموقعة","Rosters and follow-up logs complete and signed"]],
+nursing:[
+["تعريف المريض","Patient identification","سوار التعريف موجود وصحيح ويُفحص قبل الإجراء/الدواء","ID band present/correct and checked before procedure/medicine"],
+["إعطاء دواء","Medication administration","التحقق من المريض والدواء والجرعة والطريق والوقت قبل الإعطاء","Patient, drug, dose, route, time checked before administration"],
+["حرارة وتخزين","Temperature & storage","حرارة ثلاجة أدوية القسم مسجلة وفي النطاق","Ward medicine fridge temperature recorded in range"],
+["سلامة","Safety","أسرّة وحواجز ووسائل منع السقوط سليمة ومستخدمة","Beds, rails, fall-prevention aids intact and used"],
+["مكافحة عدوى","Infection control","غسل الأيدي ووسائل الحماية مطبقة","Hand hygiene and PPE applied"],
+["قساطر وأنابيب","Lines & tubes","تثبيت وتعريف القساطر والأنابيب ومواعيد تغييرها موثقة","Lines/tubes secured, labeled, change dates documented"],
+["تسليم","Handover","تسليم الوردية مكتمل وموثق للحالات الحرجة","Shift handover complete/documented for critical cases"],
+["نظافة","Cleanliness","نظافة الغرف والأسطح والحمامات","Rooms, surfaces, toilets clean"],
+["نفايات","Waste","نفايات طبية وحادة مغلقة ومعلّمة وغير ممتلئة","Medical/sharps waste closed, labeled, not overfilled"],
+["وثائق","Documentation","جداول العلامات الحيوية والأدوية مكتملة وموقعة","Vital-sign and medication charts complete and signed"]],
+radio:[
+["تعريف وتحقق","Identification & verification","التحقق من المريض والفحص والجهة قبل التصوير/العلاج","Patient, exam, site verified before imaging/treatment"],
+["حماية إشعاعية","Radiation protection","وسائل الحماية والجرعات الشخصية مستخدمة وموثقة","Radiation protection and personal dosimetry used/documented"],
+["أجهزة","Equipment","فحص الجهاز اليومي والمعايرة موثقان","Daily equipment check and calibration documented"],
+["سلامة","Safety","علامات التحذير وأزرار الطوارئ واضحة وتعمل","Warning signs and emergency stops clear/working"],
+["نظافة","Cleanliness","غرفة الفحص والأسطح نظيفة ومطهرة","Exam room and surfaces clean/disinfected"],
+["وثائق","Documentation","طلبات الفحص مبررة ومكتملة والنتائج متابعة","Requests justified/complete; results followed"]],
+general:[
+["نظافة","Cleanliness","نظافة الأرضيات والأسطح وأماكن العمل","Floors, surfaces, work areas clean"],
+["سلامة","Safety","ممرات ومخارج الطوارئ خالية وطفايات سارية","Corridors/exits clear; extinguishers in date"],
+["نفايات","Waste","حاويات النفايات مغلقة ومعلّمة وغير ممتلئة","Waste containers closed, labeled, not overfilled"],
+["وثائق","Documentation","السجلات والجداول مكتملة وموقعة","Records and schedules complete and signed"],
+["فريق","Team","جدول الورديات محدّث والمسؤول المناوب معروف","Roster current; duty responsible known"],
+["متابعة OVR","OVR follow-up","بلاغات ومهام الجودة السابقة متابعة ومنفذة","Previous quality reports/tasks followed and completed"],
+["معدات","Equipment","المعدات سليمة ومعايرة/صيانة موثقة","Equipment intact; calibration/maintenance documented"],
+["خصوصية","Privacy","لا بيانات مرضى ظاهرة لغير المصرح لهم","No patient data visible to unauthorized people"]]};
+var QUALITY_ROLES=[["inspect","تفتيش ومعاينة أقسام","Department inspection"],["follow","متابعة إصلاح وعيوب","Defect/repair follow-up"],["rca","تحقيق RCA","RCA investigation"],["capa","متابعة CAPA وفعالية","CAPA & effectiveness follow-up"],["training","تدريب وإرشاد","Training & guidance"],["indicators","مؤشرات وتقارير","Indicators & reports"],["rounding","لف وملاحظات ميدانية","Rounding & field observations"]];
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var qualityAssignments=lsGet("ovrQualityAssignments",{});
+var deptSchemas=lsGet("ovrDeptSchemas",{});
+var qualityNotifications=lsGet("ovrQualityNotifications",[]);
+var roundingTasks=lsGet("ovrRoundingTasks",[]);
+var recurringVisits=lsGet("ovrRecurringVisits",[]);
+var roundState={dept:null,note:"",due:""};
+var recurState={user:"assistant",dept:0,day:0,time:"09:00"};
+function nextWeekly(day,time,from){var d=from?new Date(from):new Date();d.setHours(0,0,0,0);
+ var add=(day-d.getDay()+7)%7;var x=new Date(d);x.setDate(x.getDate()+add);
+ var t=(time||"09:00").split(":");x.setHours(+t[0]||9,+t[1]||0,0,0);
+ if(x<=new Date())x.setDate(x.getDate()+7);return x.toISOString();}
+function previousVisit(deptIdx){var name=INSP_DEPTS[deptIdx][0];
+ return inspVisits.filter(function(v){return v.deptAr===name;})[0]||null;}
+var assignState={user:"assistant"};
+var schemaState={dept:0,q:"",draft:null};
+function qualityEmployees(){return assistantsList.concat([
+ {user:"employee",nameAr:"موظف تنفيذي",nameEn:"Executive employee",deptsAr:"حسب تعيين مديرة الجودة",deptsEn:"As assigned by Quality Manager"},
+ {user:"supervisor",nameAr:"مشرف قسم",nameEn:"Department supervisor",deptsAr:"قسمه",deptsEn:"Own department"}]);}
+function employeeName(u,ar){var e=qualityEmployees().filter(function(x){return x.user===u;})[0];return e?(ar?e.nameAr:e.nameEn):u;}
+function assignmentOf(u){return qualityAssignments[u]||{roles:[],depts:[]};}
+function deptResponsible(deptIdx){
+ var best=null;
+ Object.keys(qualityAssignments).forEach(function(u){var a=qualityAssignments[u];
+  if((a.depts||[]).indexOf(deptIdx)>-1&&((a.roles||[]).indexOf("follow")>-1||(a.roles||[]).indexOf("inspect")>-1))best=u;});
+ return best||"supervisor";}
+function notifyQuality(kind,toUser,ar,en,meta){qualityNotifications.unshift(Object.assign({id:"N-"+Date.now()+"-"+Math.floor(Math.random()*999),kind:kind,to:toUser,ar:ar,en:en,at:new Date().toISOString(),read:false},meta||{}));
+ qualityNotifications=qualityNotifications.slice(0,80);lsSet("ovrQualityNotifications",qualityNotifications);}
+function schemaLibraryFor(deptIdx){var k=INSP_DEPTS[deptIdx][2];return (SCHEMA_LIBRARY[k]||[]).concat(SCHEMA_LIBRARY.general);}
+function schemaItemsFor(deptIdx){var saved=deptSchemas[INSP_DEPTS[deptIdx][0]];
+ if(saved&&saved.length)return saved;
+ var k=INSP_DEPTS[deptIdx][2];return (INSP_CRITERIA[k]||SCHEMA_LIBRARY.general).concat((customCriteria[k]||[]).map(function(x){return["بند مديرة الجودة","Quality Manager item",x,x];}));}
 var customCriteria={};try{customCriteria=JSON.parse(localStorage.getItem("ovrCustomCriteria")||"{}");}catch(e){}
-function inspCriteria(){if(inspState.dept===null)return[];var k=INSP_DEPTS[inspState.dept][2];
- return INSP_CRITERIA[k].concat((customCriteria[k]||[]).map(function(x){return["بند مديرة الجودة","Quality Manager item",x,x];}));}
-var inspState={mode:"visit",dept:null,ratings:{},paperDept:null,paperPct:"",paperNote:"",done:null,schedDept:null,schedWhen:"",schedWhy:""};
+function inspCriteria(){if(inspState.dept===null)return[];return schemaItemsFor(inspState.dept);}
+var inspState={mode:"visit",dept:null,ratings:{},notes:{},freeNotes:{},paperDept:null,paperPct:"",paperNote:"",done:null,schedDept:null,schedWhen:"",schedWhy:""};
 var inspVisits=[
  {ref:"INSP-DEMO-198",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",pct:86,photos:2,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-20 10:30"},
  {ref:"INSP-DEMO-199",deptAr:"المعمل",deptEn:"Laboratory",pct:72,photos:3,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-22 12:00"}];
@@ -2565,6 +2683,16 @@ var assistantsList=[
  {user:"assistant",nameAr:"مساعد جودة ١",nameEn:"Quality Assistant 1",deptsAr:"الصيدلية والمعمل",deptsEn:"Pharmacy & Laboratory"},
  {user:"assistant2",nameAr:"مساعد جودة ٢",nameEn:"Quality Assistant 2",deptsAr:"التمريض والإقامة",deptsEn:"Nursing & Inpatient"},
  {user:"assistant3",nameAr:"مساعد جودة ٣",nameEn:"Quality Assistant 3",deptsAr:"الأشعة والعلاج الإشعاعي",deptsEn:"Radiology & Radiotherapy"}];
+function readyNotesFor(c){
+ var t=c[2],base=[["مطابق تمامًا","Fully compliant"],["يحتاج متابعة بسيطة","Needs minor follow-up"],["غير مطبق","Not applied"],["لا ينطبق اليوم","Not applicable today"]];
+ if(/ثلاجة|حرارة/.test(t))return [["ثلاجة غير نظيفة","Fridge not clean"],["حرارة خارج النطاق","Temperature out of range"],["تسجيل حرارة ناقص","Temperature log incomplete"],["أطعمة داخل ثلاجة الأدوية","Food in medicine fridge"],["باب الثلاجة لا يغلق جيدًا","Fridge door not closing well"]].concat(base);
+ if(/رفوف|تنظيم|FEFO|منتهية|ملصقات الرف/.test(t))return [["رفوف غير منظمة","Shelves disorganized"],["دواء منتهي على الرف","Expired medicine on shelf"],["FEFO غير مطبق","FEFO not applied"],["ملصق رف غير مطابق","Shelf label mismatch"],["تكدس يعيق الوصول","Clutter blocking access"]].concat(base);
+ if(/عالية الخطورة|LASA|إلكتروليت/.test(t))return [["غير مفصول","Not separated"],["تعليم/ملصق ناقص","Labeling incomplete"],["متشابهات متجاورة","Look-alikes adjacent"]].concat(base);
+ if(/تحضير|كابينة|انسكاب/.test(t))return [["منطقة تحضير غير نظيفة","Preparation area not clean"],["تحقق مزدوج غير موثق","Double check not documented"],["ملصق محضر ناقص","Prepared label incomplete"],["وسائل حماية غير مستخدمة","PPE not used"]].concat(base);
+ if(/سجل|جدول|وثائق|سياسات|موقعة|مكتملة/.test(t))return [["سجل ناقص","Record incomplete"],["توقيع ناقص","Signature missing"],["غير محدّث","Not up to date"]].concat(base);
+ if(/نظافة|نفايات|Safety box|حادة/.test(t))return [["غير نظيف","Not clean"],["حاوية ممتلئة","Container overfilled"],["حاوية غير مغلقة/معلّمة","Container not closed/labeled"]].concat(base);
+ if(/مخزون|أرصدة|استلام|مرتجعات|ناقصة/.test(t))return [["رصيد غير مطابق","Stock mismatch"],["نقص غير مبلغ","Shortage not reported"],["مرتجعات مختلطة بالمخزون","Returns mixed with stock"]].concat(base);
+ return base.concat([["يحتاج إصلاحًا فوريًا","Needs immediate fix"],["تم الإصلاح أثناء الزيارة","Fixed during visit"]]);}
 function inspScore(){
   var crit=inspCriteria(),vals=Object.keys(inspState.ratings).map(function(k){return inspState.ratings[k];});
   if(!vals.length)return{pct:null,rated:0,total:crit.length,low:0};
@@ -2572,8 +2700,11 @@ function inspScore(){
   return{pct:Math.round(sum/(vals.length*10)*100),rated:vals.length,total:crit.length,
     low:vals.filter(function(v){return v<=4;}).length};
 }
-function deptOptions(sel){var ar=lang==="ar";return "<option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
-  +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(sel===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("");}
+function deptOptions(sel,all){var ar=lang==="ar";var idx=INSP_DEPTS.map(function(d,i){return i;});
+ if(!all&&(currentRole==="assistant"||currentRole==="employee"||currentRole==="supervisor")){
+  var a=assignmentOf(currentUser);if(a.depts&&a.depts.length)idx=a.depts;}
+ return "<option value=''>"+(ar?"— اختر القسم —":"— Choose department —")+"</option>"
+  +idx.map(function(i){var d=INSP_DEPTS[i];return "<option value='"+i+"'"+(sel===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("");}
 
 /* ===== Director Data Analysis Dashboard (dummy aggregate data only) ===== */
 var ANA_DEPTS=[
@@ -2785,6 +2916,7 @@ function bindScheme(){
    var cur=saved[id+"@"+schemeWeek]||(schemeWeek===0?(saved[id]||(base&&base.st)):"todo")||"todo";
    var next=cur==="todo"?"doing":cur==="doing"?"done":cur==="overdue"?"doing":"todo";
    saved[id+"@"+schemeWeek]=next;schemeSaved=saved;saveUserSettings({schemeState:saved});
+   if(next==="done"&&base)notifyQuality("scheme-done","quality","أُتمت مهمة مخطط: "+base.ar+" — "+new Date().toLocaleString("ar-EG"),"Scheme task completed: "+base.en,{ref:base.id});
    toast(lang==="ar"?("حالة المهمة الآن: "+({todo:"قادمة",doing:"قيد التنفيذ",done:"تمت",overdue:"متأخرة"}[next])+" (تجريبي)."):("Task status now: "+next+" (demo)."));
    renderPanel();});});}
 /* ===== Detailed monthly report from the same shared records ===== */
@@ -2984,7 +3116,17 @@ function inspectHTML(){
   }
   h+="<div class='field'><label for='inspDept'>"+(ar?"القسم المُزار (من أقسامك المسندة)":"Visited department (from your assigned departments)")+"</label><select id='inspDept'>"+deptOptions(inspState.dept)+"</select>"
     +"<p class='sub' style='margin-top:.4rem'>"+(ar?"الزيارة مفتوحة في أي وقت؛ وقتها يُسجل تلقائيًا عند الإرسال، وتصل مديرة الجودة للمراجعة.":"Visits are open at any time; time is recorded automatically on submit and reaches the Quality Manager for review.")+"</p></div>";
+  var myRecur=recurringVisits.filter(function(r){return r.active&&(currentRole==="quality"||r.user===currentUser);});
+  if(myRecur.length)h+="<div class='rows' style='margin-bottom:1rem'>"+myRecur.map(function(r){var prev=previousVisit(r.dept);
+    return "<div class='row'><b>"+esc(ar?"زيارة أسبوعية متكررة: ":"Weekly recurring visit: ")+esc(ar?INSP_DEPTS[r.dept][0]:INSP_DEPTS[r.dept][1])+"</b>"
+    +"<span class='chip info'>"+esc(r.next.slice(0,16).replace("T"," "))+"</span><p>"
+    +esc((ar?"بنفس Schema القسم الحالية (":"Same current department schema (")+schemaItemsFor(r.dept).length+(ar?" بند)":" items)")
+      +(prev?" · "+(ar?"الزيارة السابقة: ":"Previous visit: ")+(prev.pct/10).toFixed(1)+"/10 ("+prev.pct+"%) "+prev.when:(ar?" · لا زيارة سابقة بعد":" · no previous visit yet")))+"</p>"
+    +"<button class='btn small act' type='button' data-recur-open='"+r.dept+"'>"+esc(ar?"بدء زيارة هذا الأسبوع":"Start this week's visit")+"</button></div>";}).join("")+"</div>";
+  h+=roundingTasksHTML(false);
   if(inspState.dept!==null){
+    var prevV=previousVisit(inspState.dept);
+    if(prevV)h+="<p class='conf-note' role='status'>"+esc((ar?"للمقارنة — الزيارة السابقة لهذا القسم: ":"For comparison — previous visit to this department: ")+(prevV.pct/10).toFixed(1)+"/10 ("+prevV.pct+"%) · "+(ar?prevV.whoAr:prevV.whoEn)+" · "+prevV.when+(sc.pct!==null?" · "+(ar?"الحالية حتى الآن: ":"Current so far: ")+(sc.pct/10).toFixed(1)+"/10 ("+sc.pct+"%)":""))+"</p>";
     h+="<div class='insp-score' aria-live='polite'><span>"+(ar?"نسبة المطابقة":"Compliance")+"</span><b>"+(sc.pct===null?"—":sc.pct+"%")+"</b><span class='insp-bar'><i style='width:"+(sc.pct||0)+"%'></i></span><span>"+(ar?"قيّمت ":"Rated ")+sc.rated+"/"+sc.total+"</span></div>";
     inspCriteria().forEach(function(c,i){
       var v=inspState.ratings[i];
@@ -2992,6 +3134,11 @@ function inspectHTML(){
         +"<div class='rate10' role='group' aria-label='"+esc(ar?c[2]:c[3])+"'>"
         +[1,2,3,4,5,6,7,8,9,10].map(function(n){return "<button type='button' data-crit='"+i+"' data-val='"+n+"' class='"+(v===n?"on "+(n<=2?"bad":n<=4?"low":""):"")+"' aria-pressed='"+(v===n)+"'>"+n+"</button>";}).join("")
         +"</div><div class='scale-ends'><span>"+(ar?"١ ضعيف جدًا":"1 very weak")+"</span><span>"+(ar?"١٠ عالٍ جدًا":"10 very high")+"</span></div>"
+        +"<div class='scheme-filters' role='group' aria-label='"+esc(ar?"ملاحظات جاهزة — اضغط فقط":"Ready notes — just tap")+"'>"
+        +readyNotesFor(c).map(function(n){var on=(inspState.notes[i]||[]).indexOf(n[0])>-1;
+          return "<button type='button' data-ready-note='"+i+"' data-note='"+esc(n[0])+"' class='"+(on?"on":"")+"' aria-pressed='"+on+"'>"+esc(ar?n[0]:n[1])+"</button>";}).join("")+"</div>"
+        +"<details><summary>"+esc(ar?"كتابة حرة (اختيارية فقط)":"Free text (optional only)")+"</summary>"
+        +"<input data-free-note='"+i+"' maxlength='200' value='"+esc(inspState.freeNotes[i]||"")+"' placeholder='"+esc(ar?"اكتب فقط إن لم تكفِ الملاحظات الجاهزة":"Type only if ready notes are not enough")+"'></details>"
         +(v&&v<=4?"<p class='defect-note'>"+(ar?"تقدير منخفض: صورة العيب إلزامية للتأكيد، وستُنشأ مهمة متابعة وإعادة تصوير بعد الإصلاح.":"Low rating: a defect photo is mandatory, and a follow-up + re-photograph task will be created.")+"</p>":"")
         +"</div>";
     });
@@ -3033,24 +3180,52 @@ function bindDefects(){
   });});
 }
 function assistantsHTML(){
-  var ar=lang==="ar";
-  return "<p class='draft-note'>"+(ar?"المساعدون من ٢ إلى ٤، ويمكن الزيادة فوق ذلك بإنشاء مستخدمين جدد عند الحاجة. الحالي: ":"Assistants: 2 to 4, expandable beyond that with new users when needed. Current: ")+assistantsList.length+"</p>"
-   +"<div class='rows' style='margin-bottom:1.2rem'>"+assistantsList.map(function(a){
-     return "<div class='row'><b>"+esc(ar?a.nameAr:a.nameEn)+"</b><span class='chip info'>"+esc(a.user)+"</span><p>"+esc(ar?a.deptsAr:a.deptsEn)+"</p></div>";}).join("")+"</div>"
-   +"<h3 style='margin-bottom:.6rem'>"+(ar?"إنشاء مساعد جودة جديد":"Create a new quality assistant")+"</h3>"
-   +"<div class='field'><label for='newAsstName'>"+(ar?"الاسم":"Name")+"</label><input id='newAsstName' maxlength='80' autocomplete='off'></div>"
-   +"<div class='field'><label for='newAsstDepts'>"+(ar?"الأقسام المسندة":"Assigned departments")+"</label><input id='newAsstDepts' maxlength='120' autocomplete='off'></div>"
+  var ar=lang==="ar",emps=qualityEmployees();
+  var cur=assignmentOf(assignState.user);
+  var h="<h3 style='margin-bottom:.6rem'>"+esc(ar?"تعيين موظف: أدواره والأقسام التي يزورها":"Assign employee: roles & departments to visit")+"</h3>"
+   +"<p class='desc'>"+esc(ar?"مديرة الجودة تحدد لكل موظف ما يعمله بالضبط وأقسامه؛ لا يرى الموظف في التفتيش إلا أقسامه المعينة. الحفظ تجريبي على هذا الجهاز حتى اعتماد الخادم.":"The Quality Manager sets exactly what each employee does and their departments; inspection shows only assigned departments. Demo save on this device until server approval.")+"</p>"
+   +"<div class='field'><label for='assignUser'>"+esc(ar?"الموظف":"Employee")+"</label><select id='assignUser'>"
+   +emps.map(function(e){return "<option value='"+e.user+"'"+(assignState.user===e.user?" selected":"")+">"+esc(ar?e.nameAr:e.nameEn)+" ("+e.user+")</option>";}).join("")+"</select></div>"
+   +"<h4>"+esc(ar?"الأدوار المطلوبة منه":"Required roles")+"</h4><div class='assign-grid'>"
+   +QUALITY_ROLES.map(function(r){return "<label><input type='checkbox' data-assign-role='"+r[0]+"'"+(cur.roles.indexOf(r[0])>-1?" checked":"")+"><span>"+esc(ar?r[1]:r[2])+"</span></label>";}).join("")+"</div>"
+   +"<h4>"+esc(ar?"الأقسام التي يزورها / يتابعها":"Departments to visit / follow")+"</h4><div class='assign-grid'>"
+   +INSP_DEPTS.map(function(d,i){return "<label><input type='checkbox' data-assign-dept='"+i+"'"+(cur.depts.indexOf(i)>-1?" checked":"")+"><span>"+esc(ar?d[0]:d[1])+"</span></label>";}).join("")+"</div>"
+   +"<p class='form-err' id='assignErr' role='alert'></p>"
+   +"<button class='btn w-full' type='button' id='saveAssign'>"+esc(ar?"حفظ تعيين الموظف":"Save employee assignment")+"</button>"
+   +"<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"التعيينات الحالية":"Current assignments")+"</h3><div class='rows'>"
+   +emps.map(function(e){var a=assignmentOf(e.user);
+     return "<div class='row'><b>"+esc(ar?e.nameAr:e.nameEn)+"</b><span class='chip info'>"+esc(e.user)+"</span><p>"
+     +esc((ar?"الأدوار: ":"Roles: ")+(a.roles.length?a.roles.map(function(k){var r=QUALITY_ROLES.filter(function(x){return x[0]===k;})[0];return r?(ar?r[1]:r[2]):k;}).join("، "):(ar?"لم تُحدد بعد":"not set yet")))
+     +"<br>"+esc((ar?"الأقسام: ":"Departments: ")+(a.depts.length?a.depts.map(function(i){return ar?INSP_DEPTS[i][0]:INSP_DEPTS[i][1];}).join("، "):(ar?"لم تُحدد بعد":"not set yet")))+"</p></div>";}).join("")+"</div>";
+  h+="<p class='draft-note'>"+esc(ar?"المساعدون من ٢ إلى ٤، ويمكن الزيادة فوق ذلك بإنشاء مستخدمين جدد عند الحاجة. الحالي: ":"Assistants: 2 to 4, expandable beyond that with new users when needed. Current: ")+assistantsList.length+"</p>"
+   +"<h3 style='margin-bottom:.6rem'>"+esc(ar?"إنشاء مساعد جودة جديد":"Create a new quality assistant")+"</h3>"
+   +"<div class='field'><label for='newAsstName'>"+esc(ar?"الاسم":"Name")+"</label><input id='newAsstName' maxlength='80' autocomplete='off'></div>"
+   +"<div class='field'><label for='newAsstDepts'>"+esc(ar?"الأقسام المسندة (نص مبدئي، ثم عيّنيها من الأعلى)":"Assigned departments (initial text, then assign above)")+"</label><input id='newAsstDepts' maxlength='120' autocomplete='off'></div>"
    +"<p class='form-err' id='asstErr' role='alert'></p>"
-   +"<button class='btn w-full' type='button' id='addAsst'>"+(ar?"إنشاء مستخدم مساعد":"Create assistant user")+"</button>";
+   +"<button class='btn w-full' type='button' id='addAsst'>"+esc(ar?"إنشاء مستخدم مساعد":"Create assistant user")+"</button>";
+  return h;
 }
 function bindAssistants(){
+  var sel=$("assignUser");if(sel)sel.addEventListener("change",function(){assignState.user=sel.value;renderPanel();});
+  var sv=$("saveAssign");if(sv)sv.addEventListener("click",function(){
+    var ar=lang==="ar";
+    var roles=Array.prototype.map.call(document.querySelectorAll("[data-assign-role]:checked"),function(x){return x.getAttribute("data-assign-role");});
+    var depts=Array.prototype.map.call(document.querySelectorAll("[data-assign-dept]:checked"),function(x){return +x.getAttribute("data-assign-dept");});
+    if(!roles.length||!depts.length){var e=$("assignErr");e.textContent=ar?"اختاري دورًا واحدًا على الأقل وقسمًا واحدًا على الأقل.":"Choose at least one role and one department.";e.classList.add("on");return;}
+    qualityAssignments[assignState.user]={roles:roles,depts:depts,at:new Date().toISOString(),by:currentUser||"quality"};
+    lsSet("ovrQualityAssignments",qualityAssignments);
+    notifyQuality("assignment",assignState.user,
+      "تعيين جديد من مديرة الجودة: "+roles.length+" دور، "+depts.length+" قسم ("+depts.map(function(i){return INSP_DEPTS[i][0];}).join("، ")+")",
+      "New Quality Manager assignment: "+roles.length+" roles, "+depts.length+" departments");
+    renderPanel();toast(ar?"حُفظ تعيين الموظف وأُرسل له إشعار (تجريبي على الجهاز).":"Assignment saved and employee notified (demo on device).");
+  });
   var b=$("addAsst");if(!b)return;
   b.addEventListener("click",function(){
     var ar=lang==="ar",name=$("newAsstName").value.trim(),depts=$("newAsstDepts").value.trim();
     if(!name||!depts){var e=$("asstErr");e.textContent=ar?"اكتب الاسم والأقسام المسندة.":"Enter name and assigned departments.";e.classList.add("on");return;}
     var n=assistantsList.length+1;
     assistantsList.push({user:"assistant"+n,nameAr:name,nameEn:name,deptsAr:depts,deptsEn:depts});
-    renderPanel();toast(ar?"أُنشئ مستخدم مساعد جديد (تجريبي).":"New assistant user created (demo).");
+    assignState.user="assistant"+n;renderPanel();toast(ar?"أُنشئ مستخدم مساعد جديد — حددي أدواره وأقسامه من الأعلى.":"New assistant created — set roles and departments above.");
   });
 }
 
@@ -3086,6 +3261,33 @@ function bindCurve(){
     toast(lang==="ar"?("اقتُرحت زيارة متابعة لقسم "+b.getAttribute("data-curve-follow")+" (تجريبي)."):("Follow-up visit suggested for "+b.getAttribute("data-curve-follow")+" (demo)."));
   });});
 }
+function roundingTasksHTML(forQuality){
+  var ar=lang==="ar";
+  var list=forQuality?roundingTasks:roundingTasks.filter(function(t){return t.assignee===currentUser;});
+  if(!list.length)return forQuality?"":"<p class='desc'>"+esc(ar?"لا مهام ملاحظات لف مسندة إليك بعد.":"No rounding observation tasks assigned to you yet.")+"</p>";
+  var stLabel={new:ar?"جديدة — بانتظار التنفيذ":"New — awaiting action",doing:ar?"قيد التنفيذ":"In progress",done:ar?"تمت — بانتظار مراجعة الجودة":"Done — awaiting Quality review",closed:ar?"مغلقة بعد مراجعة الجودة":"Closed after Quality review"};
+  return "<h3 style='margin:1.2rem 0 .6rem'>"+esc(forQuality?(ar?"مهام ملاحظات اللف وحالتها":"Rounding observation tasks & status"):(ar?"مهام ملاحظات اللف المسندة إليّ":"Rounding tasks assigned to me"))+"</h3><div class='rows'>"
+   +list.map(function(t){var i=roundingTasks.indexOf(t);
+    return "<div class='row round-task'><b>"+esc(t.id)+" — "+esc(ar?t.deptAr:t.deptEn)+"</b>"
+    +"<span class='chip "+(t.status==="closed"?"":t.status==="done"?"warn":"danger")+"'>"+esc(stLabel[t.status]||t.status)+"</span>"
+    +"<p>"+esc(t.note)+"<br>"+esc((ar?"المسؤول: ":"Responsible: ")+employeeName(t.assignee,ar)+" · "+(ar?"أُنشئت: ":"Created: ")+t.at.slice(0,16).replace("T"," ")
+      +(t.due?" · "+(ar?"الموعد: ":"Due: ")+t.due:"")+" · "+(ar?"صور إثبات محفوظة: ":"Saved evidence photos: ")+t.photos)+"</p>"
+    +(t.photoData?"<img src='"+t.photoData+"' alt='"+esc(ar?"صورة ملاحظة اللف بعد تغطية الوجه":"Rounding observation photo after face cover")+"'>":"")
+    +(!forQuality&&t.status!=="done"&&t.status!=="closed"?"<button class='btn ghost small act' type='button' data-round-status='"+i+":doing'>"+esc(ar?"بدأت التنفيذ":"Started")+"</button>"
+      +"<button class='btn small act' type='button' data-round-status='"+i+":done'>"+esc(ar?"تم التنفيذ":"Done")+"</button>":"")
+    +(forQuality&&t.status==="done"?"<button class='btn small act' type='button' data-round-status='"+i+":closed'>"+esc(ar?"مراجعة وإغلاق":"Review & close")+"</button>":"")
+    +"</div>";}).join("")+"</div>";
+}
+function bindRounding(){
+  document.querySelectorAll("[data-round-status]").forEach(function(b){b.addEventListener("click",function(){
+    var parts=b.getAttribute("data-round-status").split(":"),t=roundingTasks[+parts[0]];if(!t)return;
+    t.status=parts[1];t.updatedAt=new Date().toISOString();lsSet("ovrRoundingTasks",roundingTasks);
+    if(t.status==="done")notifyQuality("rounding-done","quality",
+      "أتم "+employeeName(t.assignee,true)+" مهمة ملاحظة لف "+t.id+" — "+t.deptAr,
+      employeeName(t.assignee,false)+" completed rounding task "+t.id+" — "+t.deptEn,{ref:t.id});
+    renderPanel();toast(lang==="ar"?"حُدثت حالة مهمة الملاحظة.":"Rounding task status updated.");
+  });});
+}
 function qualityInspectHTML(){
   var ar=lang==="ar";
   var avg=Math.round(inspVisits.reduce(function(a,v){return a+v.pct;},0)/Math.max(1,inspVisits.length));
@@ -3098,12 +3300,61 @@ function qualityInspectHTML(){
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"أثر التفتيش وتحسن المطابقة زمنيًا (بيانات وهمية)":"Inspection impact & compliance improvement over time (dummy data)")+"</h3><div class='trend'>"
     +[[ar?"أكتوبر":"October",64],[ar?"نوفمبر":"November",73],[ar?"ديسمبر":"December",avg]].map(function(m){
       return "<div class='trow'><span style='min-width:90px'>"+esc(m[0])+"</span><span class='tbar'><i style='width:"+m[1]+"%'></i></span><b>"+m[1]+"%</b></div>";}).join("")+"</div>";
-  h+="<h3 style='margin-bottom:.6rem'>"+(ar?"منشئ بنود التشيك ليست — مديرة الجودة تجهز بنود كل قسم":"Checklist builder — Quality Manager prepares each department's items")+"</h3>"
-    +"<div class='field'><label for='critDept'>"+(ar?"القسم":"Department")+"</label><select id='critDept'><option value='pharm'>"+(ar?"الصيدليات":"Pharmacies")+"</option><option value='lab'>"+(ar?"المعمل":"Laboratory")+"</option></select></div>"
-    +"<div class='field'><label for='critText'>"+(ar?"بند/سؤال جديد (مثال: ثلاجة بلا درجة حرارة مسجلة)":"New item/question (e.g. fridge with no recorded temperature)")+"</label><input id='critText' maxlength='160' autocomplete='off'></div>"
+  /* notifications to Quality Manager */
+  var myNotifs=qualityNotifications.filter(function(n){return n.to==="quality"||n.to==="quality_demo";});
+  var unread=myNotifs.filter(function(n){return !n.read;}).length;
+  h+="<h3 style='margin-bottom:.6rem'>"+esc(ar?"إشعارات إتمام المهام والزيارات":"Task & visit completion notifications")+" ("+unread+" "+esc(ar?"جديد":"new")+")</h3>"
+    +(myNotifs.length?"<div class='rows'>"+myNotifs.slice(0,12).map(function(n){
+      return "<div class='row"+(n.read?"":" notif-unread")+"'><b>"+esc(ar?n.ar:n.en)+"</b><span class='chip "+(n.read?"info":"danger")+"'>"+esc(n.at.slice(0,16).replace("T"," "))+"</span>"
+      +(n.pct!==undefined?"<p>"+esc((ar?"نتيجة القسم: ":"Department result: ")+(n.pct/10).toFixed(1)+"/10 ("+n.pct+"%) · "+(ar?"صور إثبات: ":"Evidence photos: ")+(n.photos||0))+"</p>":"")
+      +(n.read?"":"<button class='btn ghost small act' type='button' data-notif-read='"+n.id+"'>"+esc(ar?"تم الاطلاع":"Mark read")+"</button>")+"</div>";}).join("")+"</div>"
+      :"<p class='desc'>"+esc(ar?"لا إشعارات بعد — عند إتمام موظف زيارة/مهمة يصلك هنا اسمه والقسم والنتيجة والوقت.":"No notifications yet — when an employee completes a visit/task you get name, department, result, and time here.")+"</p>");
+  /* rounding observation -> automatic follow-up task */
+  h+="<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"ملاحظة أثناء اللف — صوّري وحددي القسم":"Rounding observation — photograph & choose department")+"</h3>"
+    +"<p class='desc'>"+esc(ar?"تذهب تلقائيًا كمهمة متابعة لموظف/مسؤول القسم المعيّن (أو مشرف القسم إن لم يوجد تعيين) مع إشعار وحالة متابعة. لا تصوّري وجه مريض أو بيانات تعريفية؛ الصورة تمر بتغطية الوجه قبل الحفظ.":"Automatically becomes a follow-up task for the assigned department employee/responsible (or department supervisor if none assigned), with notification and tracking status. No patient face/identifying data; photo passes face-cover before saving.")+"</p>"
+    +"<div class='field'><label for='roundDept'>"+esc(ar?"قسم الملاحظة":"Observation department")+"</label><select id='roundDept'>"+deptOptions(roundState.dept,true)+"</select></div>"
+    +"<div class='field'><label for='roundNote'>"+esc(ar?"الملاحظة المطلوب متابعتها":"Observation to follow up")+"</label><textarea id='roundNote' rows='2' maxlength='400'>"+esc(roundState.note)+"</textarea></div>"
+    +"<div class='field'><label for='roundDue'>"+esc(ar?"موعد الإصلاح/المتابعة (اختياري)":"Fix/follow-up due (optional)")+"</label><input id='roundDue' type='date' value='"+esc(roundState.due)+"'></div>"
+    +attachHTML("round",ar?"صورة الملاحظة (بلا وجه مريض)":"Observation photo (no patient face)")
+    +"<p class='form-err' id='roundErr' role='alert'></p>"
+    +"<button class='btn w-full' type='button' id='sendRound'>"+esc(ar?"إرسال كمهمة متابعة لمسؤول القسم":"Send as follow-up task to department responsible")+"</button>"
+    +roundingTasksHTML(true);
+  /* weekly recurring visits */
+  var dayNames=ar?["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  h+="<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"زيارة أسبوعية متكررة":"Weekly recurring visit")+"</h3>"
+    +"<p class='desc'>"+esc(ar?"تتكرر كل أسبوع تلقائيًا بنفس Schema القسم الحالية وقت الزيارة، وتظهر نتيجة الزيارة السابقة للمقارنة. لا تتغير المعايير إلا إذا عدّلتها الجودة في منشئ Schema بالأسفل؛ الزيارات السابقة تحتفظ بنسختها.":"Repeats weekly automatically with the department's current schema at visit time, showing the previous visit result for comparison. Criteria change only when Quality edits the schema below; past visits keep their snapshot.")+"</p>"
+    +"<div class='field'><label for='recurUser'>"+esc(ar?"الموظف الزائر":"Visiting employee")+"</label><select id='recurUser'>"
+    +qualityEmployees().map(function(e){return "<option value='"+e.user+"'"+(recurState.user===e.user?" selected":"")+">"+esc(ar?e.nameAr:e.nameEn)+"</option>";}).join("")+"</select></div>"
+    +"<div class='field'><label for='recurDept'>"+esc(ar?"القسم":"Department")+"</label><select id='recurDept'>"+deptOptions(recurState.dept,true)+"</select></div>"
+    +"<div class='field'><label for='recurDay'>"+esc(ar?"يوم الزيارة كل أسبوع":"Weekly visit day")+"</label><select id='recurDay'>"
+    +dayNames.map(function(d,i){return "<option value='"+i+"'"+(recurState.day===i?" selected":"")+">"+esc(d)+"</option>";}).join("")+"</select></div>"
+    +"<div class='field'><label for='recurTime'>"+esc(ar?"الوقت":"Time")+"</label><input id='recurTime' type='time' value='"+esc(recurState.time)+"'></div>"
+    +"<button class='btn w-full' type='button' id='addRecur'>"+esc(ar?"تفعيل الزيارة الأسبوعية المتكررة":"Activate weekly recurring visit")+"</button>"
+    +(recurringVisits.length?"<div class='rows' style='margin-top:.8rem'>"+recurringVisits.map(function(r,i){var prev=previousVisit(r.dept);
+      return "<div class='row'><b>"+esc(ar?INSP_DEPTS[r.dept][0]:INSP_DEPTS[r.dept][1])+" — "+esc(employeeName(r.user,ar))+"</b>"
+      +"<span class='chip "+(r.active?"":"warn")+"'>"+esc(r.active?(ar?"نشطة أسبوعيًا":"Active weekly"):(ar?"موقوفة":"Paused"))+"</span>"
+      +"<p>"+esc(dayNames[r.day]+" "+r.time+" · "+(ar?"الزيارة التالية: ":"Next visit: ")+r.next.slice(0,16).replace("T"," ")
+        +" · "+(ar?"بنود Schema الحالية: ":"Current schema items: ")+schemaItemsFor(r.dept).length
+        +(prev?" · "+(ar?"السابقة: ":"Previous: ")+(prev.pct/10).toFixed(1)+"/10 ("+prev.pct+"%) "+prev.when:(ar?" · لا زيارة سابقة بعد":" · no previous visit yet")))+"</p>"
+      +"<button class='btn ghost small act' type='button' data-recur-toggle='"+i+"'>"+esc(r.active?(ar?"إيقاف مؤقت":"Pause"):(ar?"استئناف":"Resume"))+"</button></div>";}).join("")+"</div>":"");
+  /* schema builder with wide library */
+  if(schemaState.draft===null)schemaState.draft=schemaItemsFor(schemaState.dept).map(function(x){return x[2];});
+  var lib=schemaLibraryFor(schemaState.dept);
+  var q=schemaState.q.trim();
+  var libShown=lib.filter(function(x){return !q||qwSearchMatch(q,[x[0],x[1],x[2],x[3]]);});
+  h+="<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"منشئ Schema القسم — اختاري ما يُشيَّك عليه بالضبط":"Department schema builder — choose exactly what is checked")+"</h3>"
+    +"<p class='desc'>"+esc(ar?"مكتبة واسعة ملائمة للقسم (الصيدلية: حرارة ثلاجة، تنظيم رفوف، FEFO، عالي الخطورة، تحضير كيماوي…). كل بند يقيّمه الموظف ١–١٠ مع صورة إثبات عند الحاجة/الانخفاض. تعديلك هنا يحدّث الزيارات القادمة فقط.":"Wide department-appropriate library (pharmacy: fridge temperature, shelf organization, FEFO, high-alert, chemotherapy preparation…). Each item is rated 1–10 with evidence photo when needed/low. Edits update future visits only.")+"</p>"
+    +"<div class='field'><label for='schemaDept'>"+esc(ar?"القسم":"Department")+"</label><select id='schemaDept'>"+deptOptions(schemaState.dept,true)+"</select></div>"
+    +"<div class='field'><label for='schemaSearch'>"+esc(ar?"ابحثي في مكتبة البنود":"Search item library")+"</label><input id='schemaSearch' type='search' value='"+esc(schemaState.q)+"' placeholder='"+esc(ar?"مثال: ثلاجة، رفوف، FEFO…":"e.g. fridge, shelves, FEFO…")+"'></div>"
+    +"<p class='sub' role='status'>"+esc((ar?"المختار في Schema: ":"Selected in schema: ")+schemaState.draft.length+(ar?" بند · المعروض من المكتبة: ":" items · library shown: ")+libShown.length)+"</p>"
+    +"<div class='schema-list assign-grid'>"
+    +libShown.map(function(x){var on=schemaState.draft.indexOf(x[2])>-1;
+      return "<label><input type='checkbox' data-schema-item='"+esc(x[2])+"'"+(on?" checked":"")+"><span><small>"+esc(ar?x[0]:x[1])+"</small><br>"+esc(ar?x[2]:x[3])+"</span></label>";}).join("")
+    +"</div>"
+    +"<div class='field'><label for='critText'>"+esc(ar?"بند خاص غير موجود بالمكتبة":"Custom item not in library")+"</label><input id='critText' maxlength='160' autocomplete='off'></div>"
     +"<p class='form-err' id='critErr' role='alert'></p>"
-    +"<button class='btn w-full' type='button' id='addCrit'>"+(ar?"إضافة البند لتشيك ليست القسم":"Add item to department checklist")+"</button>"
-    +"<p class='desc'>"+(ar?"البنود المضافة تظهر فورًا في تفتيش الموظفين لذلك القسم ويقيّم كل بند ١-١٠ مع صورة دليل.":"Added items appear immediately in staff inspection for that department, each rated 1-10 with photo evidence.")+"</p>";
+    +"<button class='btn ghost w-full' type='button' id='addCrit'>"+esc(ar?"إضافة البند الخاص إلى Schema":"Add custom item to schema")+"</button>"
+    +"<button class='btn w-full' type='button' id='saveSchema' style='margin-top:.6rem'>"+esc(ar?"حفظ Schema القسم للزيارات القادمة":"Save department schema for future visits")+"</button>";
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"خطة التحسين ومتابعتها":"Improvement plan & follow-up")+"</h3><div class='rows' style='margin-bottom:1.2rem'>"
     +qualityPlans.map(function(pl){return "<div class='row'><b>"+esc(ar?pl.ar:pl.en)+"</b><span class='chip warn'>"+esc(pl.due)+"</span><p>"+(ar?"المسؤول: ":"Owner: ")+esc(ar?pl.ownerAr:pl.ownerEn)+"</p></div>";}).join("")+"</div>"
     +"<div class='field'><label for='planText'>"+(ar?"خطة تحسين جديدة من نتائج التفتيش":"New improvement plan from inspection results")+"</label><textarea id='planText' rows='2' maxlength='300'></textarea></div>"
@@ -3113,13 +3364,67 @@ function qualityInspectHTML(){
   return h+curveHTML()+defectTasksHTML("quality")+visitLogHTML();
 }
 function bindQualityInspect(){
-  bindDefects();bindCurve();
+  bindDefects();bindCurve();bindRounding();
+  if($("roundCam"))bindAttach("round",$("panel"));
+  var rd=$("roundDept");if(rd)rd.addEventListener("change",function(){roundState.dept=rd.value===""?null:+rd.value;});
+  var rn=$("roundNote");if(rn)rn.addEventListener("input",function(){roundState.note=rn.value;});
+  var rdu=$("roundDue");if(rdu)rdu.addEventListener("input",function(){roundState.due=rdu.value;});
+  var sr=$("sendRound");if(sr)sr.addEventListener("click",function(){
+    var ar=lang==="ar";
+    if(roundState.dept===null||!roundState.note.trim()){var e=$("roundErr");e.textContent=ar?"حددي قسم الملاحظة واكتبي الملاحظة.":"Choose the department and enter the observation.";e.classList.add("on");return;}
+    var d=INSP_DEPTS[roundState.dept],assignee=deptResponsible(roundState.dept);
+    var task={id:"ROUND-"+(1001+roundingTasks.length),dept:roundState.dept,deptAr:d[0],deptEn:d[1],
+      note:roundState.note.trim(),due:roundState.due||"",assignee:assignee,status:"new",
+      photos:roundPhotos.length,photoData:roundPhotos.length?roundPhotos[0].url:"",at:new Date().toISOString(),by:currentUser||"quality"};
+    roundingTasks.unshift(task);lsSet("ovrRoundingTasks",roundingTasks);
+    notifyQuality("rounding-task",assignee,
+      "مهمة ملاحظة لف جديدة "+task.id+" — "+d[0]+": "+task.note,
+      "New rounding task "+task.id+" — "+d[1]+": "+task.note,{ref:task.id});
+    roundState={dept:null,note:"",due:""};clearPhotos("round");renderPanel();
+    toast(ar?("أُرسلت المهمة تلقائيًا إلى "+employeeName(assignee,true)+" مع إشعار (تجريبي)."):("Task sent automatically to "+employeeName(assignee,false)+" with notification (demo)."));
+  });
+  document.querySelectorAll("[data-notif-read]").forEach(function(b){b.addEventListener("click",function(){
+    var n=qualityNotifications.filter(function(x){return x.id===b.getAttribute("data-notif-read");})[0];
+    if(n){n.read=true;lsSet("ovrQualityNotifications",qualityNotifications);renderPanel();}});});
+  var ru=$("recurUser");if(ru)ru.addEventListener("change",function(){recurState.user=ru.value;});
+  var rdep=$("recurDept");if(rdep)rdep.addEventListener("change",function(){recurState.dept=+rdep.value;});
+  var rday=$("recurDay");if(rday)rday.addEventListener("change",function(){recurState.day=+rday.value;});
+  var rtime=$("recurTime");if(rtime)rtime.addEventListener("input",function(){recurState.time=rtime.value;});
+  var arBtn=$("addRecur");if(arBtn)arBtn.addEventListener("click",function(){
+    recurringVisits.unshift({user:recurState.user,dept:recurState.dept,day:recurState.day,time:recurState.time||"09:00",
+      active:true,next:nextWeekly(recurState.day,recurState.time),at:new Date().toISOString()});
+    lsSet("ovrRecurringVisits",recurringVisits);
+    notifyQuality("recurring",recurState.user,
+      "زيارة أسبوعية متكررة: "+INSP_DEPTS[recurState.dept][0]+" — التالية "+recurringVisits[0].next.slice(0,16).replace("T"," "),
+      "Weekly recurring visit: "+INSP_DEPTS[recurState.dept][1]);
+    renderPanel();toast(lang==="ar"?"فُعّلت الزيارة الأسبوعية المتكررة بنفس Schema القسم الحالية.":"Weekly recurring visit activated with current department schema.");
+  });
+  document.querySelectorAll("[data-recur-toggle]").forEach(function(b){b.addEventListener("click",function(){
+    var r=recurringVisits[+b.getAttribute("data-recur-toggle")];if(!r)return;
+    r.active=!r.active;if(r.active)r.next=nextWeekly(r.day,r.time);
+    lsSet("ovrRecurringVisits",recurringVisits);renderPanel();});});
+  var sd=$("schemaDept");if(sd)sd.addEventListener("change",function(){schemaState.dept=+sd.value;schemaState.draft=null;schemaState.q="";renderPanel();});
+  var ss=$("schemaSearch");if(ss)ss.addEventListener("input",function(){schemaState.q=ss.value;var pos=ss.selectionStart;renderPanel();
+    var n=$("schemaSearch");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});
+  document.querySelectorAll("[data-schema-item]").forEach(function(cb){cb.addEventListener("change",function(){
+    var item=cb.getAttribute("data-schema-item"),i=schemaState.draft.indexOf(item);
+    if(cb.checked&&i<0)schemaState.draft.push(item);
+    if(!cb.checked&&i>-1)schemaState.draft.splice(i,1);
+    renderPanel();});});
   var cb=$("addCrit");if(cb)cb.addEventListener("click",function(){
-    var ar=lang==="ar",txt=$("critText").value.trim(),dept=$("critDept").value;
+    var ar=lang==="ar",txt=$("critText").value.trim();
     if(!txt){var e=$("critErr");e.textContent=ar?"اكتبي البند أولًا.":"Enter the item first.";e.classList.add("on");return;}
-    customCriteria[dept]=(customCriteria[dept]||[]);customCriteria[dept].push(txt);
-    try{localStorage.setItem("ovrCustomCriteria",JSON.stringify(customCriteria));}catch(e){}
-    renderPanel();toast(ar?"أُضيف البند لتشيك ليست القسم.":"Item added to department checklist.");
+    if(schemaState.draft.indexOf(txt)<0)schemaState.draft.push(txt);
+    renderPanel();toast(ar?"أُضيف البند الخاص إلى Schema — اضغطي حفظ Schema.":"Custom item added — press Save schema.");
+  });
+  var sv=$("saveSchema");if(sv)sv.addEventListener("click",function(){
+    var ar=lang==="ar";
+    if(!schemaState.draft.length){var e=$("critErr");e.textContent=ar?"اختاري بندًا واحدًا على الأقل.":"Choose at least one item.";e.classList.add("on");return;}
+    var lib=schemaLibraryFor(schemaState.dept);
+    deptSchemas[INSP_DEPTS[schemaState.dept][0]]=schemaState.draft.map(function(t){
+      return lib.filter(function(x){return x[2]===t;})[0]||["بند مديرة الجودة","Quality Manager item",t,t];});
+    lsSet("ovrDeptSchemas",deptSchemas);renderPanel();
+    toast(ar?"حُفظت Schema القسم — الزيارات القادمة والمتكررة تستخدمها، والسابقة بنسختها.":"Department schema saved — future/recurring visits use it; past visits keep their snapshot.");
   });
   var b=$("addPlan");if(!b)return;
   b.addEventListener("click",function(){
@@ -3132,6 +3437,9 @@ function bindQualityInspect(){
 function inspError(msg){var e=$("inspErr");if(e){e.textContent=msg;e.classList.add("on");}}
 function bindInspect(){
   var ar=lang==="ar";
+  bindRounding();
+  document.querySelectorAll("[data-recur-open]").forEach(function(b){b.addEventListener("click",function(){
+    inspState.dept=+b.getAttribute("data-recur-open");inspState.ratings={};inspState.notes={};inspState.freeNotes={};renderPanel();});});
   document.querySelectorAll("[data-insp-mode]").forEach(function(b){b.addEventListener("click",function(){inspState.mode=b.getAttribute("data-insp-mode");inspState.done=null;renderPanel();});});
   bindDefects();
   if(inspState.mode==="schedule"){
@@ -3160,13 +3468,22 @@ function bindInspect(){
       var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.paperDept];
       if(!navigator.onLine){enqueueOffline("paper-form",{ref:ref,dept:d[0],pct:Math.round(pct),note:inspState.paperNote},paperPhotos.slice());}
       inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:Math.round(pct),photos:paperPhotos.length,paper:true,whoAr:ROLES[currentRole].ar,whoEn:ROLES[currentRole].en,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+      notifyQuality("visit-done","quality","أتم "+ROLES[currentRole].ar+" زيارة "+d[0]+" — النتيجة "+(Math.round(pct)/10).toFixed(1)+"/10 ("+Math.round(pct)+"%)",
+        ROLES[currentRole].en+" completed visit to "+d[1]+" — "+(Math.round(pct)/10).toFixed(1)+"/10",{ref:ref,pct:Math.round(pct),photos:paperPhotos.length});
       inspState.done=(ar?"أُرسل النموذج الورقي برقم ":"Paper form submitted as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
       inspState.paperDept=null;inspState.paperPct="";inspState.paperNote="";clearPhotos("paper");renderPanel();
     });
     return;
   }
   if($("inspectCam"))bindAttach("inspect",$("panel"));
-  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;inspState.ratings={};saveUserSettings();renderPanel();});
+  $("inspDept").addEventListener("change",function(){inspState.dept=this.value===""?null:+this.value;inspState.ratings={};inspState.notes={};inspState.freeNotes={};saveUserSettings();renderPanel();});
+  document.querySelectorAll("[data-ready-note]").forEach(function(b){b.addEventListener("click",function(){
+    var i=b.getAttribute("data-ready-note"),n=b.getAttribute("data-note");
+    inspState.notes[i]=inspState.notes[i]||[];var j=inspState.notes[i].indexOf(n);
+    if(j>-1)inspState.notes[i].splice(j,1);else inspState.notes[i].push(n);
+    renderPanel();});});
+  document.querySelectorAll("[data-free-note]").forEach(function(inp){inp.addEventListener("input",function(){
+    inspState.freeNotes[inp.getAttribute("data-free-note")]=inp.value;});});
   document.querySelectorAll("[data-crit]").forEach(function(b){b.addEventListener("click",function(){
     inspState.ratings[b.getAttribute("data-crit")]=+b.getAttribute("data-val");inspState.done=null;saveUserSettings();renderPanel();
   });});
@@ -3184,11 +3501,18 @@ function bindInspect(){
     }
     var ref="INSP-DEMO-"+(201+inspVisits.length),d=INSP_DEPTS[inspState.dept];
     crit.forEach(function(c,i){var v=inspState.ratings[i];
-      if(v<=4)defectTasks.unshift({id:"DEF-DEMO-"+(defectTasks.length+1),deptAr:d[0],deptEn:d[1],critAr:c[2],critEn:c[3],rating:v,status:"open",before:1,after:0,when:new Date().toISOString().slice(0,10)});});
+      if(v<=4)defectTasks.unshift({id:"DEF-DEMO-"+(defectTasks.length+1),deptAr:d[0],deptEn:d[1],critAr:c[2]+(((inspState.notes[i]||[]).length||inspState.freeNotes[i])?" — "+(inspState.notes[i]||[]).concat(inspState.freeNotes[i]?[inspState.freeNotes[i]]:[]).join("، "):""),critEn:c[3],rating:v,status:"open",before:1,after:0,when:new Date().toISOString().slice(0,10)});});
     if(!navigator.onLine){enqueueOffline("inspection",{ref:ref,dept:d[0],pct:sc.pct,ratings:inspState.ratings},inspectPhotos.slice());}
-    inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,whoAr:ROLES[currentRole].ar,whoEn:ROLES[currentRole].en,when:new Date().toLocaleString(ar?"ar-EG":"en-GB")});
+    inspVisits.unshift({ref:ref,deptAr:d[0],deptEn:d[1],pct:sc.pct,photos:inspectPhotos.length,paper:false,whoAr:ROLES[currentRole].ar,whoEn:ROLES[currentRole].en,when:new Date().toLocaleString(ar?"ar-EG":"en-GB"),
+      schemaSnapshot:crit.map(function(c,i){return{item:c[2],rating:inspState.ratings[i],notes:(inspState.notes[i]||[]).slice(),free:inspState.freeNotes[i]||""};})});
+    notifyQuality("visit-done","quality","أتم "+ROLES[currentRole].ar+" مهمة زيارة "+d[0]+" — تقييم القسم "+(sc.pct/10).toFixed(1)+"/10 ("+sc.pct+"%) في "+new Date().toLocaleString("ar-EG"),
+      ROLES[currentRole].en+" completed visit to "+d[1]+" — department score "+(sc.pct/10).toFixed(1)+"/10 ("+sc.pct+"%)",{ref:ref,pct:sc.pct,photos:inspectPhotos.length});
+    recurringVisits.forEach(function(r){if(r.active&&r.dept===inspState.dept&&(currentRole==="quality"||r.user===currentUser)){
+      var nx=new Date(r.next);nx.setDate(nx.getDate()+7);if(nx<=new Date())nx=new Date(nextWeekly(r.day,r.time));
+      r.next=nx.toISOString();r.lastRef=ref;r.lastPct=sc.pct;}});
+    lsSet("ovrRecurringVisits",recurringVisits);
     inspState.done=(navigator.onLine?(ar?"أُرسلت زيارة ":"Visit submitted: "):OFFLINE_MSG[lang]+" — ")+(ar?d[0]:d[1])+(ar?" — تقرير الزيارة: إجمالي ":" — visit report total ")+(sc.pct/10).toFixed(1)+"/10 ("+sc.pct+"%)"+(ar?" برقم ":" as ")+ref+(ar?" لمديرة الجودة — بيانات وهمية.":" to the Quality Manager — dummy data.");
-    inspState.dept=null;inspState.ratings={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
+    inspState.dept=null;inspState.ratings={};inspState.notes={};inspState.freeNotes={};clearPhotos("inspect");renderPanel();window.scrollTo(0,0);
   });
 }
 

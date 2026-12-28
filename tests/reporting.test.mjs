@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v56') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v57') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -665,6 +665,26 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('REV15-13-14-15','danger question first, sentinel after it; edit buttons named; age vs overdue separated',
     login.includes('qStep===0?"":sentinel')&&login.includes('html+=sentinel;')&&
     login.includes('aria-label="\'+esc((ar?"تعديل "')&&login.includes('عمر الواقعة: '));
+}
+
+/* Quality assignments/schema/rounding/recurring/ready-notes 2026-12-28 */
+{ T('QM-assign','manager assigns employee roles + visit departments, inspection scoped to assignment',
+    login.includes('data-assign-role')&&login.includes('data-assign-dept')&&login.includes('ovrQualityAssignments')&&
+    login.includes('لا يرى الموظف في التفتيش إلا أقسامه المعينة'));
+  T('QM-schema','wide pharmacy schema library (fridge/shelves/FEFO) selectable per department, rated 1-10',
+    login.includes('SCHEMA_LIBRARY')&&login.includes('ثلاجة غير نظيفة')&&login.includes('تنظيم الرفوف بالاسم')&&
+    login.includes('data-schema-item')&&login.includes('ovrDeptSchemas')&&login.includes('schemaItemsFor'));
+  T('QM-notify','completion notification to Quality with department score, time, evidence count',
+    login.includes('notifyQuality("visit-done","quality"')&&login.includes('تقييم القسم')&&
+    login.includes('إشعارات إتمام المهام والزيارات'));
+  T('QM-rounding','manager rounding photo+department auto-routes to responsible with notification/status',
+    login.includes('ملاحظة أثناء اللف')&&login.includes('deptResponsible')&&login.includes('ovrRoundingTasks')&&
+    login.includes('data-round-status')&&login.includes('attachHTML("round"'));
+  T('QM-recurring','weekly recurring visit, current schema, previous result comparison, snapshot kept',
+    login.includes('ovrRecurringVisits')&&login.includes('nextWeekly')&&login.includes('previousVisit')&&
+    login.includes('schemaSnapshot')&&login.includes('الزيارة السابقة لهذا القسم'));
+  T('QM-ready-notes','tap ready notes per criterion, free text optional only',
+    login.includes('readyNotesFor')&&login.includes('data-ready-note')&&login.includes('كتابة حرة (اختيارية فقط)'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
