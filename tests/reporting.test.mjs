@@ -389,7 +389,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
    login.includes('demo-records.js?v=52') && proto.includes('demo-records.js?v=52') &&
-   sw.includes('ovr-shell-v61') && sw.includes('never a stale indicator engine')); }
+   sw.includes('ovr-shell-v62') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -736,7 +736,13 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     support.includes('Role infographic — who does what?')&&support.includes('Quality Manager')&&
     support.includes('id="guide-journeys"')&&support.includes('رحلة RCA وCAPA')&&
     support.includes('id="guideSearch"')&&support.includes('renderGuide')&&
-    support.includes('id="guidePrint"')&&support.includes('@media print')); }
+    support.includes('id="guidePrint"')&&support.includes('@media print'));
+  T('GUIDE-clarity-links','official-system/severe/privacy/indicator clarity, accurate Admin/QM user creation, direct capability+role links',
+    support.includes('id="guide-clarity"')&&support.includes('ليس بديلًا معلنًا عن أي إبلاغ رسمي')&&
+    support.includes('مهلة 24 ساعة في العرض مسودة')&&support.includes('معدل قسم واحد محجوب')&&
+    support.includes('إنشاء المستخدمين بيد مديرة الجودة')&&!support.includes('إنشاء حسابات الأدوار العادية')&&
+    support.includes('href="login.html#go/rca"')&&support.includes('href="login.html#go/indicators"')&&
+    support.includes('Relation to the official Ministry system')); }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
