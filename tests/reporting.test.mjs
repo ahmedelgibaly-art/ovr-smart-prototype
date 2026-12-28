@@ -251,7 +251,7 @@ T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unreso
 T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=cases[qwSel]||null'));
 T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
-T('V41-card-badges','case card 72-88px, urgent+overdue both badged, less scroll', login.includes('.quality-ws .qw-case{min-height:72px;max-height:88px') && login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{display:grid;grid-template-columns:1fr 1fr'));
+T('V41-card-badges','urgent+overdue both badged (card height superseded by P0 auto-height)', login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{grid-template-columns:repeat(auto-fit'));
 
 /* Smart Workflow: real My Reports, duty/unassigned escalation owner, minutes/hours, sticky next */
 T('SW-my-reports','real My Reports page: own submitted auto-listed, search-by-number extra, row opens tracking',
@@ -272,6 +272,41 @@ T('SW-sticky-viewport','sticky next action + full-height workspace + sticky side
  login.includes('Smart Workflow: real My Reports, sticky next action, full-height workspace') &&
  login.includes('height:calc(100dvh - 345px)') && login.includes('.side{position:sticky;top:150px') &&
  login.includes('.qw-next{box-shadow'));
+
+/* P0 (2026-12-28 review): card no-clip, view buttons never mutate,
+   separate test environment, four indicators in Quality account */
+T('P0-card-noclip','report card auto height min88, no clip of ref/title/dept/time/badges',
+ login.includes('.quality-ws .qw-case{min-height:88px;height:auto;max-height:none;overflow:visible') &&
+ login.includes('.qw-case-title{white-space:normal;overflow:visible;text-overflow:clip') &&
+ login.includes('.qw-case .qw-meta{white-space:normal;overflow:visible;text-overflow:clip') &&
+ login.includes('.qw-badges{display:flex;flex-wrap:wrap') &&
+ login.includes('qw-case-head') && login.includes('qw-case-ref') &&
+ !login.includes('.quality-ws .qw-case{min-height:72px;max-height:88px'));
+T('P0-details-onecol','case details one column when narrow, label never split',
+ login.includes('@media(max-width:1100px){.qw-details{grid-template-columns:1fr}}') &&
+ login.includes('.qw-details dt{white-space:nowrap'));
+T('P0-view-buttons','عرض/متابعة/فتح open read-only detail or real screen, never done/save; only تنفيذ toggles',
+ login.includes('data-view=') && login.includes('data-view-detail=') &&
+ login.includes('var completable=row.actAr==="تنفيذ"') &&
+ login.includes('عرض فقط — لم تتغير أي بيانات') &&
+ login.includes('act==="فرز"') && login.includes('act==="استكمال"') && login.includes('act==="إبلاغ"') &&
+ login.includes('إنشاء حساب') && login.includes('data-view-save'));
+T('P0-separate-env','prototype labelled separate test environment, entry labelled on index',
+ proto.includes('بيئة اختبار منفصلة — النموذج المتقدم، ليست مساحة العمل الرئيسية') &&
+ proto.includes('SEPARATE TEST ENV') && index.includes('افتح بيئة الاختبار المنفصلة'));
+T('QI-four-quality','four indicators in Quality account from same shared source',
+ login.includes('function qualityIndicatorsHTML') && login.includes('indicatorRecords(180)') &&
+ login.includes('معدل الضرر الجسيم لكل 1000 يوم مريض') && login.includes('أيام منذ آخر ضرر جسيم') &&
+ login.includes('CAPA المتأخرة') && login.includes('اكتمال البيانات') &&
+ login.includes('currentRole==="quality"') && proto.includes('OVRDemo.overdueCapa(recs)'));
+{ const capa=D.overdueCapa(D.records);
+  T('QI-numeric','severe 4, rate 0.32=4/12480, days-since 28, overdue CAPA 2, completeness 92, monthly sums to numerator',
+   D.severeIn(D.records).length===4 && D.severeRatePer1000(D.records)===0.32 &&
+   D.patientDays===12480 && D.daysSinceSevere(D.records)===28 &&
+   capa.length===2 && capa.every(r=>r.overdue&&r.status!=='resolved'&&r.stage>=2) &&
+   D.completenessPct(D.records)===92 &&
+   D.monthly(D.records,r=>r.severity==='SEVERE'||r.severity==='DEATH').reduce((a,b)=>a+b,0)===4); }
+
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

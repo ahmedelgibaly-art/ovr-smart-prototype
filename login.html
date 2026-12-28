@@ -670,11 +670,9 @@ button.qw-kpi{min-height:65px;padding:6px 8px}
 .side .nav-badge{margin-inline-start:auto;background:var(--red,#b42318);color:#fff;border-radius:999px;min-width:1.5rem;text-align:center;padding:.05rem .45rem;font-size:.8rem;font-weight:900}
 .side button.on .nav-badge{background:#fff;color:var(--red,#b42318)}
 
-/* V4.1: case card 72-88px with urgent+overdue badges, empty state, my shortcuts, less scroll */
-.quality-ws .qw-case{min-height:72px;max-height:88px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px;overflow:hidden}
-.qw-case-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qw-badges{display:flex;gap:6px;flex-wrap:nowrap}
-.qw-case .qw-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0}
+/* V4.1: urgent+overdue badges, empty state, my shortcuts, less scroll.
+   Card height/no-clip rules are the P0 auto-height block below (min 88px). */
+.quality-ws .qw-case{display:flex;flex-direction:column}
 .qw-empty{border:1.5px dashed var(--line,#d7e5de);border-radius:12px;padding:18px 14px;text-align:center;background:#fbfdfc}
 .qw-empty p{margin:0 0 10px;font-weight:800;color:var(--deep)}
 .qw-empty button{min-height:48px;border:1.5px solid #176B87;background:#fff;color:#083640;border-radius:10px;padding:.5rem 1rem;font:inherit;font-weight:900;cursor:pointer}
@@ -699,6 +697,26 @@ button.qw-kpi{min-height:65px;padding:6px 8px}
 .quality-ws .qw-queue,.quality-ws .qw-preview{height:calc(100dvh - 345px);max-height:calc(100dvh - 345px);min-height:160px}
 .side{position:sticky;top:150px;max-height:calc(100dvh - 165px);overflow:auto}
 @media(max-width:760px){.quality-ws .qw-queue,.quality-ws .qw-preview{height:auto;max-height:none;overflow:visible}.side{position:static;max-height:none;overflow:visible}.qw-next{top:118px;z-index:5}}
+
+/* P0 (2026-12-28 review): report card auto height min 88px, NEVER clip
+   reference/title/department/time/badges; details one column when narrow */
+.quality-ws .qw-case{min-height:88px;height:auto;max-height:none;overflow:visible;justify-content:flex-start;gap:4px;padding:10px 12px;line-height:1.5}
+.qw-case-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.qw-case-ref{font-weight:900;unicode-bidi:isolate;overflow-wrap:anywhere}
+.qw-case-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.5}
+.qw-badges{display:flex;flex-wrap:wrap;gap:6px}
+.qw-case .qw-meta{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.55;margin-top:0}
+.qw-details{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.qw-details div{min-width:0;align-items:flex-start}
+.qw-details dt{white-space:nowrap;flex:none}
+.qw-details dd{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1100px){.qw-details{grid-template-columns:1fr}}
+.row-detail{flex-basis:100%;border-top:1px solid var(--line);padding-top:.7rem;display:grid;gap:.5rem;line-height:1.7}
+.row-detail[hidden]{display:none}
+.row-detail p{margin:0}
+.row-detail label{display:grid;gap:6px;font-weight:800;color:#33545f}
+.row-detail input,.row-detail select{min-height:48px;border:1.5px solid #b9d2c9;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--deep)}
+.qi-note{color:#4d6570;line-height:1.7}
 </style><style id="dept-picker-fixes">
 .dept-picker{border:1.5px solid var(--line);border-radius:16px;padding:.9rem;background:#fbfdfc}
 .dept-selected{background:var(--deep);color:#fff;border-radius:12px;padding:.65rem .8rem;font-weight:900;margin:0 0 .7rem}
@@ -1627,7 +1645,7 @@ function qualityWorkspaceHTML(s){
     if(x.overdue)badges+="<span class='chip overdue'>"+esc(ar?"متأخر":"Overdue")+"</span>";
     if(!badges)badges="<span class='chip "+esc(x.chipCls||"")+"'>"+esc(x.chip)+"</span>";
     var xsla=qwSla(x,qwRecord(x.id)||{});var xover=(xsla.escalated&&xsla.overdue)?(ar?(" · تجاوز المهلة بـ"+qwDurText(xsla.remainingHours,true)):(" · overdue by "+qwDurText(xsla.remainingHours,false))):"";
-    h+="<button type='button' class='qw-case"+(i===qwSel?" sel":"")+"' data-qwcase='"+i+"' aria-pressed='"+(i===qwSel)+"'><span class='qw-case-title'>"+esc(x.title)+"</span><span class='qw-badges'>"+badges+"</span><span class='qw-meta'>"+esc((x.deptLabel||"")+(x.severity?" · "+qwSevLabel(x.severity,ar):"")+" · "+qwAgeText(x,qwRecord(x.id)||{},ar)+xover)+"</span></button>";});
+    h+="<button type='button' class='qw-case"+(i===qwSel?" sel":"")+"' data-qwcase='"+i+"' aria-pressed='"+(i===qwSel)+"' aria-label='"+esc(x.title)+"'><span class='qw-case-head'><span class='qw-case-ref'>"+esc(x.id)+"</span><span class='qw-badges'>"+badges+"</span></span><span class='qw-case-title'>"+esc(qwClsLabel(x.clsCode,ar))+"</span><span class='qw-meta'>"+esc((x.deptLabel||"")+(x.severity?" · "+qwSevLabel(x.severity,ar):"")+" · "+qwAgeText(x,qwRecord(x.id)||{},ar)+xover)+"</span></button>";});
   if(cases.length<qwTotal)h+="<div class='qw-actions'><button type='button' data-qwmore>"+esc(ar?"عرض المزيد":"Show more")+"</button><button type='button' data-qwall>"+esc(ar?"عرض الكل ("+qwTotal+")":"Show all ("+qwTotal+")")+"</button></div>";
   h+="</div><div class='qw-preview' aria-live='polite'><h3>"+esc(ar?"تفاصيل البلاغ المختار":"Selected report details")+"</h3><p><b>"+esc(c.title)+"</b></p>"
     +(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})()
@@ -1752,6 +1770,7 @@ function renderPanel(){
   if(s.id==="new"){html+="<p class='desc'>"+esc(lang==="ar"?"نفس نموذج البلاغ الموحد للجميع — ببيانات ملفك الوظيفي وهويتك سرية عند الجودة فقط.":"The same unified report form for everyone — with your employee profile, identity confidential with Quality only.")+"</p><button type='button' class='btn smart-primary' data-unified-report>＋ "+esc(lang==="ar"?"ابدأ البلاغ الموحد":"Start unified report")+"</button>";}
   if(s.id==="mine"){html+=myReportsHTML();}
   if(s.id==="analytics"){html+=analyticsHTML();}
+  if(s.id==="ind"&&currentRole==="quality"){html+=qualityIndicatorsHTML();}
   if(s.id==="inspect"){html+=inspectHTML();}
   if(s.id==="inspectRes"){html+=qualityInspectHTML();}
   if(s.id==="assistants"){html+=assistantsHTML();}
@@ -1773,14 +1792,28 @@ function renderPanel(){
     if(!saved.length&&!(typeof qDraftHasContent==="function"&&qDraftHasContent()))
       html+="<p class='sub'>"+esc(arDr?"لا مسودات محفوظة. بدء بلاغ جديد لا يحذف مسودتك السابقة — تُحفظ هنا.":"No saved drafts. Starting a new report never deletes your previous draft — it is kept here.")+"</p>";
     html+="</div>";}
-  var rows=(s.id==="inspectRes"||s.id==="assistants"||qw||s.id==="drafts"||s.id==="mine"||(currentRole==="reporter"&&s.id==="dash"))?[]:s.rows.slice();
+  var rows=(s.id==="inspectRes"||s.id==="assistants"||qw||s.id==="drafts"||s.id==="mine"||(currentRole==="quality"&&s.id==="ind")||(currentRole==="reporter"&&s.id==="dash"))?[]:s.rows.slice();
   if(rows.length){
     html+="<div class='rows'>";
     rows.forEach(function(row,ri){
-      var key=currentRole+":"+s.id+":"+ri,done=!!doneActs[key];
+      /* P0: عرض/متابعة/فتح (and every non-completion label) only OPEN a
+         detail view — they never mark done, save, or change any data.
+         Only a genuine completion action (تنفيذ) toggles done state. */
+      var key=currentRole+":"+s.id+":"+ri;
+      var completable=row.actAr==="تنفيذ";
+      var done=completable&&!!doneActs[key];
       html+="<div class='row"+(done?" done":"")+"'><b>"+esc(lang==="ar"?row.ar:row.en)+"</b><span class='chip "+(done?"ok":row.cls)+"'>"+esc(done?(lang==="ar"?"تم":"Done"):(lang==="ar"?row.chip[0]:row.chip[1]))+"</span>";
-      if(row.actAr)html+="<button class='btn ghost small act' type='button' data-act='"+key+"'>"+esc(done?(lang==="ar"?"✓ تم — اضغط للتراجع":"✓ Done — tap to undo"):(lang==="ar"?row.actAr:row.actEn))+"</button>";
+      if(row.actAr&&completable)html+="<button class='btn ghost small act' type='button' data-act='"+key+"'>"+esc(done?(lang==="ar"?"✓ تم — اضغط للتراجع":"✓ Done — tap to undo"):(lang==="ar"?row.actAr:row.actEn))+"</button>";
+      else if(row.actAr)html+="<button class='btn ghost small act' type='button' data-view='"+key+"' data-view-act='"+esc(row.actAr)+"' aria-expanded='false'>"+esc(lang==="ar"?row.actAr:row.actEn)+"</button>";
       if(row.dar)html+="<p>"+esc(lang==="ar"?row.dar:row.den)+"</p>";
+      if(row.actAr&&!completable){
+        html+="<div class='row-detail' data-view-detail='"+key+"' hidden>"
+          +"<p><b>"+esc(lang==="ar"?row.ar:row.en)+"</b> — "+esc(lang==="ar"?(row.dar||""):(row.den||""))+"</p>";
+        if(row.actAr==="إنشاء حساب")html+="<label>"+esc(lang==="ar"?"اسم المستخدم الجديد":"New username")+"<input type='text' autocomplete='off'></label><label>"+esc(lang==="ar"?"الدور":"Role")+"<select><option>"+esc(lang==="ar"?"موظف تنفيذي":"Executive employee")+"</option><option>"+esc(lang==="ar"?"مشرف قسم":"Department supervisor")+"</option><option>"+esc(lang==="ar"?"مساعد جودة":"Quality assistant")+"</option></select></label><button class='btn ghost small' type='button' data-view-save>"+esc(lang==="ar"?"حفظ (تجريبي)":"Save (demo)")+"</button>";
+        else if(row.actAr==="رفع دليل")html+="<label>"+esc(lang==="ar"?"دليل التنفيذ (صورة أو PDF)":"Implementation evidence (image or PDF)")+"<input type='file' accept='image/*,.pdf'></label><button class='btn ghost small' type='button' data-view-save>"+esc(lang==="ar"?"حفظ (تجريبي)":"Save (demo)")+"</button>";
+        else if(row.actAr==="إسناد مهمة")html+="<label>"+esc(lang==="ar"?"المسؤول عن المهمة":"Task owner")+"<select><option>"+esc(lang==="ar"?"مساعد جودة ١":"Quality Assistant 1")+"</option><option>"+esc(lang==="ar"?"مساعد جودة ٢":"Quality Assistant 2")+"</option><option>"+esc(lang==="ar"?"مديرة الجودة":"Quality Manager")+"</option></select></label><button class='btn ghost small' type='button' data-view-save>"+esc(lang==="ar"?"حفظ (تجريبي)":"Save (demo)")+"</button>";
+        html+="<p class='qi-note'>"+esc(lang==="ar"?"عرض فقط — لم تتغير أي بيانات ولم يُحفظ شيء.":"View only — no data changed and nothing was saved.")+"</p></div>";
+      }
       html+="</div>";
     });
     html+="</div>";
@@ -1792,6 +1825,17 @@ function renderPanel(){
   }
   $("panel").innerHTML=html;
   $("panel").querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-act");if(doneActs[k])delete doneActs[k];else doneActs[k]=1;saveUserSettings({doneActs:doneActs});toast(doneActs[k]?(lang==="ar"?"تم تنفيذ الإجراء وحفظه على جهازك (تجريبي).":"Action done and saved on this device (demo)."):(lang==="ar"?"تم التراجع.":"Undone."));renderPanel();});});
+  $("panel").querySelectorAll("[data-view]").forEach(function(b){b.addEventListener("click",function(){
+    var act=b.getAttribute("data-view-act");
+    /* Navigation labels go to their real screen; the rest toggle a
+       read-only detail. Neither path marks done or saves anything. */
+    if(act==="إبلاغ"){openUnifiedReport();return;}
+    if((act==="فرز"||act==="فرز الآن")&&r.screens.some(function(x){return x.id==="triage";})){currentScreen="triage";saveUserSettings();renderApp();return;}
+    if(act==="استكمال"&&r.screens.some(function(x){return x.id==="cases";})){currentScreen="cases";saveUserSettings();renderApp();return;}
+    var d=$("panel").querySelector("[data-view-detail='"+b.getAttribute("data-view")+"']");
+    if(d){d.hidden=!d.hidden;b.setAttribute("aria-expanded",String(!d.hidden));if(!d.hidden){var f=d.querySelector("input,select,button");if(f)f.focus();}}
+  });});
+  $("panel").querySelectorAll("[data-view-save]").forEach(function(b){b.addEventListener("click",function(){toast(lang==="ar"?"تجريبي — لم يُنشأ حساب ولم يُحفظ شيء حقيقي.":"Demo — no account created and nothing real was saved.");});});
   $("panel").querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){var go=b.getAttribute("data-go");
     if(go==="new"){openUnifiedReport();return;} /* V3.5: one reporting experience */
     currentScreen=go;saveUserSettings();renderApp();});});
@@ -2204,6 +2248,39 @@ var ANA_DEPTS=[
  {deptIds:[1],ar:"التمريض",en:"Nursing",cases:35,responded:31,external:2,treated:27,rating:8.1,commentAr:"متابعة جداول الحرارة منتظمة",commentEn:"Temperature charts followed regularly"},
  {deptIds:[3],ar:"المعمل",en:"Laboratory",cases:28,responded:26,external:1,treated:22,rating:7.8,commentAr:"سجلات QC تحتاج إكمال توقيع",commentEn:"QC records need signature completion"},
  {deptIds:[2,4],ar:"الأشعة والعلاج الإشعاعي",en:"Radiology & Radiotherapy",cases:19,responded:18,external:1,treated:16,rating:8.9,commentAr:"تحقق مزدوج مطبق بانتظام",commentEn:"Double check applied consistently"}];
+
+function qualityIndicatorsHTML(){
+  var ar=lang==="ar";
+  /* Four indicators in the Quality account, computed from the SAME shared
+     record source (indicatorRecords over lib/incidents/demo-records.js +
+     session reports) as the queues — no independent numbers anywhere. */
+  var recs=indicatorRecords(180); /* last 6 months, demo period */
+  var D=window.OVRDemo||null;
+  var severe=D?D.severeIn(recs):recs.filter(function(r){return r.severity==="SEVERE"||r.severity==="DEATH";});
+  var pd=D?D.patientDays:0;
+  var rate=D?D.severeRatePer1000(recs):(pd?+(severe.length/pd*1000).toFixed(2):null);
+  var days=D?D.daysSinceSevere(recs):null;
+  var comp=D?D.completenessPct(recs):0;
+  var capa=D&&D.overdueCapa?D.overdueCapa(recs):recs.filter(function(r){return r.overdue&&r.status!=="resolved"&&(r.stage||0)>=2;});
+  var months=ar?["يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]:["Jul","Aug","Sep","Oct","Nov","Dec"];
+  var severeMonthly=D?D.monthly(recs,function(r){return r.severity==="SEVERE"||r.severity==="DEATH";}):[0,0,0,0,0,0];
+  var reportMonthly=D?D.monthly(recs,function(){return true;}):[0,0,0,0,0,0];
+  var bars=function(vals){var mx=Math.max.apply(null,vals.concat([1]));
+    return vals.map(function(v,i){return "<div class='bar-row'><span>"+esc(months[i])+"</span><span class='bar-track'><span class='bar-fill' style='display:block;width:"+Math.round(v/mx*100)+"%'></span></span><b>"+v+"</b></div>";}).join("");};
+  var h="<p class='desc'>"+esc(ar?"المؤشرات الأربعة محسوبة من مصدر السجلات المشترك نفسه كقوائم الفرز (آخر ٦ أشهر، بيانات وهمية) — البسط والمقام معلنان، ونشاط الإبلاغ منفصل عن مؤشرات الضرر، ولا ترتيب للأقسام بعدد البلاغات.":"The four indicators are computed from the same shared record source as the triage queues (last 6 months, dummy data) — numerator and denominator declared, reporting activity kept separate from harm indicators, departments never ranked by report count.")+"</p>";
+  h+="<div class='stats'>"
+    +"<div class='stat'><b>"+(rate===null?"—":rate)+"</b><span>"+esc(ar?"١. معدل الضرر الجسيم لكل 1000 يوم مريض":"1. Severe harm rate per 1,000 patient-days")+"</span><p class='qi-note'>"+esc(ar?("البسط "+severe.length+" أحداث ضرر جسيم / المقام "+pd.toLocaleString("en-US")+" يوم مريض (وهمي)"):("Numerator "+severe.length+" severe-harm events / denominator "+pd.toLocaleString("en-US")+" patient-days (demo)"))+"</p></div>"
+    +"<div class='stat'><b>"+(days===null?"—":days)+"</b><span>"+esc(ar?"٢. أيام منذ آخر ضرر جسيم":"2. Days since last severe harm")+"</span><p class='qi-note'>"+esc(ar?"معلومة سياقية مع نشاط الإبلاغ — ليست هدف منافسة.":"Context alongside reporting activity — never a competition target.")+"</p></div>"
+    +"<div class='stat'><b>"+capa.length+"</b><span>"+esc(ar?"٣. CAPA المتأخرة":"3. Overdue CAPA")+"</span><p class='qi-note'>"+esc(ar?"إجراءات بمرحلة التحقيق/CAPA تجاوزت موعدها وما زالت مفتوحة، من نفس السجلات.":"Investigation/CAPA-stage actions past due and still open, from the same records.")+"</p></div>"
+    +"<div class='stat'><b>"+comp+"%</b><span>"+esc(ar?"٤. اكتمال البيانات":"4. Data completeness")+"</span><p class='qi-note'>"+esc(ar?"حقول حرجة مكتملة؛ الفارغ لا يُعامل صفرًا أبدًا.":"Critical fields complete; blank is never treated as zero.")+"</p></div></div>";
+  h+="<h3>"+esc(ar?"اتجاه الضرر الجسيم — مجموع الأشهر يساوي بسط البطاقة":"Severe harm trend — months sum to the card numerator")+"</h3>"+bars(severeMonthly);
+  h+="<h3>"+esc(ar?"نشاط الإبلاغ — لوحة منفصلة عمدًا":"Reporting activity — deliberately a separate panel")+"</h3>"+bars(reportMonthly);
+  h+="<p class='qi-note'>"+esc(ar?"زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ.":"More reports can mean a better reporting culture, not worse safety.")+"</p>";
+  h+="<div class='rows'><div class='row'><b>"+esc(ar?"تقرير الشهر الأول للتجربة":"Pilot first-month report")+"</b><span class='chip warn'>"+esc(ar?"مسودة":"Draft")+"</span>"
+    +"<button class='btn ghost small act' type='button' data-view='quality:ind:report' data-view-act='فتح' aria-expanded='false'>"+esc(ar?"فتح":"Open")+"</button>"
+    +"<div class='row-detail' data-view-detail='quality:ind:report' hidden><p>"+esc(ar?"مسودة بانتظار اعتماد إدارة الجودة — عرض فقط، لم تتغير أي بيانات.":"Draft pending Quality management approval — view only, no data changed.")+"</p></div></div></div>";
+  return h;
+}
 function analyticsHTML(){
   var ar=lang==="ar";
   /* V3.5: computed from the same DEMO_RECORDS + period as quality/director indicators */

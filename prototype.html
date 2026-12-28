@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>OVR Smart — نموذج تجريبي</title>
+<title>OVR Smart — بيئة اختبار منفصلة (النموذج المتقدم)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -325,8 +325,8 @@ var ROLES=[["reporter","مُبلِّغ","Reporter"],["quality","إدارة ال�
 
 function renderChrome(){
  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.getElementById("demoBanner").innerHTML="⚠ "+esc(L("بيئة تجريبية — بيانات افتراضية فقط، ليست للاستخدام السريري","Demo environment — hypothetical data only, not for clinical use"))+
-  '<span class="tag">'+esc(L("تجريبي","DEMO"))+"</span>";
+ document.getElementById("demoBanner").innerHTML="⚠ "+esc(L("بيئة اختبار منفصلة — النموذج المتقدم، ليست مساحة العمل الرئيسية؛ بيانات افتراضية فقط، ليست للاستخدام السريري. أعداد قوائمها التجريبية قد تختلف عن مساحة العمل، والمؤشرات الأربعة من مصدر السجلات المشترك نفسه.","Separate test environment — advanced prototype, not the main workspace; hypothetical data only, not for clinical use. Its demo queue counts may differ from the workspace; the four indicators come from the same shared record source."))+
+  '<span class="tag">'+esc(L("بيئة اختبار منفصلة","SEPARATE TEST ENV"))+"</span>";
  document.getElementById("brandSub").textContent=L("مركز أورام طنطا · قسم الجودة — الإبلاغ عن الوقائع وسلامة المرضى","Tanta Cancer Center · Quality Department — occurrence reporting & patient safety");
  document.getElementById("roleSeg").innerHTML=ROLES.map(function(r){
   return '<button data-role="'+r[0]+'" aria-pressed="'+(role===r[0])+'">'+esc(L(r[1],r[2]))+"</button>"}).join("");
@@ -767,7 +767,7 @@ function viewIndicators(){
  var h=head(L("مؤشرات الجودة — أربعة فقط","Quality indicators — four only"),
   L("الفترة: آخر 6 أشهر (افتراضية) · المقام: أيام المرضى · آخر تحديث تجريبي. لا أسماء ولا معرفات مرضى، ولا ترتيب أقسام بعدد البلاغات.",
     "Period: last 6 months (demo) · Denominator: patient-days · Demo refresh time. No names or patient identifiers, and departments are never ranked by report count."));
- var overdue=capas.filter(function(a){return a.status==="overdue"});
+ var overdue=window.OVRDemo&&OVRDemo.overdueCapa?OVRDemo.overdueCapa(recs):[]; /* same shared source as Quality workspace */
  h+='<div class="grid g4">'+
   '<div class="card kpi"><div class="lbl">'+esc(L("١. معدل الضرر الجسيم","1. Severe harm rate"))+'</div><div class="val num">'+(rate===null?"—":rate)+'</div>'+
    '<div class="small muted">'+esc(L("لكل 1000 يوم مريض","per 1,000 patient-days"))+'</div><p class="note">'+
@@ -778,10 +778,9 @@ function viewIndicators(){
    esc(L("معلومة سياقية فقط مقترنة بنشاط الإبلاغ — ليست هدف منافسة أو مكافأة، لأن الاحتفاء بها يحفز عدم الإبلاغ.",
     "Context only, read alongside reporting activity — never a competition or reward target, because celebrating it discourages reporting."))+"</p></div>"+
   '<div class="card kpi"><div class="lbl">'+esc(L("٣. CAPA المتأخرة","3. Overdue CAPA"))+'</div><div class="val num">'+overdue.length+'</div>'+
-   '<div class="small muted">'+esc(L("منها "+overdue.filter(function(a){return a.over>30}).length+" متأخرة أكثر من 30 يومًا",
-    overdue.filter(function(a){return a.over>30}).length+" overdue by more than 30 days"))+'</div><p class="note">'+
-   esc(L("أقدمها متأخر "+Math.max.apply(null,overdue.map(function(a){return a.over}))+" يومًا ويُصعَّد لمالكه.",
-    "Oldest is "+Math.max.apply(null,overdue.map(function(a){return a.over}))+" days overdue and escalates to its owner."))+"</p></div>"+
+   '<div class="small muted">'+esc(L("إجراءات بمرحلة التحقيق/CAPA تجاوزت موعدها وما زالت مفتوحة","Investigation/CAPA-stage actions past due and still open"))+'</div><p class="note">'+
+   esc(L("محسوب من مصدر السجلات المشترك نفسه كمساحة عمل الجودة — لا أرقام مستقلة.",
+    "Computed from the same shared record source as the Quality workspace — no independent numbers."))+"</p></div>"+
   '<div class="card kpi"><div class="lbl">'+esc(L("٤. اكتمال البيانات","4. Data completeness"))+'</div><div class="val num">'+completeness+'%</div>'+
    '<div class="small muted">'+esc(L("حقول حرجة مكتملة (افتراضي)","critical fields complete (demo)"))+'</div><p class="note">'+
    esc(L("محسوب من نفس السجلات؛ نسبة Unknown تُراقب كمؤشر جودة بيانات، والفارغ لا يُعامل صفرًا أبدًا.",
@@ -795,9 +794,9 @@ function viewIndicators(){
  h+='<div class="alert alert-info"><p>ℹ '+esc(L("زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ. ممنوع هدف «تقليل إجمالي البلاغات» لأنه يخلق حافزًا للإخفاء، ولا محور مزدوج يوحي بعلاقة سببية.",
   "More reports can mean a better reporting culture, not worse safety. A “reduce total reports” target is forbidden because it rewards hiding, and no dual axis implies causation."))+"</p></div>";
  h+='<div class="card"><h2>'+esc(L("قائمة عمل مرتبة بالأولوية","Prioritised work list"))+"</h2>"+
-  overdue.map(function(a){return '<div class="case-row"><span class="grow"><span class="b">'+esc(L(a.title[0],a.title[1]))+
-   '</span><br><span class="small muted">'+esc(L("المسؤول:","Owner:"))+" "+esc(L(a.owner[0],a.owner[1]))+"</span></span>"+
-   '<span class="badge b-danger">⏰ '+esc(L("متأخر","Overdue"))+" "+a.over+" "+esc(L("يومًا","days"))+"</span></div>"}).join("")+
+  overdue.map(function(a){return '<div class="case-row"><span class="grow"><span class="b num">'+esc(a.ref)+
+   '</span><br><span class="small muted">'+esc(L("CAPA متأخرة من مصدر السجلات المشترك","Overdue CAPA from the shared record source"))+'</span></span>'+
+   '<span class="badge b-danger">⏰ '+esc(L("متأخر","Overdue"))+"</span></div>"}).join("")+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("تحقيق سقوط متجاوز مهلة المراجعة","Fall investigation past review window"))+
    '</span><br><span class="small muted num">OVR-DEMO-1002</span></span><span class="badge b-warn">▲ '+esc(L("أولوية عالية","High priority"))+"</span></div>"+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("حدث متكرر بعد CAPA سابقة يحتاج مراجعة فعالية","Recurrence after a previous CAPA needs effectiveness review"))+
