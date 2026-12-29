@@ -1861,6 +1861,16 @@ header .nav{min-height:56px}
 .qw-emp-badges .chip{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .qw-emp-card>button{align-self:center;white-space:normal;overflow-wrap:anywhere}
 @media print{.qw-case-head{position:static}}
+</style><style id="v105-sticky-offset">/* V105 live fix: sticky case head sits fully BELOW the sticky
+   header at every width. Header nav is 76px (>760px) / 64px
+   (<=760px); v104 top:60/64 hid the case-status bar behind the
+   header and clipped ~8px of the stage tabs. Offset = header
+   height + 8px gap, so bar + tabs are fully visible while
+   scrolling and never cover content (scroll margins raised). */
+.qw-case-head{top:84px}
+.qw-preview [id^="qwStage"]{scroll-margin-top:232px}
+@media(max-width:760px){.qw-case-head{top:72px}.qw-preview [id^="qwStage"]{scroll-margin-top:240px}}
+@media print{.qw-case-head{position:static}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1982,9 +1992,9 @@ header .nav{min-height:56px}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=104"></script>
-<script src="lib/incidents/reporting-engine.js?v=104"></script>
-<script src="lib/incidents/demo-records.js?v=104"></script>
+<script src="lib/incidents/moh-dictionary.js?v=105"></script>
+<script src="lib/incidents/reporting-engine.js?v=105"></script>
+<script src="lib/incidents/demo-records.js?v=105"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4750,7 +4760,7 @@ function renderPanel(){
     var el=$(map[key]||"qwCaseSummary");if(!el)return;
     var anc=el;while(anc&&anc!==$("panel")){if(anc.tagName==="DETAILS")anc.open=true;anc=anc.parentElement;}
     var head=$("panel").querySelector(".qw-case-head");
-    var off=(window.innerWidth<=860?68:64)+(head?head.offsetHeight+8:0);
+    var off=(window.innerWidth<=760?76:88)+(head?head.offsetHeight+8:0);
     var target=key==="summary"?$("panel").querySelector(".qw-preview"):el;
     var y=target.getBoundingClientRect().top+window.scrollY-off;
     window.scrollTo({top:Math.max(0,y),behavior:"smooth"});

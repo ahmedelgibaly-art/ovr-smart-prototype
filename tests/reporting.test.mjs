@@ -2260,10 +2260,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V104-sticky-case-head','case bar + stage tabs stick below header in one head, page scroll, no nested preview scroll',
     login.includes('.quality-ws .qw-preview{overflow:visible;max-height:none;height:auto}')&&
     login.includes('.qw-case-head{position:sticky;top:60px;z-index:30')&&
-    login.includes('@media(max-width:860px){.qw-case-head{top:64px}')&&
+    login.includes('.qw-case-head{top:84px}')&&
     login.includes('class=\'qw-case-head\'><div class=\'qw-case-sticky\'')&&
     login.includes('</nav></div>')&&
-    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:200px}'));
+    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:232px}'));
   T('V104-log-tab','log section always rendered with empty state AR/EN; tab sets active, opens ancestors, offset scroll',
     login.includes('h2+="<details class=\'qw-eff\' id=\'qwStageLog\'>')&&
     !login.includes('if(log.length)h2+="<details class=\'qw-eff\' id=\'qwStageLog\'>')&&
@@ -2285,7 +2285,21 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('.qw-emp-badges .chip{height:auto;white-space:normal;overflow-wrap:anywhere')&&
     login.includes('.qw-emp-card>button{align-self:center;white-space:normal;overflow-wrap:anywhere}')&&
     login.includes("class='qw-emp-main'"));
-  T('V104-cache','cache/libs at v104 current version',CUR_VER===104&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V104-cache','cache/libs at v104 or later current version',CUR_VER>=104&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V105 sticky offset: case bar + stage tabs fully below header. */
+  T('V105-sticky-offset','case head top = header height + 8px gap at every width (84 desktop / 72 <=760), no clip, status bar visible',
+    login.includes('id="v105-sticky-offset"')&&
+    login.includes('.qw-case-head{top:84px}')&&
+    login.includes('@media(max-width:760px){.qw-case-head{top:72px}')&&
+    login.includes('header .nav{width:min(94%,1680px);max-width:1680px;height:76px')&&
+    login.indexOf('.qw-case-head{top:84px}')>login.indexOf('.qw-case-head{position:sticky;top:60px'));
+  T('V105-scroll-clearance','stage scroll margin + tab-click offset clear header + sticky head, content never covered',
+    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:232px}')&&
+    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:240px}')&&
+    login.includes('var off=(window.innerWidth<=760?76:88)+(head?head.offsetHeight+8:0)')&&
+    !login.includes('var off=(window.innerWidth<=860?68:64)'));
+  T('V105-cache','cache/libs at v105 current version',CUR_VER===105&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
