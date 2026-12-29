@@ -1871,6 +1871,22 @@ header .nav{min-height:56px}
 .qw-preview [id^="qwStage"]{scroll-margin-top:232px}
 @media(max-width:760px){.qw-case-head{top:72px}.qw-preview [id^="qwStage"]{scroll-margin-top:240px}}
 @media print{.qw-case-head{position:static}}
+</style><style id="v106-sticky-offset">/* V106 live fix: v105 measured only the site header, but the dark
+   user bar (#appView .app-head) is ALSO sticky below it on desktop,
+   so the case-status bar stuck at 84px underneath it and was hidden
+   while scrolling (stage tabs complete but status bar covered).
+   The offset is now MEASURED from both sticky bars (header height,
+   user-bar sticky top + its actual height, +8px gap; ~175px on
+   desktop) and kept current by ResizeObserver/resize/render, so
+   wrapping identity text at any width can never cover the case bar
+   or tabs. Where the user bar is static (<=860px) the offset is
+   header height + 8px. Stage scroll margin = offset + measured
+   case-head height + 8px, so anchored content is never covered. */
+:root{--case-head-top:175px;--case-stage-margin:323px}
+.qw-case-head{top:var(--case-head-top)}
+.qw-preview [id^="qwStage"]{scroll-margin-top:var(--case-stage-margin)}
+@media(max-width:860px){:root{--case-head-top:72px;--case-stage-margin:248px}}
+@media print{.qw-case-head{position:static}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1992,9 +2008,9 @@ header .nav{min-height:56px}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=105"></script>
-<script src="lib/incidents/reporting-engine.js?v=105"></script>
-<script src="lib/incidents/demo-records.js?v=105"></script>
+<script src="lib/incidents/moh-dictionary.js?v=106"></script>
+<script src="lib/incidents/reporting-engine.js?v=106"></script>
+<script src="lib/incidents/demo-records.js?v=106"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4760,7 +4776,7 @@ function renderPanel(){
     var el=$(map[key]||"qwCaseSummary");if(!el)return;
     var anc=el;while(anc&&anc!==$("panel")){if(anc.tagName==="DETAILS")anc.open=true;anc=anc.parentElement;}
     var head=$("panel").querySelector(".qw-case-head");
-    var off=(window.innerWidth<=760?76:88)+(head?head.offsetHeight+8:0);
+    var off=(window.ovrCaseHeadOffset?window.ovrCaseHeadOffset():(window.innerWidth<=860?72:175))+(head?head.offsetHeight+8:0);
     var target=key==="summary"?$("panel").querySelector(".qw-preview"):el;
     var y=target.getBoundingClientRect().top+window.scrollY-off;
     window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
@@ -8132,6 +8148,37 @@ if(document.documentElement.classList.contains("ovr-boot")){
    if(links.classList.contains('open')&&!e.target.closest('header')){links.classList.remove('open');btn.setAttribute('aria-expanded','false');}
   });
  }
+})();
+</script>
+<script id="v106-case-head-offset-js">
+(function(){
+  function ovrCaseHeadOffset(){
+    var header=document.querySelector("header");
+    var app=document.querySelector("#appView .app-head");
+    var headerH=header?header.offsetHeight:76;
+    var top=headerH+8;
+    if(app&&window.getComputedStyle(app).position==="sticky"){
+      var appTop=parseFloat(window.getComputedStyle(app).top);
+      if(!isFinite(appTop))appTop=headerH;
+      top=Math.max(top,appTop+app.offsetHeight+8);
+    }
+    top=Math.ceil(top);
+    document.documentElement.style.setProperty("--case-head-top",top+"px");
+    var head=document.querySelector(".qw-case-head");
+    if(head)document.documentElement.style.setProperty("--case-stage-margin",Math.ceil(top+head.offsetHeight+8)+"px");
+    return top;
+  }
+  window.ovrCaseHeadOffset=ovrCaseHeadOffset;
+  function schedule(){if(window.requestAnimationFrame)window.requestAnimationFrame(ovrCaseHeadOffset);else ovrCaseHeadOffset();}
+  ovrCaseHeadOffset();
+  window.addEventListener("resize",schedule);
+  window.addEventListener("load",schedule);
+  if(window.ResizeObserver){
+    var ro=new window.ResizeObserver(schedule);
+    ["header","#appView .app-head","#panel"].forEach(function(sel){var el=document.querySelector(sel);if(el)ro.observe(el);});
+  }
+  var panel=document.querySelector("#panel");
+  if(panel&&window.MutationObserver)new window.MutationObserver(schedule).observe(panel,{childList:true});
 })();
 </script>
 </body>

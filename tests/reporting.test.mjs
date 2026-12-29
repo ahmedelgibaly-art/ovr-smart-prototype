@@ -2297,9 +2297,46 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V105-scroll-clearance','stage scroll margin + tab-click offset clear header + sticky head, content never covered',
     login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:232px}')&&
     login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:240px}')&&
-    login.includes('var off=(window.innerWidth<=760?76:88)+(head?head.offsetHeight+8:0)')&&
+    login.includes('window.ovrCaseHeadOffset?window.ovrCaseHeadOffset()')&&
     !login.includes('var off=(window.innerWidth<=860?68:64)'));
-  T('V105-cache','cache/libs at v105 current version',CUR_VER===105&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V105-cache','cache/libs at v105 or later current version',CUR_VER>=105&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V106 measured sticky offset: header + dark user bar together.
+     Execute the shipped measurement function against fake bars at
+     desktop / wrapped-identity / tablet / phone geometries and
+     assert the case head starts below BOTH sticky bars + 8px. */
+  const v106js=(login.match(/<script id="v106-case-head-offset-js">([\s\S]*?)<\/script>/)||[])[1]||'';
+  const measure=(headerH,appPos,appTop,appH,headH)=>{
+    const vars={};
+    const els={'header':{offsetHeight:headerH},'#appView .app-head':{offsetHeight:appH},
+      '.qw-case-head':{offsetHeight:headH},'#panel':{}};
+    const win={addEventListener(){},requestAnimationFrame:cb=>cb(),
+      getComputedStyle:()=>({position:appPos,top:appTop+'px'}),
+      ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}}};
+    const doc={querySelector:sel=>els[sel]||null,
+      documentElement:{style:{setProperty:(k,v)=>{vars[k]=v;}}}};
+    new Function('window','document',v106js)(win,doc);
+    return {top:win.ovrCaseHeadOffset(),vars};
+  };
+  const desk=measure(77,'sticky',76,91,140);      /* live desktop ~175 */
+  const wrapped=measure(77,'sticky',76,140,140);  /* identity wraps */
+  const tablet=measure(64,'static',64,120,150);   /* <=860 user bar static */
+  const phone=measure(64,'static',64,180,176);    /* phone identity card */
+  T('V106-measured-offset','case head below header + sticky user bar + 8px at every width (desktop 175, wrapped grows, static-bar widths header+8)',
+    desk.top===175&&desk.vars['--case-head-top']==='175px'&&
+    wrapped.top===224&&wrapped.top>76+140&&
+    tablet.top===72&&phone.top===72&&
+    desk.vars['--case-stage-margin']==='323px'&&phone.vars['--case-stage-margin']==='256px');
+  T('V106-offset-wiring','measured var drives case head + stage margin, ResizeObserver/render re-measure, tab click uses measured offset, fallbacks 175/72',
+    login.includes('id="v106-sticky-offset"')&&
+    login.includes(':root{--case-head-top:175px;--case-stage-margin:323px}')&&
+    login.includes('.qw-case-head{top:var(--case-head-top)}')&&
+    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:var(--case-stage-margin)}')&&
+    login.includes('@media(max-width:860px){:root{--case-head-top:72px;--case-stage-margin:248px}}')&&
+    login.indexOf('id="v106-sticky-offset"')>login.indexOf('id="v105-sticky-offset"')&&
+    v106js.includes('ResizeObserver')&&v106js.includes('MutationObserver')&&
+    login.includes('var off=(window.ovrCaseHeadOffset?window.ovrCaseHeadOffset():(window.innerWidth<=860?72:175))+(head?head.offsetHeight+8:0)'));
+  T('V106-cache','cache/libs at v106 current version',CUR_VER===106&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
