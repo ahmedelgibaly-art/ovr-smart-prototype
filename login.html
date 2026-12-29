@@ -1711,6 +1711,23 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 .qw-preview details.qw-eff[open]{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qw-assign-block,.qw-assign-tasks{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}
 @media print{.qw-preview,#panel{padding-bottom:0!important}}
+</style><style id="v90-nav-846">/* V90 (live defect at 846px): breakpoint gap 761-860 hid BOTH the
+   grouped sidebar (<=860) and the screen selector (>=761), leaving an
+   empty sticky white bar covering content. One navigation at every
+   width: <=860 one clear labelled selector with full destination
+   names, static (never sticky/covering), no empty bar; >=861 grouped
+   sidebar with names beside icons. */
+@media(max-width:860px){
+#appView .side{position:static!important;top:auto;max-height:none;overflow:visible;padding:0;background:none;border:0;box-shadow:none}
+#appView .side .side-group,#appView .side .side-foot,#appView .side>button{display:none!important}
+#appView .mobile-nav-sel{display:block!important;width:100%;min-height:52px;margin:0 0 12px;box-sizing:border-box}
+#appView .app-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(min-width:861px){
+#appView .mobile-nav-sel{display:none!important}
+#appView .side .side-group,#appView .side .side-foot{display:block}
+}
+@media print{#appView .side,#appView .mobile-nav-sel{display:none!important}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1832,9 +1849,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=89"></script>
-<script src="lib/incidents/reporting-engine.js?v=89"></script>
-<script src="lib/incidents/demo-records.js?v=89"></script>
+<script src="lib/incidents/moh-dictionary.js?v=90"></script>
+<script src="lib/incidents/reporting-engine.js?v=90"></script>
+<script src="lib/incidents/demo-records.js?v=90"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
