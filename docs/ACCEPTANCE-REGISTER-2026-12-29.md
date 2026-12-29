@@ -95,3 +95,5 @@
 - أول Workers Build نجح، النسخة `24565c23`، وhealth JSON: `environment: test` و`demoCredentialsAccepted: false`.
 - central-test: قسم بذر مستخدمي اختبار وهميين (حقلا سر/كلمة مرور مخفيان يُمسحان فور الإرسال، ترويسة X-Test-Seed-Token) وزر اختبار تعارض النسخة (PATCH expectedVersion 0، المتوقع 409)؛ CORS يسمح بترويسة البذر.
 - البذر وإثبات الحفظ/الاسترجاع المركزي لم يتمّا بعد. بيانات وهمية فقط، بوابة البيانات الحقيقية مغلقة.
+- v108 منشور حيًا Cloudflare Pages Production `2f70c02e` وكاش `ovr-shell-v108`؛ بناء Worker v108 النسخة `2584ab89` وhealth بيئة test.
+- بذر `POST /api/test/seed` أعاد 500 مرتين وجدول users فارغ (لا بذر جزئي). السبب: PBKDF2 iterations=210000 فوق حد Cloudflare Workers WebCrypto ‏100000. الإصلاح: hashPassword ‏100000 (`pbkdf2$100000$`) وverifyPassword يقرأ iterations من المخزن، مع تأكيد اختبار iterations <=100000. إعادة البذر بنفس السر/كلمة المرور المخفيين بعد البناء؛ إثبات الحفظ المركزي ما زال منتظرًا. بيانات وهمية فقط.

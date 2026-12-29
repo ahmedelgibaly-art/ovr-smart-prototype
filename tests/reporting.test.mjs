@@ -2374,6 +2374,12 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V108-cors-seed-header','worker CORS allows X-Test-Seed-Token for central-test origin',
     worker108.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token'"));
   T('V108-cache','cache/libs at v108 current version',CUR_VER===108&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  /* PBKDF2 live seed 500: Workers WebCrypto caps iterations at 100000. */
+  const pbkdf2Iters=[...worker108.matchAll(/iterations:(\d+)/g)].map(m=>Number(m[1]));
+  T('V108-pbkdf2-workers-cap','hashPassword PBKDF2 iterations <=100000 (Workers cap), stored string matches, verify reads stored iterations',
+    pbkdf2Iters.length>=1&&pbkdf2Iters.every(n=>n<=100000)&&
+    worker108.includes('pbkdf2$100000$')&&!worker108.includes('pbkdf2$210000$')&&!worker108.includes('iterations:210000')&&
+    worker108.includes('iterations:Number(parts[1])'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

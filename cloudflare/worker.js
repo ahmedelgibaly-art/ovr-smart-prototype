@@ -36,8 +36,11 @@ async function sha256(s){ return b64(await crypto.subtle.digest('SHA-256', enc.e
 async function hashPassword(pw){
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:210000, hash:'SHA-256'}, key, 256);
-  return `pbkdf2$210000$${b64(salt)}$${b64(bits)}`;
+  /* Cloudflare Workers WebCrypto caps PBKDF2 at 100000 iterations;
+     210000 threw live (seed 500). verifyPassword reads iterations from
+     the stored string, so older hashes still verify where supported. */
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, key, 256);
+  return `pbkdf2$100000$${b64(salt)}$${b64(bits)}`;
 }
 async function verifyPassword(pw, stored){
   const parts = String(stored||'').split('$'); if (parts.length !== 4) return false;
