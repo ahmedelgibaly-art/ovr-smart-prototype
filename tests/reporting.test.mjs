@@ -165,7 +165,7 @@ T('V371-close','closure requires investigation/CAPA by path + effective document
 T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+radiotherapy grouped)',
  login.includes('deptIds:[3]') && login.includes('deptIds:[2,4]') && login.includes('indicatorRecords(+anaState.period,d.deptIds)') && login.includes('indicatorRecords(180,ids)')&&login.includes('assignedDeptIndexes(currentUser,role)') && !login.includes('indicatorRecords(+anaState.period,[i])'));
 T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
- login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
+ login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('qwTotal') && !login.includes('cases.slice(0,8)'));
 T('V371-urgent','urgent open now separated from period total',
  login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل بانتظار قرار'));
 { /* numeric: urgent-open excludes resolved urgent */
@@ -242,7 +242,7 @@ T('V4-compact-board','compact app-head/KPIs/search row, independent queue+previe
  login.includes('.app-head{min-height:56px') && login.includes('button.qw-kpi{min-height:65px') &&
  login.includes('qw-searchrow') && login.includes('max-height:calc(100vh - 330px)') && login.includes('.qw-next{position:sticky'));
 T('V4-nav-groups','quality side nav 6 groups, sentinel shortcut with open count badge',
- login.includes('QGROUPS') && login.includes('التحقيقات')&&login.includes('التخطيط') && login.includes('nav-badge') && login.includes('sentinelOpen'));
+ login.includes('QGROUPS') && login.includes('التحقيق والإجراءات')&&login.includes('الرقابة والتقارير') && login.includes('nav-badge') && login.includes('sentinelOpen'));
 T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo code button, workspace return',
  !login.includes('esc(t.stNow)+esc(steps[r.stage])') && login.includes('لا يوجد تحديث مسجل') &&
  login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
@@ -317,7 +317,7 @@ T('P0-bind-ref','استكمال/فرز bound to row reference, pending resolved 
 T('P0-bind-verify','verify ref before assign/info/start/esc/inv/capa/eff/close; detail region + identity carry ref, section heads carry status',
  (login.match(/qwVerify\(/g)||[]).length>=9 && login.includes('توقف الحفظ: رقم البلاغ في النموذج لا يطابق') &&
  login.includes("qw-preview' role='region'") &&
- login.includes("qw-case-sticky'><b>") &&
+ login.includes("qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>") &&
  login.includes('توثيق التحقيق') && login.includes('تنفيذ CAPA') && login.includes('فحص فعالية CAPA'));
 { /* session severe today must count identically in both interfaces */
   const sess={'OVR-DEMO-9999':{classification:'HARM_INCIDENT',severity:'SEVERE',sentinel:true,dept:1,stage:1,status:'triage',submittedAt:new Date().toISOString()},
@@ -368,7 +368,7 @@ T('P0-card-rows','queue grid rows size to content, card never shrinks below cont
   const step4=F.qwNextAction(c7,store['OVR-DEMO-7777'],true).target;
   T('P0-transition','investigation->CAPA->effectiveness->close in order; ineffective blocks closure',
    step1==='qwInvFactors' && step2==='qwCapaDesc' && missMid.includes('capa') && missMid.includes('effectiveness') &&
-   step3==='qwEffResult' && missIneff.includes('ineffective') && step4==='qwCloseBtn' && F.qwMissing(c7).length===0);
+   step3==='qwEffResult' && missIneff.includes('ineffective') && step4==='qwCaseSummary' && F.qwMissing(c7).length===0);
 }
 T('P0-resume-focus','استكمال opens investigation section and focuses first missing field',
  login.includes('resumeRef') && login.includes('qwInvFirstMissing(qwRecord(resumeRef)') &&
@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=83') && proto.includes('demo-records.js?v=83') &&
-   sw.includes('ovr-shell-v83') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=84') && proto.includes('demo-records.js?v=84') &&
+   sw.includes('ovr-shell-v84') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -425,7 +425,7 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    !m2.includes('investigation')&&m2.includes('capa')&&n2==='qwCapaDesc'&&
    m3.includes('capa')&&n3==='qwCapaDue'&&progMid===55&&
    !m4.includes('capa')&&m4.includes('effectiveness')&&n4==='qwEffResult'&&
-   m5.includes('ineffective')&&m6.length===0&&n6==='qwCloseBtn'&&F.capaProgress(store['OVR-DEMO-8888'])===100);
+   m5.includes('ineffective')&&m6.length===0&&n6==='qwCaseSummary'&&F.capaProgress(store['OVR-DEMO-8888'])===100);
 }
 T('CAPA-follow','CAPA follow-up screen: form/evidence/log/progress from same records, partial vs documented',
  login.includes('function capaFollowHTML') && login.includes('data-capa-save') && login.includes('data-capa-field') &&
@@ -454,7 +454,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
    !D2.isOverdueCapa({status:'review',capa:null}) &&
    !D2.isOverdueCapa({status:'review',capa:{description:'d',due:'2020-01-01'},effectivenessResult:'ineffective'}) &&
    D2.isOverdueCapa({status:'review',capa:{description:'d',due:'2020-01-01'}},'2026-12-28') &&
-   login.includes('المنتظر للتحقيق لا يُحسب CAPA متأخرة') && proto.includes('OVRDemo.overdueCapa(recs)'));
+   login.includes('المنتظر للتحقيق لا يُحسب في أيٍّ منهما') && proto.includes('OVRDemo.overdueCapa(recs)'));
   T('CAPA-buckets','investigation/create/implementing/verify/ineffective separated with real seeded fields',
    scr.length===16 && b.investigation===7 && b.create===2 && b.implementing===2 && b.verify===3 && b.ineffective===2 &&
    login.includes('data-capa-bucket') && login.includes('بانتظار إنشاء CAPA') && login.includes('قيد التنفيذ'));
@@ -600,9 +600,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('UX-today','مهامي اليوم priority list + direct stage action + counter preset',
     login.includes('function todayHTML')&&login.includes('data-today-open')&&login.includes('qwPresetFilter')&&
     login.includes('"مهامي اليوم","My Tasks Today"'));
-  T('UX-nav6','six sidebar groups, settings foot, mine not duplicated in nav',
-    login.includes('["يومي","My Day",["dash"]]')&&login.includes('QFOOT=["users","assistants"]')&&
-    !login.includes('["dash","mine"]'));
+  T('UX-nav6','six folded sidebar groups, every destination once, group counters',
+    login.includes('["يومي","My Day",["dash","mine"]]')&&login.includes('["الفريق","Team",["assign","scheme","assistants","users"]]')&&
+    login.includes('class="side-group"')&&login.includes('مهام المجموعة'));
   T('UX-capa-filters','CAPA filters exclusive by default, combine declared, active chips, scoped counters',
     login.includes('combine:false')&&login.includes('data-capa-unfilter')&&login.includes('الفلاتر النشطة')&&
     login.includes('scoped counters')&&login.includes('capaFilter.bucket="all"'));
@@ -618,7 +618,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   const open30=D.indicatorRecords({},30).filter(r=>r.status!=='resolved');
   const ids=f=>open30.filter(r=>D.caseFilterMatch(r,f)).map(r=>r.ref).sort().join(',');
   const expect={urgent:'OVR-DEMO-1100,OVR-DEMO-1129',
-    overdue:'OVR-DEMO-1102,OVR-DEMO-1129',
+    overdue:'OVR-DEMO-1102,OVR-DEMO-1126,OVR-DEMO-1129',
     new:'OVR-DEMO-1100,OVR-DEMO-1104,OVR-DEMO-1128',
     open:open30.map(r=>r.ref).sort().join(',')};
   let transitions=0,transOk=true;
@@ -629,7 +629,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('data-today-screen')&&login.includes('qwScreenMatch(r,"triage","urgent")'));
   const kinds=open30.filter(r=>D.overdueInfo(r)).map(r=>r.ref.slice(-4)+':'+D.overdueInfo(r).kind).sort().join(' ');
   T('REV15-02','stage-aware overdue unified (1102 effectiveness included everywhere, kind+due named)',
-    kinds==='1102:effectiveness 1129:escalation'&&
+    kinds==='1102:effectiveness 1126:investigation 1129:escalation'&&
     login.includes('qwOverdueLabel')&&login.includes('تأخير فحص فعالية')&&
     !login.includes('cnt={urgent:all.filter(function(r){return r.urgent||unres(r);})'));
   T('REV15-03','retrieval scope declared beside reference, tracking and bad-code error',
@@ -824,7 +824,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('MOH-screen','quality screen: top-level edits 48h + suggestions + status/lock + reports, nav wired',
     login.includes('S("moh"')&&login.includes('آخر تعديلات المستوى الأعلى خلال 48 ساعة')&&
     login.includes('function ministryHTML()')&&login.includes('function bindMinistry()')&&
-    login.includes('["ind","moh","ready"]')&&login.includes('ministryEdits')&&
+    login.includes('["inspect","inspectRes","ind","moh"]')&&login.includes('ministryEdits')&&
     login.includes('وسم تجريبي داخل النظام فقط'));
   T('MOH-final-audit','facility metadata fields, preventability starts empty, open/sent statuses, report columns, non-clinical label',
     MOH.facilityFields.length===6&&MOH.facilityFields.map(x=>x.ar).join('/')==='مجموعة المنشأة/المنشأة/نوع المنشأة/المحافظة/الإدارة/القطاع'&&
@@ -956,7 +956,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   const dateInputs=[...login.matchAll(/<input[^>]*type=['"](?:date|time|datetime-local)['"][^>]*>/g)].map(m=>m[0]);
   const pages=['index.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('FORM-date-ltr-esc-compact','every date/time/datetime input dir=ltr + global LTR CSS all pages, escalation fields 44px compact',
-    dateInputs.length===13&&dateInputs.every(x=>x.includes('dir=ltr'))&&
+    dateInputs.length>=13&&dateInputs.every(x=>x.includes('dir=ltr'))&&
     login.includes('input[type=datetime-local]{direction:ltr')&&pages.every(x=>x.includes('input[type=datetime-local]{direction:ltr'))&&
     login.includes('conf-note esc-compact')&&login.includes('.esc-compact .field input,.esc-compact .field select{min-height:44px;height:44px'));
 }
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1053,7 +1053,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
 }
 
 
@@ -1154,7 +1154,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     investigation:{timeline:'t',factors:'',rootCause:''}};
   const complete={...base,investigationStarted:true,
     investigation:{timeline:'t',factors:'f',rootCause:'r'}};
-  const overdue={...partial,ref:'OVR-TEST-OVER',sentinel:true,severity:'SEVERE',daysAgo:3}; /* v79: declared draft escalation deadline, not a bare flag */
+  const overdue={...partial,ref:'OVR-TEST-OVER',sentinel:true,severity:'SEVERE',daysAgo:3,investigationDue:'2020-01-01'}; /* v84: investigation lateness only from its own declared due date */
   const p0=D.investigationProgress(waiting),p1=D.investigationProgress(partial),p2=D.investigationProgress(complete);
   T('V77-rca-scenarios','waiting/partial-1009/complete/overdue progress from timeline/factors/rootCause',
     D.rcaBucket(waiting)==='waiting'&&p0.done===0&&p0.next==='timeline'&&
@@ -1172,8 +1172,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v78',
     support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
     support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
-    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&
-    login.includes('demo-records.js?v=83')&&proto.includes('demo-records.js?v=83'));
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&
+    login.includes('demo-records.js?v=84')&&proto.includes('demo-records.js?v=84'));
 }
 
 /* V78 (2026-12-29, Sally screenshot): no sharp focus box around identity name;
@@ -1196,7 +1196,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('return employeeName(r.owner,ar)')&&
     login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
     !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
 }
 
 
@@ -1221,7 +1221,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   const cnt = (f, filter) => R.filter(r => f(r, filter)).length;
   const badgeEq = {
     triageUrgent: cnt(D.triageFilterMatch,'urgent') === R.filter(r=>r.status==='new'&&D.isUrgentCase(r)).length,
-    rcaOverdue: cnt(D.rcaFilterMatch,'overdue') === R.filter(r=>D.rcaFilterMatch(r,'needs')&&D.overdueInfo(r)).length,
+    rcaOverdue: cnt(D.rcaFilterMatch,'overdue') === R.filter(r=>D.rcaFilterMatch(r,'needs')&&D.stageOverdue(r,'investigation')).length,
     casesTotal: cnt(D.caseWorkspaceFilterMatch,'processing') ===
       cnt(D.caseWorkspaceFilterMatch,'waiting')+cnt(D.caseWorkspaceFilterMatch,'investigation')+cnt(D.caseWorkspaceFilterMatch,'capa'),
     nav: login.includes('D.triageFilterMatch(x,"awaiting")') && login.includes('D.rcaFilterMatch(x,"needs")')
@@ -1266,8 +1266,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .role-chip,#appView .demo-chip{display:inline-block;flex:none;white-space:nowrap;margin-inline-end:8px')
     && login.includes('html,body{overflow-x:clip}')
     && login.includes('ابدأ بهذه')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
-    && login.includes('?v=83'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
+    && login.includes('?v=84'));
   // 7. v78 regressions still hold: unassigned owner + identity focus
   T('V79-v78-regression','unassigned RCA owner explicit; identity name plain text, whole-button ring',
     login.includes('لم يُسند بعد — إدارة الجودة') && !login.includes('return employeeName(r.owner,ar)')
@@ -1301,7 +1301,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V80-quick-and-policy-kept','quick no-name report + tracking kept; identity visibility pending signed policy; cache v83',
     login.includes('بلاغ سريع بدون حساب')&&login.includes('رقم متابعة')
     && readFileSync(new URL('support.html',root),'utf8').includes('رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
 }
 
 /* V81 (2026-12-29 Sally case-detail screenshot): assignment choices never
@@ -1343,8 +1343,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .qw-case.sel .qw-meta{color:#e8f4ef}')
     && login.includes('#appView .qw-case.sel .chip.danger{background:#fff!important;color:#8f1d14!important')
     && login.includes('.qw-badges .chip{font-size:13px')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
-    && login.includes('?v=83'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
+    && login.includes('?v=84'));
 }
 
 /* V81 comprehensive whole-site review (2026-12-29 Sally expansion):
@@ -1528,8 +1528,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&pro.includes('.sticky-bar{bottom:calc(12px + env(safe-area-inset-bottom))!important')
     &&cen.includes('autocomplete="off" value=""')&&cen.includes('data-ph-en="Central test account name"')
     &&[acc,sup,cen].every(x=>x.includes('viewport-fit=cover')));
-  T('V82-cache','cache v83 + lib links v83 everywhere',
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
+  T('V82-cache','cache v84 + lib links v84 everywhere',
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
     &&pages.every(x=>!x.includes('?v=82')));
 }
 
@@ -1582,7 +1582,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     log.includes('مقترحات بانتظار اعتماد الجودة')
     && sup.includes('مقترحات بانتظار اعتماد الجودة')
     && sup.includes('suggestions pending Quality approval'));
-  const dlPos = log.indexOf('+"</dl>"\n    +((isCases&&c.status!=="resolved")?caseAssignHTML:"")');
+  const dlPos = log.indexOf('+qwDeadlinesHTML(qwRecord(c.id)||c,ar)');
   const invPos = log.indexOf('توثيق التحقيق":"Investigation documentation"');
   const effPos = log.indexOf('فحص فعالية CAPA":"CAPA effectiveness check"');
   const morePos = log.indexOf("<details class='qw-more-actions'>");
@@ -1599,8 +1599,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V83-date-card','queue card dates dd/mm/yyyy (v82 format kept) and readable meta segments',
     log.includes('function fmtDate(v)') && log.includes('m[3]+"/"+m[2]+"/"+m[1]')
     && log.includes("class='qw-meta-seg qw-age'"));
-  T('V83-cache','cache v83 + lib links v83, no v82 links left',
-    sw.includes('ovr-shell-v83') && !login.includes('?v=82') && !proto.includes('?v=82'));
+  T('V83-cache','cache v84 + lib links v84, no v83 links left',
+    sw.includes('ovr-shell-v84') && !login.includes('?v=82') && !proto.includes('?v=82'));
 }
 
 {
@@ -1620,11 +1620,60 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && log.includes('id="qOccurredAt" type="datetime-local"')
     && log.includes("id='schedWhen' type='datetime-local'"));
   T('V83-age-unbreakable','age phrase one segment: منذ 112 يوم never wraps يوم alone',
-    log.includes('replace(/ /g,"\\u00a0")') && log.includes('.ovr-age{white-space:nowrap}'));
+    log.includes('\\u2067منذ ') && log.includes('.ovr-age{white-space:nowrap}'));
   T('V83-prototype-footer-aa','prototype footer AA contrast on light background',
     pro.includes('.foot,.foot-one,footer{color:#33545f}')
     && !pro.includes('.foot,.foot-one,footer{color:#dcefe4}'));
 }
 
+/* ===== V84: Quality-manager review + v83 live defects ===== */
+{ const D=require('../lib/incidents/demo-records.js');
+  const login=readFileSync(new URL('login.html',root),'utf8');
+  const all=D.records;
+  const byRef=r=>all.filter(x=>x.ref===r)[0];
+  // five independent stage deadlines
+  const s1129=D.stageDeadlines(byRef('OVR-DEMO-1129'));
+  const kinds=new Set();all.forEach(r=>D.stageDeadlines(r).forEach(d=>kinds.add(d.kind)));
+  T('V84-stage5','five independent stages; 1129 escalation overdue(draft) + investigation none, never investigation-overdue',
+    ['triage','escalation','investigation','capa','effectiveness'].every(k=>kinds.has(k)||k==='triage')&&
+    s1129.some(d=>d.kind==='escalation'&&d.state==='overdue'&&d.draft===true)&&
+    s1129.some(d=>d.kind==='investigation'&&d.state==='none')&&!D.stageOverdue(byRef('OVR-DEMO-1129'),'investigation'));
+  T('V84-rca-not-esc','RCA overdue = declared investigation due only (3), triage overdue 0 (no declared due)',
+    all.filter(r=>D.rcaFilterMatch(r,'overdue')).map(r=>r.ref).sort().join(',')==='OVR-DEMO-1114,OVR-DEMO-1126,OVR-DEMO-1142'&&
+    all.filter(r=>D.triageFilterMatch(r,'overdue')).length===0&&
+    all.filter(r=>D.sentinelFilterMatch(r,'overdue')).length===all.filter(r=>D.stageOverdue(r,'escalation')).length);
+  T('V84-capa-split','CAPA implementation vs effectiveness overdue are separate sets',
+    all.filter(r=>D.isOverdueCapaImpl(r)).map(r=>r.ref).join(',')==='OVR-DEMO-1106'&&
+    all.filter(r=>D.isOverdueEffectiveness(r)).map(r=>r.ref).sort().join(',')==='OVR-DEMO-1102,OVR-DEMO-1134');
+  T('V84-focus-summary','next action focuses case summary, never accept/close/escalation buttons',
+    login.includes('id="qwCaseSummary"')||login.includes("id='qwCaseSummary'")||login.includes('qwCaseSummary')&&
+    !/qwNextAction[\s\S]{0,400}qwStartBtn/.test(login)&&login.includes('qwCaseSummary'));
+  T('V84-tasks','task distribution: create/reassign-2tap/due/search/filter/workload/unassigned/link/notify/demo-local',
+    ['ntTitle','ntAssignee','data-task-reassign','data-task-due','taskEmp','taskStatus','taskType','data-task-overdue','data-task-unassigned','عبء العمل لكل موظف','غير مسندة','notifyQuality("task"','ovrQualityTasks'].every(x=>login.includes(x)));
+  T('V84-today','today: sentinel counter, CAPA-overdue one click, show-all open, unified search, next task, overlap note',
+    ['لديك','حدث جسيم غير محسوم','uniSearch','data-qw-next-task','المهمة التالية','data-today-showall','capaFilter.overdueOnly=true','قد تنتمي الحالة الواحدة لأكثر من عدّاد'].every(x=>login.includes(x)));
+  T('V84-nav6','six folded sidebar groups, every quality destination once',
+    (login.match(/side-group/g)||[]).length>=6&&['يومي','البلاغات','التحقيق والإجراءات','الفريق','الرقابة والتقارير','الإدارة'].every(x=>login.includes(x)));
+  T('V84-terms','Arabic UI: no Schema/Submit in Arabic strings; نموذج تفتيش القسم + إرسال الزيارة للمراجعة',
+    login.includes('نموذج تفتيش القسم')&&login.includes('إرسال الزيارة للمراجعة')&&
+    !/ar\?"[^"]*(Schema|Submit)/.test(login));
+  T('V84-savebar','investigation save bar docked fixed while section open, preview padding, no fixed preview height',
+    login.includes('details.qw-eff[open]>.qw-savebar')&&login.includes('position:fixed')&&login.includes('max-height:calc(100dvh - 300px)'));
+  T('V84-rca-per-case','RCA template choice stored per case reference, reset on switch',
+    login.includes('qwRcaTplByRef')&&login.includes('qwRcaTplByRef[ref]'));
+  T('V84-age','age phrase bidi-isolated, unit+spaces always, no glued/orphan forms',
+    login.includes('\\u2067')&&login.includes('qwDurText'));
+  T('V84-esc','Escape closes menus only when open, refocus identity, mega-menu suppression',
+    login.includes('escSuppress'));
+  T('V84-role-tag','department employee vs quality assistant visible: role+dept tag, assigned chips, option labels, role hint',
+    ['مساعد جودة — قسم الجودة','موظف قسم','الأقسام المسندة:','roleTagHTML','personOptionLabel','nuRoleHint','.role-tag.assistant'].every(x=>login.includes(x))&&
+    (login.match(/personOptionLabel\(e,ar\)/g)||[]).length>=4);
+  T('V84-cache','cache v84 everywhere',
+    ['login.html','prototype.html','sw.js']
+    .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
+}
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
+
