@@ -860,7 +860,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     central.includes('AbortController')&&central.includes('لم يتأكد الحفظ')&&central.includes('لا تضغط مرة أخرى')&&
     central.includes('Idempotency-Key')&&central.includes('keyFor("quick")')&&central.includes('إصدار قديم')&&
     central.includes('خدمة الحفظ المركزي وربط قاعدة البيانات غير مثبتين')&&!central.includes('Worker + D1')&&worker.includes('idempotency_hash')&&
-    worker.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key'"));
+    worker.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token'"));
 }
 /* P0 form acceptance T01-T04 (2026-12-28 plan) */
 { const login=readFileSync(new URL('login.html',root),'utf8');
@@ -2358,7 +2358,22 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     wtest.includes('database_name = "ovr-smart-test-db"')&&
     wtest.includes('database_id = "ecb70ac3-d313-4314-96bb-a4f3f823da07"')&&
     wtest.includes('ENVIRONMENT = "test"')&&wtest.includes('ALLOW_PRODUCTION_SETUP = "0"'));
-  T('V107-cache','cache/libs at v107 current version',CUR_VER===107&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V107-cache','cache/libs at v107 or later current version',CUR_VER>=107&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V108 central proof UI: seed section + version-conflict test + CORS seed header. */
+  const worker108=fs107.readFileSync(new URL('../cloudflare/worker.js',import.meta.url),'utf8');
+  T('V108-seed-ui','seed section: hidden token/password fields, header POST, fields cleared, no secret shown',
+    central.includes('id="seedToken" type="password" autocomplete="off"')&&
+    central.includes('id="seedPassword" type="password" autocomplete="off"')&&
+    central.includes('api("/test/seed","POST",{password:password},{headers:{"X-Test-Seed-Token":token}})')&&
+    central.includes('$("seedToken").value="";$("seedPassword").value="";')&&
+    central.includes('بيانات وهمية فقط')&&!central.includes('show("seedMsg",token'));
+  T('V108-conflict-ui','version-conflict test stores last detail id/version and PATCHes expectedVersion 0 expecting 409',
+    central.includes('id="conflictBtn"')&&central.includes('lastDetail={id:q.data.report.id,version:q.data.report.version}')&&
+    central.includes('api("/reports/"+lastDetail.id,"PATCH",{expectedVersion:0})')&&central.includes('r.status===409'));
+  T('V108-cors-seed-header','worker CORS allows X-Test-Seed-Token for central-test origin',
+    worker108.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token'"));
+  T('V108-cache','cache/libs at v108 current version',CUR_VER===108&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -90,3 +90,8 @@
 - v107 منشور حيًا Cloudflare Pages Production `77518b32` في 2026-12-30 01:31 EET، وكاش `ovr-shell-v107` مؤكد؛ central-test تعلن بيئة اختبار وهمية وتشير فقط إلى `ovr-smart-api-test`.
 - Builds رُبط بـ`ovr-smart-api-test` فقط من `ovr-smart-prototype` فرع main، بأمر نشر `npx wrangler deploy --config cloudflare/wrangler.test.toml` وPreview معطّل. health ما زال Hello World قبل أول build، فالحفظ/الاسترجاع المركزي غير مثبت بعد.
 - صُححت المراجع القديمة: CENTRAL-TEST-RBAC وDEPLOY-AR للاختبار فقط، و`cloudflare/wrangler.toml` موسوم قديم/لا يستخدم لإثبات الاختبار دون تغيير وجهته. بيانات وهمية فقط، بوابة البيانات الحقيقية مغلقة.
+
+## v108 واجهة إثبات المركزي (2026-12-30)
+- أول Workers Build نجح، النسخة `24565c23`، وhealth JSON: `environment: test` و`demoCredentialsAccepted: false`.
+- central-test: قسم بذر مستخدمي اختبار وهميين (حقلا سر/كلمة مرور مخفيان يُمسحان فور الإرسال، ترويسة X-Test-Seed-Token) وزر اختبار تعارض النسخة (PATCH expectedVersion 0، المتوقع 409)؛ CORS يسمح بترويسة البذر.
+- البذر وإثبات الحفظ/الاسترجاع المركزي لم يتمّا بعد. بيانات وهمية فقط، بوابة البيانات الحقيقية مغلقة.

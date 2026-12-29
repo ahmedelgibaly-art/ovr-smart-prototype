@@ -331,6 +331,12 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <section class="card"><h2 data-ar="حالة الخادم المركزي" data-en="Central server status">حالة الخادم المركزي</h2>
 <button id="healthBtn" data-ar="فحص الاتصال" data-en="Check connection">فحص الاتصال</button><div class="msg" id="healthMsg" data-ar="لم يُفحص بعد" data-en="Not checked yet">لم يُفحص بعد</div></section>
 
+<section class="card"><h2 data-ar="بذر مستخدمي الاختبار (بيانات وهمية فقط)" data-en="Seed test users (fictitious data only)">بذر مستخدمي الاختبار (بيانات وهمية فقط)</h2>
+<p data-ar="بيئة اختبار فقط: يُنشئ حسابات اختبار وهمية بكل الأدوار. لا تُدخل أي سر إنتاجي ولا بيانات حقيقية؛ يُمسح الحقلان فور الإرسال ولا يظهران في النتيجة." data-en="Test environment only: creates fictitious test accounts for every role. Never enter a production secret or real data; both fields are cleared immediately on submit and never shown in the result.">بيئة اختبار فقط: يُنشئ حسابات اختبار وهمية بكل الأدوار. لا تُدخل أي سر إنتاجي ولا بيانات حقيقية؛ يُمسح الحقلان فور الإرسال ولا يظهران في النتيجة.</p>
+<div class="row"><div><label for="seedToken" data-ar="سر بذر الاختبار TEST_SEED_TOKEN" data-en="Test seed secret TEST_SEED_TOKEN">سر بذر الاختبار TEST_SEED_TOKEN</label><input id="seedToken" type="password" autocomplete="off" value=""></div>
+<div><label for="seedPassword" data-ar="كلمة مرور حسابات الاختبار" data-en="Test accounts password">كلمة مرور حسابات الاختبار</label><input id="seedPassword" type="password" autocomplete="off" value=""></div></div>
+<button id="seedBtn" data-ar="بذر مستخدمي الاختبار الوهميين" data-en="Seed fictitious test users">بذر مستخدمي الاختبار الوهميين</button><div class="msg" id="seedMsg"></div></section>
+
 <section class="card"><h2 data-ar="تسجيل الدخول (حسابات اختبار مركزية فقط)" data-en="Sign in (central test accounts only)">تسجيل الدخول (حسابات اختبار مركزية فقط)</h2>
 <div class="row"><div><label for="u" data-ar="اسم المستخدم" data-en="Username">اسم المستخدم</label><input id="u" autocomplete="off" value="" placeholder="اسم حساب الاختبار المركزي" data-ph-ar="اسم حساب الاختبار المركزي" data-ph-en="Central test account name"></div>
 <div><label for="p" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="p" type="password" autocomplete="off" value=""></div></div>
@@ -344,7 +350,8 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <button id="createBtn" data-ar="حفظ مركزيًا" data-en="Save centrally">حفظ مركزيًا</button><div class="msg" id="createMsg"></div></section>
 
 <section class="card"><h2 data-ar="بلاغاتي / نطاق صلاحيتي (من الخادم)" data-en="My reports / my scope (from server)">بلاغاتي / نطاق صلاحيتي (من الخادم)</h2>
-<button id="listBtn" data-ar="استرجاع من الخادم" data-en="Retrieve from server">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div></section>
+<button id="listBtn" data-ar="استرجاع من الخادم" data-en="Retrieve from server">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div>
+<button id="conflictBtn" class="ghost" disabled data-ar="اختبار تعارض النسخة (بعد فتح تفاصيل بلاغ)" data-en="Version-conflict test (after opening a report)">اختبار تعارض النسخة (بعد فتح تفاصيل بلاغ)</button><div class="msg" id="conflictMsg"></div></section>
 
 <section class="card"><h2 data-ar="بلاغ سريع بدون حساب + متابعة" data-en="Quick report without account + tracking">بلاغ سريع بدون حساب + متابعة</h2>
 <button id="quickBtn" data-ar="إرسال سريع وهمي" data-en="Send fictitious quick report">إرسال سريع وهمي</button><div class="msg" id="quickMsg"></div>
@@ -356,7 +363,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <script>
 var API="https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api"; /* بيئة اختبار فقط: Worker الاختبار ovr-smart-api-test — لا تستخدم ovr-smart-api القديم */
 function $(id){return document.getElementById(id)}
-var busy={},idem={};
+var busy={},idem={},lastDetail=null;
 function newKey(scope){return scope+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2))}
 function keyFor(scope){if(!idem[scope])idem[scope]=newKey(scope);return idem[scope]}
 async function api(path,method,body,opts){
@@ -364,6 +371,7 @@ async function api(path,method,body,opts){
   try{
     var headers={"Content-Type":"application/json","X-OVR-Client":"1"};
     if(opts.idempotencyKey)headers["Idempotency-Key"]=opts.idempotencyKey;
+    if(opts.headers)Object.keys(opts.headers).forEach(function(k){headers[k]=opts.headers[k]});
     var r=await fetch(API+path,{method:method||"GET",credentials:"include",headers:headers,
       body:body?JSON.stringify(body):undefined,signal:ctl.signal});
     var d={};try{d=await r.json()}catch(e){}
@@ -398,6 +406,14 @@ $("healthBtn").onclick=function(){run("healthBtn","healthMsg",async function(){
     show("healthMsg","الخادم يرد لكن بإصدار قديم: لا يعلن بيئة الاختبار ولا رفض حسابات العرض. خدمة الحفظ المركزي وربط قاعدة البيانات غير مثبتين بعد — يلزم النشر وتطبيق التحديثات قبل أي ادعاء بالحفظ المركزي.",true);
   else show("healthMsg",r.data,true);
 })};
+$("seedBtn").onclick=function(){if(!requireFields(["seedToken","seedPassword"],"seedMsg"))return;run("seedBtn","seedMsg",async function(){
+  var token=$("seedToken").value,password=$("seedPassword").value;
+  $("seedToken").value="";$("seedPassword").value="";
+  var r=await api("/test/seed","POST",{password:password},{headers:{"X-Test-Seed-Token":token}});
+  token="";password="";
+  if(r.status===201)show("seedMsg",(lang==="en"?"Seeded fictitious test users: ":"بُذر مستخدمو الاختبار الوهميون: ")+(r.data.usernames||[]).join(", ")+"\n"+(lang==="en"?"Newly created: ":"أُنشئ حديثًا: ")+((r.data.created||[]).length));
+  else show("seedMsg","رمز "+r.status+" — "+(r.data.error||"رفض الخادم البذر"),true);
+})};
 $("loginBtn").onclick=function(){if(!requireFields(["u","p"],"meMsg"))return;run("loginBtn","meMsg",async function(){
   var pw=$("p").value;$("p").value="";
   var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:pw});
@@ -422,9 +438,15 @@ $("listBtn").onclick=function(){run("listBtn","detailMsg",async function(){
   if(!r.data.reports.length)box.textContent="لا بلاغات في نطاقك";
   r.data.reports.forEach(function(x){var d=document.createElement("button");d.type="button";d.className="item";
     d.textContent=x.ref+" — "+x.category+" — "+x.department+" — "+x.status;
-    d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200)};
+    d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200);if(q.status===200&&q.data.report){lastDetail={id:q.data.report.id,version:q.data.report.version};$("conflictBtn").disabled=false;show("conflictMsg",(lang==="en"?"Ready: ":"جاهز: ")+q.data.report.ref+" — version "+q.data.report.version);}else{lastDetail=null;$("conflictBtn").disabled=true}};
     box.appendChild(d);});
 })};
+$("conflictBtn").onclick=function(){if(!lastDetail){show("conflictMsg",lang==="en"?"Open a report from the list first.":"افتح تفاصيل بلاغ من القائمة أولًا.",true);return}
+ run("conflictBtn","conflictMsg",async function(){
+  var r=await api("/reports/"+lastDetail.id,"PATCH",{expectedVersion:0});
+  if(r.status===409)show("conflictMsg",(lang==="en"?"Expected 409 version conflict — stale edit rejected, nothing overwritten. Current version: ":"المتوقع: تعارض نسخة 409 — رُفض التعديل القديم ولم يُكتب فوق شيء. النسخة الحالية: ")+(r.data.currentVersion==null?"—":r.data.currentVersion));
+  else show("conflictMsg","رمز "+r.status+" — "+(r.data.error||JSON.stringify(r.data)),true);
+ })};
 $("quickBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"quickMsg"))return;run("quickBtn","quickMsg",async function(){
   var r=await api("/reports/quick","POST",reportBody(),{idempotencyKey:keyFor("quick")});
   if(r.status===201){delete idem.quick;$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;

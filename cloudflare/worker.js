@@ -64,7 +64,7 @@ function corsHeaders(req, env){
   const origin = req.headers.get('Origin')||'';
   if (!allowedOrigins(env).includes(origin)) return {};
   return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true',
-    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
     'Vary':'Origin'};
 }
 function json(req, env, data, status=200, headers={}){
