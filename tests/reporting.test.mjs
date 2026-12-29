@@ -146,7 +146,7 @@ const D=require('../lib/incidents/demo-records.js');
 const sev=D.severeIn(D.records), sevMonthly=D.monthly(D.records,r=>r.severity==='SEVERE'||r.severity==='DEATH');
 T('V36-indicators','card numerator = chart sum, rate from same records', sevMonthly.reduce((a,b)=>a+b,0)===sev.length && D.severeRatePer1000(D.records)===+(sev.length/D.patientDays*1000).toFixed(2) && login.includes('lib/incidents/demo-records.js') && proto.includes('lib/incidents/demo-records.js') && !proto.includes('0.24') && !proto.includes('barChart([1,0,2,1,0,0]'));
 T('V36-transfer','quick->quality preserves severity/dept/subDept/date/status/owner', login.includes('function quickToRecord') && login.includes('severity:sev') && login.includes('subDept:(r.subDept') && login.includes('owner:r.owner') && login.includes('submittedAt:when') && !login.includes('dept:0,daysAgo:0,status:"new",urgent:false'));
-T('V36-urgent','severe/sentinel/danger stays urgent in quality queue', login.includes('urgent:!!(crit||p.sentinelSuspected') && login.includes('اشتباه حدث جسيم — تصعيد'));
+T('V36-urgent','severe/sentinel/danger stays urgent in quality queue', login.includes('urgent:!!(crit||p.sentinelSuspected') && login.includes('تصعيد جسيم — المسؤول والمهلة'));
 T('V36-cycle','reporter->triage->investigation->CAPA->effectiveness->closure gate', login.includes('function qwAdvance') && login.includes('data-qwcapa') && login.includes('data-qweff') && login.includes('لا إغلاق بعد') && login.includes('stage:4,status:"resolved"'));
 T('V36-persist','full record persisted incl severity/owner/status', login.includes('function persistQuick') && login.includes('severity:r.severity') && login.includes('owner:r.owner'));
 T('V36-mobilebar','mobile bar back/submit only 64-80, discard in more-options', login.includes('qmore') && login.includes('max-height:80px') && login.includes('qSend:"إرسال البلاغ"') && !login.includes('إرسال البلاغ السريع التجريبي'));
@@ -1319,9 +1319,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('.qw-details{grid-template-columns:repeat(3,minmax(0,1fr))')
     && login.includes('@media(max-width:1250px){.qw-details{grid-template-columns:repeat(2,minmax(0,1fr))}}')
     && login.includes('.qw-details,.qw-sla dl{grid-template-columns:minmax(0,1fr)}')
-    && login.includes('المرحلة":"Stage"') && login.includes('المحقق":"Investigator"')
-    && login.includes('العمر / الموعد":"Age / due"')
-    && !login.includes('المرحلة / المحقق'));
+    && login.includes('المرحلة الحالية":"Current stage"') && login.includes('المحقق":"Investigator"')
+        && !login.includes('المرحلة / المحقق'));
   T('V81-section-heads','compact 52px section heads with title + status/progress + arrow beside title',
     login.includes('.qw-preview details.qw-eff>summary,.qw-preview details.qw-more-actions>summary{min-height:52px')
     && login.includes("class='qw-sec-title'") && login.includes("class='qw-sec-status")
@@ -1726,6 +1725,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('"\\u2066"+m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5]+"\\u2069"'));
   T('V86-desc-2lines','card problem description shows two full lines before ellipsis',
     login.includes('.qw-case-desc{display:-webkit-box!important;-webkit-line-clamp:2'));
+  T('V86-no-dup-grid','detail grid keeps only current stage + investigator; classification/department/risk/age not repeated after problem section',
+    login.includes("qw-details qw-details-slim")&&login.includes('المرحلة الحالية')&&
+    !login.includes('"<div><dt>"+esc(ar?"العمر / الموعد"'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

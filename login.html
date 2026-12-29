@@ -3379,13 +3379,9 @@ function qualityWorkspaceHTML(s){
       +"<div><dt>"+esc(ar?"المتبقي / التجاوز":"Remaining / overdue")+"</dt><dd>"+esc(remain)+"</dd></div>"
       +"<div><dt>"+esc(ar?"آخر إجراء موثق":"Last documented action")+"</dt><dd>"+esc(qwLastAction(c,r,ar))+"</dd></div>"
       + "</dl>"+((isSentinel&&!qwEscAssigned(c,r))?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق — مسؤول التصعيد":"Assign investigator — escalation owner")+"</h4><div class='qw-assign'>"+inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")+"</div></section>":"")+"</div>";})()
-    +"<dl class='qw-details'>"
-    +"<div><dt>"+esc(ar?"التصنيف":"Classification")+"</dt><dd>"+esc(qwClsLabel(c.clsCode,ar))+"</dd></div>"
-    +"<div><dt>"+esc(ar?"القسم":"Department")+"</dt><dd>"+esc(c.deptLabel||"—")+"</dd></div>"
-    +"<div><dt>"+esc(ar?"الخطورة":"Risk")+"</dt><dd>"+esc((c.severity?qwSevLabel(c.severity,ar)+" · ":"")+(c.sentinel?(ar?"اشتباه حدث جسيم — تصعيد":"Suspected sentinel — escalate"):(c.cls==="danger"?(ar?"عالية — مراجعة عاجلة":"High — urgent review"):(ar?"تُقيَّم في الفرز":"Assessed at triage"))))+"</dd></div>"
-    +"<div><dt>"+esc(ar?"المرحلة":"Stage")+"</dt><dd>"+esc(qwStageLabel(qwRecord(c.id)||c,ar))+"</dd></div>"
+    +"<dl class='qw-details qw-details-slim'>"
+    +"<div><dt>"+esc(ar?"المرحلة الحالية":"Current stage")+"</dt><dd>"+esc(qwStageLabel(qwRecord(c.id)||c,ar))+"</dd></div>"
     +"<div><dt>"+esc(ar?"المحقق":"Investigator")+"</dt><dd>"+esc(qwInvestigatorName(qwRecord(c.id)||c,ar))+"</dd></div>"
-    +"<div><dt>"+esc(ar?"العمر / الموعد":"Age / due")+"</dt><dd>"+esc(qwAgeText(c,qwRecord(c.id)||{},ar)+(c.overdue?" · "+qwOverdueLabel(c.overdueInfo,ar):""))+"</dd></div>"
     +"</dl>"
     +qwDeadlinesHTML(qwRecord(c.id)||c,ar)
     +((isCases&&c.status!=="resolved")?caseAssignHTML:"")
