@@ -805,6 +805,21 @@ button,.btn{transition:background-color .12s ease,border-color .12s ease,box-sha
 button:active,.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(7,48,61,.28)}
 button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #12805a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){button,.btn{transition:none}button:active,.btn:active{transform:none}}
+</style><style id="v94-lang-logout-cards">/* V94: language + logout always visible; balanced user cards */
+header .nav>.lang{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:.6rem;white-space:nowrap}
+@media(max-width:760px){
+ header .nav{grid-template-columns:minmax(0,1fr) auto auto auto 44px!important;grid-template-areas:"brand lang login report menu"!important}
+ header .nav>.lang{grid-area:lang!important;grid-row:1!important;align-self:center;font-size:13px;padding-inline:6px}
+}
+.user-cards{align-items:stretch!important}
+.user-card{grid-template-columns:minmax(0,1fr);min-width:0;box-sizing:border-box;overflow:hidden}
+.user-card>*{min-width:0;max-width:100%}
+.user-card .uc-head b{min-width:0;overflow-wrap:anywhere}
+.user-card .assigned-chips{display:flex;flex-wrap:wrap;gap:.3rem;max-width:100%}
+.user-card .assigned-chips .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.user-card .role-tag{max-width:100%;flex-wrap:wrap;white-space:normal}
+.user-card [data-user-edit]{justify-self:start;width:auto;max-width:100%;margin-top:auto}
+#logoutVisibleBtn{min-height:44px;white-space:nowrap}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -952,7 +967,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
   chip.replaceWith(wrap);
  }
  // language lives inside account dropdown when signed in
- if(nav.querySelector('.acct-wrap')){var lb=document.getElementById('langBtn');if(lb)lb.style.display='none';}
+ if(nav.querySelector('.acct-wrap')){var lb=document.getElementById('langBtn');if(lb)lb.style.display='';}
 })();
 </script>
 
@@ -1036,7 +1051,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
 </script>
 <script id="mobile-header-fix-js">
 /* One menu only (menu-btn above); language toggle lives inside the mobile menu so the header row never crowds/clips. */
-(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(mq.matches){if(lang.parentNode!==nav)nav.appendChild(lang);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
+(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(lang.parentNode!==bar){bar.insertBefore(lang,report);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
 </script><script id="mobile-header-fix2-js">
 /* Always-visible login/user control + full-width menu panel with clear close (Sally screenshot). */
 (function(){

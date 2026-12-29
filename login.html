@@ -1741,6 +1741,21 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 .user-edit .assign-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:6px}
 .user-edit .assign-grid label{display:flex;gap:8px;align-items:center;font-weight:600;border:1px solid var(--line,#cfded6);border-radius:10px;padding:8px;min-height:44px}
 .user-edit .assign-grid input{width:22px;height:22px;min-height:0;flex:0 0 auto}
+</style><style id="v94-lang-logout-cards">/* V94: language + logout always visible; balanced user cards */
+header .nav>.lang{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:.6rem;white-space:nowrap}
+@media(max-width:760px){
+ header .nav{grid-template-columns:minmax(0,1fr) auto auto auto 44px!important;grid-template-areas:"brand lang login report menu"!important}
+ header .nav>.lang{grid-area:lang!important;grid-row:1!important;align-self:center;font-size:13px;padding-inline:6px}
+}
+.user-cards{align-items:stretch!important}
+.user-card{grid-template-columns:minmax(0,1fr);min-width:0;box-sizing:border-box;overflow:hidden}
+.user-card>*{min-width:0;max-width:100%}
+.user-card .uc-head b{min-width:0;overflow-wrap:anywhere}
+.user-card .assigned-chips{display:flex;flex-wrap:wrap;gap:.3rem;max-width:100%}
+.user-card .assigned-chips .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.user-card .role-tag{max-width:100%;flex-wrap:wrap;white-space:normal}
+.user-card [data-user-edit]{justify-self:start;width:auto;max-width:100%;margin-top:auto}
+#logoutVisibleBtn{min-height:44px;white-space:nowrap}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1841,7 +1856,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <button role="menuitem" type="button" id="logoutBtn"></button>
 </div>
 </div>
-<div class="my-shortcuts" id="myShortcuts"></div>
+<button class="btn ghost small" id="logoutVisibleBtn" type="button">تسجيل الخروج</button><div class="my-shortcuts" id="myShortcuts"></div>
 </div>
 <div class="app-grid">
 <nav class="side" id="sideNav" aria-label="screens"></nav>
@@ -1862,9 +1877,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=93"></script>
-<script src="lib/incidents/reporting-engine.js?v=93"></script>
-<script src="lib/incidents/demo-records.js?v=93"></script>
+<script src="lib/incidents/moh-dictionary.js?v=94"></script>
+<script src="lib/incidents/reporting-engine.js?v=94"></script>
+<script src="lib/incidents/demo-records.js?v=94"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2397,7 +2412,7 @@ $("loginForm").addEventListener("submit",async function(ev){
   $("quickView").style.display="none";$("loginView").style.display="none";$("appView").style.display="block";
   deviceTexts();if(currentRole==="quality")currentScreen="dash";applyPendingIntent();renderApp();finishBoot();focusWorkspaceTitle();armIdleTimers();window.scrollTo(0,0);
 });
-$("logoutBtn").addEventListener("click",function(){doLogout(false);});
+$("logoutBtn").addEventListener("click",function(){doLogout(false);});var lv=$("logoutVisibleBtn");if(lv)lv.addEventListener("click",function(){doLogout(false);});
 var acctSet=$("acctSettings");if(acctSet)acctSet.addEventListener("click",function(){try{sessionStorage.setItem("ovrReturnContext",JSON.stringify({screen:currentScreen,ref:qwCurrentRef||null}));}catch(e){}});
 $("whoBtn").addEventListener("click",function(){var m=$("acctMenu");var open=m.hidden;m.hidden=!open;$("whoBtn").setAttribute("aria-expanded",open?"true":"false");});
 document.addEventListener("click",function(e){var m=$("acctMenu");if(m&&!m.hidden&&!e.target.closest(".acct-wrap")){m.hidden=true;$("whoBtn").setAttribute("aria-expanded","false");}});
@@ -2561,7 +2576,7 @@ function renderApp(){
   $("whoBtn").title=lang==="ar"?"إعدادات صفحتي":"My page settings";
   var identityMeta=window.ovrIdentityMeta(nm,lang==="ar"?((sess&&sess.roleAr)||r.ar):((sess&&sess.roleEn)||r.en),lang==="ar"?((sess&&sess.deptAr)||r.deptAr):((sess&&sess.deptEn)||r.deptEn));
   $("roleChip").textContent=identityMeta;$("roleChip").style.display=identityMeta?"":"none";
-  $("demoChip").textContent="";$("demoChip").style.display="none"; /* V79: topbar is the one dummy-data warning */$("logoutBtn").textContent=t.logout;$("acctSettings").textContent=lang==="ar"?"إعدادات الحساب":"Account settings";$("acctLang").textContent=lang==="ar"?"English":"عربي";var lb=$("langBtn");if(lb)lb.style.display="none";
+  $("demoChip").textContent="";$("demoChip").style.display="none"; /* V79: topbar is the one dummy-data warning */$("logoutBtn").textContent=t.logout;var lv2=$("logoutVisibleBtn");if(lv2)lv2.textContent=t.logout;$("acctSettings").textContent=lang==="ar"?"إعدادات الحساب":"Account settings";$("acctLang").textContent=lang==="ar"?"English":"عربي";var lb=$("langBtn");if(lb)lb.style.display="";
   var dn=$("demoNote");if(dn)dn.style.display="none";
   var ai=$("acctInfo");if(ai)ai.textContent=nm+(identityMeta?" · "+identityMeta:"")+" · "+$("lastLogin").textContent;
   /* V4: quality side nav in 6 groups; sentinel shortcut always visible with open count */
@@ -5745,7 +5760,9 @@ function roleTagHTML(u,ar){
  var h="<span class='role-tag "+(u.role==="assistant"?"assistant":"employee")+"'><span aria-hidden='true'>"+icon+"</span>"+esc(personRoleLine(u,ar))+"</span>";
  if(u.role==="assistant"){
   var assigned=ar?(u.deptsAr||u.deptAr||""):(u.deptsEn||u.deptEn||"");
-  if(assigned)h+="<span class='assigned-chips'><span class='sub'>"+esc(ar?"الأقسام المسندة:":"Assigned departments:")+"</span>"+assigned.split(/\s*(?:و|&|,)\s*/).filter(Boolean).map(function(d){return "<span class='chip'>"+esc(d)+"</span>";}).join("")+"</span>";}
+  if(assigned){var ds=assigned.split(/\s*(?:و|&|,)\s*/).filter(Boolean),shown=ds.slice(0,3),rest=ds.length-shown.length;
+   h+="<span class='assigned-chips'><span class='sub'>"+esc(ar?"الأقسام المسندة:":"Assigned departments:")+"</span>"+shown.map(function(d){return "<span class='chip'>"+esc(d)+"</span>";}).join("")
+   +(rest>0?"<span class='chip' title='"+esc(ds.join(ar?"، ":", "))+"'>"+esc(ar?("و"+rest+" أخرى"):("+"+rest+" more"))+"</span>":"")+"</span>";}}
  return h;}
 function personOptionLabel(u,ar){
  var nm=ar?(u.employeeName||u.nameAr):(u.employeeNameEn||u.employeeName||u.nameEn);
@@ -7376,7 +7393,7 @@ if(document.documentElement.classList.contains("ovr-boot")){
   chip.replaceWith(wrap);
  }
  // language lives inside account dropdown when signed in
- if(nav.querySelector('.acct-wrap')){var lb=document.getElementById('langBtn');if(lb)lb.style.display='none';}
+ if(nav.querySelector('.acct-wrap')){var lb=document.getElementById('langBtn');if(lb)lb.style.display='';}
 })();
 </script>
 
@@ -7461,7 +7478,7 @@ if(document.documentElement.classList.contains("ovr-boot")){
 </script>
 <script id="mobile-header-fix-js">
 /* One menu only (menu-btn above); language toggle lives inside the mobile menu so the header row never crowds/clips. */
-(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(mq.matches){if(lang.parentNode!==nav)nav.appendChild(lang);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
+(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(lang.parentNode!==bar){bar.insertBefore(lang,report);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
 </script><script id="mobile-header-fix2-js">
 /* Always-visible login/user control + full-width menu panel with clear close (Sally screenshot). */
 (function(){
