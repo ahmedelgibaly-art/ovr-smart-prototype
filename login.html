@@ -1794,9 +1794,9 @@ h1:focus-visible,h2:focus-visible,h3:focus-visible{outline:3px solid #12805a!imp
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=86"></script>
-<script src="lib/incidents/reporting-engine.js?v=86"></script>
-<script src="lib/incidents/demo-records.js?v=86"></script>
+<script src="lib/incidents/moh-dictionary.js?v=87"></script>
+<script src="lib/incidents/reporting-engine.js?v=87"></script>
+<script src="lib/incidents/demo-records.js?v=87"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2069,7 +2069,7 @@ function quickToRecord(code,r){
   status:r.status||(stage>=4?"resolved":stage===3?"review":stage===2?"review":stage===1?"triage":"new"),stage:stage,
   urgent:!!(crit||p.sentinelSuspected||r.sentinel||p.immediateRisk==="YES"||p.immediateRisk==="UNKNOWN"||r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN"),
   overdue:(stage<4&&((crit||p.sentinelSuspected||r.sentinel||p.immediateRisk==="YES"||p.immediateRisk==="UNKNOWN"||r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN")&&!r.escalationResolved&&(when?Math.max(0,(Date.now()-new Date(when).getTime())/3600000):days*24)>24)),responded:stage>0||!!r.responded,external:!!r.external, /* V4: overdue from draft 24h escalation deadline, not age alone */
-  owner:r.owner||"reporter",investigator:r.investigator||null,assignment:r.assignment||null,escalationOwner:r.escalationOwner||null,infoRequest:r.infoRequest||null,submittedBy:r.submittedBy||null,cat:(r.cat===undefined?null:r.cat),cls:r.classification||p.classification||"PENDING_CLASSIFICATION",
+  owner:r.owner||"reporter",investigator:r.investigator||null,assignment:r.assignment||null,deptCopy:r.deptCopy||null,escalationOwner:r.escalationOwner||null,infoRequest:r.infoRequest||null,submittedBy:r.submittedBy||null,cat:(r.cat===undefined?null:r.cat),cls:r.classification||p.classification||"PENDING_CLASSIFICATION",
   severity:sev,sentinel:!!(p.sentinelSuspected||r.sentinel),
   escalation:p.escalation||r.escalation||null,occurredAt:p.occurredAt||r.occurredAt||null,
   sub:(r.sub===undefined?null:r.sub),payload:p,
@@ -2093,7 +2093,7 @@ function persistShape(r){ /* one session-store shape for every interface;
  var p=(r&&r.payload)||{};
  var sev=r.severity||p.actualHarmSeverity||null;
  return {cat:r.cat,sub:r.sub,dept:r.dept,subDept:(r.subDept===undefined?null:r.subDept),outcome:r.outcome,
- classification:r.classification||p.classification||null,notes:r.notes||[],stage:r.stage,status:r.status,owner:r.owner,investigator:r.investigator||null,escalationOwner:r.escalationOwner||null,infoRequest:r.infoRequest||null,submittedBy:r.submittedBy||null,desc:r.desc||p.description||"",action:r.action||p.immediateAction||"",
+ classification:r.classification||p.classification||null,notes:r.notes||[],stage:r.stage,status:r.status,owner:r.owner,investigator:r.investigator||null,assignment:r.assignment||null,deptCopy:r.deptCopy||null,escalationOwner:r.escalationOwner||null,infoRequest:r.infoRequest||null,submittedBy:r.submittedBy||null,desc:r.desc||p.description||"",action:r.action||p.immediateAction||"",
  severity:sev?String(sev).toUpperCase():null,sentinel:!!(r.sentinel||p.sentinelSuspected),escalation:r.escalation||p.escalation||null,occurredAt:r.occurredAt||p.occurredAt||null,
  immediateRisk:r.immediateRisk||p.immediateRisk||null,effectivenessChecked:!!r.effectivenessChecked,
  effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,
@@ -3179,7 +3179,116 @@ function assistantAssignmentsHTML(ar){
    +"<p>"+esc((ar?r.desc:r.descEn)||r.desc||"")+"</p>"
    +(a.due?"<p class='sub'>"+esc(ar?"الموعد النهائي: ":"Due: ")+esc(fmtDate(a.due))+"</p>":"")
    +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
-     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div></div>";}).join("")+"</section>";}
+     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div></div>";}).join("")+"</section>"+assistantDeptCopiesHTML(ar);}
+
+/* V87 optional department copy (Sally 2026-12-29): the Quality Manager
+   MAY send a copy of the problem to the responsible department and notify
+   it to act while the assistant follows up. Never automatic — she chooses
+   every time, previews the copy first, and the copy carries NO reporter
+   identity or identifying data. Department reply states: sent -> seen ->
+   action taken (chosen action + time), reflected in the case file/event
+   log and in the assistant checklist; it never closes the case or
+   replaces investigation/CAPA. Demo in-app notification on this device. */
+var QW_DEPT_ACTIONS=[["contain","احتواء فوري","Immediate containment"],["stop","إيقاف استخدام","Stop use"],["isolate","عزل دواء أو جهاز","Isolate medicine or device"],["records","مراجعة سجل","Review the record"],["secure","تأمين مكان","Secure the area"],["other","أخرى","Other"]];
+function deptActionLabel(id,ar){var d=QW_DEPT_ACTIONS.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):id;}
+var ovrDeptCopies=null;
+function deptCopiesAll(){if(!ovrDeptCopies)ovrDeptCopies=(typeof lsGet==="function"?lsGet("ovrDeptCopies",[]):[]);if(!Array.isArray(ovrDeptCopies))ovrDeptCopies=[];return ovrDeptCopies;}
+function saveDeptCopies(){if(typeof lsSet==="function")lsSet("ovrDeptCopies",deptCopiesAll());}
+function deptCopiesFor(ref){return deptCopiesAll().filter(function(x){return x.ref===ref;});}
+function deptCopyStatusLabel(st,ar){return {sent:ar?"أُرسلت — بانتظار اطلاع القسم":"Sent — awaiting department view",seen:ar?"شوهدت — بانتظار إجراء القسم":"Seen — awaiting department action",acted:ar?"اتُّخذ إجراء":"Action taken"}[st]||st;}
+function userDeptRecordIdx(u){var p=(typeof PROFILES!=="undefined")?PROFILES[u]:null;if(p&&typeof p.dept==="number")return p.dept;
+ var c=(typeof demoCreatedUsers==="function")?demoCreatedUsers().filter(function(x){return x.user===u;})[0]:null;
+ if(c&&typeof c.deptIndex==="number"&&typeof inspToRecordDept==="function")return inspToRecordDept(c.deptIndex);return null;}
+function deptUsersFor(deptIdx){return (typeof allManagedUsers==="function"?allManagedUsers():[]).filter(function(u){
+ return (u.role==="supervisor"||u.role==="employee")&&userDeptRecordIdx(u.user)===deptIdx;});}
+function deptCopySnapshot(c){var r=qwRecord(c.id)||c,p=r.payload||{};
+ var cat=(typeof r.cat==="number")?r.cat:null;
+ var harm=null;if(r.harmResult&&window.OVRMOH&&OVRMOH.harm){var hm=OVRMOH.harm.filter(function(x){return x.code===r.harmResult;})[0];if(hm)harm=hm;}
+ var occAt=r.occurredAt||p.occurredAt||null,when=occAt?fmtDateTime(occAt,true):"";
+ if(!when&&typeof r.occurredHour==="number"&&typeof r.daysAgo==="number"){var d=new Date();d.setDate(d.getDate()-r.daysAgo);d.setHours(r.occurredHour,0,0,0);when=fmtDateTime(d.toISOString(),true);}
+ /* Snapshot is an allowlist: problem facts only. Reporter identity,
+    specialty and reporting department never enter the copy. */
+ return {desc:r.desc||p.description||"",descEn:r.descEn||r.desc||p.description||"",
+  catAr:cat!==null&&T.ar.cats[cat]?T.ar.cats[cat]:"",catEn:cat!==null&&T.en.cats[cat]?T.en.cats[cat]:"",
+  deptAr:(typeof deptLabel==="function")?deptLabel(T.ar,r):"",deptEn:(typeof deptLabel==="function")?deptLabel(T.en,r):"",
+  when:when,harmAr:harm?harm.ar:"",harmEn:harm?harm.en:"",
+  sevAr:c.severity?qwSevLabel(c.severity,true):"",sevEn:c.severity?qwSevLabel(c.severity,false):"",
+  action:r.action||p.immediateAction||"",actionEn:r.actionEn||r.action||p.immediateAction||""};}
+function deptCopyPreviewHTML(snap,ar){var ND=ar?"غير موثق في البلاغ":"Not documented in the report";
+ var row=function(k,v){return "<div><dt>"+esc(k)+"</dt><dd>"+esc(v||ND)+"</dd></div>";};
+ return "<p class='qw-problem-desc'>"+esc((ar?snap.desc:snap.descEn)||ND)+"</p><dl class='qw-details'>"
+  +row(ar?"الفئة":"Category",ar?snap.catAr:snap.catEn)
+  +row(ar?"قسم الحدوث":"Department of occurrence",ar?snap.deptAr:snap.deptEn)
+  +row(ar?"تاريخ ووقت الحدوث":"Date & time of occurrence",snap.when)
+  +row(ar?"الضرر / الخطورة":"Harm / severity",[(ar?snap.harmAr:snap.harmEn),(ar?snap.sevAr:snap.sevEn)].filter(Boolean).join(" · "))
+  +row(ar?"الإجراء الفوري المتخذ":"Immediate action taken",ar?snap.action:snap.actionEn)
+  +"</dl><p class='sub'>"+esc(ar?"النسخة بلا هوية مُبلِّغ ولا بيانات تعريفية.":"The copy carries no reporter identity or identifying data.")+"</p>";}
+function deptCopyStatusHTML(x,ar){
+ return "<div class='row'><b>"+esc(x.ref+" — "+(ar?x.toDeptAr:x.toDeptEn))+"</b>"
+  +"<span class='chip "+(x.status==="acted"?"ok":x.status==="seen"?"warn":"info")+"'>"+esc(deptCopyStatusLabel(x.status,ar))+"</span>"
+  +"<p>"+esc((ar?"المطلوب من القسم الآن: ":"Required from the department now: ")
+    +(x.required.map(function(id){return deptActionLabel(id,ar);}).join(" · ")||"—")
+    +(x.requiredOther?" · "+x.requiredOther:"")
+    +(x.replyDue?((ar?" · موعد الرد: ":" · reply by: ")+fmtDate(x.replyDue)):""))+"</p>"
+  +(x.note?"<p class='sub'>"+esc(x.note)+"</p>":"")
+  +(x.seenAt?"<p class='sub'>"+esc((ar?"شوهدت: ":"Seen: ")+fmtDateTime(x.seenAt,ar)+(x.seenBy?" · "+x.seenBy:""))+"</p>":"")
+  +(x.status==="acted"?"<p class='sub'>"+esc((ar?"إجراء القسم: ":"Department action: ")+deptActionLabel(x.actionTaken,ar)
+    +(x.actionOther?" — "+x.actionOther:"")+" · "+fmtDateTime(x.actionTime||x.actedAt,ar)+(x.actedBy?" · "+x.actedBy:""))+"</p>":"")
+  +"</div>";}
+function qwDeptCopyHTML(c,ar){var r=qwRecord(c.id)||c,copies=deptCopiesFor(c.id);
+ var h="<section class='qw-assign-block' aria-label='"+esc(ar?"نسخة القسم المسؤول":"Responsible department copy")+"'><h4>"
+  +esc(ar?"نسخة القسم المسؤول — إعلام ومتابعة ردّه":"Responsible department copy — notify & follow its reply")+"</h4>";
+ if(copies.length)h+="<div class='rows'>"+copies.map(function(x){return deptCopyStatusHTML(x,ar);}).join("")+"</div>";
+ else h+="<p class='sub'>"+esc(ar?"لم تُرسل نسخة للقسم بعد. الإرسال اختياري تمامًا بقرار مديرة الجودة كل مرة، ولا يحدث تلقائيًا أبدًا.":"No department copy sent yet. Sending is entirely optional, by the Quality Manager's decision each time, never automatic.")+"</p>";
+ if(currentRole==="quality"&&c.status!=="resolved"){
+  var snap=deptCopySnapshot(c),defDept=(typeof r.dept==="number")?r.dept:0;
+  h+="<details class='qw-eff'><summary><span class='qw-sec-title'>"
+   +esc(ar?"إرسال نسخة للقسم المسؤول وإعلامه (اختياري)":"Send a copy to the responsible department and notify it (optional)")+"</span></summary><div class='qw-form'>"
+   +"<p class='sub'><b>"+esc(ar?"معاينة النسخة قبل الإرسال":"Preview the copy before sending")+"</b></p>"
+   +deptCopyPreviewHTML(snap,ar)
+   +"<label>"+esc(ar?"القسم المستلم":"Receiving department")+"<select data-deptcopy-dept>"
+   +T[lang].depts.map(function(d,i){return "<option value='"+i+"'"+(i===defDept?" selected":"")+">"+esc(d)+"</option>";}).join("")+"</select></label>"
+   +"<p class='sub'><b>"+esc(ar?"المطلوب من القسم الآن — اختر بالنقر":"Required from the department now — tap to choose")+"</b></p><div class='qw-assign'>"
+   +QW_DEPT_ACTIONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-deptcopy-req='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</label>";}).join("")+"</div>"
+   +"<label>"+esc(ar?"أخرى / توضيح المطلوب":"Other / clarify the requirement")+"<input data-deptcopy-other maxlength='200'></label>"
+   +"<label>"+esc(ar?"موعد الرد (اختياري)":"Reply due date (optional)")+"<input type='date' dir=ltr data-deptcopy-due></label>"
+   +"<label>"+esc(ar?"ملاحظة للقسم (اختيارية)":"Note to the department (optional)")+"<input data-deptcopy-note maxlength='300'></label>"
+   +"<p class='sub'>"+esc(ar?"يصل القسم إشعار ومهمة في مهامه ليتخذ إجراء لحين متابعة المساعد؛ لا تُغلق الحالة ولا يُستبدل التحقيق/CAPA. إشعار تجريبي داخل البرنامج على هذا الجهاز.":"The department gets a notification and a task in its tasks to act while the assistant follows up; the case is not closed and investigation/CAPA are not replaced. Demo in-app notification on this device.")+"</p>"
+   +"</div><div class='qw-savebar'><button type='button' data-deptcopy-send='"+esc(c.id)+"'>"
+   +esc(ar?"إرسال النسخة وإعلام القسم الآن":"Send the copy and notify the department now")+"</button></div></details>";}
+ return h+"</section>";}
+function deptCopyTasksHTML(ar){if(currentRole!=="supervisor"&&currentRole!=="employee")return "";
+ var myDept=userDeptRecordIdx(currentUser);if(myDept===null||myDept===undefined)return "";
+ var list=deptCopiesAll().filter(function(x){return x.toDept===myDept;});
+ var h="<section class='qw-assign-block'><h4>"+esc(ar?"نسخ مشكلات أرسلتها الجودة لقسمي — إجراء مطلوب":"Problem copies Quality sent to my department — action required")+"</h4>";
+ if(!list.length)return h+"<p class='sub'>"+esc(ar?"لا نسخ مرسلة لقسمك بعد. عند إرسال مديرة الجودة نسخة تظهر هنا بالمطلوب وموعد الرد.":"No copies sent to your department yet. When the Quality Manager sends one it appears here with what is required and the reply date.")+"</p></section>";
+ return h+"<div class='rows'>"+list.map(function(x){
+  var out="<div class='row'><b>"+esc(x.ref+" — "+(ar?x.toDeptAr:x.toDeptEn))+"</b>"
+   +"<span class='chip "+(x.status==="acted"?"ok":x.status==="seen"?"warn":"danger")+"'>"+esc(deptCopyStatusLabel(x.status,ar))+"</span>"
+   +deptCopyPreviewHTML(x.copy,ar)
+   +"<p>"+esc((ar?"المطلوب من قسمك الآن: ":"Required from your department now: ")
+     +(x.required.map(function(id){return deptActionLabel(id,ar);}).join(" · ")||"—")
+     +(x.requiredOther?" · "+x.requiredOther:"")
+     +(x.replyDue?((ar?" · موعد الرد: ":" · reply by: ")+fmtDate(x.replyDue)):""))+"</p>"
+   +(x.note?"<p class='sub'>"+esc(x.note)+"</p>":"");
+  if(x.status==="sent")out+="<button type='button' class='btn ghost small act' data-deptcopy-seen='"+esc(x.id)+"'>"+esc(ar?"شوهدت — تأكيد الاطلاع":"Seen — confirm viewing")+"</button>";
+  if(x.status!=="acted")out+="<label>"+esc(ar?"الإجراء المتخذ":"Action taken")+"<select data-deptcopy-action='"+esc(x.id)+"'>"
+   +QW_DEPT_ACTIONS.map(function(t){return "<option value='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</option>";}).join("")+"</select></label>"
+   +"<label>"+esc(ar?"توضيح (اختياري)":"Clarification (optional)")+"<input data-deptcopy-action-other='"+esc(x.id)+"' maxlength='200'></label>"
+   +"<label>"+esc(ar?"وقت الإجراء":"Action time")+"<input type='datetime-local' dir=ltr data-deptcopy-action-time='"+esc(x.id)+"'></label>"
+   +"<button type='button' class='btn small act' data-deptcopy-act='"+esc(x.id)+"'>"+esc(ar?"اتُّخذ إجراء — تسجيل الرد":"Action taken — record reply")+"</button>";
+  else out+="<p class='sub'>"+esc((ar?"إجراء القسم: ":"Department action: ")+deptActionLabel(x.actionTaken,ar)
+   +(x.actionOther?" — "+x.actionOther:"")+" · "+fmtDateTime(x.actionTime||x.actedAt,ar)+(x.actedBy?" · "+x.actedBy:""))+"</p>";
+  return out+"</div>";}).join("")+"</div></section>";}
+function assistantDeptCopiesHTML(ar){if(currentRole!=="assistant")return "";
+ var deptIds=(typeof currentRecordDeptIds==="function")?currentRecordDeptIds():[];
+ var list=deptCopiesAll().filter(function(x){var r=qwRecord(x.ref);
+  return (r&&r.assignment&&r.assignment.to===currentUser)||deptIds.indexOf(x.toDept)>-1;});
+ if(!list.length)return "";
+ return "<section class='qw-assign-block'><h4>"+esc(ar?"نسخ الأقسام وردودها — ضمن متابعتي":"Department copies & replies — in my follow-up")+"</h4>"
+  +"<div class='rows'>"+list.map(function(x){return deptCopyStatusHTML(x,ar);}).join("")+"</div>"
+  +"<p class='sub'>"+esc(ar?"رد القسم لا يغلق الحالة ولا يستبدل التحقيق/CAPA؛ أكمل المطلوب منك في قائمة التحقق.":"The department reply does not close the case or replace investigation/CAPA; complete your required checklist.")+"</p></section>";}
+
 /* V85 (Sally): «المشكلة المُبلَّغ عنها» — the reported problem itself,
    prominent at the top of triage/case/sentinel detail before assignment
    and investigation. Missing data reads «غير موثق في البلاغ», never invented. */
@@ -3400,6 +3509,7 @@ function qualityWorkspaceHTML(s){
   }
   h+="</div><div class='qw-preview' role='region' aria-label='"+esc(c.id)+"'><div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b><span>"+esc(c.deptLabel||"")+"</span>"+(c.severity?"<span>"+esc(qwSevLabel(c.severity,ar))+"</span>":"")+"<span>"+esc(qwClsLabel(c.clsCode,ar))+"</span></div><h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
     +qwProblemHTML(c,ar)
+    +qwDeptCopyHTML(c,ar)
     +(isSentinel?"":(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})())
     +(function(){var r=qwRecord(c.id)||{},sla=qwSla(c,r);if(!sla.escalated)return "";
       var start=((r.submittedAt||r.time||c.submittedAt)?fmtDateTime(r.submittedAt||r.time||c.submittedAt,true):"")||(qwAgeText(c,r,ar)+(ar?" (تجريبي)":" (demo)"));
@@ -3594,6 +3704,67 @@ function notificationsHTML(){
    +(n.pct!==undefined?"<p>"+esc((ar?"نتيجة القسم: ":"Department result: ")+(n.pct/10).toFixed(1)+"/10 ("+n.pct+"%) · "+(ar?"صور إثبات: ":"Evidence photos: ")+(n.photos||0))+"</p>":"")
    +(n.read?"":"<button class='btn ghost small act' type='button' data-notif-read='"+esc(n.id)+"'>"+esc(ar?"تم الاطلاع":"Mark read")+"</button>")
    +"</div>";}).join("")+"</div></section>";}
+
+function $panelDeptCopyBind(){
+  var panel=$("panel");if(!panel)return;
+  panel.querySelectorAll("[data-deptcopy-send]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-deptcopy-send")||"";if(currentRole!=="quality"||!qwVerify(key))return;
+    var rec=qwRecord(key);if(!rec||rec.status==="resolved")return;
+    var sec=b.closest("details")||panel;
+    var deptEl=sec.querySelector("[data-deptcopy-dept]"),toDept=deptEl?+deptEl.value:rec.dept;
+    var req=Array.prototype.slice.call(sec.querySelectorAll("[data-deptcopy-req]:checked")).map(function(x){return x.getAttribute("data-deptcopy-req");});
+    var other=(sec.querySelector("[data-deptcopy-other]")||{}).value||"";other=other.trim();
+    if(!req.length&&!other){toast(lang==="ar"?"اختر المطلوب من القسم الآن أولًا (أو اكتب أخرى).":"Choose what is required from the department now first (or write Other).");return;}
+    var c=qwCaseFromRecord(rec,lang==="ar");
+    var copy={id:"DC-"+Date.now()+"-"+Math.floor(Math.random()*999),ref:key,toDept:toDept,
+      toDeptAr:T.ar.depts[toDept]||"",toDeptEn:T.en.depts[toDept]||"",
+      copy:deptCopySnapshot(c),required:req,requiredOther:other,
+      replyDue:(sec.querySelector("[data-deptcopy-due]")||{}).value||"",
+      note:((sec.querySelector("[data-deptcopy-note]")||{}).value||"").trim(),
+      status:"sent",sentAt:new Date().toISOString(),sentBy:currentUser||"quality",
+      seenAt:null,seenBy:null,actedAt:null,actedBy:null,actionTaken:null,actionOther:"",actionTime:null};
+    deptCopiesAll().unshift(copy);saveDeptCopies();
+    qwAdvance(key,{deptCopy:deptCopiesFor(key)});
+    qwLog(key,"أُرسلت نسخة المشكلة اختياريًا إلى قسم "+copy.toDeptAr+" وإعلامه بالمطلوب: "+req.map(function(id){return deptActionLabel(id,true);}).join("، "),
+      "Problem copy optionally sent to "+copy.toDeptEn+" department and notified of: "+req.map(function(id){return deptActionLabel(id,false);}).join(", "));
+    var users=deptUsersFor(toDept);
+    users.forEach(function(u){notifyQuality("dept-copy",u.user,
+      "نسخة مشكلة من الجودة لقسمك "+key+" — المطلوب الآن: "+req.map(function(id){return deptActionLabel(id,true);}).join("، ")+(copy.replyDue?" · موعد الرد "+fmtDate(copy.replyDue):""),
+      "Problem copy from Quality for your department "+key+" — required now: "+req.map(function(id){return deptActionLabel(id,false);}).join(", "),{ref:key});});
+    toast(lang==="ar"?("أُرسلت النسخة إلى قسم "+copy.toDeptAr+" وأُعلم بمهمة في مهامه (تجريبي على هذا الجهاز)."+(users.length?"":" لا حساب مشرف/موظف معروف لهذا القسم بعد في التجريبي — تظهر المهمة عند إنشاء حسابه."))
+      :("Copy sent to "+copy.toDeptEn+" department with a task in its tasks (demo on this device)."+(users.length?"":" No known supervisor/employee account for this department yet in the demo — the task appears when its account is created.")));
+    renderPanel();});});
+  panel.querySelectorAll("[data-deptcopy-seen]").forEach(function(b){b.addEventListener("click",function(){
+    var x=deptCopiesAll().filter(function(y){return y.id===b.getAttribute("data-deptcopy-seen");})[0];if(!x)return;
+    if(userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة ليست لقسمك.":"This copy is not for your department.");return;}
+    x.status="seen";x.seenAt=new Date().toISOString();x.seenBy=currentUser;saveDeptCopies();
+    if(qwRecord(x.ref)){qwAdvance(x.ref,{deptCopy:deptCopiesFor(x.ref)});
+      qwLog(x.ref,"شاهد قسم "+x.toDeptAr+" نسخة المشكلة","Department "+x.toDeptEn+" viewed the problem copy");}
+    notifyQuality("dept-copy-seen","quality","شاهد قسم "+x.toDeptAr+" نسخة المشكلة "+x.ref,"Department "+x.toDeptEn+" viewed problem copy "+x.ref,{ref:x.ref});
+    renderPanel();});});
+  panel.querySelectorAll("[data-deptcopy-act]").forEach(function(b){b.addEventListener("click",function(){
+    var x=deptCopiesAll().filter(function(y){return y.id===b.getAttribute("data-deptcopy-act");})[0];if(!x)return;
+    if(userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة ليست لقسمك.":"This copy is not for your department.");return;}
+    var act=(panel.querySelector("[data-deptcopy-action='"+x.id+"']")||{}).value||"contain";
+    var other=((panel.querySelector("[data-deptcopy-action-other='"+x.id+"']")||{}).value||"").trim();
+    var when=(panel.querySelector("[data-deptcopy-action-time='"+x.id+"']")||{}).value||"";
+    x.status="acted";x.actionTaken=act;x.actionOther=other;
+    x.actionTime=when?new Date(when).toISOString():new Date().toISOString();
+    x.actedAt=new Date().toISOString();x.actedBy=currentUser;
+    if(!x.seenAt){x.seenAt=x.actedAt;x.seenBy=currentUser;}
+    saveDeptCopies();
+    var rec=qwRecord(x.ref);
+    if(rec){qwAdvance(x.ref,{deptCopy:deptCopiesFor(x.ref)});
+      qwLog(x.ref,"اتخذ قسم "+x.toDeptAr+" إجراء: "+deptActionLabel(act,true)+(other?" — "+other:""),
+        "Department "+x.toDeptEn+" took action: "+deptActionLabel(act,false)+(other?" — "+other:""));}
+    notifyQuality("dept-copy-acted","quality","اتخذ قسم "+x.toDeptAr+" إجراء في "+x.ref+": "+deptActionLabel(act,true),
+      "Department "+x.toDeptEn+" acted on "+x.ref+": "+deptActionLabel(act,false),{ref:x.ref});
+    if(rec&&rec.assignment&&rec.assignment.to)notifyQuality("dept-copy-acted",rec.assignment.to,
+      "رد قسم "+x.toDeptAr+" على نسخة "+x.ref+": "+deptActionLabel(act,true),
+      "Department "+x.toDeptEn+" replied to copy "+x.ref+": "+deptActionLabel(act,false),{ref:x.ref});
+    toast(lang==="ar"?"سُجّل إجراء القسم وانعكس في ملف الحالة عند الجودة والمساعد المتابع.":"Department action recorded and reflected in the case file for Quality and the following assistant.");
+    renderPanel();});});
+}
 function bindNotifications(){
  $("panel").querySelectorAll("[data-notif-read]").forEach(function(b){b.addEventListener("click",function(){
   var n=qualityNotifications.filter(function(x){return x.id===b.getAttribute("data-notif-read");})[0];
@@ -3933,9 +4104,9 @@ function renderPanel(){
   if(s.id==="users"&&currentRole==="quality"){html+=usersHTML();}
   if(s.id==="rca"&&(currentRole==="quality"||currentRole==="assistant")){html+=rcaQueueHTML();}
   if(s.id==="defects"){html+=defectTasksHTML("employee");}
-  if(currentRole==="supervisor"&&s.id==="dash"){html+=deptRequestHTML("assignee");}
-  if(currentRole==="supervisor"&&s.id==="tasks"){html+=deptRequestHTML("mine")+deptRequestHTML("assignee");}
-  if((currentRole==="employee"||currentRole==="assistant")&&s.id==="tasks"){html+=assistantAssignmentsHTML(lang==="ar")+deptRequestHTML("assignee");}
+  if(currentRole==="supervisor"&&s.id==="dash"){html+=deptCopyTasksHTML(lang==="ar")+deptRequestHTML("assignee");}
+  if(currentRole==="supervisor"&&s.id==="tasks"){html+=deptCopyTasksHTML(lang==="ar")+deptRequestHTML("mine")+deptRequestHTML("assignee");}
+  if((currentRole==="employee"||currentRole==="assistant")&&s.id==="tasks"){html+=(currentRole==="employee"?deptCopyTasksHTML(lang==="ar"):"")+assistantAssignmentsHTML(lang==="ar")+deptRequestHTML("assignee");}
   var roleCustom=(s.id==="dash"&&currentRole==="quality")?"":roleCustomHTML(s);
   if(roleCustom)html+=roleCustom;
   var qw=((currentRole==="quality"&&["dash","triage","cases","sentinel"].indexOf(s.id)>-1)||(currentRole==="assistant"&&s.id==="cases"));
@@ -3993,7 +4164,7 @@ function renderPanel(){
     var idx=+b.getAttribute("data-crumb"),entry=ovrNavStack[idx];if(!entry)return;
     if(ovrDirty&&!confirm(lang==="ar"?"لديك تغييرات غير محفوظة. التنقل دون حفظ؟":"Unsaved changes. Navigate without saving?"))return;
     ovrDirty=false;ovrNavStack=ovrNavStack.slice(0,idx);ovrNavRestore(entry);});});
-  bindNotifications();
+  bindNotifications();$panelDeptCopyBind();
   $("panel").querySelectorAll("[data-insp-dept]").forEach(function(b){b.addEventListener("click",function(){
     inspState.dept=+b.getAttribute("data-insp-dept");inspState.mode="visit";inspState.ratings={};inspState.notes={};inspState.freeNotes={};
     currentScreen="inspect";saveUserSettings();renderApp();});});
