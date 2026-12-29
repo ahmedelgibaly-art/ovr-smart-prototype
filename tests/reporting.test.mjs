@@ -2228,14 +2228,14 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('#appView .app-grid{grid-template-columns:210px minmax(0,1fr)}'));
   T('V103-employee-cards','employee card 76-92px avatar initials name16 role14 workload+match badges reason choose button',
     login.includes('.qw-emp-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto')&&
-    login.includes('min-height:76px;max-height:92px')&&
+    login.includes('min-height:76px;max-height:92px')&&login.includes('.qw-emp-card{height:auto;max-height:none;overflow:visible}')&&
     login.includes('.qw-emp-name{font-size:16px;font-weight:800')&&
     login.includes('.qw-emp-sub{font-size:14px')&&
     login.includes('qw-emp-ava')&&login.includes('مطابق للقسم')&&login.includes('Matches department')&&
     login.includes('مهام مفتوحة: ')&&login.includes("qwEmpCard(n,\"data-qwassign\""));
   T('V103-sticky-case-stages','sticky compact case bar ref/stage/overdue/dept/harm/investigator + stage tabs auto work stage',
-    login.includes('.qw-case-sticky{position:sticky;top:0;z-index:8')&&
-    login.includes('.qw-stage-tabs{position:sticky;top:56px')&&
+    login.includes('.qw-case-head{position:sticky;top:60px;z-index:30')&&
+    login.includes('.qw-case-head .qw-stage-tabs{position:static')&&
     login.includes("data-qw-stage-tab='")&&login.includes('ملخص البلاغ')&&login.includes('Report summary')&&
     login.includes("id='qwStageAssign'")&&login.includes("id='qwStageInv'")&&
     login.includes("id='qwStageCapa'")&&login.includes("id='qwStageEff'")&&login.includes("id='qwStageLog'")&&
@@ -2252,8 +2252,40 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('--deep:#073B49;--act:#087F72;--page103:#F4F7F9')&&
     login.includes('.qw-kpi{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border-radius:16px}')&&
     login.includes('.qw-emp-card{')&&login.includes('border-radius:16px;background:#fff'));
-  T('V103-cache','cache/libs at v103 current version',CUR_VER===103&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V103-cache','cache/libs at v103 or later current version',CUR_VER>=103&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
+
+  /* V104 live fixes: sticky case head below header, log tab target,
+     WhatsApp pills full width/text, employee card auto height. */
+  T('V104-sticky-case-head','case bar + stage tabs stick below header in one head, page scroll, no nested preview scroll',
+    login.includes('.quality-ws .qw-preview{overflow:visible;max-height:none;height:auto}')&&
+    login.includes('.qw-case-head{position:sticky;top:60px;z-index:30')&&
+    login.includes('@media(max-width:860px){.qw-case-head{top:64px}')&&
+    login.includes('class=\'qw-case-head\'><div class=\'qw-case-sticky\'')&&
+    login.includes('</nav></div>')&&
+    login.includes('.qw-preview [id^="qwStage"]{scroll-margin-top:200px}'));
+  T('V104-log-tab','log section always rendered with empty state AR/EN; tab sets active, opens ancestors, offset scroll',
+    login.includes('h2+="<details class=\'qw-eff\' id=\'qwStageLog\'>')&&
+    !login.includes('if(log.length)h2+="<details class=\'qw-eff\' id=\'qwStageLog\'>')&&
+    login.includes('لا أحداث مسجلة بعد في سجل هذه الحالة.')&&
+    login.includes('No events recorded yet in this case log.')&&
+    login.includes('log:"qwStageLog"')&&
+    login.includes('while(anc&&anc!==$("panel")){if(anc.tagName==="DETAILS")anc.open=true')&&
+    login.includes('head.offsetHeight+8'));
+  T('V104-wa-pills-full','WhatsApp recipient pills full width, full text in wrapping span, no inline shrink style',
+    login.includes('.qw-preview .qw-assign.qw-wa-recips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))')&&
+    login.includes('.qw-wa-recips label.chip.qw-wa-pill{width:100%;max-width:100%;box-sizing:border-box}')&&
+    login.includes('.qw-wa-name{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere')&&
+    login.includes("class='chip qw-wa-pill'")&&login.includes("class='qw-wa-name'")&&
+    !login.includes("style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='waRecip-"));
+  T('V104-emp-card-auto','employee card auto height, name/department/why/badges wrap, choose button no overlap/clip',
+    login.includes('.qw-emp-card{height:auto;max-height:none;overflow:visible}')&&
+    login.includes('.qw-emp-main{display:grid;gap:2px;min-width:0}')&&
+    login.includes('.qw-emp-name,.qw-emp-sub,.qw-emp-why{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}')&&
+    login.includes('.qw-emp-badges .chip{height:auto;white-space:normal;overflow-wrap:anywhere')&&
+    login.includes('.qw-emp-card>button{align-self:center;white-space:normal;overflow-wrap:anywhere}')&&
+    login.includes("class='qw-emp-main'"));
+  T('V104-cache','cache/libs at v104 current version',CUR_VER===104&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

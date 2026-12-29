@@ -1842,6 +1842,25 @@ header .nav{min-height:56px}
 @media(max-width:700px){.qw-pri-due{grid-template-columns:minmax(0,1fr)}}
 .qw-assign-tasks-fold>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#073B49}
 @media print{.qw-stage-tabs,.qw-expand-btn{display:none!important}.qw-case-sticky{position:static}}
+</style><style id="v104-live-fixes">/* V104 live fixes: case bar + stage tabs truly stick below the
+   sticky header (one sticky head, page scroll, no nested preview
+   scroll hiding them); WhatsApp recipient pills full width with full
+   text; employee card auto height, nothing overlapped or clipped. */
+.quality-ws .qw-preview{overflow:visible;max-height:none;height:auto}
+.qw-case-head{position:sticky;top:60px;z-index:30;background:var(--page103,#F4F7F9);padding:6px 2px;margin:-6px -4px 8px;border-radius:14px}
+.qw-case-head .qw-case-sticky{position:static;margin:0}
+.qw-case-head .qw-stage-tabs{position:static;padding:6px 2px 2px;background:transparent;backdrop-filter:none}
+.qw-preview [id^="qwStage"]{scroll-margin-top:200px}
+@media(max-width:860px){.qw-case-head{top:64px}.qw-preview [id^="qwStage"]{scroll-margin-top:216px}}
+.qw-preview .qw-assign.qw-wa-recips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
+.qw-wa-recips label.chip.qw-wa-pill{width:100%;max-width:100%;box-sizing:border-box}
+.qw-wa-name{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.qw-emp-card{height:auto;max-height:none;overflow:visible}
+.qw-emp-main{display:grid;gap:2px;min-width:0}
+.qw-emp-name,.qw-emp-sub,.qw-emp-why{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.qw-emp-badges .chip{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.qw-emp-card>button{align-self:center;white-space:normal;overflow-wrap:anywhere}
+@media print{.qw-case-head{position:static}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1963,9 +1982,9 @@ header .nav{min-height:56px}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=103"></script>
-<script src="lib/incidents/reporting-engine.js?v=103"></script>
-<script src="lib/incidents/demo-records.js?v=103"></script>
+<script src="lib/incidents/moh-dictionary.js?v=104"></script>
+<script src="lib/incidents/reporting-engine.js?v=104"></script>
+<script src="lib/incidents/demo-records.js?v=104"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3676,8 +3695,8 @@ function qwWhatsHTML(c,ar){if(currentRole!=="quality"||c.status==="resolved")ret
  if(recips.length)h+="<p class='sub'><b>"+esc(ar?"اختر المستلم بالنقر":"Choose the recipient by tap")+"</b></p><div class='qw-assign qw-wa-recips' role='radiogroup' aria-label='"+esc(ar?"مستلم واتساب":"WhatsApp recipient")+"'>"
   +recips.map(function(u,i){var nm=ar?u.nameAr:u.nameEn;
     var role=u.kind==="assistant"?(ar?"مساعد الجودة المسند":"Assigned Quality assistant"):u.kind==="assistant-choice"?(ar?"مساعد جودة — اختر من الفريق":"Quality assistant — choose from the team"):(ar?"مشرف/مسؤول القسم":"Department supervisor/head");
-    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='waRecip-"+esc(c.id)+"' data-wa-recip='"+esc(u.user)+"' data-wa-name='"+esc(nm)+"' data-wa-number='"+esc(u.whatsapp||"")+"'"+(i===0?" checked":"")+">"
-     +esc(nm+" — "+role)+(u.whatsapp?"":" "+esc(ar?"(لا رقم واتساب مسجل)":"(no WhatsApp number on record)"))+"</label>";}).join("")+"</div>";
+    return "<label class='chip qw-wa-pill'><input type='radio' name='waRecip-"+esc(c.id)+"' data-wa-recip='"+esc(u.user)+"' data-wa-name='"+esc(nm)+"' data-wa-number='"+esc(u.whatsapp||"")+"'"+(i===0?" checked":"")+">"
+     +"<span class='qw-wa-name'>"+esc(nm+" — "+role)+(u.whatsapp?"":" "+esc(ar?"(لا رقم واتساب مسجل)":"(no WhatsApp number on record)"))+"</span></label>";}).join("")+"</div>";
  else h+="<p class='sub'>"+esc(ar?"لا مساعد مسند ولا مشرف قسم معروف بعد — أدخل رقم الواتساب يدويًا.":"No assigned assistant or known department supervisor yet — enter the WhatsApp number manually.")+"</p>";
  h+="<label>"+esc(ar?"رقم الواتساب":"WhatsApp number")
   +"<input type='tel' inputmode='tel' dir='ltr' maxlength='20' placeholder='+20…' data-wa-number-input value='"+esc(first?first.whatsapp||"":"")+"'></label>"
@@ -3880,7 +3899,7 @@ function qualityWorkspaceHTML(s){
     return w.slice(0,2).map(function(x){return x.replace(/^ال/,"").charAt(0);}).join(" ");};
   var qwEmpCard=function(n,attr,rec){var wl=n.wl||{open:0,overdue:0};
     return "<div class='qw-emp-card"+(rec?" recommended":"")+"'><span class='qw-emp-ava' aria-hidden='true'>"+esc(qwInitials(n.name||n.value))+"</span>"
-    +"<span><span class='qw-emp-name'>"+(rec?"★ ":"")+esc(n.name||n.value)+"</span>"
+    +"<span class='qw-emp-main'><span class='qw-emp-name'>"+(rec?"★ ":"")+esc(n.name||n.value)+"</span>"
     +"<span class='qw-emp-sub'>"+esc([n.role,n.dept].filter(Boolean).join(" · "))+"</span>"
     +"<span class='qw-emp-badges'><span class='chip info'>"+esc(ar?("مهام مفتوحة: "+wl.open):("Open tasks: "+wl.open))+"</span>"
     +(wl.overdue?"<span class='chip overdue'>"+esc(ar?("متأخرة: "+wl.overdue):("Overdue: "+wl.overdue))+"</span>":"")
@@ -3965,7 +3984,7 @@ function qualityWorkspaceHTML(s){
       var nx=qwNextAction(c,r,ar).target;
       var cur=nx.indexOf("qwInv")===0?"inv":nx.indexOf("qwCapa")===0?"capa":nx==="qwEffResult"?"eff":(r.assignment&&r.assignment.to)?"inv":"assign";
       var tab=function(id,label,status){return "<button type='button' data-qw-stage-tab='"+id+"' aria-current='"+(cur===id)+"'>"+esc(label)+"<small>"+esc(status)+"</small></button>";};
-      return "<div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b>"
+      return "<div class='qw-case-head'><div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b>"
       +"<span class='qw-cs-stage'>"+esc(qwStageLabel(r,ar))+"</span>"
       +(ov?"<span class='qw-cs-over'>"+esc(qwOverdueLabel(ov,ar))+"</span>":"")
       +"<span>"+esc(c.deptLabel||"")+"</span>"
@@ -3979,7 +3998,7 @@ function qualityWorkspaceHTML(s){
       +tab("capa","CAPA",qwCapaDoc(r)?(ar?"موثقة":"documented"):qwCapaStarted(r)?(ar?"قيد التنفيذ":"in progress"):(ar?"لاحقًا":"later"))
       +tab("eff",ar?"الفعالية":"Effectiveness",r.effectivenessResult?(ar?"مسجلة":"recorded"):(ar?"لاحقًا":"later"))
       +tab("log",ar?"السجل":"Log",((r.eventLog||[]).length)+(ar?" أحداث":" events"))
-      +"</nav>";})()+"<h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
+      +"</nav></div>";})()+"<h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
     +qwProblemHTML(c,ar)
     +qwDeptCopyHTML(c,ar)+qwWhatsHTML(c,ar)
     +(isSentinel?"":(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})())
@@ -4045,7 +4064,7 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
         +"</div><div class='qw-savebar'><button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
       var log=(r.eventLog||[]).slice(-8);
-      if(log.length)h2+="<details class='qw-eff' id='qwStageLog'><summary><span class='qw-sec-title'>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</span><span class='qw-sec-status'>"+esc(log.length+(ar?" أحداث":" events"))+"</span></summary><div class='qw-form'><ul>"+log.map(function(x){return "<li>"+esc(fmtDateTime(x.at,true))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul></div></details>";
+      h2+="<details class='qw-eff' id='qwStageLog'><summary><span class='qw-sec-title'>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</span><span class='qw-sec-status'>"+esc(log.length+(ar?" أحداث":" events"))+"</span></summary><div class='qw-form'>"+(log.length?"<ul>"+log.map(function(x){return "<li>"+esc(fmtDateTime(x.at,true))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul>":"<p class='sub' role='status'>"+esc(ar?"لا أحداث مسجلة بعد في سجل هذه الحالة.":"No events recorded yet in this case log.")+"</p>")+"</div></details>";
       return h2;})()
     +(isCases&&c.status!=="resolved"?(function(){var e=qwEffOf(c.id),miss=qwMissing(c);var effOpen=qwNextAction(c,qwRecord(c.id)||{},ar).target==="qwEffResult";
       var missTxt=miss.length?miss.map(function(k){return (ar?QW_MISS_AR:QW_MISS_EN)[k]||k;}).join(" · "):(ar?"اكتملت شروط الإغلاق":"Closure conditions complete");
@@ -4726,10 +4745,16 @@ function renderPanel(){
     b.textContent=on?(lang==="ar"?"إظهار قائمة الحالات":"Show case list"):(lang==="ar"?"توسيع مساحة العمل":"Expand workspace");});});
   $("panel").querySelectorAll("[data-qw-stage-tab]").forEach(function(b){b.addEventListener("click",function(){
     var map={summary:"qwCaseSummary",assign:"qwStageAssign",inv:"qwStageInv",capa:"qwStageCapa",eff:"qwStageEff",log:"qwStageLog"};
-    var el=$(map[b.getAttribute("data-qw-stage-tab")]||"qwCaseSummary");if(!el)return;
-    if(el.tagName==="DETAILS")el.open=true;
+    var key=b.getAttribute("data-qw-stage-tab");
     $("panel").querySelectorAll("[data-qw-stage-tab]").forEach(function(x){x.setAttribute("aria-current",x===b?"true":"false");});
-    el.scrollIntoView({block:"start"});var sm=el.querySelector("summary");if(sm)sm.focus({preventScroll:true});});});
+    var el=$(map[key]||"qwCaseSummary");if(!el)return;
+    var anc=el;while(anc&&anc!==$("panel")){if(anc.tagName==="DETAILS")anc.open=true;anc=anc.parentElement;}
+    var head=$("panel").querySelector(".qw-case-head");
+    var off=(window.innerWidth<=860?68:64)+(head?head.offsetHeight+8:0);
+    var target=key==="summary"?$("panel").querySelector(".qw-preview"):el;
+    var y=target.getBoundingClientRect().top+window.scrollY-off;
+    window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+    var sm=el.querySelector("summary");if(sm)sm.focus({preventScroll:true});});});
   $("panel").querySelectorAll("[data-assign-custom]").forEach(function(b){b.addEventListener("click",function(){
     var sec=b.closest("section");if(!sec)return;
     sec.querySelectorAll("[data-assign-template]").forEach(function(x){x.setAttribute("aria-pressed","false");});
