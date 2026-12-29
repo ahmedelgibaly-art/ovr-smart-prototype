@@ -1091,6 +1091,52 @@ header .icon-btn{width:44px;height:44px;min-width:44px;flex:none;overflow:hidden
  header svg{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex-basis:18px!important}
 }
 </style>
+<style id="workspace-mobile-identity-20261229">
+/* Sally phone screenshot (Admin): sticky app-head floated over the panel while
+   scrolling, who-btn max-height/ellipsis clipped identity+role, and the mobile
+   two-column funcs/quicknav/big-cards broke every phrase. On phones the
+   workspace head is in normal flow, identity grows/wraps in its own card, and
+   role functions/tools are one readable column. Desktop is unchanged. */
+@media(max-width:760px){
+ #appView,.app-grid,.panel{min-width:0;max-width:100%}
+ #appView .app-head{position:static!important;top:auto!important;z-index:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 12px;padding:0;background:transparent}
+ #wheelReturn{justify-self:start;display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;line-height:1.4}
+ #wheelReturn[hidden]{display:none!important}
+ #appView .app-head>.acct-wrap{width:100%;min-width:0;margin:0}
+ #appView .who-btn{width:100%;height:auto;min-height:72px;max-height:none!important;align-items:center;gap:10px;padding:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:visible;text-align:start}
+ #appView .who-btn .avatar{width:44px;height:44px;flex:none}
+ #appView .who-btn>div:nth-child(2){flex:1 1 auto;min-width:0}
+ #appView .who-btn h1{display:block;font-size:18px;line-height:1.45;margin:0 0 5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+ #welcome:focus{outline:3px solid var(--act);outline-offset:3px;border-radius:6px}
+ #appView .who-btn>span:last-child{flex:none}
+ #appView .who-btn .role-chip{display:inline-block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.55;padding:.28rem .65rem;border-radius:12px;vertical-align:top}
+ #appView .acct-menu{inset-inline:0;width:100%;min-width:0;max-width:100%}
+ #appView .my-shortcuts:empty{display:none}
+ #appView .my-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:0}
+ #appView .my-shortcuts button{min-height:48px;white-space:normal;line-height:1.4}
+ #appView .app-grid{gap:12px}
+ #appView .panel{padding:14px;overflow-wrap:anywhere}
+ #appView .panel h2{line-height:1.45}
+ #appView .panel .desc{line-height:1.65;margin-bottom:14px}
+ #appView .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+ #appView .stat{min-height:78px;display:flex;flex-direction:column;justify-content:center;padding:10px 6px}
+ #appView .stat b{font-size:24px;line-height:1.25}
+ #appView .stat span{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+ #appView .funcs{grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 16px}
+ #appView .funcs li{min-height:48px;display:flex;align-items:center;line-height:1.55;padding-block:11px;padding-inline-start:46px;padding-inline-end:12px;background:var(--mint);border:1px solid var(--line);border-radius:12px}
+ #appView .funcs li::before{inset-inline-start:12px;top:50%;transform:translateY(-50%)}
+ #appView .big-cards{grid-template-columns:minmax(0,1fr)!important;gap:8px;margin-bottom:16px}
+ #appView #panel:has(.quicknav) .big-cards{display:none!important}
+ #appView .big-card{min-height:64px;padding:12px 14px;border-radius:14px}
+ #appView .big-card b{font-size:17px;line-height:1.45;margin-bottom:2px;overflow-wrap:anywhere}
+ #appView .big-card span{line-height:1.55;overflow-wrap:anywhere}
+ #appView .quicknav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:12px 0 0}
+ #appView .quicknav svg{flex:none}
+ html{scroll-padding-top:76px}
+ #appView .qw-kpis{top:64px}
+ #appView .quicknav .btn{width:100%;min-height:52px;justify-content:flex-start;text-align:start;white-space:normal;line-height:1.45;padding:10px 14px}
+}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1212,9 +1258,9 @@ header .icon-btn{width:44px;height:44px;min-width:44px;flex:none;overflow:hidden
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=74"></script>
-<script src="lib/incidents/reporting-engine.js?v=74"></script>
-<script src="lib/incidents/demo-records.js?v=74"></script>
+<script src="lib/incidents/moh-dictionary.js?v=75"></script>
+<script src="lib/incidents/reporting-engine.js?v=75"></script>
+<script src="lib/incidents/demo-records.js?v=75"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */

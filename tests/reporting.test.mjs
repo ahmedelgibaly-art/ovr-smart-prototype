@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v74',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=74') && proto.includes('demo-records.js?v=74') &&
-   sw.includes('ovr-shell-v74') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=75') && proto.includes('demo-records.js?v=75') &&
+   sw.includes('ovr-shell-v75') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v74'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v75'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1015,6 +1015,28 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('سجّل دخولك لفتح مساحة عملك.')&&
     login.includes('function showLogin(){')&&login.includes('$("loginView").style.display="block";finishBoot();')&&
     login.includes('finishBoot();window.scrollTo(0,0);}\nfunction showLogin()'));
+}
+
+/* Sally phone screenshot 2026-12-29: Admin identity overlapped role-functions
+   title; sticky app-head + capped/ellipsised who-btn + two-column mobile lists. */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const css=(login.match(/<style id="workspace-mobile-identity-20261229">([\s\S]*?)<\/style>/)||[])[1]||'';
+  const roles=['admin','director','quality','assistant','employee','reporter','supervisor'];
+  T('WS-mobile-identity-no-overlap','phone workspace head in flow; identity/role wrap unclipped; funcs/tools one column; all roles share app-head',
+    css.includes('@media(max-width:760px)')&&
+    css.includes('#appView .app-head{position:static!important')&&
+    css.includes('max-height:none!important')&&
+    css.includes('#appView .who-btn h1{display:block;font-size:18px')&&css.includes('white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere')&&
+    css.includes('#appView .who-btn .role-chip{display:inline-block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important')&&
+    css.includes('#wheelReturn[hidden]{display:none!important}')&&css.includes('#appView .my-shortcuts:empty{display:none}')&&css.includes('#appView .stats{grid-template-columns:repeat(3,minmax(0,1fr))')&&css.includes('html{scroll-padding-top:76px}')&&css.includes('#appView .qw-kpis{top:64px}')&&css.includes('#welcome:focus{outline:3px solid')&&
+    css.includes('#appView .funcs{grid-template-columns:minmax(0,1fr)!important')&&
+    css.includes('#appView .big-cards{grid-template-columns:minmax(0,1fr)!important')&&
+    css.includes('#appView #panel:has(.quicknav) .big-cards{display:none!important}')&&
+    css.includes('#appView .quicknav{display:grid!important;grid-template-columns:minmax(0,1fr)!important')&&
+    css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
+    login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
+    roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v75'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
