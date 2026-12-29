@@ -414,13 +414,15 @@ $("seedBtn").onclick=function(){if(!requireFields(["seedToken","seedPassword"],"
   if(r.status===201)show("seedMsg",(lang==="en"?"Seeded fictitious test users: ":"بُذر مستخدمو الاختبار الوهميون: ")+(r.data.usernames||[]).join(", ")+"\n"+(lang==="en"?"Newly created: ":"أُنشئ حديثًا: ")+((r.data.created||[]).length));
   else show("seedMsg","رمز "+r.status+" — "+(r.data.error||"رفض الخادم البذر"),true);
 })};
+function clearAccountView(){$("list").innerHTML="";$("detailMsg").textContent="";$("detailMsg").className="msg";$("conflictMsg").textContent="";$("conflictMsg").className="msg";lastDetail=null;$("conflictBtn").disabled=true}
 $("loginBtn").onclick=function(){if(!requireFields(["u","p"],"meMsg"))return;run("loginBtn","meMsg",async function(){
   var pw=$("p").value;$("p").value="";
   var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:pw});
+  if(r.status===200)clearAccountView();
   show("meMsg",r.status===200?("مسجل: "+r.data.user.username+" — "+r.data.user.role+" — بيئة "+r.data.environment):r.data,r.status!==200);
 })};
 $("logoutBtn").onclick=function(){run("logoutBtn","meMsg",async function(){
-  var r=await api("/auth/logout","POST",{});show("meMsg",r.status===200?"تم الخروج":r.data,r.status!==200);
+  var r=await api("/auth/logout","POST",{});clearAccountView();show("meMsg",r.status===200?"تم الخروج":r.data,r.status!==200);
 })};
 function reportBody(){return{category:$("cat").value.trim(),department:$("dept").value.trim(),
   description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:"unknown",
@@ -428,7 +430,7 @@ function reportBody(){return{category:$("cat").value.trim(),department:$("dept")
 ["cat","dept","desc"].forEach(function(id){$(id).addEventListener("input",function(){delete idem.create;delete idem.quick})});
 $("createBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"createMsg"))return;run("createBtn","createMsg",async function(){
   var r=await api("/reports","POST",reportBody(),{idempotencyKey:keyFor("create")});
-  if(r.status===201||r.status===200){delete idem.create;
+  if(r.status===201||r.status===200){/* keep idem.create until fields change: repeat submit returns duplicate, never a second report */
     show("createMsg",(r.data.duplicate?"كان محفوظًا من قبل ولم يتكرر: ":"حُفظ مركزيًا: ")+r.data.ref);}
   else show("createMsg",r.data,true);
 })};
@@ -449,9 +451,9 @@ $("conflictBtn").onclick=function(){if(!lastDetail){show("conflictMsg",lang==="e
  })};
 $("quickBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"quickMsg"))return;run("quickBtn","quickMsg",async function(){
   var r=await api("/reports/quick","POST",reportBody(),{idempotencyKey:keyFor("quick")});
-  if(r.status===201){delete idem.quick;$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
+  if(r.status===201){/* keep idem.quick until fields change */$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
     show("quickMsg","حُفظ: "+r.data.ref+" — احتفظ برمز المتابعة المعروض مرة واحدة");}
-  else if(r.status===200&&r.data.duplicate){delete idem.quick;$("trackRef").value=r.data.ref;
+  else if(r.status===200&&r.data.duplicate){$("trackRef").value=r.data.ref;
     show("quickMsg","هذا النموذج كان محفوظًا من قبل ولم يتكرر: "+r.data.ref+" — رمز المتابعة لا يُعاد عرضه؛ استخدم الرمز الذي حصلت عليه أول مرة.");}
   else show("quickMsg",r.data,true);
 })};
