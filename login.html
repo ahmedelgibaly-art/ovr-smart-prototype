@@ -1849,9 +1849,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=90"></script>
-<script src="lib/incidents/reporting-engine.js?v=90"></script>
-<script src="lib/incidents/demo-records.js?v=90"></script>
+<script src="lib/incidents/moh-dictionary.js?v=91"></script>
+<script src="lib/incidents/reporting-engine.js?v=91"></script>
+<script src="lib/incidents/demo-records.js?v=91"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3225,29 +3225,65 @@ function qwCaseFromRecord(r,ar){var dl=(typeof deptLabel==="function")?deptLabel
    checklist in My Tasks, gets a notification; each done item reflects in
    the case file; final closure stays Quality Manager approval. */
 var QW_ASSIGN_TASKS=[["visit","زيارة القسم ومعاينة المكان","Visit the department and inspect the place"],["meet","مقابلة الفريق المعني","Meet the team involved"],["records","مراجعة السجل/الوصفة/الأوامر","Review the record/prescription/orders"],["timeline","توثيق الخط الزمني","Document the timeline"],["factors","تحديد العوامل المساهمة","Identify contributory factors"],["root","تحديد السبب الجذري","Identify the root cause"],["capa","اقتراح CAPA","Propose CAPA"],["follow","متابعة تنفيذ CAPA","Follow CAPA implementation"],["eff","فحص الفعالية","Check effectiveness"],["photo","تصوير دليل (بلا وجه مريض)","Photograph evidence (no patient face)"]];
+/* V91 (ChatGPT review gaps): ready assignment templates (tap fills
+   required items + suggested due date + priority, editable before
+   sending, 3-4 taps total), assignment priority, per-assistant
+   workload beside the name, return-for-completion with tap reason,
+   assistant task card with progress and continue-to-first-missing. */
+var QW_ASSIGN_TEMPLATES=[["quick","مراجعة سريعة","Quick review",["records","timeline"],2,"normal"],["field","تحقيق ميداني","Field investigation",["visit","meet","records","timeline","factors"],3,"high"],["full","تحقيق كامل","Full investigation",["visit","meet","records","timeline","factors","root","capa","photo"],7,"high"],["corrective","متابعة تصحيحية","Corrective follow-up",["capa","follow","photo"],14,"normal"],["effectiveness","فحص فعالية","Effectiveness check",["eff","records"],7,"normal"]];
+var QW_ASSIGN_PRIORITIES=[["normal","عادية","Normal"],["high","عالية","High"],["urgent","عاجلة","Urgent"]];
+function qwPriorityLabel(id,ar){var d=QW_ASSIGN_PRIORITIES.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):(ar?"عادية":"Normal");}
+function qwPriorityRank(id){return id==="urgent"?0:id==="high"?1:2;}
+function qwWorkloadMap(){var m={};(typeof indicatorRecords==="function"?indicatorRecords(180):[]).forEach(function(r){
+ if(r.assignment&&r.assignment.to&&r.status!=="resolved"){var open=r.assignment.tasks&&r.assignment.tasks.some(function(t){return !t.done;});
+  if(open){m[r.assignment.to]=m[r.assignment.to]||{open:0,urgent:0};m[r.assignment.to].open++;if(r.assignment.priority==="urgent")m[r.assignment.to].urgent++;}}});return m;}
 function qwAssignPickerHTML(ar){
- return "<div class='qw-assign-tasks'><p class='sub'><b>"+esc(ar?"المطلوب منه — اختر بالنقر":"Required of them — tap to choose")+"</b></p><div class='qw-assign'>"
+ return "<div class='qw-assign-tasks'><p class='sub'><b>"+esc(ar?"قالب إسناد جاهز — نقرة تملأ المطلوب والموعد والأولوية، وقابل للتعديل قبل الإرسال":"Ready assignment template — one tap fills requirements, due date and priority; editable before sending")+"</b></p><div class='qw-assign'>"
+ +QW_ASSIGN_TEMPLATES.map(function(t){return "<button type='button' class='chip' style='min-height:44px;cursor:pointer' data-assign-template='"+t[0]+"' aria-pressed='false'>"+esc(ar?t[1]:t[2])+"</button>";}).join("")
+ +"</div><p class='sub'><b>"+esc(ar?"أولوية الإسناد":"Assignment priority")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"أولوية الإسناد":"Assignment priority")+"'>"
+ +QW_ASSIGN_PRIORITIES.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwAssignPriority' data-assign-priority='"+t[0]+"'"+(t[0]==="normal"?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +"</div><p class='sub'><b>"+esc(ar?"المطلوب منه — اختر بالنقر":"Required of them — tap to choose")+"</b></p><div class='qw-assign'>"
  +QW_ASSIGN_TASKS.map(function(t){var def=["timeline","factors","root"].indexOf(t[0])>-1;
    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-task-pick='"+t[0]+"'"+(def?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
  +"</div><label>"+esc(ar?"الموعد النهائي":"Due date")+"<input type='date' dir=ltr data-assign-due></label>"
  +"<label>"+esc(ar?"ملاحظة (اختيارية)":"Note (optional)")+"<input data-assign-note maxlength='200' placeholder='"+esc(ar?"مثال: ابدأ بمراجعة وصفة اليوم":"e.g. start with today's prescription")+"'></label></div>";}
+var QW_RETURN_REASONS=[["timeline","نقص الخط الزمني","Timeline incomplete"],["factors","نقص العوامل المساهمة","Contributory factors incomplete"],["evidence","نقص الأدلة","Evidence missing"],["capa","CAPA غير كافٍ","CAPA insufficient"],["other","أخرى","Other"]];
+function qwReturnReasonLabel(id,ar){var d=QW_RETURN_REASONS.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):id;}
 function qwAssignmentHTML(c,ar){var r=qwRecord(c.id)||{};var a=r.assignment;if(!a||!a.tasks||!a.tasks.length)return "";
  var done=a.tasks.filter(function(t){return t.done;}).length;
+ var pct=a.tasks.length?Math.round(done*100/a.tasks.length):0;
  return "<section class='qw-assign-block' aria-label='"+esc(ar?"المطلوب من المحقق":"Required of the investigator")+"'><h4>"
- +esc(ar?"المطلوب من المحقق":"Required of the investigator")+" — "+esc(a.to||"")+" ("+done+"/"+a.tasks.length+")</h4>"
+ +esc(ar?"المطلوب من المحقق":"Required of the investigator")+" — "+esc(a.to||"")+" ("+done+"/"+a.tasks.length+" · "+pct+"%)</h4>"
+ +"<p class='sub'><span class='chip "+(a.priority==="urgent"?"danger":a.priority==="high"?"overdue":"info")+"'>"+esc((ar?"أولوية الإسناد: ":"Assignment priority: ")+qwPriorityLabel(a.priority,ar))+"</span></p>"
+ +(a.returned?"<p class='sub' role='status'><b>"+esc(ar?"أُعيدت للاستكمال: ":"Returned for completion: ")+esc(qwReturnReasonLabel(a.returned.reason,ar))+(a.returned.note?" — "+esc(a.returned.note):"")+"</b></p>":"")
  +(a.due?"<p class='sub'>"+esc(ar?"الموعد النهائي: ":"Due: ")+esc(fmtDate(a.due))+"</p>":"")
  +(a.note?"<p class='sub'>"+esc(a.note)+"</p>":"")
  +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(c.id)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
- +"<p class='sub'>"+esc(ar?"إتمام كل بند ينعكس هنا عند مديرة الجودة، والإغلاق النهائي بموافقتها.":"Each completed item reflects here for the Quality Manager; final closure needs her approval.")+"</p></section>";}
+ +"<p class='sub'>"+esc(ar?"إتمام كل بند ينعكس هنا عند مديرة الجودة، والإغلاق النهائي بموافقتها.":"Each completed item reflects here for the Quality Manager; final closure needs her approval.")+"</p>"
+ +((typeof currentRole!=="undefined"&&currentRole==="quality")?"<div class='qw-return'><p class='sub'><b>"+esc(ar?"إعادة للاستكمال — اختر السبب بالنقر":"Return for completion — tap the reason")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"سبب الإعادة للاستكمال":"Return reason")+"'>"
+   +QW_RETURN_REASONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwReturnReason' data-return-reason='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+   +"</div><label>"+esc(ar?"توضيح (اختياري)":"Clarification (optional)")+"<input data-return-note maxlength='200'></label>"
+   +"<button type='button' class='btn ghost' style='min-height:44px' data-qwreturn='"+esc(c.id)+"'>"+esc(ar?"إعادة للاستكمال إلى المساعد":"Return to the assistant for completion")+"</button></div>":"")
+ +"</section>";}
 function assistantAssignmentsHTML(ar){
  var list=(typeof indicatorRecords==="function"?indicatorRecords(180):[]).filter(function(r){return r.assignment&&r.assignment.tasks&&r.assignment.tasks.length;});
  if(!list.length)return "<section class='qw-assign-block'><h4>"+esc(ar?"تحقيقات مسندة إليّ":"Investigations assigned to me")+"</h4><p class='sub'>"+esc(ar?"لا إسناد محدد بعد — عند إسناد حالة إليك تظهر هنا بالمشكلة والمطلوب منك وموعدها.":"No specific assignment yet — when a case is assigned to you it appears here with the problem, what is required, and its due date.")+"</p></section>";
- return "<section class='qw-assign-block'><h4>"+esc(ar?"تحقيقات مسندة إليّ — المطلوب مني":"Investigations assigned to me — what is required")+"</h4>"
+ list.sort(function(x,y){return (qwPriorityRank(x.assignment.priority)-qwPriorityRank(y.assignment.priority))||String(x.assignment.due||"9999").localeCompare(String(y.assignment.due||"9999"));});
+ return "<section class='qw-assign-block'><h4>"+esc(ar?"تحقيقات مسندة إليّ — المطلوب مني (مرتبة بالأولوية)":"Investigations assigned to me — what is required (sorted by priority)")+"</h4>"
  +list.map(function(r){var a=r.assignment,done=a.tasks.filter(function(t){return t.done;}).length;
-   return "<div class='row'><b>"+esc(r.ref)+" — "+esc(a.to||"")+"</b><span class='chip info'>"+done+"/"+a.tasks.length+"</span>"
+   var pct=a.tasks.length?Math.round(done*100/a.tasks.length):0;
+   var nameOf=function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];return ar?def[1]:def[2];};
+   var doneNames=a.tasks.filter(function(t){return t.done;}).map(nameOf),leftNames=a.tasks.filter(function(t){return !t.done;}).map(nameOf);
+   return "<div class='row'><b>"+esc(r.ref)+" — "+esc(a.to||"")+"</b><span class='chip "+(a.priority==="urgent"?"danger":a.priority==="high"?"overdue":"info")+"'>"+esc((ar?"أولوية: ":"Priority: ")+qwPriorityLabel(a.priority,ar))+"</span><span class='chip info'>"+done+"/"+a.tasks.length+" · "+pct+"%</span>"
+   +"<div role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"تقدم المهمة":"Task progress")+"' style='height:10px;border-radius:6px;background:#dcebe2;overflow:hidden'><div style='height:100%;width:"+pct+"%;background:#12805a'></div></div>"
+   +(a.returned?"<p class='sub' role='status'><b>"+esc(ar?"أُعيدت إليك للاستكمال: ":"Returned to you for completion: ")+esc(qwReturnReasonLabel(a.returned.reason,ar))+(a.returned.note?" — "+esc(a.returned.note):"")+"</b></p>":"")
    +"<p>"+esc((ar?r.desc:r.descEn)||r.desc||"")+"</p>"
    +(a.due?"<p class='sub'>"+esc(ar?"الموعد النهائي: ":"Due: ")+esc(fmtDate(a.due))+"</p>":"")
+   +"<p class='sub'>"+esc(ar?"المنجز: ":"Done: ")+esc(doneNames.length?doneNames.join("، "):(ar?"لا شيء بعد":"nothing yet"))+"</p>"
+   +"<p class='sub'>"+esc(ar?"المتبقي: ":"Remaining: ")+esc(leftNames.length?leftNames.join("، "):(ar?"اكتملت كل البنود":"all items complete"))+"</p>"
+   +"<p class='sub' role='status'>"+esc(a.savedAt?(ar?"محفوظ على هذا الجهاز · آخر حفظ ":"Saved on this device · last saved ")+fmtDateTime(a.savedAt,true):(ar?"لم يُحفظ تقدم بعد على هذا الجهاز":"No progress saved yet on this device"))+"</p>"
+   +(leftNames.length?"<button type='button' class='btn' style='min-height:44px' data-assign-continue='"+esc(r.ref)+"'>"+esc(ar?"استكمال المهمة":"Continue the task")+"</button>":"")
    +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
      return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div></div>";}).join("")+"</section>"+assistantDeptCopiesHTML(ar);}
 
@@ -3498,15 +3534,18 @@ function qualityWorkspaceHTML(s){
   /* V83: investigator choices come from the user registry employeeName
      first; fictitious demo people show a realistic name labelled demo
      with role and department — never a numbered generic assistant / role alone. */
+  var qwWl=qwWorkloadMap();
   var inv=(typeof qualityEmployees==="function"?qualityEmployees():[]).map(function(e){
     var nm=employeeName(e.user,ar);
     var role=typeof userRoleLabel==="function"?userRoleLabel(e.role||"assistant",ar):"";
     var dept=ar?(e.deptsAr||e.deptAr||""):(e.deptsEn||e.deptEn||"");
-    return {value:nm,label:nm+(role?" — "+role:"")+(dept?" · "+dept:"")};});
+    var wl=qwWl[nm]||{open:0,urgent:0};
+    var wlTxt=(ar?"عبء العمل: "+wl.open+" مهام مفتوحة":"Workload: "+wl.open+" open tasks")+(wl.urgent?(ar?" (منها "+wl.urgent+" عاجلة)":" ("+wl.urgent+" urgent)"):"");
+    return {value:nm,label:nm+(role?" — "+role:"")+(dept?" · "+dept:"")+" · "+wlTxt};});
   inv.push({value:(typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"),
     label:((typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"))+(ar?" — مديرة الجودة · قسم الجودة":" — Quality Manager · Quality Department")});
   inv=inv.filter(function(n,i){return n.value&&inv.findIndex(function(x){return x.value===n.value;})===i;}).slice(0,7);
-  var assignHTML=c?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق":"Assign investigator")+"</h4><div class='qw-assign'>"
+  var assignHTML=c?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق":"Assign investigator")+"</h4>"+qwAssignPickerHTML(ar)+"<div class='qw-assign'>"
     +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")
     +"</div><p class='sub' id='qwAssignMsg'>"+esc(qwAssigned[c.id]?(ar?"أُسند إلى ":"Assigned to ")+qwAssigned[c.id]:(ar?"لم يُسند بعد (بيانات وهمية).":"Not assigned yet (dummy data)."))+"</p></section>":"";
   /* V82: ONE assignment block in the case file. Escalation owner and
@@ -4323,10 +4362,37 @@ function renderPanel(){
   $("panel").querySelectorAll("[data-assign-done]").forEach(function(cb){cb.addEventListener("change",function(){
     var parts=cb.getAttribute("data-assign-done").split(":"),key=parts[0],tid=parts[1];var rec=qwRecord(key);if(!rec||!rec.assignment)return;
     var tasks=rec.assignment.tasks.map(function(t){return t.id===tid?{id:t.id,done:cb.checked}:t;});
-    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{tasks:tasks})});
+    var upd={tasks:tasks,savedAt:new Date().toISOString()};
+    if(rec.assignment.returned){upd.returned=null;qwLog(key,"استكمل المساعد العمل بعد الإعادة للاستكمال","Assistant resumed work after return for completion");}
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,upd)});
     qwLog(key,(cb.checked?"أُتم بند مطلوب: ":"أُلغي إتمام بند: ")+tid,(cb.checked?"Required item completed: ":"Required item reopened: ")+tid);
     if(typeof notifyQuality==="function")notifyQuality("assign-progress","quality","تقدم إسناد "+key+": "+tid+" "+(cb.checked?"أُتم":"أُعيد فتحه"),"Assignment progress "+key+": "+tid+" "+(cb.checked?"done":"reopened"),{ref:key});
     renderPanel();});});
+  $("panel").querySelectorAll("[data-assign-template]").forEach(function(b){b.addEventListener("click",function(){
+    var tpl=QW_ASSIGN_TEMPLATES.filter(function(x){return x[0]===b.getAttribute("data-assign-template");})[0];if(!tpl)return;
+    var sec=b.closest("section");if(!sec)return;
+    sec.querySelectorAll("[data-assign-template]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    sec.querySelectorAll("[data-assign-task-pick]").forEach(function(x){x.checked=tpl[3].indexOf(x.getAttribute("data-assign-task-pick"))>-1;});
+    var dueEl=sec.querySelector("[data-assign-due]");if(dueEl){var d=new Date();d.setDate(d.getDate()+tpl[4]);dueEl.value=d.toISOString().slice(0,10);}
+    sec.querySelectorAll("[data-assign-priority]").forEach(function(x){x.checked=x.getAttribute("data-assign-priority")===tpl[5];});
+    toast(lang==="ar"?"مُلئ القالب — عدّل المطلوب أو الموعد أو الأولوية ثم اختر المساعد للإرسال.":"Template filled — edit requirements, due date or priority, then choose the assistant to send.");});});
+  $("panel").querySelectorAll("[data-qwreturn]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-qwreturn")||"";if(!qwVerify(key))return;
+    var rec=qwRecord(key);if(!rec||!rec.assignment||rec.status==="resolved")return;
+    var sec=b.closest("section"),rEl=sec?sec.querySelector("[data-return-reason]:checked"):null;
+    if(!rEl){toast(lang==="ar"?"اختر سبب الإعادة للاستكمال بالنقر أولًا.":"Tap the return reason first.");return;}
+    var reason=rEl.getAttribute("data-return-reason"),noteEl=sec?sec.querySelector("[data-return-note]"):null;
+    var returned={reason:reason,note:noteEl?noteEl.value.trim():"",at:new Date().toISOString(),by:currentUser||"quality"};
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{returned:returned,savedAt:new Date().toISOString()})});
+    qwLog(key,"أُعيدت الحالة للاستكمال إلى "+(rec.assignment.to||"")+": "+qwReturnReasonLabel(reason,true)+(returned.note?" — "+returned.note:""),
+      "Case returned for completion to "+(rec.assignment.to||"")+": "+qwReturnReasonLabel(reason,false)+(returned.note?" — "+returned.note:""));
+    if(typeof notifyQuality==="function")notifyQuality("assign-return",rec.assignment.to,"أُعيدت إليك الحالة "+key+" للاستكمال: "+qwReturnReasonLabel(reason,true),"Case "+key+" returned to you for completion: "+qwReturnReasonLabel(reason,false),{ref:key});
+    toast(lang==="ar"?"أُعيدت للاستكمال وأُشعر المساعد (تجريبي).":"Returned for completion; assistant notified (demo).");renderPanel();});});
+  $("panel").querySelectorAll("[data-assign-continue]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-assign-continue")||"",rec=qwRecord(key);if(!rec||!rec.assignment)return;
+    var first=rec.assignment.tasks.filter(function(t){return !t.done;})[0];
+    var focusMap={timeline:"qwInvTimeline",factors:"qwInvFactors",root:"qwInvRoot",capa:"qwCapaDesc",follow:"qwCapaDesc",eff:"qwEffResult"};
+    qwOpenExact(key,(first&&focusMap[first.id])||"qwCaseSummary");});});
   $("panel").querySelectorAll("[data-qwassign]").forEach(function(b){b.addEventListener("click",function(){
     var key=b.getAttribute("data-qwcaseid")||"";if(!qwVerify(key))return;
     var rec=qwRecord(key);if(!rec||rec.status==="resolved")return;
@@ -4334,7 +4400,9 @@ function renderPanel(){
     var sec=b.closest("section"),picks=sec?Array.prototype.slice.call(sec.querySelectorAll("[data-assign-task-pick]:checked")).map(function(x){return {id:x.getAttribute("data-assign-task-pick"),done:false};}):[];
     if(!picks.length)picks=[{id:"timeline",done:false},{id:"factors",done:false},{id:"root",done:false}];
     var dueEl=sec?sec.querySelector("[data-assign-due]"):null,noteEl=sec?sec.querySelector("[data-assign-note]"):null;
-    var assignment={to:qwAssigned[key],tasks:picks,due:dueEl?dueEl.value:"",note:noteEl?noteEl.value.trim():"",at:new Date().toISOString(),by:currentUser||"quality"};
+    var priEl=sec?sec.querySelector("[data-assign-priority]:checked"):null;
+    var tplEl=sec?sec.querySelector("[data-assign-template][aria-pressed='true']"):null;
+    var assignment={to:qwAssigned[key],tasks:picks,due:dueEl?dueEl.value:"",note:noteEl?noteEl.value.trim():"",priority:priEl?priEl.getAttribute("data-assign-priority"):"normal",template:tplEl?tplEl.getAttribute("data-assign-template"):"",returned:null,savedAt:new Date().toISOString(),at:new Date().toISOString(),by:currentUser||"quality"};
     if(rec.status==="new"){qwAdvance(key,{investigator:qwAssigned[key],assignment:assignment,stage:1,status:"triage",responded:true});}
     else qwAdvance(key,{investigator:qwAssigned[key],assignment:assignment});
     if(typeof notifyQuality==="function")notifyQuality("assign",qwAssigned[key],"أُسندت إليك حالة "+key+" بمطلوب محدد ("+picks.length+" بنود)"+(assignment.due?" حتى "+fmtDate(assignment.due):""),"Case "+key+" assigned to you with specific requirements ("+picks.length+" items)"+(assignment.due?" due "+fmtDate(assignment.due):""),{ref:key});
