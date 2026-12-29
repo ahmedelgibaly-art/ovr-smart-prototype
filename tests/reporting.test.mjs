@@ -1677,7 +1677,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('"عرض "+cases.length+" من "+qwTotal'));
   T('V84-field-help','(?) help beside immediate/timeline/factors/root/CAPA/effectiveness, tap toggle + Escape, timeline placeholder questions',
     ['qwHelpBtn("immediate"','qwHelpBtn("timeline"','qwHelpBtn("factors"','qwHelpBtn("root"','qwHelpBtn("capa"','qwHelpBtn("effectiveness"',
-     'ما المشكلة؟ متى حدثت ومتى اكتُشفت؟ من صدر عنه الفعل ومن اكتشفه؟','data-help','aria-expanded','help-box:not([hidden])','.help-btn{flex:0 0 auto;width:44px;height:44px']
+     'صدرت من أي قسم؟ · اكتشفها/أبلغ عنها أي قسم؟ · تتبع أي قسم للمتابعة والتصحيح؟','timeline-guide','data-help','aria-expanded','help-box:not([hidden])','.help-btn{flex:0 0 auto;width:44px;height:44px']
      .every(x=>login.includes(x)));
   T('V84-cache','cache v84 everywhere',
     ['login.html','prototype.html','sw.js']
