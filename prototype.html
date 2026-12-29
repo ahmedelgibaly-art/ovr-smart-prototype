@@ -441,9 +441,9 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=79"></script>
-<script src="lib/incidents/reporting-engine.js?v=79"></script>
-<script src="lib/incidents/demo-records.js?v=79"></script>
+<script src="lib/incidents/moh-dictionary.js?v=80"></script>
+<script src="lib/incidents/reporting-engine.js?v=80"></script>
+<script src="lib/incidents/demo-records.js?v=80"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -869,8 +869,8 @@ function viewTriage(){
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
    prioBadge(c)+slaBadge(c)+badge(c.status)+"</button>";
  });
- h+='<p class="small muted">'+esc(L("هوية المُبلِّغ لا تظهر هنا؛ نموذجها (مجهول أم سري للجودة) قرار مؤسسي قبل البناء الإنتاجي.",
-  "Reporter identity is not shown here; its model (anonymous vs confidential-to-quality) is an institutional decision before production build."))+"</p>";
+ h+='<p class="small muted">'+esc(L("الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى، والبلاغ السريع بدون اسم وبدون حساب. رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.",
+  "Accounts also sit inside each department for reporting an occurrence or a complaint, and the quick report needs no name and no account. Reporter-identity visibility follows a signed institutional policy that is not yet approved."))+"</p>";
  return h;
 }
 function getCase(){var accepted=cases.filter(function(c){return c.status!=="new"});return accepted.filter(function(c){return c.ref===selectedCase})[0]||accepted[0]||cases[0]}
@@ -1031,9 +1031,9 @@ function viewAccess(){
     "Each role sees only its own pages — even the system admin does not view report content by default."));
  var roles=[
   [L("مُبلِّغ","Reporter"),L("إنشاء بلاغ ومتابعة بلاغاته وإضافة معلومات ضمن نافذة معتمدة.","Create reports, follow own reports, add information within an approved window.")],
-  [L("مشرف قسم","Department supervisor"),L("بلاغات نطاقه بالقدر المعتمد وتنفيذ إجراءات مسندة؛ هوية المُبلِّغ حسب السياسة فقط.","Own-scope reports as approved and assigned actions; reporter identity only per policy.")],
+  [L("مشرف قسم","Department supervisor"),L("بلاغات نطاقه بالقدر المعتمد وتنفيذ إجراءات مسندة؛ رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.","Own-scope reports as approved and assigned actions; Reporter-identity visibility follows a signed institutional policy that is not yet approved.")],
   [L("مسؤول جودة / سلامة مرضى","Quality / patient safety"),L("الفرز وإعادة التصنيف والإسناد ومتابعة CAPA والإغلاق بعد فحص الفعالية.","Triage, reclassification, assignment, CAPA follow-up, closure after effectiveness check.")],
-  [L("محقق","Investigator"),L("الحالات المسندة إليه فقط، بلا هوية مُبلِّغ افتراضيًا.","Assigned cases only, no reporter identity by default.")],
+  [L("محقق","Investigator"),L("الحالات المسندة إليه فقط؛ رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.","Assigned cases only; Reporter-identity visibility follows a signed institutional policy that is not yet approved.")],
   [L("إدارة","Management"),L("مؤشرات مجمعة مصرح بها، بلا أسماء مُبلِّغين وبلا معرفات مرضى.","Authorised aggregate indicators, no reporter names or patient identifiers.")],
   [L("مدير نظام","System admin"),L("الحسابات والأدوار والإعدادات فقط، بلا محتوى بلاغات.","Accounts, roles and settings only — no report content.")]
  ];
@@ -1047,8 +1047,8 @@ function viewAccess(){
   .map(function(u){return "<tr><td data-l='"+esc(L("الحساب","Account"))+"'>"+esc(u[0])+"</td><td data-l='"+esc(L("الدور","Role"))+"'>"+esc(u[1])+
    "</td><td data-l='"+esc(L("النطاق","Scope"))+"'>"+esc(u[2])+"</td><td data-l='"+esc(L("الحالة","Status"))+
    "'><span class='badge b-ok'>✓ "+esc(L("مفعّل (وهمي)","Active (demo)"))+"</span></td></tr>"}).join("")+"</tbody></table>"+
-  '<p class="small muted" style="margin-top:12px">'+esc(L("نموذج الهوية (مجهول تمامًا أم سري معروف للجودة فقط) بوابة قرار مؤسسي قبل أي بناء إنتاجي، ورحلتاه تُصممان مستقلتين إن اعتُمدتا.",
-   "The identity model (fully anonymous vs confidential to quality) is an institutional decision gate before any production build; the two journeys are designed independently if both are adopted."))+"</p></div>";
+  '<p class="small muted" style="margin-top:12px">'+esc(L("الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى، والبلاغ السريع بدون اسم وبدون حساب برقم متابعة. رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.",
+   "Accounts also sit inside each department for reporting an occurrence or a complaint, and the quick report needs no name and no account, with a tracking number. Reporter-identity visibility follows a signed institutional policy that is not yet approved."))+"</p></div>";
  return h;
 }
 function viewSettings(){
@@ -1127,7 +1127,7 @@ function viewSecurity(){
  h+='<div class="grid g2"><div class="card"><h2>'+esc(L("هوية المُبلِّغ وBreak-glass","Reporter identity & break-glass"))+"</h2><ul class='tight'>"+
   [L("الهوية في خزنة منفصلة عن محتوى البلاغ بمعرّف حالة مستعار.","Identity in a vault separate from report content, linked by a pseudonymous case ID."),
    L("الوصول عند الحاجة فقط، وBreak-glass بصلاحية معلنة وسبب مكتوب وسجل اطلاع مدقق.","Access only when needed; break-glass requires declared permission, written reason and audited access log."),
-   L("نموذج الهوية نفسه (مجهول أم سري للجودة) قرار مؤسسي قبل الإنتاج.","The identity model itself (anonymous vs confidential-to-quality) is an institutional decision before production.")]
+   L("الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى. رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.","Accounts also sit inside each department for reporting an occurrence or a complaint. Reporter-identity visibility follows a signed institutional policy that is not yet approved.")]
   .map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ul></div>";
  h+='<div class="card"><h2>'+esc(L("حسابات وجلسات — إعدادات تجريبية","Accounts & sessions — demo settings"))+"</h2><ul class='tight'>"+
   [L("MFA إلزامي للإدارة والجودة (تجريبي).","MFA required for management and quality (demo)."),

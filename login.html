@@ -1429,7 +1429,7 @@ html,body{overflow-x:clip}
 <label class="save-row" for="saveSettings"><input id="saveSettings" type="checkbox"><span id="saveSettingsLabel">حفظ إعداداتي على هذا الجهاز</span></label>
 <button class="btn w-full" id="loginBtn" type="submit">دخول</button>
 </form>
-<p class="conf-note" id="confNote">هوية المُبلّغ بحساب سرية عند قسم الجودة فقط، ولا تظهر لمشرف القسم.</p>
+<p class="conf-note" id="confNote">حسابك مرتبط بقسمك، ويمكنك به الإبلاغ عن واقعة أو شكوى ومتابعة بلاغاتك.</p>
 <div class="quick-box">
 <div class="or-line" id="orLine">أو</div>
 <button class="btn ghost w-full" id="quickBtn" type="button">بلاغ سريع بدون حساب</button>
@@ -1501,9 +1501,9 @@ html,body{overflow-x:clip}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=79"></script>
-<script src="lib/incidents/reporting-engine.js?v=79"></script>
-<script src="lib/incidents/demo-records.js?v=79"></script>
+<script src="lib/incidents/moh-dictionary.js?v=80"></script>
+<script src="lib/incidents/reporting-engine.js?v=80"></script>
+<script src="lib/incidents/demo-records.js?v=80"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -1538,7 +1538,7 @@ assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",name
   S("dash","home","أقسامي ومهامي","My Departments & Tasks","أقسامك المسندة من مديرة الجودة فقط، ومهامها ومؤشراتها ومتابعة موظفيها ومشرفيها.","Only your departments assigned by the Quality Manager, with their tasks, indicators, and follow-up of their employees and supervisors.",
    [["متابعة بلاغات ومهام أقسامي المسندة فقط","Follow only my assigned departments' reports and tasks"],["متابعة الموظفين ومشرفي أقسامي ومواعيدهم","Follow my departments' employees and supervisors and their deadlines"],["مؤشرات أقسامي بمقامات معلنة","My departments' indicators with declared denominators"],["رفع ما يحتاج قرارًا لمديرة الجودة","Escalate what needs a decision to the Quality Manager"]],
    [R("الصيدلية الإكلينيكية — 3 مهام نشطة","Clinical Pharmacy — 3 active tasks",["قسمي","My department"],"warn","مهمة تستحق اليوم عند مشرف القسم (بيانات وهمية)","A task due today with the department supervisor (dummy data)","متابعة","Follow up"),
-    R("المعمل — بلاغان قيد المتابعة","Laboratory — 2 reports in follow-up",["قسمي","My department"],"info","بلا هوية مُبلّغ في عرض المشرف","No reporter identity in the supervisor view","متابعة","Follow up")]),
+    R("المعمل — بلاغان قيد المتابعة","Laboratory — 2 reports in follow-up",["قسمي","My department"],"info","عرض بلاغات ومهام القسم","Department reports and tasks view","متابعة","Follow up")]),
   S("depts","list","أقسامي المسندة","My Assigned Departments","قائمتك مغلقة على أقسامك؛ أقسام المساعدين الآخرين لا تظهر لك.","Your list is closed to your departments; other assistants' departments do not appear to you.",[],
    [R("الصيدلية الإكلينيكية","Clinical Pharmacy",["مسند إليّ","Assigned to me"],"","موظفون ومشرف قسم تحت متابعتي","Employees and a department supervisor under my follow-up","فتح","Open"),
     R("المعمل","Laboratory",["مسند إليّ","Assigned to me"],"info","مهام تحقق أسبوعية (بيانات وهمية)","Weekly verification tasks (dummy data)","فتح","Open")]),
@@ -1547,7 +1547,7 @@ assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",name
     R("مراجعة عينات المعمل — مشرف القسم","Review laboratory samples — department supervisor",["غدًا","Tomorrow"],"info","توثيق النتيجة بلا بيانات مرضى","Document the result with no patient data","متابعة","Follow up")]),
   S("people","users","موظفو ومشرفو أقسامي","My Departments' Staff & Supervisors","متابعة مخطط كل موظف ومشرف في أقسامك والمطلوب منه.","Follow each employee and supervisor scheme in your departments and what is required of them.",[],
    [R("موظف تنفيذي — مخطط الأسبوع","Executive employee — weekly scheme",["متابعة","Follow-up"],"info","4 مهام وتحققان (بيانات وهمية)","4 tasks and 2 verifications (dummy data)","عرض","View"),
-    R("مشرف الصيدلية — مهام قسمه","Pharmacy supervisor — department tasks",["متابعة","Follow-up"],"","بلا هوية مُبلّغ ولا رقم ملف","No reporter identity, no file number","عرض","View")]),
+    R("مشرف الصيدلية — مهام قسمه","Pharmacy supervisor — department tasks",["متابعة","Follow-up"],"","بلا رقم ملف","No file number","عرض","View")]),
   S("inspect","clip","تفتيش وتقييم","Inspection & Evaluation","زيارة أقسامك بمعايير لكل قسم، تقدير بالضغط، صور إثبات، ونسبة مطابقة محسوبة فورًا.","Visit your departments with per-department criteria, tap ratings, evidence photos, and an instantly computed compliance percentage.",[],[]),
   S("mine","list","بلاغاتي","My Reports","بلاغاتك التي أرسلتها فقط، بحالتها والخطوة التالية.","Only reports you submitted, with status and next step.",[],[]),
   S("rca","root","تحقيق RCA — أقسامي","RCA Investigation — My Departments","قائمة تحقيقات أقسامك المسندة فقط وتقدمها الفعلي — الاستكمال في مساحة الحالات (بيانات وهمية).","Investigations for your assigned departments only, with actual progress — continue in the Case Workspace (dummy data).",[],[]),
@@ -1605,10 +1605,10 @@ supervisor:{user:"supervisor",ar:"موظف — مشرف قسم",en:"Employee —
  cannotAr:["هوية المُبلّغ أو رقم ملف المريض","بلاغات الأقسام الأخرى","إغلاق إجراءات CAPA أو اعتماد فعاليتها","إدارة المستخدمين أو إعدادات النظام"],
  cannotEn:["Reporter identity or patient file number","Other departments' reports","Closing CAPA actions or approving their effectiveness","User management or system settings"],
  screens:[
-  S("dash","home","لوحة القسم","Department Dashboard","بلاغات قسمك ومهامك، بلا هوية مُبلّغ وبلا رقم ملف.","Your department's reports and tasks, with no reporter identity and no file number.",
+  S("dash","home","لوحة القسم","Department Dashboard","بلاغات قسمك ومهامك، بلا رقم ملف.","Your department's reports and tasks, with no file number.",
    [["متابعة بلاغات قسمك فقط","Follow only your department's reports"],["تنفيذ مهام CAPA المسندة لقسمك بمواعيدها","Complete CAPA tasks assigned to your department on time"],["إرسال بلاغ جديد كأي مُبلّغ","Submit a new report like any reporter"],["مؤشرات قسمك بمقامات معلنة","Your department indicators with declared denominators"]],
    [R("مهمة CAPA — تحديث قالب ملصق المحاليل","CAPA task — Update IV label template",["تستحق غدًا","Due tomorrow"],"warn","المالك: مشرف القسم (بيانات وهمية)","Owner: department supervisor (dummy data)","تنفيذ","Complete"),
-    R("بلاغ جديد في قسمك — أدوية","New report in your department — Medication",["جديد","New"],"info","بلا هوية مُبلّغ وبلا رقم ملف","No reporter identity, no file number","عرض","View")]),
+    R("بلاغ جديد في قسمك — أدوية","New report in your department — Medication",["جديد","New"],"info","بلا رقم ملف","No file number","عرض","View")]),
   S("dept","list","بلاغات قسمي","My Department Reports","بلاغات قسمك فقط، مجردة من الهوية.","Only your department's reports, de-identified.",[],
    [R("OVR-DEMO-1009 — أدوية — Near Miss","OVR-DEMO-1009 — Medication — Near Miss",["قيد المراجعة","Under review"],"warn","الصيدلية الإكلينيكية (بيانات وهمية)","Clinical Pharmacy (dummy data)","فتح","Open"),
     R("OVR-DEMO-1012 — سقوط بلا ضرر","OVR-DEMO-1012 — Fall, no harm",["فرز","Triage"],"info","وحدة الإقامة (بيانات وهمية)","Inpatient unit (dummy data)","فتح","Open")]),
@@ -1643,7 +1643,7 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
     R("تدريب الفريق — مشرف القسم","Team training — department supervisor",["بعد 5 أيام","In 5 days"],"info","قائمة حضور وتوثيق","Attendance list and documentation","متابعة","Follow up")]),
   S("scheme","list","مخطط كل موظف","Employee Work Schemes","المطلوب من كل موظف: مهامه ومواعيده وتحقيقاته في مخطط واحد واضح.","What is required of each employee: tasks, deadlines, and verifications in one clear scheme.",[],
    [R("موظف تنفيذي — مخطط الأسبوع","Executive employee — weekly scheme",["مخطط","Scheme"],"info","4 مهام، تحققان، تدريب قصير (بيانات وهمية)","4 tasks, 2 verifications, short training (dummy data)","عرض المخطط","View scheme"),
-    R("مشرف قسم — مخطط الأسبوع","Department supervisor — weekly scheme",["مخطط","Scheme"],"","مهام قسمه ومتابعة CAPA بلا هوية مُبلّغ","Department tasks and CAPA follow-up, no reporter identity","عرض المخطط","View scheme")]),
+    R("مشرف قسم — مخطط الأسبوع","Department supervisor — weekly scheme",["مخطط","Scheme"],"","مهام قسمه ومتابعة CAPA","Department tasks and CAPA follow-up","عرض المخطط","View scheme")]),
   S("triage","funnel","فرز البلاغات","Report Triage","بلاغات تنتظر قرار البدء والأولوية — بعد القرار تنتقل الحالة إلى مساحة الحالات.","Reports awaiting a start and priority decision — after the decision, the case moves to the Case Workspace.",[],[]),
   S("sentinel","shield","الأحداث الجسيمة","Sentinel Events","مسار تصعيد فقط: مالك ومهلة وحسم، ثم توجيه للفرز أو مساحة الحالات بحسب الحالة — بلا ملف تنفيذ مكرر.","Escalation path only: owner, deadline, and resolution, then routing to Triage or the Case Workspace by status — no duplicated execution file.",[],[]),
    S("cases","folder","مساحة الحالات","Case Workspace","حالات قُبلت بعد الفرز — تابع التحقيق وCAPA والفعالية حتى الإغلاق.","Cases accepted after triage — follow investigation, CAPA, and effectiveness through closure.",[],[]),
@@ -1851,7 +1851,7 @@ var T={
   newCat:"الفئة",newInvolved:"هل المريض طرف في الحدث؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
   newDesc:"وصف الخطر أو الحدث",newAction:"الإجراء الفوري / الأولي المتخذ (حقل واحد)",send:"إرسال البلاغ التجريبي",
   needDesc:"اكتب وصفًا قصيرًا للخطر أو الحدث.",sent:"أُرسل بلاغك التجريبي برقم ",sent2:" — بيانات وهمية، لم يصل لجهة حقيقية.",
-  reassure:"يمكنك تجربة الإبلاغ دون إدخال اسمك. هذه نسخة تجريبية، وسياسة السرية والخصوصية بانتظار الاعتماد المؤسسي. لا تدخل بيانات مرضى حقيقية.",reassureLim:"سياسة السرية بانتظار الاعتماد المؤسسي قبل أي تشغيل حقيقي.",conf:"هوية المُبلّغ بحساب سرية عند قسم الجودة فقط، ولا تظهر لمشرف القسم.",or:"أو",
+  reassure:"يمكنك تجربة الإبلاغ دون إدخال اسمك. هذه نسخة تجريبية، وسياسة السرية والخصوصية بانتظار الاعتماد المؤسسي. لا تدخل بيانات مرضى حقيقية.",reassureLim:"سياسة السرية بانتظار الاعتماد المؤسسي قبل أي تشغيل حقيقي.",conf:"حسابك مرتبط بقسمك، ويمكنك به الإبلاغ عن واقعة أو شكوى ومتابعة بلاغاتك.",or:"أو",
    quickBtn:"بلاغ سريع بدون حساب",quickHint:"من غير اسم ولا حساب — تاخد رقم متابعة وتتابع حالة بلاغك بيه.",
    quickTitle:"بلاغ سريع بدون حساب",quickSub:"لا تكتب اسمك ولا بيانات مريض حقيقية.",
    phrases:["لاحظت أن…","حدث أثناء…","اكتُشف قبل وصوله للمريض","تكرر أكثر من مرة"],
@@ -1883,7 +1883,7 @@ var T={
   newCat:"Category",newInvolved:"Was the patient involved in the event?",yes:"Yes",no:"No",unsure:"Not sure",
   newDesc:"Description of the hazard or event",newAction:"Immediate / initial action taken (one field)",send:"Send demo report",
   needDesc:"Write a short description of the hazard or event.",sent:"Your demo report was sent as ",sent2:" — dummy data, it reached no real party.",
-  reassure:"You can try reporting without entering your name. This is a demo; the confidentiality and privacy policy is pending institutional approval. Do not enter real patient data.",reassureLim:"Honest limits: this is a demo with dummy data, and the confidentiality policy is still a draft pending institutional approval before any real operation.",conf:"A reporter with an account stays confidential to the Quality Department only, and is never shown to the department supervisor.",or:"or",
+  reassure:"You can try reporting without entering your name. This is a demo; the confidentiality and privacy policy is pending institutional approval. Do not enter real patient data.",reassureLim:"Honest limits: this is a demo with dummy data, and the confidentiality policy is still a draft pending institutional approval before any real operation.",conf:"Your account is linked to your department; use it to report an occurrence or a complaint and follow your reports.",or:"or",
    quickBtn:"Quick report — no account",quickHint:"No name and no account — you get a tracking number and follow your report with it.",
    quickTitle:"Quick report — no account",quickSub:"Do not write your name or any real patient data.",
    phrases:["I noticed that…","It happened during…","Caught before reaching the patient","It happened more than once"],
@@ -2711,7 +2711,7 @@ function myReportsList(){ /* Smart Workflow: signed-in user's OWN submitted repo
 function myReportsHTML(){var ar=lang==="ar",t=T[lang],list=myReportsList();
  var q=myQuery.trim();
  var shown=q?list.filter(function(r){return qwSearchMatch(q,[r.ref,qwClsLabel(r.cls,true),qwClsLabel(r.cls,false)]);}):list;
- var h="<p class='desc'>"+esc(ar?"بلاغاتك التي أرسلتها بحسابك تظهر هنا تلقائيًا — لا تحتاج رقمًا. البحث بالرقم اختيار إضافي، وهويتك سرية عند الجودة فقط (بيانات وهمية).":"Reports you submitted with your account appear here automatically — no number needed. Search by number is an extra option; your identity is confidential with Quality only (dummy data).")+"</p>"
+ var h="<p class='desc'>"+esc(ar?"بلاغاتك التي أرسلتها بحسابك تظهر هنا تلقائيًا — لا تحتاج رقمًا. البحث بالرقم اختيار إضافي. حسابك مرتبط بقسمك، ويمكنك به الإبلاغ عن واقعة أو شكوى ومتابعة بلاغاتك. (بيانات وهمية).":"Reports you submitted with your account appear here automatically — no number needed. Search by number is an extra option. Your account is linked to your department; use it to report an occurrence or a complaint and follow your reports. (dummy data).")+"</p>"
   +"<div class='my-reports-search'><input id='mySearch' type='search' value='"+esc(myQuery)+"' placeholder='"+esc(ar?"ابحث في بلاغاتي برقم البلاغ…":"Search my reports by reference…")+"' aria-label='"+esc(ar?"ابحث في بلاغاتي":"Search my reports")+"'>"
   +"<button type='button' class='btn ghost' id='myTrackBtn'>"+esc(ar?"متابعة برقم آخر":"Track another number")+"</button></div>";
  if(!shown.length)h+="<div class='qw-empty' role='status'><p>"+esc(q?(ar?"لا بلاغات مطابقة لبحثك في بلاغاتي.":"No reports match your search in My Reports."):(ar?"لا بلاغات مرسلة بحسابك بعد — ابدأ بلاغًا جديدًا وسيظهر هنا تلقائيًا.":"No reports submitted with your account yet — start a new report and it will appear here automatically."))+"</p></div>";
@@ -2795,7 +2795,7 @@ function renderPanel(){
     r.screens.forEach(function(x){if(x.id!=="dash")html+="<button type='button' class='btn ghost small' data-go='"+x.id+"'>"+ICONS[x.icon]+esc(lang==="ar"?x.ar:x.en)+"</button>";});
     html+="</div>";}
   }
-  if(s.id==="new"){html+="<p class='desc'>"+esc(lang==="ar"?"نفس نموذج البلاغ الموحد للجميع — ببيانات ملفك الوظيفي وهويتك سرية عند الجودة فقط.":"The same unified report form for everyone — with your employee profile, identity confidential with Quality only.")+"</p><button type='button' class='btn smart-primary' data-unified-report>＋ "+esc(lang==="ar"?"ابدأ البلاغ الموحد":"Start unified report")+"</button>";}
+  if(s.id==="new"){html+="<p class='desc'>"+esc(lang==="ar"?"نفس نموذج البلاغ الموحد للجميع — حسابك مرتبط بقسمك، ويمكنك به الإبلاغ عن واقعة أو شكوى ومتابعة بلاغاتك.":"The same unified report form for everyone — Your account is linked to your department; use it to report an occurrence or a complaint and follow your reports.")+"</p><button type='button' class='btn smart-primary' data-unified-report>＋ "+esc(lang==="ar"?"ابدأ البلاغ الموحد":"Start unified report")+"</button>";}
   if(s.id==="mine"){html+=myReportsHTML();}
   if(s.id==="analytics"){html+=analyticsHTML();}
   if(s.id==="ind"&&currentRole==="quality"){html+=qualityIndicatorsHTML();}
@@ -4817,7 +4817,7 @@ eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
 function renderQuickTexts(){
   var t=T[lang];
   var _ss=null;try{_ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
-  if(_ss&&_ss.user){$("quickTitle").textContent=lang==="ar"?"تسجيل بلاغ جديد":"New report";$("quickSub").textContent=lang==="ar"?"هويتك سرية عند الجودة فقط — لا تكتب بيانات مريض حقيقية.":"Your identity is confidential with Quality only — do not enter real patient data.";}
+  if(_ss&&_ss.user){$("quickTitle").textContent=lang==="ar"?"تسجيل بلاغ جديد":"New report";$("quickSub").textContent=lang==="ar"?"حسابك مرتبط بقسمك — يمكنك الإبلاغ عن واقعة أو شكوى. لا تكتب بيانات مريض حقيقية.":"Your account is linked to your department — report an occurrence or a complaint. Do not enter real patient data.";}
   else{$("quickTitle").textContent=t.quickTitle;$("quickSub").textContent=t.quickSub;}
   $("quickBack").textContent=t.backLogin;
   $("trackTitle").textContent=t.trackTitle;$("trackSub").textContent=t.trackSub;
@@ -5382,7 +5382,7 @@ $("trackForm").addEventListener("submit",function(ev){
 });
 /* footer legal dialogs + footer language (same as index.html) */
 (function(){var L={
-policies:{ar:["سياسات الاستخدام","هذا الموقع نسخة مراجعة ببيانات وهمية فقط. لا تُدخل بيانات مرضى حقيقية قبل الاعتماد المؤسسي وقرارات الاستضافة والاحتفاظ. البلاغات للتعلم وتحسين السلامة بلا لوم، وسرية المُبلِّغ محفوظة حسب الصلاحيات."],en:["Usage Policies","This site is a review version with dummy data only. Do not enter real patient data before institutional approval and hosting/retention decisions. Reports are for learning and safety improvement without blame, and reporter confidentiality is protected by role permissions."]},
+policies:{ar:["سياسات الاستخدام","هذا الموقع نسخة مراجعة ببيانات وهمية فقط. لا تُدخل بيانات مرضى حقيقية قبل الاعتماد المؤسسي وقرارات الاستضافة والاحتفاظ. البلاغات للتعلم وتحسين السلامة بلا لوم، ورؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد."],en:["Usage Policies","This site is a review version with dummy data only. Do not enter real patient data before institutional approval and hosting/retention decisions. Reports are for learning and safety improvement without blame, and reporter-identity visibility follows a signed institutional policy that is not yet approved."]},
 terms:{ar:["الشروط","الاستخدام لفريق مركز أورام طنطا المصرح له. التصنيف ودرجات الضرر والمهل مسودة بانتظار اعتماد قسم الجودة، ولا يُعد أي محتوى اعتمادًا سريريًا أو مؤسسيًا حتى يصدر الاعتماد رسميًا."],en:["Terms","Use is for authorized Tanta Cancer Center staff. Taxonomy, harm grades and deadlines are drafts pending Quality Department approval; nothing here is clinical or institutional approval until formally issued."]},
 access:{ar:["إمكانية الوصول","نستهدف WCAG 2.2 AA: تباين واضح، أهداف لمس لا تقل عن 44px، تنقل بلوحة المفاتيح، عربي RTL وإنجليزي LTR كاملان، ونص بديل للصور. أخبرنا بأي عائق تواجهه."],en:["Web Accessibility","We target WCAG 2.2 AA: clear contrast, touch targets of at least 44px, keyboard navigation, full Arabic RTL and English LTR, and image alt text. Tell us about any barrier you meet."]}};
 var d=$("legalDlg");
