@@ -1849,9 +1849,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=91"></script>
-<script src="lib/incidents/reporting-engine.js?v=91"></script>
-<script src="lib/incidents/demo-records.js?v=91"></script>
+<script src="lib/incidents/moh-dictionary.js?v=92"></script>
+<script src="lib/incidents/reporting-engine.js?v=92"></script>
+<script src="lib/incidents/demo-records.js?v=92"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3261,11 +3261,22 @@ function qwAssignmentHTML(c,ar){var r=qwRecord(c.id)||{};var a=r.assignment;if(!
  +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(c.id)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
  +"<p class='sub'>"+esc(ar?"إتمام كل بند ينعكس هنا عند مديرة الجودة، والإغلاق النهائي بموافقتها.":"Each completed item reflects here for the Quality Manager; final closure needs her approval.")+"</p>"
- +((typeof currentRole!=="undefined"&&currentRole==="quality")?"<div class='qw-return'><p class='sub'><b>"+esc(ar?"إعادة للاستكمال — اختر السبب بالنقر":"Return for completion — tap the reason")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"سبب الإعادة للاستكمال":"Return reason")+"'>"
-   +QW_RETURN_REASONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwReturnReason' data-return-reason='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</label>";}).join("")
-   +"</div><label>"+esc(ar?"توضيح (اختياري)":"Clarification (optional)")+"<input data-return-note maxlength='200'></label>"
-   +"<button type='button' class='btn ghost' style='min-height:44px' data-qwreturn='"+esc(c.id)+"'>"+esc(ar?"إعادة للاستكمال إلى المساعد":"Return to the assistant for completion")+"</button></div>":"")
  +"</section>";}
+/* V92 (live check): return-for-completion was inside qwAssignmentHTML,
+   which renders nothing before an assignment exists, so the Quality
+   Manager could not see it. It is now its own always-visible section
+   in the accepted case file: disabled with an explanation until an
+   assistant is assigned, enabled with tap reasons once assigned. */
+function qwReturnHTML(c,ar){if(typeof currentRole==="undefined"||currentRole!=="quality")return "";
+ var r=qwRecord(c.id)||{},a=r.assignment,assigned=!!(a&&a.to);
+ var dis=assigned?"":" disabled";
+ return "<section class='qw-assign-block qw-return' aria-label='"+esc(ar?"إعادة للاستكمال":"Return for completion")+"'><h4>"+esc(ar?"إعادة للاستكمال":"Return for completion")+"</h4>"
+ +(assigned?"<p class='sub'>"+esc(ar?"اختر السبب بالنقر ثم أعد الحالة إلى المساعد المسند.":"Tap the reason, then return the case to the assigned assistant.")+"</p>"
+   :"<p class='sub' role='status'>"+esc(ar?"يُفعَّل بعد إسناد مساعد لهذه الحالة — أسند محققًا أولًا ثم يمكنك إعادتها إليه للاستكمال بسبب.":"Enabled after an assistant is assigned to this case — assign an investigator first, then you can return it to them for completion with a reason.")+"</p>")
+ +"<div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"سبب الإعادة للاستكمال":"Return reason")+"'>"
+ +QW_RETURN_REASONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwReturnReason' data-return-reason='"+t[0]+"'"+dis+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +"</div><label>"+esc(ar?"توضيح (اختياري)":"Clarification (optional)")+"<input data-return-note maxlength='200'"+dis+"></label>"
+ +"<button type='button' class='btn ghost' style='min-height:44px' data-qwreturn='"+esc(c.id)+"'"+dis+">"+esc(ar?"إعادة للاستكمال إلى المساعد":"Return to the assistant for completion")+"</button></section>";}
 function assistantAssignmentsHTML(ar){
  var list=(typeof indicatorRecords==="function"?indicatorRecords(180):[]).filter(function(r){return r.assignment&&r.assignment.tasks&&r.assignment.tasks.length;});
  if(!list.length)return "<section class='qw-assign-block'><h4>"+esc(ar?"تحقيقات مسندة إليّ":"Investigations assigned to me")+"</h4><p class='sub'>"+esc(ar?"لا إسناد محدد بعد — عند إسناد حالة إليك تظهر هنا بالمشكلة والمطلوب منك وموعدها.":"No specific assignment yet — when a case is assigned to you it appears here with the problem, what is required, and its due date.")+"</p></section>";
@@ -3635,7 +3646,7 @@ function qualityWorkspaceHTML(s){
     +"<div><dt>"+esc(ar?"المحقق":"Investigator")+"</dt><dd>"+esc(qwInvestigatorName(qwRecord(c.id)||c,ar))+"</dd></div>"
     +"</dl>"
     +qwDeadlinesHTML(qwRecord(c.id)||c,ar)
-    +((isCases&&c.status!=="resolved")?caseAssignHTML:"")+qwAssignmentHTML(c,ar)
+    +((isCases&&c.status!=="resolved")?caseAssignHTML:"")+qwAssignmentHTML(c,ar)+((isCases&&c.status!=="resolved")?qwReturnHTML(c,ar):"")
     +(isTriage?"<div class='qw-triage-actions'><h4>"+esc(ar?"قرار الفرز":"Triage decision")+"</h4>"
       +"<section class='qw-step'><h5><span class='qw-step-no'>١</span>"+esc(ar?"طلب معلومات (اختياري)":"Request information (optional)")+"</h5>"
       +"<label>"+esc(ar?"المعلومات المطلوبة — اكتب ما ينقص بوضوح":"Information requested — state what is missing")+"<input id='qwInfoText' maxlength='300' placeholder='"+esc(ar?"مثال: وقت الواقعة الدقيق":"e.g. exact event time")+"'></label>"
