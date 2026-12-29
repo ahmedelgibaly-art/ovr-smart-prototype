@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=84') && proto.includes('demo-records.js?v=84') &&
-   sw.includes('ovr-shell-v84') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=85') && proto.includes('demo-records.js?v=85') &&
+   sw.includes('ovr-shell-v85') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1053,7 +1053,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
 }
 
 
@@ -1172,8 +1172,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v78',
     support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
     support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
-    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&
-    login.includes('demo-records.js?v=84')&&proto.includes('demo-records.js?v=84'));
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&
+    login.includes('demo-records.js?v=85')&&proto.includes('demo-records.js?v=85'));
 }
 
 /* V78 (2026-12-29, Sally screenshot): no sharp focus box around identity name;
@@ -1196,7 +1196,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('return employeeName(r.owner,ar)')&&
     login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
     !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
 }
 
 
@@ -1266,8 +1266,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .role-chip,#appView .demo-chip{display:inline-block;flex:none;white-space:nowrap;margin-inline-end:8px')
     && login.includes('html,body{overflow-x:clip}')
     && login.includes('ابدأ بهذه')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
-    && login.includes('?v=84'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
+    && login.includes('?v=85'));
   // 7. v78 regressions still hold: unassigned owner + identity focus
   T('V79-v78-regression','unassigned RCA owner explicit; identity name plain text, whole-button ring',
     login.includes('لم يُسند بعد — إدارة الجودة') && !login.includes('return employeeName(r.owner,ar)')
@@ -1301,7 +1301,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V80-quick-and-policy-kept','quick no-name report + tracking kept; identity visibility pending signed policy; cache v83',
     login.includes('بلاغ سريع بدون حساب')&&login.includes('رقم متابعة')
     && readFileSync(new URL('support.html',root),'utf8').includes('رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')&&login.includes('?v=84'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
 }
 
 /* V81 (2026-12-29 Sally case-detail screenshot): assignment choices never
@@ -1343,8 +1343,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .qw-case.sel .qw-meta{color:#e8f4ef}')
     && login.includes('#appView .qw-case.sel .chip.danger{background:#fff!important;color:#8f1d14!important')
     && login.includes('.qw-badges .chip{font-size:13px')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
-    && login.includes('?v=84'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
+    && login.includes('?v=85'));
 }
 
 /* V81 comprehensive whole-site review (2026-12-29 Sally expansion):
@@ -1529,7 +1529,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&cen.includes('autocomplete="off" value=""')&&cen.includes('data-ph-en="Central test account name"')
     &&[acc,sup,cen].every(x=>x.includes('viewport-fit=cover')));
   T('V82-cache','cache v84 + lib links v84 everywhere',
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84')
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
     &&pages.every(x=>!x.includes('?v=82')));
 }
 
@@ -1600,7 +1600,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     log.includes('function fmtDate(v)') && log.includes('m[3]+"/"+m[2]+"/"+m[1]')
     && log.includes("class='qw-meta-seg qw-age'"));
   T('V83-cache','cache v84 + lib links v84, no v83 links left',
-    sw.includes('ovr-shell-v84') && !login.includes('?v=82') && !proto.includes('?v=82'));
+    sw.includes('ovr-shell-v85') && !login.includes('?v=82') && !proto.includes('?v=82'));
 }
 
 {
@@ -1686,10 +1686,31 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     ['support.html','index.html'].every(f=>{const c=readFileSync(new URL(f,root),'utf8');
       return c.includes('details.q,.faq details,.guide-card,.card{height:auto;max-height:none;overflow:visible}')&&
              c.includes('details.q p{height:auto;max-height:none;overflow:visible;line-height:1.9}');}));
-  T('V84-cache','cache v84 everywhere',
+  T('V85-problem-records','every demo record has its own fictitious problem desc/reason/action AR+EN, all distinct',
+    all.length>=37&&all.every(r=>r.desc&&r.descEn&&r.reason&&r.action&&r.shift&&r.affectedWho)&&
+    new Set(all.map(r=>r.desc)).size===all.length&&new Set(all.map(r=>r.descEn)).size===all.length);
+  T('V85-problem-section','reported-problem section at top of detail before assignment/investigation, missing = غير موثق في البلاغ',
+    login.includes('qwProblemHTML')&&login.includes('المشكلة المُبلَّغ عنها')&&login.includes('غير موثق في البلاغ')&&
+    ['سبب الإبلاغ','قسم الحدوث','قسم الإبلاغ','تاريخ ووقت الحدوث','الطرف المتأثر','الإجراء الفوري المتخذ','هل أُبلغ أحد؟ ومن ومتى؟','تخصص المُبلِّغ'].every(x=>login.includes(x))&&
+    login.indexOf('+qwProblemHTML(c,ar)')<login.indexOf('caseAssignHTML:"")'));
+  T('V85-problem-card-session','queue card shows one-line problem desc; session report desc/action/reason survive transfer',
+    login.includes("qw-case-desc")&&login.includes('desc:r.desc||p.description')&&
+    (()=>{const rec=D.sessionToRecord('OVR-T',{classification:'NEAR_MISS',desc:'مشكلة جلسة',action:'إجراء',payload:{description:'مشكلة جلسة',categoryReason:'سبب',immediateAction:'إجراء'}},Date.now());
+      return rec.desc==='مشكلة جلسة'&&rec.action==='إجراء'&&rec.reason==='سبب';})());
+  T('V85-rca-dept','RCA suggestion/default from case department index (pharmacy/radiology), per-case reset tracked by last ref',
+    login.includes('RCA_DEPT_BY_INDEX=["dept-pharm","dept-nursing","dept-radio","dept-lab"')&&
+    login.includes('if(deptTpl&&t.id===deptTpl)s+=20')&&login.includes('qwRcaLastRef!==ref'));
+  T('V85-terms-support','support guide Arabic: نموذج تفتيش القسم, no Schema القسم anywhere',
+    !readFileSync(new URL('support.html',root),'utf8').includes('Schema القسم')&&
+    readFileSync(new URL('support.html',root),'utf8').includes('نموذج تفتيش القسم'));
+  T('V85-nav-css-dirty','breadcrumb no overlap, timeline title no vertical wrap, unsaved only on real edit vs baseline',
+    login.includes('.crumbs button,.crumbs .cur{white-space:nowrap}')&&
+    login.includes('.field-head label{flex:1 1 auto;min-width:max-content;white-space:nowrap}')&&
+    login.includes('ovrDirtyBase')&&login.includes('el.type==="search"'));
+  T('V85-cache','cache v85 everywhere',
     ['login.html','prototype.html','sw.js']
-    .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v84'));
+    .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=85')&&!c.includes('?v=84');})&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
