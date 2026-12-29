@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=85') && proto.includes('demo-records.js?v=85') &&
-   sw.includes('ovr-shell-v85') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=86') && proto.includes('demo-records.js?v=86') &&
+   sw.includes('ovr-shell-v86') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1053,7 +1053,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')&&login.includes('?v=86'));
 }
 
 
@@ -1172,8 +1172,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v78',
     support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
     support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
-    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&
-    login.includes('demo-records.js?v=85')&&proto.includes('demo-records.js?v=85'));
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')&&
+    login.includes('demo-records.js?v=86')&&proto.includes('demo-records.js?v=86'));
 }
 
 /* V78 (2026-12-29, Sally screenshot): no sharp focus box around identity name;
@@ -1196,7 +1196,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('return employeeName(r.owner,ar)')&&
     login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
     !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')&&login.includes('?v=86'));
 }
 
 
@@ -1266,8 +1266,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .role-chip,#appView .demo-chip{display:inline-block;flex:none;white-space:nowrap;margin-inline-end:8px')
     && login.includes('html,body{overflow-x:clip}')
     && login.includes('ابدأ بهذه')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
-    && login.includes('?v=85'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')
+    && login.includes('?v=86'));
   // 7. v78 regressions still hold: unassigned owner + identity focus
   T('V79-v78-regression','unassigned RCA owner explicit; identity name plain text, whole-button ring',
     login.includes('لم يُسند بعد — إدارة الجودة') && !login.includes('return employeeName(r.owner,ar)')
@@ -1301,7 +1301,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V80-quick-and-policy-kept','quick no-name report + tracking kept; identity visibility pending signed policy; cache v83',
     login.includes('بلاغ سريع بدون حساب')&&login.includes('رقم متابعة')
     && readFileSync(new URL('support.html',root),'utf8').includes('رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')&&login.includes('?v=85'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')&&login.includes('?v=86'));
 }
 
 /* V81 (2026-12-29 Sally case-detail screenshot): assignment choices never
@@ -1343,8 +1343,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .qw-case.sel .qw-meta{color:#e8f4ef}')
     && login.includes('#appView .qw-case.sel .chip.danger{background:#fff!important;color:#8f1d14!important')
     && login.includes('.qw-badges .chip{font-size:13px')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
-    && login.includes('?v=85'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')
+    && login.includes('?v=86'));
 }
 
 /* V81 comprehensive whole-site review (2026-12-29 Sally expansion):
@@ -1429,7 +1429,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     if(m)vm.runInContext(m[0],dctx);}
   T('V82-dates','one dd/mm/yyyy format + HH:mm + mm/yyyy; no locale medium/American display',
     dctx.fmtDate('2026-12-01')==='01/12/2026'&&dctx.fmtDate('2026-12-29')==='29/12/2026'
-    &&dctx.fmtDate('')==='—'&&dctx.fmtDateTime('2026-12-29T09:05:00',true)==='29/12/2026 09:05'
+    &&dctx.fmtDate('')==='—'&&dctx.fmtDateTime('2026-12-29T09:05:00',true)==='\u206629/12/2026 · 09:05\u2069'
     &&dctx.fmtMonth(new Date(2026,11,1))==='12/2026'
     &&!pages.some(x=>x.includes('dateStyle:"medium"')||x.includes("dateStyle:'medium'"))
     &&log.includes('fmtDate(info.due)')&&log.includes('fmtDateTime(v.when,true)')
@@ -1529,7 +1529,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&cen.includes('autocomplete="off" value=""')&&cen.includes('data-ph-en="Central test account name"')
     &&[acc,sup,cen].every(x=>x.includes('viewport-fit=cover')));
   T('V82-cache','cache v84 + lib links v84 everywhere',
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85')
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86')
     &&pages.every(x=>!x.includes('?v=82')));
 }
 
@@ -1600,7 +1600,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     log.includes('function fmtDate(v)') && log.includes('m[3]+"/"+m[2]+"/"+m[1]')
     && log.includes("class='qw-meta-seg qw-age'"));
   T('V83-cache','cache v84 + lib links v84, no v83 links left',
-    sw.includes('ovr-shell-v85') && !login.includes('?v=82') && !proto.includes('?v=82'));
+    sw.includes('ovr-shell-v86') && !login.includes('?v=82') && !proto.includes('?v=82'));
 }
 
 {
@@ -1707,10 +1707,25 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('.crumbs button,.crumbs .cur{white-space:nowrap}')&&
     login.includes('.field-head label{flex:1 1 auto;min-width:max-content;white-space:nowrap}')&&
     login.includes('ovrDirtyBase')&&login.includes('el.type==="search"'));
-  T('V85-cache','cache v85 everywhere',
+  T('V86-cache','cache v86 everywhere',
     ['login.html','prototype.html','sw.js']
-    .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=85')&&!c.includes('?v=84');})&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v85'));
+    .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=86')&&!c.includes('?v=85');})&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v86'));
+  T('V86-dark-contrast','dark band/footer/app-head titles white AA, no dark-on-dark headings',
+    ['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html']
+    .every(f=>readFileSync(new URL(f,root),'utf8').includes('.band h2,.band h3,.band .cell h3')));
+  T('V86-heading-focus','no focus frame on headings; calm green focus-visible only',
+    readFileSync(new URL('index.html',root),'utf8').includes('h1:focus,h2:focus,h3:focus{outline:none!important')&&
+    readFileSync(new URL('index.html',root),'utf8').includes('h1:focus-visible,h2:focus-visible,h3:focus-visible{outline:3px solid #12805a!important'));
+  T('V86-faq-compact','FAQ cards compact around question, expand full without clipping',
+    readFileSync(new URL('index.html',root),'utf8').includes('#faq details,.faq details{padding:.35rem 1.1rem!important')&&
+    readFileSync(new URL('index.html',root),'utf8').includes('#faq details p,.faq details p{height:auto!important;max-height:none!important;overflow:visible!important'));
+  T('V86-badge-wrap','list badges wrap inside card, never clipped or overflowing',
+    login.includes('.qw-case .chip,.qw-badges .chip,.qw-case .badge{white-space:normal!important;overflow-wrap:anywhere;max-width:100%'));
+  T('V86-datetime-order','date-time displays dd/mm/yyyy · HH:mm direction-isolated everywhere',
+    login.includes('"\\u2066"+m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5]+"\\u2069"'));
+  T('V86-desc-2lines','card problem description shows two full lines before ellipsis',
+    login.includes('.qw-case-desc{display:-webkit-box!important;-webkit-line-clamp:2'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
