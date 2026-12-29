@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v74',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v76',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=75') && proto.includes('demo-records.js?v=75') &&
-   sw.includes('ovr-shell-v75') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=76') && proto.includes('demo-records.js?v=76') &&
+   sw.includes('ovr-shell-v76') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v75'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,8 +1036,41 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v75'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76'));
 }
+
+/* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
+   design-system layer must cover all pages and every role workspace. */
+{ const names=['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html'];
+  const pages=names.map(f=>readFileSync(new URL(f,root),'utf8'));
+  const layers=pages.map(x=>(x.match(/<style id="design-system-unification-20261229">([\s\S]*?)<\/style>/)||[])[1]||'');
+  const login=pages[2];
+  const roles=['admin','director','quality','assistant','employee','reporter','supervisor'];
+  const screens=['dash','triage','cases','rca','capa','ind','inspect','users','settings','audit','backup','analytics','scheme','moh'];
+  T('DS-unification-all-pages-roles','same final tokens/components on 7 pages; deep workspace head; unified stats/nav/cards/forms; v76',
+    layers.every(css=>css.length>8000&&css.includes('--deep:#07303d')&&css.includes('--act:#0f5b8f')&&css.includes('--green:#0b6b45')&&css.includes('--mint:#e8f4ef')&&css.includes('--bg:#eef5f1')&&css.includes('--mut:#3d545e')&&css.includes('#appView .app-head{background:linear-gradient(135deg,var(--deep)')&&css.includes('#appView .side button.on')&&css.includes('#appView .stat,#appView .qw-kpi,#appView .smart-count')&&css.includes('#appView .qw-case.sel')&&css.includes('#appView .qw-preview{background:var(--mint-2)')&&css.includes('.chip.review{background:var(--mint)!important')&&css.includes('#appView .nav-badge{background:var(--green)!important')&&css.includes('@media(max-width:760px)')&&css.includes('@media(prefers-reduced-motion:reduce)'))&&
+    new Set(layers).size===1&&
+    pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
+    roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
+    login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76')&&login.includes('?v=76'));
+}
+
+
+{ const names=['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html'];
+  const pages=names.map(f=>readFileSync(new URL(f,root),'utf8'));
+  const undefinedVars=pages.map(x=>{
+    const defined=new Set([...x.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m=>m[1]));
+    for(const m of x.matchAll(/setProperty\(['"](--[a-zA-Z0-9-]+)/g))defined.add(m[1]);
+    return [...new Set([...x.matchAll(/var\((--[a-zA-Z0-9-]+)\)/g)].map(m=>m[1]))].filter(v=>!defined.has(v));
+  });
+  const login=pages[2];
+  T('DS-token-integrity-a11y-states','no undefined CSS vars; dark focus, tap, disabled, 44px small targets, neutral cannot/SLA, aria-current',
+    undefinedVars.every(v=>v.length===0)&&!login.includes(':root{--ink:#0b3b4a;}--deep')&&
+    pages.every(x=>x.includes('html{-webkit-tap-highlight-color:transparent}')&&x.includes('outline:3px solid #9fd4ba!important')&&x.includes('button:disabled,.btn:disabled')&&x.includes('background:#e3ece8!important')&&x.includes('.show-pass,#passToggle,.qdone button')&&x.includes('min-height:44px!important;min-width:44px')&&x.includes('.cannot{background:var(--mint-2)!important')&&x.includes('.qw-sla h4{color:var(--deep)!important}'))&&
+    login.includes('aria-current="page"'));
+}
+
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
