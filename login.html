@@ -873,7 +873,7 @@ img,svg,video,canvas{max-width:100%}
  .app-head{margin-bottom:10px}
  .who-btn{min-height:64px;max-height:72px;padding:10px 12px;gap:10px;width:100%}
  .who-btn .avatar{width:40px;height:40px;flex:none}
- .who-btn h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .who-btn .who-name{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .who-btn .role-chip{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;display:inline-block;vertical-align:middle}
  .who-btn .demo-chip,.who-btn .last-login{display:none}
  .acct-menu{min-width:min(300px,86vw)}
@@ -1140,8 +1140,8 @@ header .icon-btn{width:44px;height:44px;min-width:44px;flex:none;overflow:hidden
  #appView .who-btn{width:100%;height:auto;min-height:72px;max-height:none!important;align-items:center;gap:10px;padding:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:visible;text-align:start}
  #appView .who-btn .avatar{width:44px;height:44px;flex:none}
  #appView .who-btn>div:nth-child(2){flex:1 1 auto;min-width:0}
- #appView .who-btn h1{display:block;font-size:18px;line-height:1.45;margin:0 0 5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
- #welcome:focus{outline:3px solid var(--act);outline-offset:3px;border-radius:6px}
+ #appView .who-btn .who-name{display:block;font-size:18px;line-height:1.45;margin:0 0 5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+ #welcome{outline:none}
  #appView .who-btn>span:last-child{flex:none}
  #appView .who-btn .role-chip{display:inline-block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.55;padding:.28rem .65rem;border-radius:12px;vertical-align:top}
  #appView .acct-menu{inset-inline:0;width:100%;min-width:0;max-width:100%}
@@ -1222,9 +1222,9 @@ svg{flex:none}
 #appView .app-head{background:linear-gradient(135deg,var(--deep) 0,#0b4653 68%,#0d5a4a 130%);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px 18px;margin-bottom:18px;box-shadow:0 16px 36px rgba(7,48,61,.18)}
 #appView .who-btn{background:transparent!important;border:0!important;color:#fff;border-radius:18px;padding:8px 10px;min-height:64px}
 #appView .who-btn:hover{background:rgba(255,255,255,.09)!important}
-#appView .who-btn:focus-visible,#welcome:focus{outline:3px solid #7fd1c0!important;outline-offset:3px}
+#appView .who-btn:focus-visible{outline:3px solid #7fd1c0!important;outline-offset:3px}
 #appView .who-btn .avatar{background:var(--mint)!important;color:var(--deep)!important;border:2px solid rgba(255,255,255,.65);font-family:Cairo,Oswald,sans-serif;font-weight:800}
-#appView .who-btn h1{color:#fff!important;font-size:1.35rem;line-height:1.4;margin:0 0 5px}
+#appView .who-btn .who-name{color:#fff!important;font-size:1.35rem;line-height:1.4;margin:0 0 5px}
 #appView .role-chip{background:rgba(255,255,255,.14)!important;color:#eafff5!important;border:1px solid rgba(255,255,255,.28)!important}
 #appView .demo-chip{background:#dff0e5!important;color:#0b5a3a!important;border-color:transparent!important}
 #appView .last-login{color:#cfe6da!important}
@@ -1289,7 +1289,7 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
  #appView{padding-block:12px 22px}
  #appView .app-head{padding:12px;border-radius:20px;margin-bottom:12px}
  #appView .who-btn{padding:8px;min-height:72px}
- #appView .who-btn h1{font-size:18px}
+ #appView .who-btn .who-name{font-size:18px}
  #appView .panel{padding:16px;border-radius:20px}
  #appView .panel>h2{font-size:1.28rem}
  #appView .stat,#appView .qw-kpi,#appView .smart-count{padding:12px 6px;border-radius:16px!important}
@@ -1297,7 +1297,7 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
  #appView .big-card{min-height:72px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn h1{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
+@media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn .who-name{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
 </style>
 <style id="identity-dedup-20261229">.avatar{white-space:nowrap;letter-spacing:0}.user-chip .avatar,#appView .who-btn .avatar{font-size:.82rem!important}.me .avatar{font-size:1rem!important}</style><script id="identity-dedup-20261229-js">
 (function(){function cleanName(name){return String(name||"").replace(/\(.*?\)/g," ").replace(/[_\u2014\u2013-]+/g," ").replace(/\s+/g," ").trim();}
@@ -1312,7 +1312,17 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
  if(dept&&d!==n&&d!==r)parts.push(String(dept).trim());
  return parts.join(" \u00B7 ");};})();
 </script>
-<style id="v77-separation-rca-users">.qw-transition{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#e8f4ef;border:1.5px solid #0b6b45;border-radius:14px;padding:12px;margin:0 0 12px}.qw-triage-actions{border:1.5px solid var(--line,#cfded6);border-radius:14px;padding:12px;margin:12px 0;background:#fff}.qw-triage-actions label,.user-form label{display:grid;gap:6px;font-weight:800;margin:8px 0}.qw-triage-actions input,.user-form input,.user-form select{min-height:48px;width:100%;box-sizing:border-box}.user-form{display:grid;gap:4px;border:1.5px solid var(--line,#cfded6);border-radius:16px;padding:14px;background:#fff;margin:12px 0}.field-err{color:#b42318;font-weight:800;min-height:1.4em;margin:2px 0}.user-row,.rca-row{display:grid;gap:8px}.rca-progress{display:flex;flex-wrap:wrap;gap:6px}.rca-progress span{border:1px solid var(--line,#cfded6);border-radius:999px;padding:6px 10px;background:#fff}.rca-progress .done{background:#e8f4ef;border-color:#0b6b45}.rca-progress .missing{background:#fff7e6}@media(max-width:760px){.qw-transition .btn,.qw-triage-actions .qw-actions button{flex:1 1 100%}.qw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style></head>
+<style id="v77-separation-rca-users">.qw-transition{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#e8f4ef;border:1.5px solid #0b6b45;border-radius:14px;padding:12px;margin:0 0 12px}.qw-triage-actions{border:1.5px solid var(--line,#cfded6);border-radius:14px;padding:12px;margin:12px 0;background:#fff}.qw-triage-actions label,.user-form label{display:grid;gap:6px;font-weight:800;margin:8px 0}.qw-triage-actions input,.user-form input,.user-form select{min-height:48px;width:100%;box-sizing:border-box}.user-form{display:grid;gap:4px;border:1.5px solid var(--line,#cfded6);border-radius:16px;padding:14px;background:#fff;margin:12px 0}.field-err{color:#b42318;font-weight:800;min-height:1.4em;margin:2px 0}.user-row,.rca-row{display:grid;gap:8px}.rca-progress{display:flex;flex-wrap:wrap;gap:6px}.rca-progress span{border:1px solid var(--line,#cfded6);border-radius:999px;padding:6px 10px;background:#fff}.rca-progress .done{background:#e8f4ef;border-color:#0b6b45}.rca-progress .missing{background:#fff7e6}@media(max-width:760px){.qw-transition .btn,.qw-triage-actions .qw-actions button{flex:1 1 100%}.qw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style><style id="v78-identity-focus">/* Sally screenshot: programmatic focus landed on the identity name itself. The name is plain button text; keyboard focus rings the whole rounded identity button. */
+#appView .who-btn{border-radius:18px}
+#appView .who-btn:focus{outline:none}
+#appView .who-btn:focus-visible{outline:3px solid #9fd4ba!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(18,128,90,.28)}
+#appView .who-btn .who-name{display:block;color:#fff;font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.35rem;line-height:1.4;margin:0 0 5px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#appView .who-btn .avatar,.user-chip .avatar,.me .avatar{unicode-bidi:isolate}
+.user-chip:focus{outline:none}.user-chip:focus-visible{outline:3px solid #12805a;outline-offset:3px;border-radius:999px}
+#panel>h2:focus{outline:none}
+@media(max-width:760px){#appView .who-btn .who-name{font-size:18px;line-height:1.45}}
+@media print{#appView .who-btn .who-name{color:var(--deep)!important}}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -1403,7 +1413,7 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 <div class="app-head"><a class="btn ghost small" id="wheelReturn" href="index.html#wheel" hidden>عودة لعجلة الجودة</a>
 <div class="acct-wrap">
 <button class="who-btn" id="whoBtn" type="button" title="قائمة الحساب" aria-haspopup="menu" aria-expanded="false"><div class="avatar" id="avatar"></div>
-<div><h1 id="welcome" tabindex="-1"></h1><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span><span class="last-login" id="lastLogin"></span></div><span aria-hidden="true">▾</span></button>
+<div><span class="who-name" id="welcome"></span><span class="role-chip" id="roleChip"></span> <span class="demo-chip" id="demoChip"></span><span class="last-login" id="lastLogin"></span></div><span aria-hidden="true">▾</span></button>
 <div class="acct-menu" id="acctMenu" role="menu" hidden><div id="acctInfo" style="padding:.5rem .7rem;color:#4d6570;font-size:13px;line-height:1.6"></div>
 <a role="menuitem" href="account.html" id="acctSettings">إعدادات الحساب</a>
 <button role="menuitem" type="button" id="acctLang">English</button>
@@ -1433,9 +1443,9 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=77"></script>
-<script src="lib/incidents/reporting-engine.js?v=77"></script>
-<script src="lib/incidents/demo-records.js?v=77"></script>
+<script src="lib/incidents/moh-dictionary.js?v=78"></script>
+<script src="lib/incidents/reporting-engine.js?v=78"></script>
+<script src="lib/incidents/demo-records.js?v=78"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -1662,7 +1672,7 @@ function readValidDemoSession(){
 function sessionNotice(msg){var n=$("sessionNotice");if(!n)return;n.textContent=msg||"";n.classList.toggle("on",!!msg);}
 function focusWorkspaceTitle(){var ae=document.activeElement;
  if(!ae||ae===document.body||ae.id==="bootView"||ae.id==="username"||ae.id==="password"||ae.id==="loginBtn"){
-  var w=$("welcome");if(w)w.focus({preventScroll:true});}}
+  var h=document.querySelector("#panel>h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}}
 /* V3.5 P0: department comes from the employee profile (per username), never from role.
    Two employees with the same role can have different profile departments. */
 var PROFILES={reporter:{dept:0,subDept:4},employee:{dept:0,subDept:6},supervisor:{dept:0,subDept:4},
@@ -2027,7 +2037,7 @@ function renderApp(){
    " — "+(lang==="ar"?"مساحة عملي | OVR Smart":"My workspace | OVR Smart");
   var sess=readValidDemoSession();
   var nm=(sess&&sess.employeeName)?sess.employeeName:(lang==="ar"?r.nameAr:r.nameEn);
-  $("avatar").textContent=window.ovrAvatarInitials(nm);
+  $("avatar").textContent=window.ovrAvatarInitials(nm);$("avatar").dir=/[\u0600-\u06FF]/.test(nm)?"rtl":"ltr";$("avatar").setAttribute("aria-hidden","true");
   $("welcome").textContent=nm;
   var ld=new Date(sess&&(sess.lastLogin||sess.loginAt));
   $("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(ld)?"—":ld.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"}));
@@ -2388,8 +2398,9 @@ function qwAfterTriageDecision(id,arMsg,enMsg){qwTransition={ref:id,ar:arMsg,en:
  var b=$("panel").querySelector("[data-qwopen-case]");if(b)b.focus({preventScroll:true});}
 function qwInvestigatorName(r,ar){var raw=qwAssigned[r.ref]||r.investigator||"";
  if(raw)return (typeof employeeName==="function"&&qualityEmployees().some(function(e){return e.user===raw;}))?employeeName(raw,ar):raw;
- if(r.owner==="assistant"||r.owner==="employee"||r.owner==="supervisor")return employeeName(r.owner,ar);
- return qwOwnerLabel(r.owner||"quality",ar);}
+ if(r.owner&&typeof employeeName==="function"&&qualityEmployees().some(function(e){return e.user===r.owner;}))return employeeName(r.owner,ar);
+ if(r.owner==="quality_demo")return qwOwnerLabel(r.owner,ar);
+ return ar?"لم يُسند بعد — إدارة الجودة":"Not assigned yet — Quality management";}
 function qwSearchMatch(q,texts){return window.OVRReporting?OVRReporting.matches(q,texts)
  :texts.join(" ").toLowerCase().indexOf(String(q||"").trim().toLowerCase())>-1;}
 function qwCaseFromRecord(r,ar){var dl=(typeof deptLabel==="function")?deptLabel(T[lang],r):(deptNames[r.dept]||"");
@@ -3435,7 +3446,7 @@ function capaFollowHTML(){
     +"<span>"+esc(qwClsLabel(r.cls,ar)+" · "+deptLabel(T[lang],r))+"</span><span>"+pct+"%</span></summary>"
     +"<div class='capa-prog' role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"نسبة إنجاز CAPA":"CAPA progress")+"'><i style='width:"+pct+"%'></i></div>"
     +"<p class='sub'>"+esc((ar?"المرحلة: ":"Stage: ")+bLabel[bucket]+" · "+(ar?"النسبة من حقول موثقة فعلًا (تحقيق ٣٠٪ + CAPA ٥٥٪ + فعالية ١٥٪)":"Progress from actually documented fields (investigation 30% + CAPA 55% + effectiveness 15%)"))+"</p>"
-    +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(cp.owner||qwOwnerLabel(r.owner||"reporter",ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
+    +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(cp.owner||qwInvestigatorName(r,ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
     +"<div class='capa-form'>"
     +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea data-capa-field='description' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
     +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input data-capa-field='owner' data-capa-ref='"+esc(r.ref)+"' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"

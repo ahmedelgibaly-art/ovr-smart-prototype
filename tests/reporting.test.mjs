@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=77') && proto.includes('demo-records.js?v=77') &&
-   sw.includes('ovr-shell-v77') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=78') && proto.includes('demo-records.js?v=78') &&
+   sw.includes('ovr-shell-v78') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v78'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1026,9 +1026,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('@media(max-width:760px)')&&
     css.includes('#appView .app-head{position:static!important')&&
     css.includes('max-height:none!important')&&
-    css.includes('#appView .who-btn h1{display:block;font-size:18px')&&css.includes('white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere')&&
+    css.includes('#appView .who-btn .who-name{display:block;font-size:18px')&&css.includes('white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere')&&
     css.includes('#appView .who-btn .role-chip{display:inline-block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important')&&
-    css.includes('#wheelReturn[hidden]{display:none!important}')&&css.includes('#appView .my-shortcuts:empty{display:none}')&&css.includes('#appView .stats{grid-template-columns:repeat(3,minmax(0,1fr))')&&css.includes('html{scroll-padding-top:76px}')&&css.includes('#appView .qw-kpis{top:64px}')&&css.includes('#welcome:focus{outline:3px solid')&&
+    css.includes('#wheelReturn[hidden]{display:none!important}')&&css.includes('#appView .my-shortcuts:empty{display:none}')&&css.includes('#appView .stats{grid-template-columns:repeat(3,minmax(0,1fr))')&&css.includes('html{scroll-padding-top:76px}')&&css.includes('#appView .qw-kpis{top:64px}')&&css.includes('#welcome{outline:none}')&&
     css.includes('#appView .funcs{grid-template-columns:minmax(0,1fr)!important')&&
     css.includes('#appView .big-cards{grid-template-columns:minmax(0,1fr)!important')&&
     css.includes('#appView #panel:has(.quicknav) .big-cards{display:none!important}')&&
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v78'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1053,7 +1053,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77')&&login.includes('?v=77'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v78')&&login.includes('?v=78'));
 }
 
 
@@ -1169,11 +1169,34 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('لا تحقيقات تحتاج بدءًا أو استكمالًا')&&login.includes('غير موجود — لم يُعرض بديل')&&
     login.includes('assistantRecordDepts()')&&login.includes('S("rca","search","تحقيق RCA — أقسامي"')&&
     login.includes('qwInvestigatorName(r,ar)'));
-  T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v77',
+  T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v78',
     support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
     support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
-    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77')&&
-    login.includes('demo-records.js?v=77')&&proto.includes('demo-records.js?v=77'));
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v78')&&
+    login.includes('demo-records.js?v=78')&&proto.includes('demo-records.js?v=78'));
+}
+
+/* V78 (2026-12-29, Sally screenshot): no sharp focus box around identity name;
+   name is not an h1 inside the account button; unassigned RCA owner is explicit. */
+{
+  const pages=['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html']
+    .map(f=>readFileSync(new URL(f,root),'utf8'));
+  T('V78-identity-focus-semantics','rounded whole-button keyboard ring; no welcome outline or h1-in-button',
+    pages.every(x=>x.includes('id="v78-identity-focus"')&&
+      x.includes('#appView .who-btn:focus-visible{outline:3px solid #9fd4ba!important;outline-offset:3px')&&
+      !x.includes('#welcome:focus')&&!x.includes('.who-btn h1'))&&
+    login.includes('<span class="who-name" id="welcome"></span>')&&
+    !login.includes('<h1 id="welcome"')&&
+    login.includes('document.querySelector("#panel>h2")')&&
+    !login.includes('var w=$("welcome");if(w)w.focus')&&
+    login.includes('$("avatar").dir=')&&login.includes('identityMeta=window.ovrIdentityMeta(nm'));
+  T('V78-rca-unassigned-owner','unassigned RCA/CAPA owner explicit ar/en; assigned employee name kept',
+    login.includes('لم يُسند بعد — إدارة الجودة')&&
+    login.includes('Not assigned yet — Quality management')&&
+    login.includes('qualityEmployees().some(function(e){return e.user===r.owner;})')&&
+    login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
+    !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v78')&&login.includes('?v=78'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

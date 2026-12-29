@@ -185,7 +185,7 @@ img,svg,video,canvas{max-width:100%}
  .app-head{margin-bottom:10px}
  .who-btn{min-height:64px;max-height:72px;padding:10px 12px;gap:10px;width:100%}
  .who-btn .avatar{width:40px;height:40px;flex:none}
- .who-btn h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .who-btn .who-name{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .who-btn .role-chip{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;display:inline-block;vertical-align:middle}
  .who-btn .demo-chip,.who-btn .last-login{display:none}
  .acct-menu{min-width:min(300px,86vw)}
@@ -320,9 +320,9 @@ svg{flex:none}
 #appView .app-head{background:linear-gradient(135deg,var(--deep) 0,#0b4653 68%,#0d5a4a 130%);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px 18px;margin-bottom:18px;box-shadow:0 16px 36px rgba(7,48,61,.18)}
 #appView .who-btn{background:transparent!important;border:0!important;color:#fff;border-radius:18px;padding:8px 10px;min-height:64px}
 #appView .who-btn:hover{background:rgba(255,255,255,.09)!important}
-#appView .who-btn:focus-visible,#welcome:focus{outline:3px solid #7fd1c0!important;outline-offset:3px}
+#appView .who-btn:focus-visible{outline:3px solid #7fd1c0!important;outline-offset:3px}
 #appView .who-btn .avatar{background:var(--mint)!important;color:var(--deep)!important;border:2px solid rgba(255,255,255,.65);font-family:Cairo,Oswald,sans-serif;font-weight:800}
-#appView .who-btn h1{color:#fff!important;font-size:1.35rem;line-height:1.4;margin:0 0 5px}
+#appView .who-btn .who-name{color:#fff!important;font-size:1.35rem;line-height:1.4;margin:0 0 5px}
 #appView .role-chip{background:rgba(255,255,255,.14)!important;color:#eafff5!important;border:1px solid rgba(255,255,255,.28)!important}
 #appView .demo-chip{background:#dff0e5!important;color:#0b5a3a!important;border-color:transparent!important}
 #appView .last-login{color:#cfe6da!important}
@@ -387,7 +387,7 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
  #appView{padding-block:12px 22px}
  #appView .app-head{padding:12px;border-radius:20px;margin-bottom:12px}
  #appView .who-btn{padding:8px;min-height:72px}
- #appView .who-btn h1{font-size:18px}
+ #appView .who-btn .who-name{font-size:18px}
  #appView .panel{padding:16px;border-radius:20px}
  #appView .panel>h2{font-size:1.28rem}
  #appView .stat,#appView .qw-kpi,#appView .smart-count{padding:12px 6px;border-radius:16px!important}
@@ -395,7 +395,7 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
  #appView .big-card{min-height:72px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn h1{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
+@media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn .who-name{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
 </style>
 <style id="identity-dedup-20261229">.avatar{white-space:nowrap;letter-spacing:0}.user-chip .avatar,#appView .who-btn .avatar{font-size:.82rem!important}.me .avatar{font-size:1rem!important}</style><script id="identity-dedup-20261229-js">
 (function(){function cleanName(name){return String(name||"").replace(/\(.*?\)/g," ").replace(/[_\u2014\u2013-]+/g," ").replace(/\s+/g," ").trim();}
@@ -410,7 +410,17 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
  if(dept&&d!==n&&d!==r)parts.push(String(dept).trim());
  return parts.join(" \u00B7 ");};})();
 </script>
-</head>
+<style id="v78-identity-focus">/* Sally screenshot: programmatic focus landed on the identity name itself. The name is plain button text; keyboard focus rings the whole rounded identity button. */
+#appView .who-btn{border-radius:18px}
+#appView .who-btn:focus{outline:none}
+#appView .who-btn:focus-visible{outline:3px solid #9fd4ba!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(18,128,90,.28)}
+#appView .who-btn .who-name{display:block;color:#fff;font-family:Cairo,Oswald,sans-serif;font-weight:800;font-size:1.35rem;line-height:1.4;margin:0 0 5px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#appView .who-btn .avatar,.user-chip .avatar,.me .avatar{unicode-bidi:isolate}
+.user-chip:focus{outline:none}.user-chip:focus-visible{outline:3px solid #12805a;outline-offset:3px;border-radius:999px}
+#panel>h2:focus{outline:none}
+@media(max-width:760px){#appView .who-btn .who-name{font-size:18px;line-height:1.45}}
+@media print{#appView .who-btn .who-name{color:var(--deep)!important}}
+</style></head>
 <body>
 <div class="demo-banner" id="demoBanner"></div>
 <header class="top">
@@ -431,9 +441,9 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=77"></script>
-<script src="lib/incidents/reporting-engine.js?v=77"></script>
-<script src="lib/incidents/demo-records.js?v=77"></script>
+<script src="lib/incidents/moh-dictionary.js?v=78"></script>
+<script src="lib/incidents/reporting-engine.js?v=78"></script>
+<script src="lib/incidents/demo-records.js?v=78"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
