@@ -441,9 +441,9 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=78"></script>
-<script src="lib/incidents/reporting-engine.js?v=78"></script>
-<script src="lib/incidents/demo-records.js?v=78"></script>
+<script src="lib/incidents/moh-dictionary.js?v=79"></script>
+<script src="lib/incidents/reporting-engine.js?v=79"></script>
+<script src="lib/incidents/demo-records.js?v=79"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -472,7 +472,7 @@ var CATS=[
 function cat(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return null}
 function catName(id){var c=cat(id);return c?L(c.ar,c.en):L("غير متأكد — يحتاج فرز الجودة","Unsure — needs quality triage")}
 
-var STATUS={new:["جديد — بانتظار الفرز","New — awaiting triage","b-info","●"],triage:["قيد الفرز","In triage","b-warn","◐"],
+var STATUS={new:["جديد — بانتظار الفرز","New — awaiting triage","b-info","●"],triage:["قُبلت — بانتظار بدء التنفيذ","Accepted — awaiting execution start","b-warn","◐"],
  invest:["قيد التحقيق","Under investigation","b-warn","🔍"],capa:["إجراء تصحيحي CAPA","CAPA in progress","b-info","🛠"],
  eff:["فحص فعالية","Effectiveness check","b-warn","◑"],closed:["مغلق","Closed","b-ok","✓"],
  waiting:["بانتظار معلومات","Waiting for information","b-grey","⏳"],merged:["مدمج مع بلاغ آخر","Merged","b-grey","⧉"]};
