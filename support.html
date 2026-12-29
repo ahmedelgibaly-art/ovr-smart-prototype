@@ -1014,7 +1014,7 @@ var out=chip.querySelector(".out");
 chip.addEventListener("click",function(e){if(e.target!==out)location.href="account.html";});
 chip.querySelector(".who b").textContent=name;
 chip.querySelector(".who small").textContent=(identityMeta?identityMeta+" · ":"")+(en?"Last login: ":"آخر دخول: ")+when;
-out.textContent=en?"Sign out":"خروج";
+out.textContent=en?"Sign out":"تسجيل الخروج";
 out.addEventListener("click",function(){try{sessionStorage.removeItem("ovrSession");}catch(e){}location.reload();});
 if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn");if(lang&&lang.parentNode)lang.parentNode.insertBefore(chip,lang);}
 }catch(e){}})();

@@ -1914,7 +1914,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('["quality","quality_demo","admin"].indexOf(target)>-1')&&
     login.includes('userAdminLog("password-reset",target)')&&
     login.includes('ovrUserAdminLog')&&login.includes('سُجل الإجراء دون إظهارها'));
-  T('V93-cache','cache v93 libs v93',sw.includes('ovr-shell-v95')&&login.includes('?v=95'));
+  T('V93-cache','cache v93 libs v93',sw.includes('ovr-shell-v96')&&login.includes('?v=96'));
   /* V94 balanced user cards + language/logout always visible. */
   T('V94-balanced-cards','user cards equal row height, chips capped +N, edit inside card',
     login.includes('id="v94-lang-logout-cards"')&&login.includes('.user-cards{align-items:stretch!important}')&&
@@ -1930,7 +1930,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('id="logoutVisibleBtn"')&&login.includes('تسجيل الخروج')&&
     login.includes('lv.addEventListener("click",function(){doLogout(false);})')&&
     login.includes('lv2.textContent=t.logout')&&login.includes('id="logoutBtn"'));
-  T('V94-cache','cache v94 libs v94',sw.includes('ovr-shell-v95')&&login.includes('?v=95'));
+  T('V94-cache','cache v94 libs v94',sw.includes('ovr-shell-v96')&&login.includes('?v=96'));
 
   /* V95 review defects: workload unity, classification conflict,
      quick-report simplification, draft message, template durations. */
@@ -1971,7 +1971,28 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('draft pending Quality approval'));
   T('V95-moh-edit-reason','official classification edit needs documented reason',
     login.includes('data-moh-reason=')&&login.includes('سبب تعديل التصنيف الرسمي'));
-  T('V95-cache','cache v95 libs v95',sw.includes('ovr-shell-v95')&&login.includes('?v=95'));
+  T('V95-cache','cache v95 libs v95',sw.includes('ovr-shell-v96')&&login.includes('?v=96'));
+
+  /* V96 live defects: logout wording, card chip cap, draft message
+     once + working delete, workspace shows immediately on sign-in. */
+  {const pages=['index.html','modules.html','login.html','account.html','support.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
+   T('V96-logout-wording','Arabic logout is تسجيل الخروج everywhere, never تسجيل خروج/خروج alone',
+     pages.every(h=>!h.includes('تسجيل خروج')&&!h.includes(':"خروج"')&&!h.includes('data-ar="خروج"'))&&
+     login.includes('logout:"تسجيل الخروج"'));}
+  T('V96-card-chips-capped','assistant card chips from assigned indexes, first 3 + وN أخرى on every card',
+    login.includes('assignedDeptIndexes(u.user,u.role)')&&login.includes('ds.slice(0,3)')&&
+    login.includes('(?:،|,|&|\\sو\\s)'));
+  T('V96-draft-message-once','draft privacy message rendered once in quick form nav',
+    (login.match(/draftPrivacyText\(ar\)/g)||[]).length===2&&
+    login.includes('id="qDraftStatus"')&&login.includes('draftStatusText()'));
+  T('V96-draft-delete-works','delete draft clears storage+state and confirms with toast',
+    login.includes('حُذفت المسودة نهائيًا')&&login.includes('draftStatus="none";qReopen={}')&&
+    login.includes('sessionStorage.removeItem(draftKey())'));
+  T('V96-workspace-immediate','sign-in hides login/shows workspace before applyLang/render, hash #app',
+    login.indexOf('$("loginView").style.display="none";$("appView").style.display="block";')<
+    login.indexOf('applyLang();armIdleTimers();')&&
+    login.includes('history.replaceState(null,"","#app")'));
+  T('V96-cache','cache v96 libs v96',sw.includes('ovr-shell-v96')&&login.includes('?v=96'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

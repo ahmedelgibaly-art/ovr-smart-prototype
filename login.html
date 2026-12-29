@@ -1877,9 +1877,9 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=95"></script>
-<script src="lib/incidents/reporting-engine.js?v=95"></script>
-<script src="lib/incidents/demo-records.js?v=95"></script>
+<script src="lib/incidents/moh-dictionary.js?v=96"></script>
+<script src="lib/incidents/reporting-engine.js?v=96"></script>
+<script src="lib/incidents/demo-records.js?v=96"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2285,7 +2285,7 @@ var T={
   emptyUser:"اكتب اسم المستخدم.",emptyPass:"اكتب كلمة المرور.",
   bad:"كلمة المرور غير صحيحة لهذا الحساب. تأكد منها وحاول مرة أخرى.",unknownUser:"اسم المستخدم غير موجود. تأكد منه أو تواصل مع مديرة الجودة.",saveSettings:"حفظ إعداداتي على هذا الجهاز",
   locked:"الحساب مقفل مؤقتًا بعد محاولات خاطئة متكررة. حاول بعد ",seconds:" ثانية.",
-  welcome:"أهلًا، ",demo:"بيانات وهمية",logout:"تسجيل خروج",cannot:"ما لا يراه هذا الدور",
+  welcome:"أهلًا، ",demo:"بيانات وهمية",logout:"تسجيل الخروج",cannot:"ما لا يراه هذا الدور",
   funcs:"وظائف هذا الدور",screensNote:"شاشات تجريبية ببيانات وهمية موسومة.",
   toast:"تم (تجريبي) — بيانات وهمية، لم يُحفظ شيء حقيقي.",
   newCat:"الفئة",newInvolved:"هل المريض طرف في الحدث؟",yes:"نعم",no:"لا",unsure:"غير متأكد",
@@ -2408,8 +2408,10 @@ $("loginForm").addEventListener("submit",async function(ev){
     profileDept:prof?prof.profileDept:(PROFILES[u]?PROFILES[u].dept:null),profileSubDept:prof?prof.profileSubDept:(PROFILES[u]?PROFILES[u].subDept:null),
     lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString(),deviceMode:deviceMode};
    sessionStorage.setItem("ovrSession",JSON.stringify(sess));
-   if(deviceMode==="private")localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();applyLang();armIdleTimers();
+   if(deviceMode==="private")localStorage.setItem("ovrLastLogin:"+u,sess.loginAt);}catch(e){}currentScreen=ROLES[res.role].screens[0].id;applyUserSettings();
   $("quickView").style.display="none";$("loginView").style.display="none";$("appView").style.display="block";
+  finishBoot();try{if(location.hash!=="#app")history.replaceState(null,"","#app");}catch(e){}
+  applyLang();armIdleTimers();
   deviceTexts();if(currentRole==="quality")currentScreen="dash";applyPendingIntent();renderApp();finishBoot();focusWorkspaceTitle();armIdleTimers();window.scrollTo(0,0);
 });
 $("logoutBtn").addEventListener("click",function(){doLogout(false);});var lv=$("logoutVisibleBtn");if(lv)lv.addEventListener("click",function(){doLogout(false);});
@@ -5788,8 +5790,10 @@ function roleTagHTML(u,ar){
  var icon=u.role==="assistant"?"◈":"○";
  var h="<span class='role-tag "+(u.role==="assistant"?"assistant":"employee")+"'><span aria-hidden='true'>"+icon+"</span>"+esc(personRoleLine(u,ar))+"</span>";
  if(u.role==="assistant"){
-  var assigned=ar?(u.deptsAr||u.deptAr||""):(u.deptsEn||u.deptEn||"");
-  if(assigned){var ds=assigned.split(/\s*(?:و|&|,)\s*/).filter(Boolean),shown=ds.slice(0,3),rest=ds.length-shown.length;
+  var idx=(typeof assignedDeptIndexes==="function")?assignedDeptIndexes(u.user,u.role):[];
+  var ds=idx.length?idx.map(function(i){return ar?INSP_DEPTS[i][0]:INSP_DEPTS[i][1];})
+    :String(ar?(u.deptsAr||u.deptAr||""):(u.deptsEn||u.deptEn||"")).split(/\s*(?:،|,|&|\sو\s)\s*/).filter(Boolean);
+  if(ds.length){var shown=ds.slice(0,3),rest=ds.length-shown.length;
    h+="<span class='assigned-chips'><span class='sub'>"+esc(ar?"الأقسام المسندة:":"Assigned departments:")+"</span>"+shown.map(function(d){return "<span class='chip'>"+esc(d)+"</span>";}).join("")
    +(rest>0?"<span class='chip' title='"+esc(ds.join(ar?"، ":", "))+"'>"+esc(ar?("و"+rest+" أخرى"):("+"+rest+" more"))+"</span>":"")+"</span>";}}
  return h;}
@@ -6922,8 +6926,7 @@ function renderStep(){
   var sentinel='<label class="conf-note" style="display:flex;gap:.6rem;align-items:center;cursor:pointer"><input type="checkbox" id="qSentinel" '+(qState.sentinel?"checked":"")+' style="width:22px;height:22px"><b>'+esc(ar?"أشتبه في حدث جسيم يستدعي التصعيد الفوري":"I suspect a serious event requiring immediate escalation")+'</b></label>'
     +(qState.sentinel?'<p class="sub" role="alert">'+esc(ar?"مسار تصعيد مستقل — لا ينتظر الفرز العادي، والتأكيد النهائي لدى فريق الجودة المخول.":"Independent escalation path — it does not wait in ordinary triage; final confirmation rests with authorized Quality staff.")+'</p>':"");
   var nav='<p class="sub" id="qDraftStatus" aria-live="polite">'+esc(draftStatusText())+'</p>'
-    +(qDraftHasContent()?'<p class="sub">'+esc(draftPrivacyText(ar))+'</p>'
-      +'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة الآن":"Delete draft now")+'</button>':"")
+    +(qDraftHasContent()?'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة الآن":"Delete draft now")+'</button>':"")
     +'<div class="qnav">'
     +(qStep>0?'<button class="btn ghost" id="qBackBtn" type="button">'+esc(t.back)+'</button>':"")
     +(qStep<2?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(t.next)+'</button>'
@@ -7098,9 +7101,11 @@ function renderStep(){
   box.querySelectorAll("[data-subdept]").forEach(function(b){b.addEventListener("click",function(){qState.subDept=+b.getAttribute("data-subdept");qReopen.dept=false;qDeptPrefilled=false;saveDraft();renderStep();});});
   var allBtn=$("qDeptAll");if(allBtn)allBtn.addEventListener("click",function(){qDeptShowAll=true;if(qState.dept!==null&&qState.subDept===null)qState.dept=null;renderStep();});
   var disc=$("qDiscard");if(disc)disc.addEventListener("click",function(){
-    if(!confirm(lang==="ar"?"حذف هذه المسودة؟":"Discard this draft?"))return;
+    if(!confirm(lang==="ar"?"حذف هذه المسودة نهائيًا؟":"Delete this draft permanently?"))return;
     try{sessionStorage.removeItem(draftKey());}catch(e){}
-    qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];renderStep();});
+    qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];qDraftSavedAt=null;draftStatus="none";qReopen={};qDraftChoice=false;prefillDept();
+    renderStep();window.scrollTo(0,0);
+    toast(lang==="ar"?"حُذفت المسودة نهائيًا — ابدأ بلاغًا جديدًا.":"Draft deleted permanently — start a new report.");});
   var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){saveText();qStep=Math.max(0,qStep-1);renderStep();});
   var nx=$("qNextBtn");if(nx)nx.addEventListener("click",function(){
     var _oa=$("qOccurredAt");if(_oa)qState.occurredAt=_oa.value;
