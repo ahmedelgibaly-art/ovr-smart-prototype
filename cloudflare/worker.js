@@ -153,14 +153,28 @@ async function insertReport(env, b, reporterId, idempotencyKey=''){
   if (!danger||!occurred||!related||!str(b.category,60)||!str(b.description,4000)||!str(b.department,120))
     return {error:'missing or invalid fields'};
   const payload = safeJson(b.payload); if (payload===null) return {error:'payload too large'};
+  /* FORM-01/02 (plan 2026-12-29): server never records a notification
+     confirmation without who+when, nor a contradictory not-notified state.
+     Urgent report may still submit with documentation gap declared. */
+  const escIn = (b.payload&&typeof b.payload==='object'&&b.payload.escalation)||{};
+  const notified = Array.isArray(b.payload?.notified)?b.payload.notified:[];
+  const confirmed = escIn.status==='CONFIRMED'||b.payload?.notifiedYN==='YES'||b.payload?.notificationStatus==='CONFIRMED';
+  const who = str(escIn.who,200), when = str(escIn.notifiedAt||b.payload?.notifiedAt||b.payload?.notificationTime,60);
+  if (confirmed && (!who||!when)) return {error:'notification confirmation requires who and when'};
+  if ((notified.includes('NOT_YET')&&notified.length>1)||
+      (escIn.status==='NOT_NOTIFIED'&&(who||when))) return {error:'contradictory notification state'};
+  const urgent = danger!=='no'||b.sentinel||['severe','death'].includes(b.severity)||['severe','death'].includes(b.harm);
+  const escalation = urgent ? {status:confirmed?'CONFIRMED':'OPEN',who,notifiedAt:when,
+    documentationGap:confirmed?null:'notification who/when not documented',resolved:false,
+    openedAt:now()} : {};
   const ref = `OVR-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
   const id = uid();
   await env.DB.prepare(`INSERT INTO reports(id,ref,category,subcategory,department,subdepartment,description,immediate_action,
-    immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,reporter_id,idempotency_hash,created_at,updated_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
+    immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,escalation_json,reporter_id,idempotency_hash,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
     str(b.department,120),str(b.subdepartment,120),str(b.description,4000),str(b.immediateAction,1000),
     danger,occurred,related,oneOf(b.severity,['near_miss','no_harm','mild','moderate','severe','death'])||'',
-    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,reporterId,idemHash,now(),now()).run();
+    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,JSON.stringify(escalation),reporterId,idemHash,now(),now()).run();
   return {id,ref};
 }
 
@@ -372,6 +386,9 @@ export default {
         if (!canReadReport(user,r)) return F(403,'forbidden for this role or scope');
         if (method==='GET') return json(req,env,{ok:true,report:presentReport(user,r)});
         const b = await body(req);
+        if (b.expectedVersion!==undefined && Number(b.expectedVersion)!==Number(r.version||1))
+          return json(req,env,{ok:false,error:'version conflict',currentVersion:Number(r.version||1),
+            updatedAt:r.updated_at,report:presentReport(user,r)},409);
         const merged = {...r};
         const setJson = (key,col)=>{ if (b[key]!==undefined){ const s=safeJson(b[key]);
           if (s===null) return false; merged[col]=s; } return true; };
@@ -396,11 +413,14 @@ export default {
           const missing = closureBlockers(merged);
           if (missing.length) return json(req,env,{ok:false,error:'closure blocked',missing},409);
         }
-        await env.DB.prepare(`UPDATE reports SET status=?,description=?,immediate_action=?,assignee_id=?,
-          investigation_json=?,capa_json=?,effectiveness_json=?,escalation_json=?,updated_at=? WHERE id=?`)
+        const upd = await env.DB.prepare(`UPDATE reports SET status=?,description=?,immediate_action=?,assignee_id=?,
+          investigation_json=?,capa_json=?,effectiveness_json=?,escalation_json=?,updated_at=?,version=version+1
+          WHERE id=? AND version=?`)
           .bind(merged.status,merged.description,merged.immediate_action,merged.assignee_id||null,
             merged.investigation_json||'{}',merged.capa_json||'{}',merged.effectiveness_json||'{}',
-            merged.escalation_json||'{}',now(),r.id).run();
+            merged.escalation_json||'{}',now(),r.id,Number(r.version||1)).run();
+        if (upd.meta && upd.meta.changes===0)
+          return json(req,env,{ok:false,error:'version conflict',currentVersion:null},409);
         await audit(env.DB,user.id,'reports.update',r.ref,merged.status);
         const fresh = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(r.id).first();
         return json(req,env,{ok:true,report:presentReport(user,fresh)});

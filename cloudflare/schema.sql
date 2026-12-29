@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS reports (
   assignee_id TEXT REFERENCES users(id),
   idempotency_hash TEXT,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
 CREATE INDEX IF NOT EXISTS idx_reports_dept ON reports(department);

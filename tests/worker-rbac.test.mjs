@@ -153,6 +153,26 @@ T('employee cannot read audit log', r.status===403);
 r=await call(jars.test_quality,'POST','/api/attachments',{});
 T('attachments honestly 503 without R2 (nothing faked)', r.status===503);
 
+/* FORM-01/02 + CASE-02 (plan 2026-12-29) */
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,immediateDanger:'yes',
+  payload:{escalation:{status:'CONFIRMED',who:'',notifiedAt:''}}});
+T('FORM-01 server rejects confirmation without who/when', r.status===400);
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,immediateDanger:'yes',
+  payload:{notified:['NOT_YET','SUPERVISOR']}});
+T('FORM-02 server rejects contradictory notification', r.status===400);
+r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,immediateDanger:'yes',payload:{}});
+T('FORM-01 urgent submits with open escalation gap declared', r.status===201);
+const urgentRef=r.data.ref;
+r=await call(jars.test_quality,'GET','/api/reports');
+const urgentId=r.data.reports.find(x=>x.ref===urgentRef).id;
+r=await call(jars.test_quality,'GET',`/api/reports/${urgentId}`);
+T('urgent escalation stored OPEN unresolved', r.data.report.escalation.status==='OPEN'&&r.data.report.escalation.resolved===false);
+const v0=r.data.report.version;
+r=await call(jars.test_quality,'PATCH',`/api/reports/${urgentId}`,{status:'triage',expectedVersion:v0});
+T('CASE-02 first edit saves and increments version', r.status===200&&r.data.report.version===v0+1);
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${urgentId}`,{status:'investigation',expectedVersion:v0});
+T('CASE-02 stale second edit conflicts, no silent overwrite', r.status===409&&r.data.currentVersion===v0+1);
+
 /* CSRF / origin */
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});
 T('mutation without client header blocked (CSRF)', r.status===403);
