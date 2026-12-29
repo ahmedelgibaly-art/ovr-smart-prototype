@@ -154,3 +154,7 @@ CSP (2026-12-28): `script-src 'self' 'unsafe-inline'` في login وprototype ح�
 - Datetime/approx fix (2026-12-29, Sally screenshot): qOccurredAt listens input+change, valid value clears inline error/red outline immediately, Next syncs DOM value before validation; approx checkbox fixed 22px aligned (field input width:100% no longer stretches it). Cache ovr-shell-v71, libs ?v=71.
 
 - Date LTR/escalation compact (2026-12-29, Sally screenshot): all 13 date/time/datetime-local inputs in login.html carry dir=ltr + global LTR CSS in every page so native placeholders never reverse (موي/رهش); escalation box fields compact 44px. Cache ovr-shell-v72, libs ?v=72.
+
+- Header icon guard (2026-12-29, Sally screenshot): JS-added user icon capped 20px desktop/18px mobile on all 7 pages, header login inline-flex 44px, no overlap over Support/New Report. Cache ovr-shell-v73.
+
+- Workspace boot gate (2026-12-29, Sally): synchronous head gate decides first view before body paint — valid session #app/#go/* and #quick/#track show a calm neutral opening state with login fields display:none until workspace/quick/track renders; no/corrupt/invalid session shows sign-in immediately with a neutral message and clears the invalid session; #app handled in routeHash for in-page/back-forward navigation; exact account→role session validation (swapped/unknown/prototype roles cleared) and a post-main failsafe reveal if routing throws. Cache ovr-shell-v74, libs ?v=74.

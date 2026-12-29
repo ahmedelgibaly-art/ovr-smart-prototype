@@ -17,7 +17,7 @@ const S = (patch) => Object.assign(E.createIncidentState(), patch);
 
 T(1,'homepage new report route', index.includes('href="login.html#quick"'));
 T(2,'anonymous quick opens (view + hash)', login.includes('id="quickView"') && login.includes('location.hash==="#quick"'));
-T(3,'authenticated session restore', login.includes('location.hash!=="#app"') && login.includes('ovrSession'));
+T(3,'authenticated session restore', login.includes('location.hash==="#app")restoreWorkspace()') && login.includes('function restoreWorkspace()') && login.includes('ovrSession'));
 T(4,'immediate risk YES escalation panel', login.includes('سلامة المريض أولًا') && E.evaluateUrgentReview(S({immediateRisk:'YES'})).immediate);
 T(5,'immediate risk UNKNOWN urgent', E.evaluateUrgentReview(S({immediateRisk:'UNKNOWN'})).immediate && login.includes('qState.danger!==1'));
 T(6,'sentinel independent of risk NO', login.includes('qSentinel') && E.evaluateUrgentReview(S({immediateRisk:'NO',sentinelSuspected:true})).sentinel);
@@ -90,7 +90,7 @@ T('V3-01-03','P0 submission/classification/engine verified', login.includes('!ma
 const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
 T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
 T('V3-05','outcome shortcut 1 click, no auto step bypass (P0 validation)', login.includes('data-outcome') && login.includes('qState.outcome=o') && !login.includes('qStep=2;') && !login.includes('qStep=1;});'));
-T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('sess.profileDept')&&login.includes('من ملفك الوظيفي'));
+T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('PROFILES[sess.user]')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
 T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes('data-qgroup="med"') && login.includes('data-qgroup="time"') && login.includes('data-qgroup="notify"') && login.includes('data-qgroup="attach"'));
 T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v73',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v74',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=72') && proto.includes('demo-records.js?v=72') &&
-   sw.includes('ovr-shell-v73') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=74') && proto.includes('demo-records.js?v=74') &&
+   sw.includes('ovr-shell-v74') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -965,7 +965,56 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v73'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v74'));
+}
+
+/* Sally 2026-12-29: workspace opened with a valid session flashed the
+   username/password form for a second before the workspace appeared. */
+{ const vm=require('node:vm');
+  const login=readFileSync(new URL('login.html',root),'utf8');
+  const gate=(login.match(/<script id="ovr-boot-gate">([\s\S]*?)<\/script>/)||[])[1]||'';
+  const runBoot=(hash,raw,local={})=>{
+    const classes=new Set();const doc={title:''};
+    const documentElement={lang:'ar',dir:'rtl',classList:{
+      add:(...xs)=>xs.forEach(x=>classes.add(x)),
+      remove:(...xs)=>xs.forEach(x=>classes.delete(x))}};
+    vm.runInNewContext(gate,{
+      location:{hash},
+      sessionStorage:{getItem:k=>{if(raw==='__THROW__')throw new Error('blocked');return k==='ovrSession'?raw:null;}},
+      localStorage:{getItem:k=>Object.prototype.hasOwnProperty.call(local,k)?local[k]:null},
+      document:Object.assign(doc,{documentElement})
+    });
+    return {classes,documentElement,title:doc.title};
+  };
+  const valid=JSON.stringify({user:'quality_demo',role:'quality',deviceMode:'private'});
+  const app=runBoot('#app',valid,{'ovrUser:quality_demo':JSON.stringify({lang:'en'})});
+  const go=runBoot('#go/tasks',valid);
+  const noSession=runBoot('#app',null);
+  const corrupt=runBoot('#app','{not-json');
+  const badRole=runBoot('#go/tasks',JSON.stringify({user:'x',role:'unknown'}));
+  const swapped=runBoot('#app',JSON.stringify({user:'reporter',role:'quality'}));
+  const proto=runBoot('#app',JSON.stringify({user:'quality',role:'__proto__'}));
+  const blocked=runBoot('#app','__THROW__'),blockedQuick=runBoot('#quick','__THROW__');
+  const accountRoles={admin:'admin',director:'director',quality:'quality',quality_demo:'quality',assistant:'assistant',employee:'employee',reporter:'reporter',supervisor:'supervisor'};
+  const allAccountsOk=Object.entries(accountRoles).every(([user,role])=>
+    runBoot('#app',JSON.stringify({user,role})).classes.has('ovr-boot-workspace'));
+  const quick=runBoot('#quick',null),track=runBoot('#track',null),direct=runBoot('',valid);
+  const restoreAt=login.indexOf('function restoreWorkspace()');
+  const renderThenFinish=login.indexOf('renderApp();finishBoot();',restoreAt)>restoreAt;
+  T('BOOT-workspace-no-login-flash','valid #app/#go session is gated before body paint; login fields hidden until workspace renders',
+    gate.length>0&&login.indexOf('id="ovr-boot-gate"')<login.indexOf('</head>')&&
+    login.indexOf('id="bootView"')<login.indexOf('id="loginView"')&&
+    login.includes('html.ovr-boot #loginView,html.ovr-boot #quickView,html.ovr-boot #appView,html.ovr-boot #demoNote{display:none!important}')&&
+    app.classes.has('ovr-boot')&&app.classes.has('ovr-boot-workspace')&&app.documentElement.lang==='en'&&
+    go.classes.has('ovr-boot-workspace')&&allAccountsOk&&app.title==='Opening your workspace — OVR Smart'&&renderThenFinish&&
+    login.includes('id="ovr-boot-failsafe"')&&login.includes('setAttribute("aria-busy","true")')&&login.includes('function readValidDemoSession()'));
+  T('BOOT-routes-invalid-quick-track','no/corrupt/invalid session shows sign-in at once; #quick/#track never flash login; direct login unchanged',
+    noSession.classes.size===0&&corrupt.classes.size===0&&badRole.classes.size===0&&swapped.classes.size===0&&proto.classes.size===0&&blocked.classes.size===0&&direct.classes.size===0&&
+    quick.classes.has('ovr-boot-page')&&track.classes.has('ovr-boot-page')&&blockedQuick.classes.has('ovr-boot-page')&&
+    login.includes('function readValidDemoSession()')&&login.includes('ACCOUNTS[sess.user]===sess.role')&&login.includes('currentUser=null;currentRole=null;currentScreen=null;showLogin();')&&
+    login.includes('سجّل دخولك لفتح مساحة عملك.')&&
+    login.includes('function showLogin(){')&&login.includes('$("loginView").style.display="block";finishBoot();')&&
+    login.includes('finishBoot();window.scrollTo(0,0);}\nfunction showLogin()'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
