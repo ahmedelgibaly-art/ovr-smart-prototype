@@ -1756,6 +1756,24 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 .user-card .role-tag{max-width:100%;flex-wrap:wrap;white-space:normal}
 .user-card [data-user-edit]{justify-self:start;width:auto;max-width:100%;margin-top:auto}
 #logoutVisibleBtn{min-height:44px;white-space:nowrap}
+</style><style id="v99-ux-optimization">/* V99 UX optimization: six category cards, guided RCA,
+   stage CAPA action, assistant quick actions, success check,
+   shortcuts, no horizontal overflow. */
+html,body{overflow-x:hidden}
+.qcat-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qcat-cards button{min-height:64px;border-radius:14px;font-weight:800}
+@media(max-width:640px){.qcat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q-suggest-dept,.rca-guided,.capa-summary-card,.ux-shortcuts{border:1.5px solid var(--line,#cfded6);border-radius:14px;padding:12px;margin:10px 0;background:#fff;max-width:100%}
+.rca-guided ol{margin:6px 0;padding-inline-start:22px;display:grid;gap:8px}
+.rca-guided button,.assistant-quick button{min-height:44px}
+.assistant-quick{display:grid;gap:8px;margin-top:10px}
+.assistant-quick input,.assistant-quick select{min-height:44px;width:100%;box-sizing:border-box}
+.capa-summary-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.capa-summary-card dt{font-weight:800}.capa-summary-card dd{margin:0}
+.ux-success-check{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#12805a;color:#fff;font-weight:900;animation:uxPop .35s ease}
+@keyframes uxPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.ux-done-today{border:1.5px solid #0b6b45;background:#e8f4ef;border-radius:14px;padding:14px;margin:10px 0}
+.ux-progress{height:10px;border-radius:6px;background:#dcebe2;overflow:hidden}.ux-progress i{display:block;height:100%;background:#12805a}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1877,9 +1895,9 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=98"></script>
-<script src="lib/incidents/reporting-engine.js?v=98"></script>
-<script src="lib/incidents/demo-records.js?v=98"></script>
+<script src="lib/incidents/moh-dictionary.js?v=99"></script>
+<script src="lib/incidents/reporting-engine.js?v=99"></script>
+<script src="lib/incidents/demo-records.js?v=99"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3297,6 +3315,62 @@ var QW_REASSIGN_REASONS=[["workload","تخفيف عبء العمل","Rebalance w
 function qwReassignReasonLabel(id,ar){var d=QW_REASSIGN_REASONS.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):id;}
 var QW_RETURN_REASONS=[["timeline","نقص الخط الزمني","Timeline incomplete"],["factors","نقص العوامل المساهمة","Contributory factors incomplete"],["evidence","نقص الأدلة","Evidence missing"],["capa","CAPA غير كافٍ","CAPA insufficient"],["other","أخرى","Other"]];
 function qwReturnReasonLabel(id,ar){var d=QW_RETURN_REASONS.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):id;}
+
+/* V99 UX optimization helpers */
+var QW_UX_SHORTCUTS=[["Alt+N","بلاغ جديد","New report"],["Alt+T","مهامي اليوم","My tasks today"],["Alt+S","حفظ والانتقال للحالة التالية","Save and go to next case"],["Alt+Z","تراجع عن آخر تعديل مناسب","Undo last suitable edit"],["?","عرض اختصارات لوحة المفاتيح","Show keyboard shortcuts"]];
+function uxSuccessToast(arMsg,enMsg){toast("✓ "+(lang==="ar"?arMsg:enMsg));var t=$("toast");if(t)t.innerHTML="<span class='ux-success-check' aria-hidden='true'>✓</span> "+esc(lang==="ar"?arMsg:enMsg);}
+function uxShortcutsHTML(ar){return "<details class='ux-shortcuts'><summary><b>"+esc(ar?"اختصارات لوحة المفاتيح":"Keyboard shortcuts")+"</b></summary><ul>"
+ +QW_UX_SHORTCUTS.map(function(x){return "<li><kbd dir='ltr'>"+esc(x[0])+"</kbd> — "+esc(ar?x[1]:x[2])+"</li>";}).join("")+"</ul></details>";}
+function qwNextOpenRef(currentRef){var all=(typeof indicatorRecords==="function"?indicatorRecords(180):[]).filter(function(r){return r.status!=="resolved"&&r.ref!==currentRef;});
+ var unres=function(r){return !!((r.sentinel||r.severity==="SEVERE"||r.severity==="DEATH"||r.immediateRisk==="YES"||r.immediateRisk==="UNKNOWN")&&!r.escalationResolved);};
+ all.sort(function(a,b){var sc=function(r){return unres(r)?0:qwCaseMatch(r,"urgent")?1:qwOverdueInfo(r)?2:r.status==="new"?3:4;};return (sc(a)-sc(b))||((b.daysAgo||0)-(a.daysAgo||0));});
+ return all.length?all[0].ref:"";}
+function qwSaveNextHTML(c,ar){if(!c||c.status==="resolved")return "";
+ return "<div class='qw-actions'><button type='button' class='primary' data-qw-save-next='"+esc(c.id)+"' style='min-height:48px'>"
+ +esc(ar?"حفظ والانتقال للحالة التالية":"Save and go to next case")+"</button></div>";}
+function rcaGuidedHTML(c,r,ar){var inv=r.investigation||{};
+ var q=function(label,val,target){return "<li><b>"+esc(label)+"</b> "+(val?"<span>"+esc(val)+"</span>":"")
+  +(target?" <button type='button' data-rca-guided='"+target+"'>"+esc(ar?"افتح الحقل":"Open field")+"</button>":"")+"</li>";};
+ return "<section class='rca-guided' aria-label='"+esc(ar?"أسئلة التحقيق الموجهة":"Guided investigation questions")+"'><h4>"
+ +esc(ar?"أسئلة موجهة — بلا إعادة كتابة بيانات موجودة":"Guided questions — no re-typing existing data")+"</h4><ol>"
+ +q(ar?"ماذا حدث؟ (من البلاغ الأصلي)":"What happened? (from the original report)",(ar?r.desc:r.descEn)||r.desc||(ar?"غير موثق في البلاغ":"Not documented"),"")
+ +q(ar?"متى حدث؟ (من البيانات السابقة)":"When? (from earlier data)",r.occurredAt?fmtDateTime(r.occurredAt,true):(ar?"غير موثق في البلاغ":"Not documented"),"")
+ +q(ar?"ماذا حدث بعد ذلك؟ أضف حدثًا زمنيًا":"What happened next? Add a timeline event",inv.timeline?"✓":"", "qwInvTimeline")
+ +q(ar?"ما العوامل المساهمة؟ اختيارات متعددة":"Contributory factors? Multiple choices",inv.factors?"✓":"","qwInvFactors")
+ +q(ar?"لماذا حدث؟ تحليل موجه ثم السبب الجذري":"Why? Guided analysis, then root cause",inv.rootCause?"✓":"","qwInvRoot")
+ +q(ar?"كيف نمنع التكرار؟ أنشئ CAPA":"How do we prevent recurrence? Create CAPA",(r.capa&&r.capa.description)?"✓":"","qwCapaDesc")
+ +"</ol></section>";}
+function capaStageAction(r,ar){var cp=r.capa||{},bucket=(typeof capaBucketOf==="function")?capaBucketOf(r):"create";
+ if(bucket==="investigation")return ar?"استكمل التحقيق أولًا":"Complete investigation first";
+ if(!cp.description)return ar?"ابدأ التنفيذ":"Start implementation";
+ if(!cp.evidence)return ar?"أضف الدليل":"Add evidence";
+ if(!r.effectivenessResult)return ar?"ارفع للمراجعة / تحقق من الفعالية":"Submit for review / verify effectiveness";
+ return ar?"راجع نتيجة الفعالية":"Review effectiveness result";}
+function capaSummaryCardHTML(r,ar){var cp=r.capa||{};
+ return "<section class='capa-summary-card' aria-label='"+esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+"'><h4>"
+ +esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+" — "+esc(r.ref)+"</h4><dl>"
+ +"<div><dt>"+esc(ar?"المشكلة المرتبطة":"Linked problem")+"</dt><dd>"+esc((ar?r.desc:r.descEn)||r.desc||qwClsLabel(r.cls,ar))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"الإجراء المطلوب":"Required action")+"</dt><dd>"+esc(cp.description||(ar?"لم يُنشأ بعد":"Not created yet"))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"المسؤول":"Owner")+"</dt><dd>"+esc(cp.owner||qwInvestigatorName(r,ar))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"الموعد":"Due")+"</dt><dd>"+esc(cp.due?fmtDate(cp.due):(ar?"غير محدد بعد":"Not set yet"))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"حالة التنفيذ":"Implementation state")+"</dt><dd>"+esc(qwCapaDoc(r)?(ar?"موثق":"Documented"):qwCapaStarted(r)?(ar?"قيد التنفيذ":"In progress"):(ar?"لم يبدأ":"Not started"))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"دليل التنفيذ":"Evidence")+"</dt><dd>"+esc(cp.evidence||(ar?"لا دليل بعد":"No evidence yet"))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"نتيجة الفعالية":"Effectiveness")+"</dt><dd>"+esc(r.effectivenessResult||(ar?"لم تُفحص بعد":"Not checked yet"))+"</dd></div></dl>"
+ +"<button type='button' class='primary' data-capa-stage-action='"+esc(r.ref)+"' style='min-height:48px'>"+esc(capaStageAction(r,ar))+"</button></section>";}
+function assistantQuickHTML(r,ar){var a=r.assignment||{};
+ return "<div class='assistant-quick'>"
+ +(a.notes&&a.notes.length?"<p class='sub'>"+esc(ar?"ملاحظات سريعة: ":"Quick notes: ")+esc(a.notes.map(function(n){return n.text;}).join(" · "))+"</p>":"")
+ +(a.helpRequest?"<p class='sub' role='status'><b>"+esc(ar?"طلب مساعدة مرسل للمديرة: ":"Help request sent to manager: ")+esc(a.helpRequest.text)+"</b></p>":"")
+ +(a.extensionRequest?"<p class='sub' role='status'><b>"+esc(ar?"طلب تمديد مرسل: ":"Extension request sent: ")+esc(a.extensionRequest.days+" "+(ar?"يوم — ":"days — ")+a.extensionRequest.reason)+"</b></p>":"")
+ +(a.submittedResultAt?"<p class='sub' role='status'><b>"+esc(ar?"رُفعت النتيجة للمديرة":"Result submitted to manager")+" · "+esc(fmtDateTime(a.submittedResultAt,true))+"</b></p>":"")
+ +"<label>"+esc(ar?"ملاحظة سريعة":"Quick note")+"<input data-assist-note='"+esc(r.ref)+"' maxlength='240' placeholder='"+esc(ar?"اكتب ملاحظة واضغط إضافة":"Write a note and tap Add")+"'></label>"
+ +"<button type='button' data-assist-note-add='"+esc(r.ref)+"'>"+esc(ar?"إضافة ملاحظة":"Add note")+"</button>"
+ +"<label>"+esc(ar?"طلب مساعدة":"Request help")+"<input data-assist-help='"+esc(r.ref)+"' maxlength='240' placeholder='"+esc(ar?"ما الذي تحتاجه؟":"What do you need?")+"'></label>"
+ +"<button type='button' data-assist-help-send='"+esc(r.ref)+"'>"+esc(ar?"طلب مساعدة من المديرة":"Request help from manager")+"</button>"
+ +"<label>"+esc(ar?"طلب تمديد — السبب":"Extension request — reason")+"<input data-assist-ext-reason='"+esc(r.ref)+"' maxlength='240'></label>"
+ +"<label>"+esc(ar?"أيام التمديد":"Extension days")+"<select data-assist-ext-days='"+esc(r.ref)+"'><option>1</option><option>2</option><option>3</option><option>5</option><option>7</option></select></label>"
+ +"<button type='button' data-assist-ext-send='"+esc(r.ref)+"'>"+esc(ar?"طلب تمديد بسبب":"Request extension with reason")+"</button>"
+ +"<button type='button' class='primary' data-assist-submit-result='"+esc(r.ref)+"'>"+esc(ar?"رفع النتيجة للمديرة":"Submit result to manager")+"</button></div>";}
 function qwAssignmentHTML(c,ar){var r=qwRecord(c.id)||{};var a=r.assignment;if(!a||!a.tasks||!a.tasks.length)return "";
  var done=a.tasks.filter(function(t){return t.done;}).length;
  var pct=a.tasks.length?Math.round(done*100/a.tasks.length):0;
@@ -3338,7 +3412,8 @@ function assistantAssignmentsHTML(ar){
    var nameOf=function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];return ar?def[1]:def[2];};
    var doneNames=a.tasks.filter(function(t){return t.done;}).map(nameOf),leftNames=a.tasks.filter(function(t){return !t.done;}).map(nameOf);
    return "<div class='row'><b>"+esc(r.ref)+" — "+esc(a.to||"")+"</b><span class='chip "+(a.priority==="urgent"?"danger":a.priority==="high"?"overdue":"info")+"'>"+esc((ar?"أولوية: ":"Priority: ")+qwPriorityLabel(a.priority,ar))+"</span><span class='chip info'>"+done+"/"+a.tasks.length+" · "+pct+"%</span>"
-   +"<div role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"تقدم المهمة":"Task progress")+"' style='height:10px;border-radius:6px;background:#dcebe2;overflow:hidden'><div style='height:100%;width:"+pct+"%;background:#12805a'></div></div>"
+   +"<div class='ux-progress' role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"تقدم المهمة":"Task progress")+"'><i style='width:"+pct+"%'></i></div>"
+   +(a.due?"<p class='sub'>"+esc((ar?"المتبقي: ":"Remaining: ")+(function(){var d=Math.ceil((new Date(a.due)-new Date(localToday()))/86400000);return d<0?(ar?"متأخرة "+Math.abs(d)+" يوم":Math.abs(d)+" days overdue"):d===0?(ar?"تستحق اليوم":"due today"):(ar?"متبقي "+d+" يوم":d+" days left");})())+"</p>":"")
    +(a.returned?"<p class='sub' role='status'><b>"+esc(ar?"أُعيدت إليك للاستكمال: ":"Returned to you for completion: ")+esc(qwReturnReasonLabel(a.returned.reason,ar))+(a.returned.note?" — "+esc(a.returned.note):"")+"</b></p>":"")
    +"<p>"+esc((ar?r.desc:r.descEn)||r.desc||"")+"</p>"
    +(a.due?"<p class='sub'>"+esc(ar?"الموعد النهائي: ":"Due: ")+esc(fmtDate(a.due))+"</p>":"")
@@ -3349,7 +3424,8 @@ function assistantAssignmentsHTML(ar){
      :"<button type='button' class='btn' style='min-height:48px' data-assign-accept='"+esc(r.ref)+"'>"+esc(ar?"استلام المهمة":"Accept this task")+"</button>")
    +(leftNames.length?"<button type='button' class='btn' style='min-height:44px' data-assign-continue='"+esc(r.ref)+"'>"+esc(ar?"استكمال المهمة":"Continue the task")+"</button>":"")
    +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
-     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div></div>";}).join("")+"</section>"+assistantDeptCopiesHTML(ar);}
+     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
+   +assistantQuickHTML(r,ar)+"</div>";}).join("")+"</section>"+assistantDeptCopiesHTML(ar);}
 
 /* V87 optional department copy (Sally 2026-12-29): the Quality Manager
    MAY send a copy of the problem to the responsible department and notify
@@ -3691,6 +3767,7 @@ function qualityWorkspaceHTML(s){
     +qwProblemHTML(c,ar)
     +qwDeptCopyHTML(c,ar)
     +(isSentinel?"":(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})())
+    +qwSaveNextHTML(c,ar)+uxShortcutsHTML(ar)
     +(function(){var r=qwRecord(c.id)||{},sla=qwSla(c,r);if(!sla.escalated)return "";
       var start=((r.submittedAt||r.time||c.submittedAt)?fmtDateTime(r.submittedAt||r.time||c.submittedAt,true):"")||(qwAgeText(c,r,ar)+(ar?" (تجريبي)":" (demo)"));
       var remain=sla.resolved?(ar?"حُسم التصعيد":"Escalation resolved"):sla.overdue?(ar?("تجاوز المهلة بـ"+qwDurText(sla.remainingHours,true)):("Overdue by "+qwDurText(sla.remainingHours,false))):(ar?("متبقي "+qwDurText(sla.remainingHours,true)):("Remaining "+qwDurText(sla.remainingHours,false)));
@@ -3734,6 +3811,7 @@ function qualityWorkspaceHTML(s){
         +"<div class='qw-immediate'><div class='field-head'><b>"+esc(ar?"١ · الإجراء الفوري / الاحتواء الموثق":"1 · Documented immediate action / containment")+"</b>"+qwHelpBtn("immediate",ar)+"</div>"
         +"<p class='sub'>"+esc(r.action?r.action:(ar?"غير موثق في بيانات البلاغ — لا يُفترض إجراء لم يُسجل.":"Not documented in the report data — no unrecorded action is assumed."))+"</p>"
         +"<p class='sub'>"+esc(ar?"ترتيب التحقيق الثابت: الإجراء الفوري، ثم الخط الزمني، ثم العوامل المساهمة، ثم السبب الجذري.":"Fixed investigation order: immediate action, then timeline, then contributory factors, then root cause.")+"</p></div>"
+        +rcaGuidedHTML(c,r,ar)
         +rcaLibHTML(c,r,ar)
         +"<div class='field-head'><label for='qwInvTimeline'>"+esc(ar?"٢ · الخط الزمني":"2 · Timeline")+"</label>"+qwHelpBtn("timeline",ar)+"</div><p class='sub timeline-guide'>"+esc(ar?"ما المشكلة؟ · متى حدثت ومتى اكتُشفت؟ · صدرت من أي قسم؟ · اكتشفها/أبلغ عنها أي قسم؟ · تتبع أي قسم للمتابعة والتصحيح؟ · ما التأثير على المريض أو المستشفى؟":"What happened? · When, and when discovered? · Originated from which department? · Discovered/reported by which? · Owned by which for follow-up/correction? · Effect on patient or hospital?")+"</p><textarea id='qwInvTimeline' maxlength='1500' rows='2' placeholder='"+esc(ar?"ما المشكلة؟ متى حدثت واكتُشفت؟ صدرت من أي قسم؟ اكتشفها أي قسم؟ تتبع أي قسم للتصحيح؟ ما التأثير؟":"Problem? When happened/discovered? Originated from which department? Discovered by which? Owned by which for correction? Effect?")+"'>"+esc(inv.timeline||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"timeline")
@@ -3742,6 +3820,7 @@ function qualityWorkspaceHTML(s){
         +"<div class='field-head'><label for='qwInvRoot'>"+esc(ar?"٤ · السبب الجذري / خلاصة التحقيق":"4 · Root cause / investigation summary")+"</label>"+qwHelpBtn("root",ar)+"</div><textarea id='qwInvRoot' maxlength='1500' rows='2'>"+esc(inv.rootCause||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"root")
         +"</div><div class='qw-savebar'><button type='button' data-qwinv='"+esc(c.id)+"'>"+esc(ar?"حفظ توثيق التحقيق":"Save investigation documentation")+"</button></div></details>"
+        +capaSummaryCardHTML(r,ar)
         +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</span><span class='qw-sec-status "+(qwCapaDoc(r)?"ok":qwCapaStarted(r)?"warn":"")+"'>"+esc(qwCapaDoc(r)?(ar?"CAPA موثقة":"CAPA documented"):qwCapaStarted(r)?(ar?"CAPA غير مكتملة":"CAPA incomplete"):(ar?"CAPA غير موثقة":"CAPA not documented"))+"</span></summary><div class='qw-form'>"
         +"<div class='field-head'><label for='qwCapaDesc'>"+esc(ar?"وصف الإجراء التصحيحي والوقائي (CAPA)":"Corrective and preventive action (CAPA) description")+"</label>"+qwHelpBtn("capa",ar)+"</div><textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"capa")
@@ -3817,7 +3896,9 @@ function todayHTML(){ /* مهامي اليوم: priority list, one direct action
   +"<button type='button' class='qw-kpi new' data-today-filter='awaiting' data-today-screen='triage'><b>"+cnt.fresh+"</b><span>"+esc(ar?"بانتظار قرار الفرز":"Awaiting triage decision")+"</span></button>"
      +"<button type='button' class='qw-kpi open' data-today-filter='processing' data-today-screen='cases' data-today-showall='1'><b>"+cnt.open+"</b><span>"+esc(ar?"مقبولة مفتوحة":"Accepted, open")+"</span></button>"
      +"<button type='button' class='qw-kpi overdue' data-today-capa-overdue='1'><b>"+cnt.capaOver+"</b><span>"+esc(ar?"CAPA/فعالية متأخرة":"Overdue CAPA/effectiveness")+"</span></button></div>"
-   +"<p class='qw-defs sub'>"+esc(ar?("كل عدّاد يفتح قائمته بنقرة واحدة وبنفس تعريفه وشاراته. قد تنتمي الحالة الواحدة لأكثر من عدّاد (مثال: جسيمة غير محسومة ومتأخرة ومقبولة مفتوحة معًا) فلا تُجمع العدّادات. مواعيد المراحل منفصلة: قرار الفرز دون موعد محدد حتى اعتماد مهلة، وحسم التصعيد بمهلة مسودة ٢٤ ساعة، والتحقيق وCAPA والفعالية كلٌّ بموعدها المعلن. «مقبولة مفتوحة» منها "+waitingN+" بانتظار بدء التنفيذ. الحالات المفتوحة الفريدة "+all.length+" حالة؛ مجموع العدّادات "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+" أكبر منها لأن الجسيمة غير المحسومة والمتأخرة داخل «مقبولة مفتوحة» أيضًا — عدّاد فريد واحد بلا تكرار هو "+all.length+"، ولا تُجمع العدّادات.")
+   +(!all.length?"<div class='ux-done-today' role='status'><b>"+esc(ar?"أحسنت، أنجزت مهامك المستحقة اليوم. شكرًا لمساهمتك في تحسين سلامة المرضى.":"Well done — you finished today's due tasks. Thank you for improving patient safety.")+"</b></div>":"")
+  +uxShortcutsHTML(ar)
+  +"<p class='qw-defs sub'>"+esc(ar?("كل عدّاد يفتح قائمته بنقرة واحدة وبنفس تعريفه وشاراته. قد تنتمي الحالة الواحدة لأكثر من عدّاد (مثال: جسيمة غير محسومة ومتأخرة ومقبولة مفتوحة معًا) فلا تُجمع العدّادات. مواعيد المراحل منفصلة: قرار الفرز دون موعد محدد حتى اعتماد مهلة، وحسم التصعيد بمهلة مسودة ٢٤ ساعة، والتحقيق وCAPA والفعالية كلٌّ بموعدها المعلن. «مقبولة مفتوحة» منها "+waitingN+" بانتظار بدء التنفيذ. الحالات المفتوحة الفريدة "+all.length+" حالة؛ مجموع العدّادات "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+" أكبر منها لأن الجسيمة غير المحسومة والمتأخرة داخل «مقبولة مفتوحة» أيضًا — عدّاد فريد واحد بلا تكرار هو "+all.length+"، ولا تُجمع العدّادات.")
       :("Each counter opens its list in one click with the same definition and badges. One case may belong to several counters (e.g. unresolved sentinel, overdue, and accepted-open at once), so counters are never summed. Stage deadlines are separate: triage has no due date set until a deadline is approved, escalation uses the draft 24h deadline, and investigation/CAPA/effectiveness each use their declared due date. Of “Accepted, open”, "+waitingN+" await execution start. Unique open cases: "+all.length+"; the counters sum to "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+", more than that, because unresolved sentinel and overdue cases are also inside “Accepted, open” — the single de-duplicated count is "+all.length+"; never sum the counters."))+"</p>"
   +"<div class='today-list'>";
  if(!all.length)h+="<div class='qw-empty' role='status'><p>"+esc(ar?"لا مهام مفتوحة اليوم.":"No open tasks today.")+"</p></div>";
@@ -4439,6 +4520,55 @@ function renderPanel(){
     qwLog(key,(cb.checked?"أُتم بند مطلوب: ":"أُلغي إتمام بند: ")+tid,(cb.checked?"Required item completed: ":"Required item reopened: ")+tid);
     if(typeof notifyQuality==="function")notifyQuality("assign-progress","quality","تقدم إسناد "+key+": "+tid+" "+(cb.checked?"أُتم":"أُعيد فتحه"),"Assignment progress "+key+": "+tid+" "+(cb.checked?"done":"reopened"),{ref:key});
     renderPanel();});});
+
+  /* V99 handlers */
+  $("panel").querySelectorAll("[data-rca-guided]").forEach(function(b){b.addEventListener("click",function(){
+    var el=$(b.getAttribute("data-rca-guided"));if(!el)return;var d=el.closest("details");if(d)d.open=true;
+    el.scrollIntoView({block:"center",behavior:"smooth"});el.focus({preventScroll:true});});});
+  $("panel").querySelectorAll("[data-capa-stage-action]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-capa-stage-action"),rec=qwRecord(key)||{};
+    var target=!qwInvDoc(rec,qwCapaRequired({id:key,sentinel:!!rec.sentinel,severity:rec.severity||null,cls:rec.urgent?"danger":"",clsCode:rec.cls,title:rec.cls},rec))?qwInvFirstMissing(rec)
+      :!(rec.capa&&rec.capa.description)?"qwCapaDesc":!(rec.capa&&rec.capa.evidence)?"qwCapaEvidence":"qwEffResult";
+    qwOpenExact(key,target);});});
+  $("panel").querySelectorAll("[data-qw-save-next]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-qw-save-next");
+    var saveBtn=$("panel").querySelector("[data-qwinv='"+key+"'],[data-qwcapa='"+key+"'],[data-qweff='"+key+"'],[data-qwesc='"+key+"']");
+    if(saveBtn)saveBtn.click();
+    var next=qwNextOpenRef(key);
+    if(next){uxSuccessToast("حُفظ — انتقلت للحالة التالية "+next,"Saved — moved to next case "+next);qwOpenExact(next);}
+    else toast(lang==="ar"?"حُفظ — لا حالة مفتوحة تالية الآن.":"Saved — no next open case now.");});});
+  var assistAct=function(sel,fn){$("panel").querySelectorAll(sel).forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute(sel.replace(/\\[|\\]/g,""))||b.dataset[Object.keys(b.dataset)[0]];fn(key,b);});});};
+  assistAct("[data-assist-note-add]",function(key){var rec=qwRecord(key);if(!rec||!rec.assignment)return;
+    var inp=$("panel").querySelector("[data-assist-note='"+key+"']"),v=inp?inp.value.trim():"";
+    if(!v){toast(lang==="ar"?"اكتب الملاحظة أولًا.":"Write the note first.");if(inp)inp.focus();return;}
+    var notes=(rec.assignment.notes||[]).concat([{text:v,at:new Date().toISOString(),by:currentUser||"assistant"}]);
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{notes:notes,savedAt:new Date().toISOString()})});
+    qwLog(key,"ملاحظة سريعة من المساعد: "+v,"Assistant quick note: "+v);
+    uxSuccessToast("أُضيفت الملاحظة وحُفظت","Note added and saved");renderPanel();});
+  assistAct("[data-assist-help-send]",function(key){var rec=qwRecord(key);if(!rec||!rec.assignment)return;
+    var inp=$("panel").querySelector("[data-assist-help='"+key+"']"),v=inp?inp.value.trim():"";
+    if(!v){toast(lang==="ar"?"اكتب ما تحتاجه أولًا.":"Write what you need first.");if(inp)inp.focus();return;}
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{helpRequest:{text:v,at:new Date().toISOString(),by:currentUser||"assistant"},savedAt:new Date().toISOString()})});
+    qwLog(key,"طلب مساعدة من المساعد: "+v,"Assistant help request: "+v);
+    if(typeof notifyQuality==="function")notifyQuality("assign-help","quality","طلب مساعدة في الحالة "+key+": "+v,"Help request on case "+key+": "+v,{ref:key});
+    uxSuccessToast("أُرسل طلب المساعدة للمديرة","Help request sent to manager");renderPanel();});
+  assistAct("[data-assist-ext-send]",function(key){var rec=qwRecord(key);if(!rec||!rec.assignment)return;
+    var rInp=$("panel").querySelector("[data-assist-ext-reason='"+key+"']"),dSel=$("panel").querySelector("[data-assist-ext-days='"+key+"']");
+    var reason=rInp?rInp.value.trim():"",days=dSel?+dSel.value:1;
+    if(!reason){toast(lang==="ar"?"طلب التمديد يحتاج سببًا — اكتبه أولًا.":"Extension needs a reason — write it first.");if(rInp)rInp.focus();return;}
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{extensionRequest:{reason:reason,days:days,at:new Date().toISOString(),by:currentUser||"assistant"},savedAt:new Date().toISOString()})});
+    qwLog(key,"طلب تمديد "+days+" يوم: "+reason,"Extension request "+days+" days: "+reason);
+    if(typeof notifyQuality==="function")notifyQuality("assign-extension","quality","طلب تمديد الحالة "+key+" ("+days+" يوم): "+reason,"Extension request case "+key+" ("+days+" days): "+reason,{ref:key});
+    uxSuccessToast("أُرسل طلب التمديد بسبب","Extension request sent with reason");renderPanel();});
+  assistAct("[data-assist-submit-result]",function(key){var rec=qwRecord(key);if(!rec||!rec.assignment)return;
+    var left=rec.assignment.tasks.filter(function(t){return !t.done;}).length;
+    if(left){toast(lang==="ar"?("باقي "+left+" بند قبل رفع النتيجة — أكملها أولًا."):(left+" items remain before submitting — complete them first."));return;}
+    var at=new Date().toISOString();
+    qwAdvance(key,{assignment:Object.assign({},rec.assignment,{submittedResultAt:at,submittedBy:currentUser||"assistant",savedAt:at})});
+    qwLog(key,"رفع المساعد النتيجة للمديرة","Assistant submitted result to manager");
+    if(typeof notifyQuality==="function")notifyQuality("assign-result","quality","رفع المساعد نتيجة الحالة "+key,"Assistant submitted result for case "+key,{ref:key});
+    uxSuccessToast("رُفعت النتيجة للمديرة","Result submitted to manager");renderPanel();});
   $("panel").querySelectorAll("[data-assign-template]").forEach(function(b){b.addEventListener("click",function(){
     var tpl=QW_ASSIGN_TEMPLATES.filter(function(x){return x[0]===b.getAttribute("data-assign-template");})[0];if(!tpl)return;
     var sec=b.closest("section");if(!sec)return;
@@ -5242,6 +5372,7 @@ function capaFollowHTML(){
     +(dueOver?"<span class='chip overdue'>"+esc(ar?"متأخرة":"Overdue")+"</span>":"")
     +"<span>"+esc(qwClsLabel(r.cls,ar)+" · "+deptLabel(T[lang],r))+"</span><span>"+pct+"%</span></summary>"
     +"<div class='capa-prog' role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"نسبة إنجاز CAPA":"CAPA progress")+"'><i style='width:"+pct+"%'></i></div>"
+    +capaSummaryCardHTML(r,ar)
     +"<p class='sub'>"+esc((ar?"المرحلة: ":"Stage: ")+bLabel[bucket]+" · "+(ar?"النسبة من حقول موثقة فعلًا (تحقيق ٣٠٪ + CAPA ٥٥٪ + فعالية ١٥٪)":"Progress from actually documented fields (investigation 30% + CAPA 55% + effectiveness 15%)"))+"</p>"
     +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(cp.owner||qwInvestigatorName(r,ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
     +"<div class='capa-form'>"
@@ -6870,6 +7001,15 @@ function qOutcome(t){
   return {UNSAFE_CONDITION:t.outUnsafe,NEAR_MISS:t.outNear,NO_HARM_INCIDENT:t.outNoHarm,HARM_INCIDENT:t.outHarm,NON_PATIENT_INCIDENT:t.outNonPatient||t.outPending,PENDING_CLASSIFICATION:t.outPending}[code];
 }
 function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])return "";var d=t.depts[r.dept];if(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept]&&t.subDepts[r.dept][r.subDept])d+=" — "+t.subDepts[r.dept][r.subDept];return d;}
+
+function qSuggestedDept(cat){var map={0:[0,4],1:[1,2],2:[1,2],3:[3,0],4:[5,1],5:[2,1],6:[7,0],7:[7,0],8:[1,2],9:[7,0],10:[1,2],11:[3,0],12:[7,0],13:[10,0]};return map[cat]||null;}
+function qSuggestDeptHTML(t,ar){if(qState.cat===null||qState.dept!==null)return "";var p=qSuggestedDept(qState.cat);if(!p||!t.depts[p[0]])return "";
+ return '<div class="q-suggest-dept"><p class="sub">'+esc(ar?"قسم مقترح لهذه الفئة (قابل للتغيير): ":"Suggested department for this category (editable): ")
+ +'<b>'+esc(t.depts[p[0]]+" — "+t.subDepts[p[0]][p[1]])+'</b></p>'
+ +'<button type="button" class="btn ghost small" data-q-suggest-dept="'+p[0]+':'+p[1]+'">'+esc(ar?"استخدام القسم المقترح":"Use suggested department")+'</button></div>';}
+function qAdvanceToNextQuestion(){setTimeout(function(){var heads=Array.prototype.slice.call(document.querySelectorAll("#quickSteps h2"));
+ var next=heads.filter(function(h){var n=h.nextElementSibling;return n&&!n.classList.contains("qdone");})[1]||heads[heads.length-1];
+ if(next){next.scrollIntoView({block:"start",behavior:"smooth"});next.setAttribute("tabindex","-1");next.focus({preventScroll:true});}},60);}
 function deptPickerHTML(t){
   var freq=[[0,4],[0,0],[0,8],[1,2],[5,1],[3,0],[2,1],[7,0]];
   var h='<div class="dept-picker">';
@@ -7001,7 +7141,7 @@ function renderStep(){
      path stays visible right after it (other steps keep it on top). */
   var html=head+mohNoteHTML(ar)+crit+urgent+(qStep===0?"":sentinel);
   if(qStep===0){
-    var common=[0,1,2,6,7,10];
+    var common=[0,1,2,6,7,10]; /* V99 six most-used category cards */
     var catIdx=qCatShowAll?t.cats.map(function(c,i){return i;}):common;
     html+='<h2>'+esc(ar?"الخطر والتصعيد (داخلي)":"Risk & escalation (internal)")+'</h2>';
     if(qState.danger!==null&&!qReopen.danger)html+='<p class="qdone"><span>✓ '+esc(t.qDanger)+' <b>'+esc([ar?"نعم":"Yes",t.no,t.unsure][qState.danger])+'</b></span><button type="button" data-reopen="danger" aria-label="'+esc(ar?"تعديل إجابة الخطر القائم":"Edit ongoing-danger answer")+'">'+esc(ar?"تعديل":"Edit")+'</button></p>';
@@ -7010,8 +7150,8 @@ function renderStep(){
     /* V3.2 P0: fold only the completed danger question; category always stays visible */
     /* V3.3: completed category folds to an edit row; next question stays visible */
     if(qState.cat!==null&&!qReopen.cat)html+=qDoneRow(t.newCat,t.cats[qState.cat],"cat",ar);
-    else html+='<h2>'+esc(t.newCat)+'</h2><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList"><div class="qbig">'
-      +catIdx.map(function(i){return '<button type="button" data-cat="'+i+'" class="'+(qState.cat===i?"sel":"")+'" aria-pressed="'+(qState.cat===i)+'">'+esc(t.cats[i])+'</button>';}).join("")
+    else html+='<h2>'+esc(t.newCat)+'</h2><p class="qstep-label">'+esc(ar?"ست بطاقات للفئات الأكثر استخدامًا — أو ابحث فورًا":"Six most-used category cards — or search instantly")+'</p><input class="qsearch" id="qCatSearch" type="search" placeholder="'+esc(t.searchCat)+'" aria-label="'+esc(t.searchCat)+'"><div id="qCatList"><div class="qbig">'
+      +catIdx.map(function(i){return '<button type="button" data-cat="'+i+'" class="qcat-card '+(qState.cat===i?"sel":"")+'" aria-pressed="'+(qState.cat===i)+'">'+esc(t.cats[i])+'</button>';}).join("")
       +'</div></div><button type="button" class="btn ghost small" id="qCatAll">'+esc(qCatShowAll?(ar?"عرض الفئات الشائعة":"Show common categories"):(ar?"عرض جميع الفئات":"Show all categories"))+'</button>'
       +(!qCatShowAll?'<div class="qbig"><button type="button" data-cat="14" class="'+(qState.cat===14?"sel":"")+'" aria-pressed="'+(qState.cat===14)+'">'+esc(t.cats[14])+'</button></div>':"");
     if(qState.cat!==null&&t.subs[qState.cat]&&qState.sub!==null&&!qReopen.sub)html+=qDoneRow(t.subCat,t.subs[qState.cat][qState.sub],"sub",ar);
@@ -7032,7 +7172,7 @@ function renderStep(){
       }else html+='<h2>'+esc(t.subCat)+'</h2>'+qChoices(t.subs[qState.cat],qState.sub,"sub");
     }
     if(qState.dept!==null&&qState.subDept!==null&&!qReopen.dept)html+=qDoneRow(t.qDept,deptLabel(t,qState)+(qDeptPrefilled?(ar?" (من ملفك الوظيفي — قابل للتعديل)":" (from your employee profile — editable)"):""),"dept",ar);
-    else html+='<h2>'+esc(t.qDept)+'</h2>'+deptPickerHTML(t);
+    else html+='<h2>'+esc(t.qDept)+'</h2>'+qSuggestDeptHTML(t,ar)+deptPickerHTML(t);
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
     html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
@@ -7040,14 +7180,14 @@ function renderStep(){
      +'<button type="button" class="btn ghost small" id="qNowBtn" style="min-height:44px">'+esc(ar?"حدث الآن — املأ الوقت الحالي":"Happening now — fill current time")+'</button>'
      +'<span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span>'
      +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
-     +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
+     +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2><p class="sub">'+esc(ar?"تُستنتج من وقت الواقعة وفق جدول مسودة معلن (صباحية ٧–١٥، مسائية ١٥–٢٣، ليلية ٢٣–٧) بانتظار اعتماد الجودة — قابلة للتعديل.":"Inferred from event time by a declared draft schedule (morning 07–15, evening 15–23, night 23–07) pending Quality approval — editable.")+'</p>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      +'<details data-qgroup="official"'+((qState.reporterDept===null||!qState.reporterSpecialty||qState.mohCategory===null||qState.mohSubcategory===null||!qState.categoryReason||qMohConflict())?' open':'')+'><summary><b>'+esc(ar?"بيانات رسمية تُستكمل تلقائيًا — راجعها عند الحاجة":"Official data auto-completed — review if needed")+'</b></summary>'
      +(qMohConflict()?'<p class="conf-note" role="alert">'+esc(ar?"تعارض تصنيف: الفئة الرسمية لا تطابق التصنيف الداخلي — صحّحها قبل التقدم.":"Classification conflict: the official category does not match the internal classification — correct it before continuing.")+'</p>':"")
      +(qMohMapping().status==="needs-quality"&&qState.cat!==null?'<p class="conf-note">'+esc(ar?"يحتاج مطابقة الجودة: لا مطابقة رسمية مؤكدة لهذا التصنيف؛ يُحال للجودة مع الاحتفاظ بالتصنيف الأصلي.":"Needs Quality matching: no confirmed official match; referred to Quality keeping the original classification.")+'</p>':"")
      +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
      +'<select id="qReporterDept"><option value="">'+esc(ar?"— اختر قسم المُبلِّغ —":"— Choose reporter department —")+'</option>'
      +(window.OVRMOH?OVRMOH.departments:[]).map(function(d,i){return '<option value="'+i+'"'+(qState.reporterDept===i?" selected":"")+'>'+esc(ar?d.ar:d.en)+'</option>';}).join("")+'</select></div>'
-     +'<div class="field"><label for="qReporterSpecialty">'+esc(ar?"تخصص المُبلِّغ *":"Reporter specialty *")+'</label>'
+     +'<div class="field"><label for="qReporterSpecialty">'+esc(ar?"تخصص المُبلِّغ * (من حسابك إن سجلت الدخول — قابل للتعديل)":"Reporter specialty * (from your account when signed in — editable)")+'</label>'
      +'<select id="qReporterSpecialty">'+specialtyOptionsHTML(t,ar)+'</select></div>'
      +'<div class="field"><label for="qMohCategory">'+esc(ar?"الفئة الرئيسية للحدث *":"Main event category *")+'</label>'
      +'<select id="qMohCategory"><option value="">'+esc(ar?"— اختر الفئة الرئيسية —":"— Choose main category —")+'</option>'
@@ -7113,7 +7253,8 @@ function renderStep(){
       +nav;
   }
   box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");renderLiveSummary();
-  function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();});});}
+  function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();qAdvanceToNextQuestion();});});}
+  box.querySelectorAll("[data-q-suggest-dept]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-q-suggest-dept").split(":");qState.dept=+p[0];qState.subDept=+p[1];qReopen.dept=false;saveDraft();renderStep();qAdvanceToNextQuestion();});});
   pick("danger","danger",function(){qReopen.danger=false;});pick("cat","cat",function(){qReopen.cat=false;qReopen.sub=false;qState.sub=null;qState.med={};qState.adrRef="";qSubShowAll=false;qSubQuery="";applyMohMapping();});pick("sub","sub",function(){qReopen.sub=false;applyMohMapping();});
   pick("occurred","occurred",qCleanup);
   pick("related","related",qCleanup);pick("affected","affected",function(){qReopen.affected=false;});pick("intercept","intercept",function(){qReopen.intercept=false;});
@@ -7371,6 +7512,22 @@ function prefillDept(){var sess=readValidDemoSession(),prof=sess?(PROFILES[sess.
   if(prof&&qState.reporterDept===null){qState.reporterDept=prof.dept;
     if(prof.subDept!==null&&prof.subDept!==undefined&&!qState.reporterSpecialty)
       qState.reporterSpecialty=prof.dept+":"+prof.subDept;}}
+
+/* V99 declared keyboard shortcuts + undo suitable edit */
+var uxUndoStack=[];
+document.addEventListener("change",function(e){var el=e.target;
+ if(el&&el.id&&/^(qwInv|qwCapa|qwEff|qDesc|qAction)/.test(el.id))uxUndoStack.push({id:el.id,value:el.dataset.uxPrev||""});
+ if(el&&el.id)el.dataset.uxPrev=el.value;},true);
+document.addEventListener("keydown",function(e){
+ var tag=(e.target&&e.target.tagName)||"";
+ if(e.key==="?"&&tag!=="INPUT"&&tag!=="TEXTAREA"&&tag!=="SELECT"){
+   toast(lang==="ar"?"اختصارات: Alt+N بلاغ جديد · Alt+T مهامي اليوم · Alt+S حفظ والتالية · Alt+Z تراجع":"Shortcuts: Alt+N new report · Alt+T my tasks · Alt+S save & next · Alt+Z undo");return;}
+ if(!e.altKey)return;var k=e.key.toLowerCase();
+ if(k==="n"){e.preventDefault();if(typeof openUnifiedReport==="function")openUnifiedReport();}
+ else if(k==="t"){e.preventDefault();if(typeof openIntent==="function")openIntent("tasks");}
+ else if(k==="s"){var b=document.querySelector("[data-qw-save-next]");if(b){e.preventDefault();b.click();}}
+ else if(k==="z"){var u=uxUndoStack.pop();if(u){e.preventDefault();var el=document.getElementById(u.id);
+   if(el){el.value=u.value;el.focus();toast(lang==="ar"?"تم التراجع عن آخر تعديل.":"Last edit undone.");}}}});
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="trackDemoCode")openTrack("OVR-DEMO-1001");});
 function openTrack(code){showQuick(false);$("quickView").classList.add("track-mode");var tp=$("trackPanel");if(tp)tp.hidden=false;var sc=$("quickSuccess");if(sc){sc.classList.remove("on");sc.innerHTML="";} /* V3.3: tracking fully separate from success screen */
   /* V3.2: tracking is its own view — hide report form + live summary */

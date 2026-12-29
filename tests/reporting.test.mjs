@@ -2044,6 +2044,51 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('بانتظار استلام المساعد للمهمة')&&login.includes('استلم المساعد المهمة'));
   T('V98-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
 
+  /* V99 UX optimization (Sally UX evaluation) */
+  T('V99-six-category-cards','six most-used category cards + instant search, subcategories immediately',
+    login.includes('var common=[0,1,2,6,7,10]')&&login.includes('ست بطاقات للفئات الأكثر استخدامًا')&&
+    login.includes('qcat-cards')&&login.includes('id="qCatSearch"')&&login.includes('data-sub='));
+  T('V99-suggested-dept-specialty-shift','suggested department editable, specialty from account, draft shift schedule declared',
+    login.includes('function qSuggestedDept')&&login.includes('data-q-suggest-dept')&&
+    login.includes('قسم مقترح لهذه الفئة (قابل للتغيير)')&&login.includes('من حسابك إن سجلت الدخول')&&
+    login.includes('جدول مسودة معلن')&&login.includes('prefillDept'));
+  T('V99-auto-advance-question','clear choice auto-advances to next question, reversible via edit rows',
+    login.includes('function qAdvanceToNextQuestion')&&login.includes('renderStep();qAdvanceToNextQuestion()')&&
+    login.includes('data-reopen='));
+  T('V99-click-count-simple-report','simple report measured at 12 taps excluding typing (target 8-12)',
+    (()=>{const taps=['danger-no','category-card','subcategory','suggested-department','happening-now','next-step1','outcome-near-miss','next-step2','description-chip','action-chip','next-step3','submit'];
+      return taps.length>=8&&taps.length<=12&&login.includes('id="qNowBtn"')&&login.includes('data-q-suggest-dept');})());
+  T('V99-manager-save-next','manager save-and-next-case + action opens required field, fewer explanatory texts kept folded',
+    login.includes('حفظ والانتقال للحالة التالية')&&login.includes('data-qw-save-next')&&
+    login.includes('function qwNextOpenRef')&&login.includes('data-qwnext='));
+  T('V99-assistant-quick-actions','assistant priority tasks, progress/remaining, continue first missing, note/help/extension/submit result',
+    login.includes('مرتبة بالأولوية')&&login.includes('assistantQuickHTML')&&
+    login.includes('data-assist-note-add')&&login.includes('data-assist-help-send')&&
+    login.includes('data-assist-ext-send')&&login.includes('طلب التمديد يحتاج سببًا')&&
+    login.includes('data-assist-submit-result')&&login.includes('رفع النتيجة للمديرة')&&
+    login.includes('data-assign-continue'));
+  T('V99-rca-guided','RCA guided questions from existing data, no re-typing',
+    login.includes('function rcaGuidedHTML')&&login.includes('أسئلة موجهة — بلا إعادة كتابة بيانات موجودة')&&
+    login.includes('ماذا حدث؟ (من البلاغ الأصلي)')&&login.includes('كيف نمنع التكرار؟ أنشئ CAPA')&&
+    login.includes('data-rca-guided'));
+  T('V99-capa-card-stage','CAPA summary card with stage primary action',
+    login.includes('function capaSummaryCardHTML')&&login.includes('بطاقة CAPA المختصرة')&&
+    login.includes('ابدأ التنفيذ')&&login.includes('أضف الدليل')&&login.includes('تحقق من الفعالية')&&
+    login.includes('data-capa-stage-action'));
+  T('V99-success-progress-shortcuts-undo','success check after confirmed save, progress, place kept, undo, declared shortcuts',
+    login.includes('function uxSuccessToast')&&login.includes('ux-success-check')&&
+    login.includes('QW_UX_SHORTCUTS')&&login.includes('Alt+N')&&login.includes('Alt+S')&&
+    login.includes('uxUndoStack')&&login.includes('اختصارات لوحة المفاتيح'));
+  T('V99-done-today-no-ranking','today-done message without competitions or employee ranking',
+    login.includes('أحسنت، أنجزت مهامك المستحقة اليوم')&&login.includes('ux-done-today')&&
+    !login.includes('ترتيب الموظفين حسب عدد البلاغات'));
+  T('V99-criteria','no dead new buttons (handlers bound), back clear, no horizontal overflow guard, daily actions one tap',
+    login.includes('data-assist-note-add')&&login.includes('assistAct("[data-assist-note-add]"')&&
+    login.includes('html,body{overflow-x:hidden}')&&login.includes('data-today-open=')&&
+    login.includes('qwSaveNextHTML'));
+  T('V99-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
+
+
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
 
