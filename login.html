@@ -1728,6 +1728,19 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 #appView .side .side-group,#appView .side .side-foot{display:block}
 }
 @media print{#appView .side,#appView .mobile-nav-sel{display:none!important}}
+</style><style id="v93-user-edit">/* V93 compact balanced user cards + edit */
+.user-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:.7rem;align-items:start}
+.user-card{display:grid;gap:6px;border:1.5px solid var(--line,#cfded6);border-radius:14px;padding:12px 14px;background:#fff;min-height:0;height:auto}
+.user-card .uc-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.user-card p{margin:0}
+.user-card .uc-contact{font-size:.92rem;color:var(--mut,#3d545e)}
+.user-card .btn{min-height:44px}
+.user-edit{display:grid;gap:4px;border-top:1.5px dashed var(--line,#cfded6);padding-top:10px;margin-top:4px}
+.user-edit label{display:grid;gap:6px;font-weight:800;margin:6px 0}
+.user-edit input,.user-edit select{min-height:48px;width:100%;box-sizing:border-box}
+.user-edit .assign-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:6px}
+.user-edit .assign-grid label{display:flex;gap:8px;align-items:center;font-weight:600;border:1px solid var(--line,#cfded6);border-radius:10px;padding:8px;min-height:44px}
+.user-edit .assign-grid input{width:22px;height:22px;min-height:0;flex:0 0 auto}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1849,9 +1862,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=92"></script>
-<script src="lib/incidents/reporting-engine.js?v=92"></script>
-<script src="lib/incidents/demo-records.js?v=92"></script>
+<script src="lib/incidents/moh-dictionary.js?v=93"></script>
+<script src="lib/incidents/reporting-engine.js?v=93"></script>
+<script src="lib/incidents/demo-records.js?v=93"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4925,7 +4938,10 @@ function qualityEmployees(){syncCreatedAssistants();
  var out=assistantsList.concat(createdUsers.filter(function(u){return !assistantsList.some(function(a){return a.user===u.user;});})).concat([
  {user:"employee",employeeName:"يوسف ناصر",employeeNameEn:"Youssef Nasser",demo:true,role:"employee",nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",deptsAr:"الصيدلية الإكلينيكية",deptsEn:"Clinical Pharmacy"},
  {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,role:"supervisor",nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",deptsAr:"الصيدلية الإكلينيكية",deptsEn:"Clinical Pharmacy"}]);
- return out.filter(function(e,i){return out.findIndex(function(x){return x.user===e.user;})===i;});}
+ return out.filter(function(e,i){return out.findIndex(function(x){return x.user===e.user;})===i;})
+  .map(function(e){var m=allManagedUsers().filter(function(x){return x.user===e.user;})[0];
+   return m?Object.assign({},e,{employeeName:m.employeeName,phone:m.phone||"",whatsapp:m.whatsapp||"",
+    deptsAr:m.deptsAr||e.deptsAr,deptsEn:m.deptsEn||e.deptsEn}):e;});}
 function employeeName(u,ar){var e=qualityEmployees().filter(function(x){return x.user===u;})[0];
  if(!e)return u;var nm=ar?(e.employeeName||e.nameAr):(e.employeeNameEn||e.employeeName||e.nameEn);
  /* V83: fictitious demo people are always labelled demo; a real
@@ -5735,6 +5751,22 @@ function personOptionLabel(u,ar){
  var nm=ar?(u.employeeName||u.nameAr):(u.employeeNameEn||u.employeeName||u.nameEn);
  return nm+(u.demo?(ar?" (تجريبي)":" (demo)"):"")+" — "+personRoleLine(u,ar)
   +(u.role==="assistant"&&((ar?u.deptsAr:u.deptsEn))?" · "+(ar?"مسند: ":"assigned: ")+(ar?u.deptsAr:u.deptsEn):"");}
+/* ===== V93 user edit: name/department/role/responsibility/phone/
+   WhatsApp/assigned departments + manager password reset ===== */
+var userOverrides=lsGet("ovrUserOverrides",{});
+var userEditState={user:null};
+function saveUserOverrides(){lsSet("ovrUserOverrides",userOverrides);}
+function validContactPhone(v){var t=String(v||"").trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[\s-]/g,"");
+ if(!t)return "";return /^\+?[0-9]{8,15}$/.test(t)?t:null;}
+function userAdminLog(kind,target){var log=lsGet("ovrUserAdminLog",[]);
+ log.unshift({kind:kind,target:target,by:currentUser||"quality",at:new Date().toISOString()});
+ lsSet("ovrUserAdminLog",log.slice(0,100));}
+function applyUserOverride(u){var o=userOverrides[u.user];if(!o)return u;
+ var out=Object.assign({},u,o);out.user=u.user;out.demo=u.demo;
+ if(o.employeeName){out.nameAr=o.employeeName;out.nameEn=o.employeeName;}
+ return out;}
+function assignedDeptNames(user,ar){return assignedDeptIndexes(user,"assistant")
+ .map(function(i){return INSP_DEPTS[i]?(ar?INSP_DEPTS[i][0]:INSP_DEPTS[i][1]):"";}).filter(Boolean);}
 function allManagedUsers(){
  var base=assistantsList.map(function(a){return {user:a.user,employeeName:a.employeeName||a.nameAr,employeeNameEn:a.employeeNameEn,demo:!!a.demo,nameAr:a.nameAr,nameEn:a.nameEn,role:"assistant",deptAr:a.deptsAr,deptEn:a.deptsEn,status:"active"};})
  .concat([
@@ -5742,7 +5774,10 @@ function allManagedUsers(){
   {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",role:"supervisor",deptResponsibility:"head",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
   {user:"reporter",employeeName:"ندى خليل",employeeNameEn:"Nada Khalil",demo:true,nameAr:"ندى خليل (تجريبي)",nameEn:"Nada Khalil (demo)",role:"reporter",deptResponsibility:"member",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"}]);
  createdUsers.forEach(function(u){if(!base.some(function(x){return x.user===u.user;}))base.push(u);});
- return base;}
+ return base.map(function(u){var out=applyUserOverride(u);
+  if(out.role==="assistant"){var names=assignedDeptNames(out.user,true),namesEn=assignedDeptNames(out.user,false);
+   if(names.length){out.deptsAr=names.join("، ");out.deptsEn=namesEn.join(", ");}}
+  return out;});}
 function usersHTML(){
  var ar=lang==="ar",users=allManagedUsers();
  var h="<div class='user-form' aria-label='"+esc(ar?"إدخال بيانات مستخدم جديد":"New user data entry")+"'>"
@@ -5767,17 +5802,134 @@ function usersHTML(){
   +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='nuResp' value='member' checked>"+esc(ar?"مستخدم عادي في القسم — بلاغاته ومهامه المسندة إليه فقط":"Ordinary department user — only own reports and assigned tasks")+"</label>"
   +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='nuResp' value='head'>"+esc(ar?"مسؤول القسم — مهام قسمه ونسخ المشاكل وطلبات قسمه":"Department head — department tasks, problem copies, and department requests")+"</label>"
   +"</div></div>"
-  +"<p class='desc'>"+esc(ar?"يستطيع المستخدم الدخول على هذا الجهاز التجريبي بكلمة admin الابتدائية ثم تغييرها من حسابه؛ الحساب المركزي التشغيلي بعد اعتماد الخادم.":"The user can sign in on this demo device with initial password admin, then change it from their account; the operational central account comes after server approval.")+"</p>"
+  +"<label for='nuPhone'>"+esc(ar?"رقم التليفون (اختياري)":"Phone number (optional)")+"</label>"
+  +"<input id='nuPhone' type='tel' inputmode='tel' autocomplete='tel' dir='ltr' maxlength='20' placeholder='+20…'>"
+  +"<label for='nuWhatsapp'>"+esc(ar?"رقم الواتساب (اختياري)":"WhatsApp number (optional)")+"</label>"
+  +"<input id='nuWhatsapp' type='tel' inputmode='tel' autocomplete='tel' dir='ltr' maxlength='20' placeholder='+20…'>"
+  +"<label for='nuPass'>"+esc(ar?"كلمة مرور ابتدائية تعينها المديرة *":"Initial password set by the manager *")+"</label>"
+  +"<input id='nuPass' type='password' autocomplete='new-password' aria-describedby='nuPassErr'>"
+  +"<label for='nuPass2'>"+esc(ar?"تأكيد كلمة المرور الابتدائية *":"Confirm initial password *")+"</label>"
+  +"<input id='nuPass2' type='password' autocomplete='new-password'>"
+  +"<p class='field-err' id='nuPassErr' role='alert'></p>"
+  +"<p class='desc'>"+esc(ar?"كلمة المرور الابتدائية: ١٠ أحرف على الأقل وفيها حرف ورقم، ولا تظهر بعد الحفظ؛ يغيّرها المستخدم من حسابه. الحساب المركزي التشغيلي بعد اعتماد الخادم.":"Initial password: at least 10 characters with a letter and a digit; never shown after saving; the user changes it from their account. The operational central account comes after server approval.")+"</p>"
   +"<p class='form-err' id='nuErr' role='alert'></p>"
   +"<button class='btn w-full' type='button' id='nuCreate'>"+esc(ar?"إنشاء المستخدم":"Create user")+"</button></div>"
-  +"<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"قائمة المستخدمين":"User list")+"</h3><div class='rows'>"
+  +"<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"قائمة المستخدمين":"User list")+"</h3><div class='user-cards'>"
   +users.map(function(u){var nm=(ar?(u.employeeName||u.nameAr):(u.employeeNameEn||u.employeeName||u.nameEn))+(u.demo?(ar?" (تجريبي)":" (demo)"):"");
-    return "<div class='row user-row'><b><span class='avatar' aria-hidden='true'>"+esc(window.ovrAvatarInitials(nm))+"</span> "+esc(nm)+"</b>"
-    +"<span class='chip info'>"+esc(u.user)+"</span>"
-    +"<p>"+roleTagHTML(u,ar)+" <span class='sub'>"+esc(u.status==="active"?(ar?"نشط":"Active"):u.status)+"</span></p></div>";}).join("")
+    var contact=[];
+    if(u.phone)contact.push((ar?"تليفون: ":"Phone: ")+u.phone);
+    if(u.whatsapp)contact.push((ar?"واتساب: ":"WhatsApp: ")+u.whatsapp);
+    return "<div class='user-card'><div class='uc-head'><b><span class='avatar' aria-hidden='true'>"+esc(window.ovrAvatarInitials(nm))+"</span> "+esc(nm)+"</b>"
+    +"<span class='chip info' dir='ltr'>"+esc(u.user)+"</span>"
+    +"<span class='sub'>"+esc(u.status==="active"?(ar?"نشط":"Active"):u.status)+"</span></div>"
+    +"<p>"+roleTagHTML(u,ar)+"</p>"
+    +(contact.length?"<p class='uc-contact' dir='ltr'>"+esc(contact.join(" · "))+"</p>":"")
+    +"<button class='btn small' type='button' data-user-edit='"+esc(u.user)+"'>"+esc(ar?"تعديل":"Edit")+"</button>"
+    +(userEditState.user===u.user?userEditHTML(u,ar):"")
+    +"</div>";}).join("")
   +"</div><p class='sub'>"+esc(ar?"بيانات وهمية/تجريبية على هذا الجهاز حتى اعتماد الخادم المركزي.":"Dummy/demo data on this device until the central server is approved.")+"</p>";
  return h;}
+function userEditHTML(u,ar){
+ var isAsst=u.role==="assistant",created=createdUsers.some(function(x){return x.user===u.user;});
+ var deptIdx=(typeof u.deptIndex==="number")?u.deptIndex:0;
+ var resp=u.deptResponsibility||(u.role==="supervisor"?"head":"member");
+ var assigned=assignedDeptIndexes(u.user,u.role);
+ var h="<div class='user-edit' aria-label='"+esc(ar?"تعديل المستخدم":"Edit user")+"'>"
+  +"<h4>"+esc(ar?"تعديل بيانات المستخدم":"Edit user data")+"</h4>"
+  +"<label>"+esc(ar?"اسم الموظف *":"Employee name *")+"<input id='euName' maxlength='80' value='"+esc(u.employeeName||u.nameAr||"")+"'></label>"
+  +"<label>"+esc(ar?"الدور":"Role")+"<select id='euRole'"+(created?"":" disabled title='"+esc(ar?"دور الحساب التجريبي ثابت":"Demo account role is fixed")+"'")+">"
+  +[["employee",ar?"موظف قسم":"Department employee"],["supervisor",ar?"مشرف قسم":"Department supervisor"],
+    ["assistant",ar?"مساعد جودة":"Quality assistant"],["reporter",ar?"موظف قسم — مُبلّغ":"Department employee — reporter"]]
+    .map(function(r){return "<option value='"+r[0]+"'"+(u.role===r[0]?" selected":"")+">"+esc(r[1])+"</option>";}).join("")
+  +"</select></label>"
+  +(created?"":"<p class='desc'>"+esc(ar?"دور الحساب التجريبي ثابت؛ دور المستخدم المنشأ قابل للتعديل.":"A demo account role is fixed; a created user role is editable.")+"</p>")
+  +"<label>"+esc(ar?"القسم":"Department")+"<select id='euDept'>"
+  +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'"+(deptIdx===i?" selected":"")+">"+esc(ar?d[0]:d[1])+"</option>";}).join("")
+  +"</select></label>";
+ if(!isAsst)h+="<div><p class='desc'><b>"+esc(ar?"مسؤولية القسم — اختر بالنقر":"Department responsibility — tap to choose")+"</b></p>"
+  +"<div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"مسؤولية القسم":"Department responsibility")+"'>"
+  +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='euResp' value='member'"+(resp==="member"?" checked":"")+">"+esc(ar?"مستخدم عادي في القسم":"Ordinary department user")+"</label>"
+  +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='euResp' value='head'"+(resp==="head"?" checked":"")+">"+esc(ar?"مسؤول القسم":"Department head")+"</label>"
+  +"</div></div>";
+ if(isAsst)h+="<div><p class='desc'><b>"+esc(ar?"الأقسام المسندة — اختر بالنقر (إضافة/إزالة)":"Assigned departments — tap to add/remove")+"</b></p>"
+  +"<div class='assign-grid'>"
+  +INSP_DEPTS.map(function(d,i){return "<label><input type='checkbox' data-eu-dept='"+i+"'"+(assigned.indexOf(i)>-1?" checked":"")+"><span>"+esc(ar?d[0]:d[1])+"</span></label>";}).join("")
+  +"</div></div>";
+ h+="<label>"+esc(ar?"رقم التليفون (اختياري)":"Phone number (optional)")+"<input id='euPhone' type='tel' inputmode='tel' dir='ltr' maxlength='20' value='"+esc(u.phone||"")+"'></label>"
+  +"<label>"+esc(ar?"رقم الواتساب (اختياري)":"WhatsApp number (optional)")+"<input id='euWhatsapp' type='tel' inputmode='tel' dir='ltr' maxlength='20' value='"+esc(u.whatsapp||"")+"'></label>"
+  +"<p class='form-err' id='euErr' role='alert'></p>"
+  +"<button class='btn w-full' type='button' data-user-save='"+esc(u.user)+"'>"+esc(ar?"حفظ التعديلات":"Save changes")+"</button>"
+  +"<button class='btn ghost w-full' type='button' data-user-cancel='1'>"+esc(ar?"إلغاء":"Cancel")+"</button>"
+  +"<h4>"+esc(ar?"إعادة تعيين كلمة المرور":"Reset password")+"</h4>"
+  +"<p class='desc'>"+esc(ar?"مديرة الجودة تعيد تعيين كلمات مرور فريقها فقط؛ لا تُعرض الكلمة بعد الحفظ ويُسجل الإجراء دونها.":"The Quality Manager resets only her team passwords; the password is never shown after saving and the action is logged without it.")+"</p>"
+  +"<label>"+esc(ar?"كلمة مرور جديدة *":"New password *")+"<input id='euPass' type='password' autocomplete='new-password'></label>"
+  +"<label>"+esc(ar?"تأكيد كلمة المرور الجديدة *":"Confirm new password *")+"<input id='euPass2' type='password' autocomplete='new-password'></label>"
+  +"<p class='field-err' id='euPassErr' role='alert'></p>"
+  +"<button class='btn w-full' type='button' data-user-reset='"+esc(u.user)+"'>"+esc(ar?"إعادة تعيين كلمة المرور":"Reset password")+"</button>"
+  +"</div>";
+ return h;}
 function bindUsers(){
+ /* V93 edit/reset handlers (Quality Manager screen only). */
+ document.querySelectorAll("[data-user-edit]").forEach(function(b){b.addEventListener("click",function(){
+  var u=b.getAttribute("data-user-edit");
+  userEditState.user=(userEditState.user===u?null:u);renderPanel();});});
+ document.querySelectorAll("[data-user-cancel]").forEach(function(b){b.addEventListener("click",function(){
+  userEditState.user=null;renderPanel();});});
+ document.querySelectorAll("[data-user-save]").forEach(function(b){b.addEventListener("click",function(){
+  var ar=lang==="ar",target=b.getAttribute("data-user-save");
+  if(currentRole!=="quality"||["quality","quality_demo","admin"].indexOf(target)>-1)return;
+  var err=$("euErr");err.textContent="";
+  var name=$("euName").value.trim();
+  if(!name){err.textContent=ar?"اسم الموظف مطلوب.":"Employee name is required.";$("euName").focus();return;}
+  var phone=validContactPhone($("euPhone").value),whats=validContactPhone($("euWhatsapp").value);
+  if(phone===null||whats===null){err.textContent=ar?"رقم التليفون/الواتساب: أرقام فقط (٨–١٥ رقمًا) مع + اختيارية في البداية.":"Phone/WhatsApp: digits only (8–15) with optional leading +.";
+   $(phone===null?"euPhone":"euWhatsapp").focus();return;}
+  var cur=allManagedUsers().filter(function(x){return x.user===target;})[0];if(!cur)return;
+  var roleEl=$("euRole"),role=roleEl.disabled?cur.role:roleEl.value;
+  var di=+$("euDept").value;
+  var respEl=document.querySelector("input[name='euResp']:checked");
+  var resp=role==="assistant"?null:(respEl?respEl.value:(role==="supervisor"?"head":"member"));
+  if(resp==="head"&&role!=="assistant")role="supervisor";
+  if(resp==="member"&&role==="supervisor")role="employee";
+  var patch={employeeName:name,role:role,deptResponsibility:resp,deptIndex:di,
+   deptAr:INSP_DEPTS[di][0],deptEn:INSP_DEPTS[di][1],phone:phone,whatsapp:whats};
+  if(role==="assistant"){
+   var depts=Array.prototype.map.call(document.querySelectorAll("[data-eu-dept]:checked"),
+     function(x){return +x.getAttribute("data-eu-dept");});
+   if(!depts.length){err.textContent=ar?"اختر قسمًا مسندًا واحدًا على الأقل لمساعد الجودة.":"Choose at least one assigned department for the assistant.";return;}
+   var prev=assignmentOf(target);
+   qualityAssignments[target]={roles:prev.roles||[],depts:depts,at:new Date().toISOString(),by:currentUser||"quality"};
+   lsSet("ovrQualityAssignments",qualityAssignments);
+   patch.deptIndex=depts[0];patch.deptAr=INSP_DEPTS[depts[0]][0];patch.deptEn=INSP_DEPTS[depts[0]][1];
+   patch.deptsAr=depts.map(function(i){return INSP_DEPTS[i][0];}).join("، ");
+   patch.deptsEn=depts.map(function(i){return INSP_DEPTS[i][1];}).join(", ");}
+  var rec=createdUsers.filter(function(x){return x.user===target;})[0];
+  if(rec){Object.assign(rec,patch);rec.nameAr=name;rec.nameEn=name;saveCreatedUsers();
+   if(role==="assistant")syncCreatedAssistants();}
+  else{userOverrides[target]=Object.assign({},userOverrides[target],patch);saveUserOverrides();
+   var a=assistantsList.filter(function(x){return x.user===target;})[0];
+   if(a){a.employeeName=name;if(patch.deptsAr){a.deptsAr=patch.deptsAr;a.deptsEn=patch.deptsEn;}}}
+  userAdminLog("user-edited",target);
+  notifyQuality("user-edited",target,"عدّلت مديرة الجودة بيانات حسابك.","The Quality Manager edited your account data.");
+  userEditState.user=null;renderPanel();
+  toast(ar?("حُفظ تعديل "+name+" وانعكس في القائمة والشارة والمهام."):("Changes for "+name+" saved and reflected in list, badge, and tasks."));});});
+ document.querySelectorAll("[data-user-reset]").forEach(function(b){b.addEventListener("click",function(){
+  var ar=lang==="ar",target=b.getAttribute("data-user-reset");
+  if(currentRole!=="quality"||["quality","quality_demo","admin"].indexOf(target)>-1)return;
+  var err=$("euPassErr");err.textContent="";
+  var pw=$("euPass").value,pw2=$("euPass2").value;
+  if(pw.length<10||!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw)){
+   err.textContent=ar?"كلمة المرور: ١٠ أحرف على الأقل وفيها حرف ورقم.":"Password: at least 10 characters with a letter and a digit.";$("euPass").focus();return;}
+  if(pw!==pw2){err.textContent=ar?"تأكيد كلمة المرور غير مطابق.":"Password confirmation does not match.";$("euPass2").focus();return;}
+  if(!window.confirm(ar?("إعادة تعيين كلمة مرور "+target+"؟ لن تعمل كلمته القديمة بعدها."):("Reset password for "+target+"? The old password will stop working.")))return;
+  demoPasswordHash(target,pw).then(function(h){
+   if(!h){err.textContent=ar?"تعذر الحفظ على هذا الجهاز.":"Could not save on this device.";return;}
+   try{localStorage.setItem("ovrDemoPasswordHash:"+target,h);}catch(e){}
+   userAdminLog("password-reset",target);
+   notifyQuality("password-reset",target,"أعادت مديرة الجودة تعيين كلمة مرورك؛ اطلبها منها وغيّرها من حسابك.",
+     "The Quality Manager reset your password; ask her for it and change it from your account.");
+   userEditState.user=null;renderPanel();
+   toast(ar?"أُعيد تعيين كلمة المرور وسُجل الإجراء دون إظهارها.":"Password reset; the action was logged without showing it.");});});});
  var hint=function(){var el=$("nuRoleHint"),sel=$("nuRole");if(!el||!sel)return;var ar=lang==="ar";
   el.textContent={assistant:ar?"مساعد الجودة من قسم الجودة نفسه، وتسنده مديرة الجودة لأقسام محددة يتابعها ويفتشها.":"A quality assistant belongs to the Quality Department and is assigned by the Quality Manager to specific departments to follow and inspect.",
    employee:ar?"موظف القسم ينتمي لقسمه الأصلي وينفذ مهام قسمه فقط، ولا يتابع أقسامًا أخرى.":"A department employee belongs to their own department and executes only its tasks; they do not follow other departments.",
@@ -5797,14 +5949,24 @@ function bindUsers(){
   if(!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(user)){$("nuUsernameErr").textContent=ar?"اسم المستخدم: ٣–٤٠ حرفًا إنجليزيًا صغيرًا أو رقمًا أو . _ - وبلا مسافات.":"Username: 3–40 lowercase letters, digits, . _ - and no spaces.";$("nuUsername").focus();return;}
   if(allManagedUsers().some(function(u){return u.user===user;})||user==="quality"||user==="quality_demo"||user==="admin"){
    $("nuUsernameErr").textContent=ar?"اسم المستخدم مستخدم أو محمي — اختر اسمًا آخر.":"Username is taken or protected — choose another.";$("nuUsername").focus();return;}
+  var phone=validContactPhone($("nuPhone").value),whats=validContactPhone($("nuWhatsapp").value);
+  if(phone===null||whats===null){$("nuErr").textContent=ar?"رقم التليفون/الواتساب: أرقام فقط (٨–١٥ رقمًا) مع + اختيارية في البداية.":"Phone/WhatsApp: digits only (8–15) with optional leading +.";
+   $(phone===null?"nuPhone":"nuWhatsapp").focus();return;}
+  var pw=$("nuPass").value,pw2=$("nuPass2").value;
+  if(pw.length<10||!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw)){
+   $("nuPassErr").textContent=ar?"كلمة المرور الابتدائية: ١٠ أحرف على الأقل وفيها حرف ورقم.":"Initial password: at least 10 characters with a letter and a digit.";$("nuPass").focus();return;}
+  if(pw!==pw2){$("nuPassErr").textContent=ar?"تأكيد كلمة المرور غير مطابق.":"Password confirmation does not match.";$("nuPass2").focus();return;}
   var role=$("nuRole").value,di=+$("nuDept").value;
   var respEl=document.querySelector("input[name='nuResp']:checked");
   var resp=role==="assistant"?null:(respEl?respEl.value:(role==="supervisor"?"head":"member"));
   if(resp==="head"&&role!=="assistant")role="supervisor";
   if(resp==="member"&&role==="supervisor")role="employee";
   var rec={user:user,employeeName:emp,nameAr:emp,nameEn:emp,role:role,deptResponsibility:resp,deptIndex:di,
-   deptAr:INSP_DEPTS[di][0],deptEn:INSP_DEPTS[di][1],deptsAr:INSP_DEPTS[di][0],deptsEn:INSP_DEPTS[di][1],status:"active"};
+   deptAr:INSP_DEPTS[di][0],deptEn:INSP_DEPTS[di][1],deptsAr:INSP_DEPTS[di][0],deptsEn:INSP_DEPTS[di][1],
+   phone:phone,whatsapp:whats,status:"active"};
   createdUsers.push(rec);saveCreatedUsers();syncCreatedAssistants();
+  demoPasswordHash(user,pw).then(function(h){if(h){try{localStorage.setItem("ovrDemoPasswordHash:"+user,h);}catch(e){}}});
+  userAdminLog("user-created",user);
   notifyQuality("user-created",user,"أُنشئ حسابك باسم الموظف: "+emp,"Your account was created with employee name: "+emp);
   renderPanel();toast(ar?("أُنشئ المستخدم "+emp+" ("+user+") وظهر في القائمة (تجريبي)."):("User "+emp+" ("+user+") created and shown in the list (demo)."));});}
 var rcaState={filter:"needs",q:""};
@@ -5893,7 +6055,11 @@ function assistantsHTML(){
    +"<div class='field'><label for='newAsstName'>"+esc(ar?"اسم الموظف *":"Employee name *")+"</label><input id='newAsstName' maxlength='80' autocomplete='name' aria-describedby='newAsstNameErr'><p class='field-err' id='newAsstNameErr' role='alert'></p></div>"
    +"<div class='field'><label for='newAsstUser'>"+esc(ar?"اسم المستخدم (للدخول) *":"Username (for sign-in) *")+"</label><input id='newAsstUser' maxlength='40' autocomplete='off' dir='ltr'><p class='field-err' id='newAsstUserErr' role='alert'></p></div>"
    +"<div class='field'><label for='newAsstDept'>"+esc(ar?"القسم الأساسي المسند":"Primary assigned department")+"</label><select id='newAsstDept'>"+deptOptions(0,true)+"</select></div>"
-   +"<p class='desc'>"+esc(ar?"كلمة الدخول التجريبية الابتدائية على هذا الجهاز: admin — يغيّرها الموظف من حسابه. لا حساب تشغيلي قبل الخادم المعتمد.":"Initial demo sign-in password on this device: admin — the employee changes it from their account. No operational account before the approved server.")+"</p>"
+   +"<div class='field'><label for='newAsstPhone'>"+esc(ar?"رقم التليفون (اختياري)":"Phone number (optional)")+"</label><input id='newAsstPhone' type='tel' inputmode='tel' dir='ltr' maxlength='20'></div>"
+   +"<div class='field'><label for='newAsstWhatsapp'>"+esc(ar?"رقم الواتساب (اختياري)":"WhatsApp number (optional)")+"</label><input id='newAsstWhatsapp' type='tel' inputmode='tel' dir='ltr' maxlength='20'></div>"
+   +"<div class='field'><label for='newAsstPass'>"+esc(ar?"كلمة مرور ابتدائية تعينها المديرة *":"Initial password set by the manager *")+"</label><input id='newAsstPass' type='password' autocomplete='new-password'></div>"
+   +"<div class='field'><label for='newAsstPass2'>"+esc(ar?"تأكيد كلمة المرور الابتدائية *":"Confirm initial password *")+"</label><input id='newAsstPass2' type='password' autocomplete='new-password'></div>"
+   +"<p class='desc'>"+esc(ar?"كلمة المرور الابتدائية: ١٠ أحرف على الأقل وفيها حرف ورقم، ولا تظهر بعد الحفظ؛ يغيّرها الموظف من حسابه. لا حساب تشغيلي قبل الخادم المعتمد.":"Initial password: at least 10 characters with a letter and a digit; never shown after saving; the employee changes it from their account. No operational account before the approved server.")+"</p>"
    +"<p class='form-err' id='asstErr' role='alert'></p>"
    +"<button class='btn w-full' type='button' id='addAsst'>"+esc(ar?"إنشاء مستخدم مساعد":"Create assistant user")+"</button>";
   return h;
@@ -5922,9 +6088,16 @@ function bindAssistants(){
     if(allManagedUsers().some(function(u){return u.user===user;})||user==="quality"||user==="quality_demo"||user==="admin"){
      $("newAsstUserErr").textContent=ar?"اسم المستخدم مستخدم أو محمي.":"Username is taken or protected.";$("newAsstUser").focus();return;}
 
+    var aPhone=validContactPhone($("newAsstPhone").value),aWhats=validContactPhone($("newAsstWhatsapp").value);
+    if(aPhone===null||aWhats===null){$("asstErr").textContent=ar?"رقم التليفون/الواتساب: أرقام فقط (٨–١٥ رقمًا).":"Phone/WhatsApp: digits only (8–15).";return;}
+    var aPw=$("newAsstPass").value;
+    if(aPw.length<10||!/[A-Za-z]/.test(aPw)||!/[0-9]/.test(aPw)||aPw!==$("newAsstPass2").value){
+     $("asstErr").textContent=ar?"كلمة المرور الابتدائية: ١٠ أحرف على الأقل وفيها حرف ورقم، والتأكيد مطابق.":"Initial password: at least 10 characters with a letter and a digit, confirmation matching.";$("newAsstPass").focus();return;}
     assistantsList.push({user:user,employeeName:name,nameAr:name,nameEn:name,deptsAr:depts,deptsEn:depts});
-    createdUsers.push({user:user,employeeName:name,nameAr:name,nameEn:name,role:"assistant",deptIndex:deptIdx,deptAr:INSP_DEPTS[deptIdx][0],deptEn:INSP_DEPTS[deptIdx][1],deptsAr:INSP_DEPTS[deptIdx][0],deptsEn:INSP_DEPTS[deptIdx][1],status:"active"});
+    createdUsers.push({user:user,employeeName:name,nameAr:name,nameEn:name,role:"assistant",deptIndex:deptIdx,deptAr:INSP_DEPTS[deptIdx][0],deptEn:INSP_DEPTS[deptIdx][1],deptsAr:INSP_DEPTS[deptIdx][0],deptsEn:INSP_DEPTS[deptIdx][1],phone:aPhone,whatsapp:aWhats,status:"active"});
     saveCreatedUsers();
+    demoPasswordHash(user,aPw).then(function(h){if(h){try{localStorage.setItem("ovrDemoPasswordHash:"+user,h);}catch(e){}}});
+    userAdminLog("user-created",user);
     notifyQuality("user-created",user,"أُنشئ حساب مساعد الجودة باسم الموظف: "+name,"Quality assistant account created with employee name: "+name);
     assignState.user=user;renderPanel();toast(ar?("أُنشئ مساعد الجودة "+name+" ("+user+") — حددي أدواره وأقسامه من الأعلى."):("Quality assistant "+name+" ("+user+") created — set roles and departments above."));
   });
