@@ -1682,6 +1682,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V84-back-nav','back button + breadcrumb + browser history restore screen/selection/search/filter/scroll, unsaved warning',
     ['ovrNavStack','ovrGoBack','ovrBackBtn','data-crumb','popstate','history.pushState({ovrScreen:currentScreen}',
      'رجوع','الرئيسية / مهامي اليوم','تغييرات غير محفوظة','.nav-back-btn{min-height:44px'].every(x=>login.includes(x)));
+  T('V84-faq-full','FAQ/accordion cards grow to full content, no clipping, in support + home',
+    ['support.html','index.html'].every(f=>{const c=readFileSync(new URL(f,root),'utf8');
+      return c.includes('details.q,.faq details,.guide-card,.card{height:auto;max-height:none;overflow:visible}')&&
+             c.includes('details.q p{height:auto;max-height:none;overflow:visible;line-height:1.9}');}));
   T('V84-cache','cache v84 everywhere',
     ['login.html','prototype.html','sw.js']
     .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&

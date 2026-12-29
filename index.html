@@ -870,7 +870,14 @@ label,summary,details,h1,h2,h3{scroll-margin-top:var(--sticky-offset)}
  .ovr-date{direction:ltr}
 }
 </style>
-<style id="v82-demo-fold">.demo-accounts-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#33545f}.demo-accounts-fold p{font-size:14.5px;line-height:1.65;color:#33545f}@media print{.demo-accounts-fold{display:none!important}}</style></head>
+<style id="v82-demo-fold">.demo-accounts-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#33545f}.demo-accounts-fold p{font-size:14.5px;line-height:1.65;color:#33545f}@media print{.demo-accounts-fold{display:none!important}}
+/* V84 (Sally screenshot 21:02): FAQ/accordion cards clipped at bottom —
+   every card grows to full content height, page scrolls to last card. */
+.faq{grid-auto-rows:auto;align-items:start}
+details.q,.faq details,.guide-card,.card{height:auto;max-height:none;overflow:visible}
+details.q summary{height:auto;max-height:none;overflow:visible;line-height:1.7;white-space:normal}
+details.q p{height:auto;max-height:none;overflow:visible;line-height:1.9}
+</style></head>
 <body class="ux-compact" id="top">
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">

@@ -671,7 +671,14 @@ label,summary,details,h1,h2,h3{scroll-margin-top:var(--sticky-offset)}
 .guide-node,.guide-screen,.guide-rating,.guide-counter{min-width:0}
 .guide-counter span{overflow-wrap:anywhere}
 @media(max-width:860px){.guide-node::after{display:none!important}}
-@media(max-width:560px){.guide-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+@media(max-width:560px){.guide-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* V84 (Sally screenshot 21:02): FAQ/accordion cards clipped at bottom —
+   every card grows to full content height, page scrolls to last card. */
+.faq{grid-auto-rows:auto;align-items:start}
+details.q,.faq details,.guide-card,.card{height:auto;max-height:none;overflow:visible}
+details.q summary{height:auto;max-height:none;overflow:visible;line-height:1.7;white-space:normal}
+details.q p{height:auto;max-height:none;overflow:visible;line-height:1.9}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
