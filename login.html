@@ -1047,6 +1047,23 @@ input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit,
 .esc-compact .field label{display:block;margin:0 0 .25rem;font-weight:700}
 .esc-compact .field input,.esc-compact .field select{min-height:44px;height:44px;padding:.45rem .7rem}
 </style>
+<style id="hdr-icon-guard-20261229">
+/* Sally screenshot: JS-added login icon had no desktop size and overlapped Support/report.
+   Final guard on every page/size: one 20px header-icon size, controls never grow/overlap. */
+header svg{width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important;flex:0 0 20px!important;display:block}
+header .nav{min-width:0}
+header .nav>*{min-width:0}
+header .util-links,header .acct-wrap,header .user-chip,header .lang,header .hdr-report,header .menu-btn{flex:none}
+header .hdr-login{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px;max-height:48px;padding:0 10px;white-space:nowrap;overflow:hidden;text-decoration:none;flex:none}
+header .hdr-login .hdr-login-txt{display:none}
+header .hdr-login .hdr-login-full{display:inline;white-space:nowrap}
+header .icon-btn{width:44px;height:44px;min-width:44px;flex:none;overflow:hidden}
+@media(max-width:760px){
+ header .hdr-login .hdr-login-full{display:none}
+ header .hdr-login .hdr-login-txt{display:inline}
+ header svg{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex-basis:18px!important}
+}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
