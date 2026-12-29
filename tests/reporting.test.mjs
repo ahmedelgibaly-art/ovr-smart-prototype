@@ -1679,6 +1679,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     ['qwHelpBtn("immediate"','qwHelpBtn("timeline"','qwHelpBtn("factors"','qwHelpBtn("root"','qwHelpBtn("capa"','qwHelpBtn("effectiveness"',
      'صدرت من أي قسم؟ · اكتشفها/أبلغ عنها أي قسم؟ · تتبع أي قسم للمتابعة والتصحيح؟','timeline-guide','data-help','aria-expanded','help-box:not([hidden])','.help-btn{flex:0 0 auto;width:44px;height:44px']
      .every(x=>login.includes(x)));
+  T('V84-back-nav','back button + breadcrumb + browser history restore screen/selection/search/filter/scroll, unsaved warning',
+    ['ovrNavStack','ovrGoBack','ovrBackBtn','data-crumb','popstate','history.pushState({ovrScreen:currentScreen}',
+     'رجوع','الرئيسية / مهامي اليوم','تغييرات غير محفوظة','.nav-back-btn{min-height:44px'].every(x=>login.includes(x)));
   T('V84-cache','cache v84 everywhere',
     ['login.html','prototype.html','sw.js']
     .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&

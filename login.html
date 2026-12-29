@@ -1641,6 +1641,11 @@ body.qw-frame .qw-more,body.qw-frame .today-list{overflow:visible;max-height:non
 .help-btn{flex:0 0 auto;width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid #176B87;background:#e8f4ef;color:#0b5d45;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer}
 .help-box{border:1.5px solid #9fd0ba;background:#f2faf6;border-radius:12px;padding:.8rem 1rem;line-height:1.8;margin:.4rem 0}
 .help-box[hidden]{display:none}
+.nav-back-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+.nav-back-btn{min-height:44px;padding:.5rem 1.1rem;border-radius:999px;border:1.5px solid #176B87;background:#e8f4ef;color:#07303d;font:inherit;font-weight:900;cursor:pointer}
+.crumbs{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.9rem;color:#33545f}
+.crumbs button{background:none;border:0;color:#0b5d45;font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:.3rem .4rem;text-decoration:underline}
+.crumbs .cur{font-weight:900;color:#07303d}
 </style>
 </head>
 <body>
@@ -3671,6 +3676,52 @@ document.addEventListener("focusin",function(e){
    var vv=window.visualViewport,r=el.getBoundingClientRect();
    if(r.bottom>vv.height-96)window.scrollBy(0,r.bottom-(vv.height-96));}
  },260);});
+/* V84 (Sally): back navigation — visible «رجوع» + breadcrumb +
+   browser/phone back, restoring screen/selection/search/filter/scroll. */
+var ovrNavStack=[],ovrNavLast=null,ovrNavRestoring=false,ovrDirty=false;
+function ovrHomeScreen(){var r=ROLES[currentRole];if(!r)return null;
+ return r.screens.some(function(x){return x.id==="dash";})?"dash":r.screens[0].id;}
+function ovrNavSnapshot(){return {screen:currentScreen,sel:(typeof qwSelRef!=="undefined"?qwSelRef:null),
+ filter:(typeof qwFilter!=="undefined"?qwFilter:null),query:(typeof qwQuery!=="undefined"?qwQuery:""),
+ shown:(typeof qwShown!=="undefined"?qwShown:8),y:window.scrollY||0};}
+function ovrNavTrack(){
+ if(!currentScreen)return;
+ if(ovrNavLast&&ovrNavLast.screen!==currentScreen&&!ovrNavRestoring){
+  ovrNavStack.push(ovrNavLast);if(ovrNavStack.length>30)ovrNavStack.shift();
+  try{history.pushState({ovrScreen:currentScreen},"","#go/"+currentScreen);}catch(e){}}
+ if(!ovrNavRestoring||!ovrNavLast||ovrNavLast.screen!==currentScreen)ovrNavLast=ovrNavSnapshot();}
+function ovrNavRestore(entry){
+ ovrNavRestoring=true;currentScreen=entry.screen;
+ if(typeof qwSelRef!=="undefined"){qwSelRef=entry.sel;qwFilter=entry.filter;qwQuery=entry.query;qwShown=entry.shown;
+  if(typeof qwScreenId!=="undefined")qwScreenId=entry.screen;}
+ ovrNavLast=entry;saveUserSettings();renderApp();
+ requestAnimationFrame(function(){window.scrollTo(0,entry.y||0);ovrNavRestoring=false;});}
+function ovrGoBack(){
+ if(ovrDirty&&!confirm(lang==="ar"?"لديك تغييرات غير محفوظة في هذه الشاشة. الرجوع دون حفظ؟":"You have unsaved changes on this screen. Go back without saving?"))return false;
+ ovrDirty=false;
+ var prev=ovrNavStack.pop();
+ if(prev){ovrNavRestore(prev);return true;}
+ var home=ovrHomeScreen();
+ if(home&&currentScreen!==home){ovrNavRestore({screen:home,sel:null,filter:null,query:"",shown:8,y:0});return true;}
+ return false;}
+window.addEventListener("popstate",function(ev){
+ if(!currentRole)return;
+ if(ev.state&&ev.state.ovrScreen&&ev.state.ovrScreen!==currentScreen){ovrGoBack();}});
+document.addEventListener("input",function(ev){
+ if(ev.target&&ev.target.closest&&ev.target.closest("#panel")&&/TEXTAREA|INPUT|SELECT/.test(ev.target.tagName))ovrDirty=true;},true);
+document.addEventListener("click",function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest("button"):null;
+ if(b&&/حفظ|تسجيل|Save|Record/.test(b.textContent||""))ovrDirty=false;},true);
+function ovrNavBarHTML(s){
+ var ar=lang==="ar",home=ovrHomeScreen();
+ if(!s||s.id===home&&!ovrNavStack.length)return "";
+ var r=ROLES[currentRole];
+ var nameOf=function(id){var x=r.screens.filter(function(y){return y.id===id;})[0];return x?(ar?x.ar:x.en):id;};
+ var crumbs=ovrNavStack.slice(-2).map(function(e,i,arr){
+   return "<button type='button' data-crumb='"+(ovrNavStack.length-arr.length+i)+"'>"+esc(nameOf(e.screen))+"</button><span aria-hidden='true'>‹</span>";}).join("");
+ return "<div class='nav-back-bar'><button type='button' class='nav-back-btn' id='ovrBackBtn'>"+esc(ar?"→ رجوع":"← Back")+"</button>"
+  +(s.id!==home?"<button type='button' class='nav-back-btn' id='ovrHomeBtn'>"+esc(ar?"الرئيسية / مهامي اليوم":"Home / My Tasks Today")+"</button>":"")
+  +"<nav class='crumbs' aria-label='"+esc(ar?"مسار التنقل":"Breadcrumb")+"'>"+crumbs+"<span class='cur' aria-current='page'>"+esc(ar?s.ar:s.en)+"</span></nav></div>";}
 function renderPanel(){
   ovrCaptureScreenScroll();
   var r=ROLES[currentRole],t=T[lang],s=null;
@@ -3678,7 +3729,8 @@ function renderPanel(){
   if(!s){s=r.screens[0];currentScreen=s.id;}
   var qwScreen=((currentRole==="quality"&&["dash","triage","cases","sentinel"].indexOf(s.id)>-1)||(currentRole==="assistant"&&s.id==="cases"));
   var ownDesc=(s.id==="rca"||s.id==="capa"); /* V79: own definition desc only, no generic duplicate */
-  var html="<h2>"+esc(lang==="ar"?s.ar:s.en)+"</h2>"+((qwScreen||ownDesc)?"":"<p class='desc'>"+esc(lang==="ar"?s.dar:s.den)+"</p>");
+  ovrNavTrack();
+  var html=ovrNavBarHTML(s)+"<h2>"+esc(lang==="ar"?s.ar:s.en)+"</h2>"+((qwScreen||ownDesc)?"":"<p class='desc'>"+esc(lang==="ar"?s.dar:s.den)+"</p>");
   if(s.id==="dash"&&currentRole==="reporter"){
     var ar2=lang==="ar",mineScr=r.screens.filter(function(x){return x.id==="mine";})[0],draftScr=r.screens.filter(function(x){return x.id==="drafts";})[0];
     var mineCount=myReportsList().length,draftCount=(typeof loadSavedDrafts==="function"?loadSavedDrafts().length:0)+((typeof qDraftHasContent==="function"&&qDraftHasContent())?1:0);
@@ -3780,6 +3832,14 @@ function renderPanel(){
     html+="</ul></div>";
   }
   $("panel").innerHTML=html;
+  var bb=$("ovrBackBtn");if(bb)bb.addEventListener("click",function(){ovrGoBack();});
+  var hb=$("ovrHomeBtn");if(hb)hb.addEventListener("click",function(){
+    if(ovrDirty&&!confirm(lang==="ar"?"لديك تغييرات غير محفوظة. الذهاب للرئيسية دون حفظ؟":"Unsaved changes. Go home without saving?"))return;
+    ovrDirty=false;ovrNavStack=[];ovrNavRestore({screen:ovrHomeScreen(),sel:null,filter:null,query:"",shown:8,y:0});});
+  $("panel").querySelectorAll("[data-crumb]").forEach(function(b){b.addEventListener("click",function(){
+    var idx=+b.getAttribute("data-crumb"),entry=ovrNavStack[idx];if(!entry)return;
+    if(ovrDirty&&!confirm(lang==="ar"?"لديك تغييرات غير محفوظة. التنقل دون حفظ؟":"Unsaved changes. Navigate without saving?"))return;
+    ovrDirty=false;ovrNavStack=ovrNavStack.slice(0,idx);ovrNavRestore(entry);});});
   bindNotifications();
   $("panel").querySelectorAll("[data-insp-dept]").forEach(function(b){b.addEventListener("click",function(){
     inspState.dept=+b.getAttribute("data-insp-dept");inspState.mode="visit";inspState.ratings={};inspState.notes={};inspState.freeNotes={};
