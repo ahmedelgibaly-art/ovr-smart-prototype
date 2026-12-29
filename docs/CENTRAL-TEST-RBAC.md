@@ -1,6 +1,12 @@
 # OVR Smart — فصل البيئات والحفظ المركزي وRBAC الخادمي
 
-التاريخ: 2026-12-28. الحالة: **بيئة اختبار ببيانات وهمية فقط**.
+التاريخ: 2026-12-28، حُدّث 2026-12-30. الحالة: **بيئة اختبار ببيانات وهمية فقط**.
+
+> **تحذير تنفيذي:** العمل فقط على Worker الاختبار `ovr-smart-api-test`
+> وقاعدة الاختبار `ovr-smart-test-db` بإعداد `cloudflare/wrangler.test.toml`.
+> **لا تلمس `ovr-smart-api` ولا `ovr-smart-db`** — مرتبطان بقاعدة غير OVR،
+> وأي migration أو نشر عليهما خطأ. `cloudflare/wrangler.toml` ملف قديم
+> لا يُستخدم لإثبات الاختبار.
 ليس اعتمادًا مؤسسيًا، ولا تفعيلًا إنتاجيًا، ولا Admin إنتاجيًا.
 
 ## الفصل بين التجريبي والتشغيلي
@@ -15,7 +21,8 @@
   الأسماء المحجوزة، وكلمة `admin`) حتى لو وُجد صف مستخدم بها.
 - إنشاء أول Admin إنتاجي مقفل بثلاثة شروط معًا:
   `ENVIRONMENT=production` + `ALLOW_PRODUCTION_SETUP=1` + `SETUP_TOKEN`.
-  القيم الحالية في `wrangler.toml`: اختبار + إعداد مقفل.
+  القيم الحالية في `cloudflare/wrangler.test.toml`: `ENVIRONMENT=test`
+  و`ALLOW_PRODUCTION_SETUP=0` (إعداد الإنتاج مقفل).
 - بذر مستخدمي الاختبار (`POST /api/test/seed`) يعمل في الاختبار فقط وبسر
   `TEST_SEED_TOKEN`، وكلمة المرور تأتي من المنفّذ ولا توجد في الكود ولا تُعاد.
 - صفحة `central-test.html` عميل الاختبار المركزي، موسومة بيانات وهمية،
@@ -60,12 +67,17 @@
 
 ## خطوات النشر لبيئة الاختبار (حساب ahmedelgibaly2024 فقط)
 
-1. تطبيق الترحيل قبل نشر الـWorker:
-   `npx wrangler d1 execute ovr-smart-db --remote --file=cloudflare/migrations/0002-central-rbac.sql`
-2. تعيين سر البذر: `npx wrangler secret put TEST_SEED_TOKEN` (قيمة عشوائية
-   طويلة يولّدها المالك، لا تُشارك في محادثة).
-3. نشر الـWorker: `npx wrangler deploy --config cloudflare/wrangler.toml`
-   (يبقى `ENVIRONMENT=test` وإعداد الإنتاج مقفلًا).
+1. افحص أعمدة `reports` في قاعدة الاختبار قبل أي migration، ولا تُعد
+   تطبيق 0002/0003/0004 إن ظهرت أعمدتها (`payload_json`،
+   `idempotency_hash`، `version`):
+   `npx wrangler d1 execute ovr-smart-test-db --remote --command="PRAGMA table_info(reports)"`
+   طبّق فقط migration عموده غائب فعلًا، وعلى `ovr-smart-test-db` حصرًا.
+2. تعيين سر البذر على Worker الاختبار فقط:
+   `npx wrangler secret put TEST_SEED_TOKEN --config cloudflare/wrangler.test.toml`
+   (قيمة عشوائية طويلة يولّدها المالك، لا تُشارك في محادثة).
+3. نشر Worker الاختبار فقط:
+   `npx wrangler deploy --config cloudflare/wrangler.test.toml`
+   (يبقى `ENVIRONMENT=test` و`ALLOW_PRODUCTION_SETUP=0`).
 4. بذر مستخدمي الاختبار الوهميين بكلمة قوية من المنفّذ، ثم اختبار
    `central-test.html` من جهازين/حسابين.
 5. رفع حزمة Pages المحدثة (تشمل `central-test.html`).

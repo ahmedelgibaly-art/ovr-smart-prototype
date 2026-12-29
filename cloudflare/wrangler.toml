@@ -1,3 +1,9 @@
+# LEGACY / DO NOT USE for central-test proof (2026-12-30):
+# This old config targets ovr-smart-api bound to ovr-smart-db, a NON-OVR
+# database. Never deploy it or run migrations against it for OVR testing.
+# Central test proof uses cloudflare/wrangler.test.toml ONLY
+# (ovr-smart-api-test + ovr-smart-test-db, ENVIRONMENT=test).
+# Destination below is intentionally left unchanged as a historical record.
 # OVR Smart — Cloudflare configuration
 # Account: ahmedelgibaly2024@gmail.com (sign in with that account only)
 name = "ovr-smart-api"

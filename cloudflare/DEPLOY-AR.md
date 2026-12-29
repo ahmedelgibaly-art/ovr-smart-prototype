@@ -1,4 +1,4 @@
-# نشر OVR Smart على Cloudflare — خطوات دقيقة
+# نشر OVR Smart على Cloudflare — خطوات بيئة الاختبار المركزية فقط
 
 الحساب: **ahmedelgibaly2024@gmail.com** فقط. لا تنشر على حساب آخر.
 الواجهة Pages + الواجهة البرمجية Workers + قاعدة البيانات D1.
@@ -7,73 +7,61 @@
 > لا بيانات مرضى حقيقية قبل الاعتماد الموقّع واختبار أمان على النشر
 > الفعلي وتجربة قسم واحد. كلمة مرور العرض `admin` لا تُستخدم هنا إطلاقًا.
 
-## ١) إنشاء قاعدة D1
+## تحذير تنفيذي (2026-12-30)
 
-من لوحة Cloudflare: Workers & Pages ← D1 ← Create database
-باسم `ovr-smart-db`، وانسخ Database ID وضعه في
-`cloudflare/wrangler.toml` مكان `REPLACE_WITH_D1_DATABASE_ID`.
+- العمل فقط على Worker الاختبار `ovr-smart-api-test` وقاعدة الاختبار
+  `ovr-smart-test-db` بإعداد `cloudflare/wrangler.test.toml`، مع
+  `ENVIRONMENT=test` و`ALLOW_PRODUCTION_SETUP=0`.
+- **لا تلمس `ovr-smart-api` ولا `ovr-smart-db`** — مرتبطان بقاعدة غير OVR،
+  وأي migration أو نشر عليهما خطأ. `cloudflare/wrangler.toml` ملف قديم
+  لا يُستخدم لإثبات الاختبار.
+- لا إنشاء Admin إنتاجي ولا `SETUP_TOKEN` في هذه المرحلة؛ إعداد الإنتاج
+  مقفل حتى الاعتماد المؤسسي الموقّع.
 
-## ٢) تطبيق مخطط الجداول
+## ١) قاعدة اختبار D1
 
-من مجلد المشروع بعد تسجيل دخول Wrangler بنفس الحساب:
-
-```bash
-npx wrangler d1 execute ovr-smart-db --remote --file=cloudflare/schema.sql
-```
-
-## ٣) سر إنشاء Admin أول مرة
-
-```bash
-npx wrangler secret put SETUP_TOKEN
-```
-
-أدخل رمزًا عشوائيًا طويلًا تولّده بنفسك ولا تشاركه في محادثة.
-يُستخدم مرة واحدة لإنشاء أول Admin ثم يُحذف:
+قاعدة الاختبار `ovr-smart-test-db` موجودة ومربوطة بـWorker الاختبار.
+لا تنشئ قاعدة جديدة ولا تستخدم `ovr-smart-db`. افحص أعمدة `reports`
+قبل أي migration، ولا تُعد تطبيق 0002/0003/0004 إن ظهرت أعمدتها:
 
 ```bash
-npx wrangler secret delete SETUP_TOKEN
+npx wrangler d1 execute ovr-smart-test-db --remote --command="PRAGMA table_info(reports)"
 ```
 
-## ٤) نشر Worker API
+طبّق فقط migration عموده غائب فعلًا، وعلى قاعدة الاختبار حصرًا.
+
+## ٢) سر بذر مستخدمي الاختبار
 
 ```bash
-npx wrangler deploy --config cloudflare/wrangler.toml
-curl https://ovr-smart-api.<your-subdomain>.workers.dev/api/health
+npx wrangler secret put TEST_SEED_TOKEN --config cloudflare/wrangler.test.toml
 ```
 
-## ٥) إنشاء أول Admin
+قيمة عشوائية طويلة يولّدها المنفّذ وتُدخل في Wrangler فقط، لا في
+محادثة أو ملف. البذر لمستخدمين وهميين في بيئة الاختبار فقط.
 
-كلمة المرور ١٢ حرفًا على الأقل وفيها حرف ورقم، وليست `admin`:
+## ٣) نشر Worker الاختبار
 
 ```bash
-curl -X POST https://ovr-smart-api.<your-subdomain>.workers.dev/api/setup \
-  -H "Content-Type: application/json" \
-  -H "X-Setup-Token: <الرمز السري>" \
-  -d '{"username":"admin","password":"<كلمة قوية>","displayName":"مسؤول النظام","department":"Quality"}'
+npx wrangler deploy --config cloudflare/wrangler.test.toml
+curl https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api/health
 ```
 
-ثم احذف `SETUP_TOKEN` فورًا كما في الخطوة ٣.
+يجب أن يعلن health بيئة `test` ورفض حسابات العرض قبل أي بذر أو بلاغ.
 
-## ٦) نشر الواجهة على Pages
+## ٤) إثبات بلاغ وهمي واحد
 
-```bash
-npx wrangler pages deploy . --project-name ovr-smart
-```
+من `central-test.html`: بذر مستخدمين وهميين، إنشاء بلاغ وهمي مرة
+واحدة، إعادة نفس الإرسال دون نسخة ثانية، استرجاع نفس المرجع من
+جلسة/حساب آخر داخل الصلاحية، ورفض Admin/مدير المركز قراءة المحتوى.
+بيانات وهمية فقط، والنجاح لا يعني اعتماد تشغيل.
 
-أو من اللوحة: Workers & Pages ← Create ← Pages ← Upload assets
-وارفع مجلد المشروع. اربط نطاقًا مخصصًا عند الاعتماد، وفعّل HTTPS
-(تلقائي في Cloudflare)، وقيّد الوصول بـCloudflare Access لفريق
-المستشفى قبل أي بيانات حقيقية.
+## ٥) نشر الواجهة على Pages
 
-## ٧) المرفقات R2 (اختياري)
+الواجهة تُنشر حزمة ملفات محددة الإصدار على مشروع `ovr-smart`
+(Production) بعد اختبارها محليًا، مع التحقق من الكاش المنشور.
+لا بيانات حقيقية قبل الاعتماد المؤسسي وقيود وصول معتمدة.
 
-أنشئ bucket باسم `ovr-smart-attachments` وفعّل قسم R2 في
-`wrangler.toml`. الصور المغطاة الوجه فقط، بلا EXIF.
+## ٦) المرفقات R2 (لاحقًا، باعتماد)
 
-## ٨) التحقق بعد النشر
-
-1. `/api/health` يرد ok.
-2. `/api/setup/status` يرد needsSetup:false بعد إنشاء Admin.
-3. دخول Admin، إنشاء مديرة جودة ومساعد ومُبلّغ، بلاغ تجريبي،
-   وتأكد أن Admin ومدير المركز لا يقرآن محتوى البلاغات.
-4. نسخ D1 احتياطيًا من اللوحة وجرّب الاستعادة على قاعدة تجريبية.
+لا تفعيل مرفقات مركزية قبل اعتماد مؤسسي وتصميم تخزين آمن؛ الصور
+المغطاة الوجه فقط، بلا EXIF، والأصل لا يُحفظ أبدًا.
