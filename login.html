@@ -1895,9 +1895,9 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=99"></script>
-<script src="lib/incidents/reporting-engine.js?v=99"></script>
-<script src="lib/incidents/demo-records.js?v=99"></script>
+<script src="lib/incidents/moh-dictionary.js?v=100"></script>
+<script src="lib/incidents/reporting-engine.js?v=100"></script>
+<script src="lib/incidents/demo-records.js?v=100"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3342,7 +3342,7 @@ function rcaGuidedHTML(c,r,ar){var inv=r.investigation||{};
  +"</ol></section>";}
 function capaStageAction(r,ar){var cp=r.capa||{},bucket=(typeof capaBucketOf==="function")?capaBucketOf(r):"create";
  if(bucket==="investigation")return ar?"استكمل التحقيق أولًا":"Complete investigation first";
- if(!cp.description)return ar?"ابدأ التنفيذ":"Start implementation";
+ if(!cp.description)return ar?"أنشئ CAPA أولًا":"Create CAPA first";
  if(!cp.evidence)return ar?"أضف الدليل":"Add evidence";
  if(!r.effectivenessResult)return ar?"ارفع للمراجعة / تحقق من الفعالية":"Submit for review / verify effectiveness";
  return ar?"راجع نتيجة الفعالية":"Review effectiveness result";}
@@ -3503,6 +3503,91 @@ function qwDeptCopyHTML(c,ar){var r=qwRecord(c.id)||c,copies=deptCopiesFor(c.id)
    +"</div><div class='qw-savebar'><button type='button' data-deptcopy-send='"+esc(c.id)+"'>"
    +esc(ar?"إرسال النسخة وإعلام القسم الآن":"Send the copy and notify the department now")+"</button></div></details>";}
  return h+"</section>";}
+
+/* V100 WhatsApp share (Sally 2026-12-29): Quality Manager may optionally
+   share a professional WhatsApp message about the request/problem and its
+   department with the assigned Quality assistant or the department
+   supervisor/head. Recipient chosen by tap; number from the user record
+   when present, otherwise entered once and validated. Message preview is
+   editable before opening WhatsApp via the official wa.me share link;
+   the manager confirms sending herself in WhatsApp. The event log records
+   that sharing was opened, to whom and when — never a delivery claim.
+   Message carries problem facts only: no reporter identity, no patient
+   identifying data. */
+function qwWhatsRecipients(c){var r=qwRecord(c.id)||c,out=[],seen={};
+ var users=(typeof allManagedUsers==="function")?allManagedUsers():[];
+ var add=function(u,kind){if(!u||seen[u.user])return;seen[u.user]=1;
+   out.push({user:u.user,kind:kind,
+     nameAr:u.employeeName||u.nameAr||u.user,nameEn:u.employeeNameEn||u.employeeName||u.nameEn||u.user,
+     whatsapp:u.whatsapp||""});};
+ if(r.assignment&&r.assignment.to)add(users.filter(function(u){return u.user===r.assignment.to;})[0],"assistant");
+ if(typeof r.dept==="number")deptUsersFor(r.dept).forEach(function(u){add(u,"head");});
+ return out;}
+function qwWhatsMessage(c,ar,recipientName){var r=qwRecord(c.id)||c,snap=deptCopySnapshot(c);
+ var ND=ar?"غير موثق في البلاغ":"Not documented in the report";
+ var req=[];
+ if(r.assignment&&Array.isArray(r.assignment.tasks)&&r.assignment.tasks.length)
+   req=r.assignment.tasks.filter(function(t){return !t.done;}).map(function(t){
+     var d=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0];
+     return d?(ar?d[1]:d[2]):t.id;});
+ if(!req.length){var copies=deptCopiesFor(c.id);
+   if(copies.length&&copies[0].required&&copies[0].required.length)
+     req=copies[0].required.map(function(id){return deptActionLabel(id,ar);});}
+ if(!req.length)req=[ar?"متابعة المشكلة واتخاذ الإجراء اللازم وإفادة قسم الجودة":"Follow up the problem, take the needed action, and inform the Quality Department"];
+ var due=(r.assignment&&r.assignment.due)||(deptCopiesFor(c.id)[0]||{}).replyDue||"";
+ var link="";try{link=location.origin+location.pathname+"#go/cases";}catch(e){}
+ var lines=ar?[
+   "السلام عليكم"+(recipientName?" "+recipientName:"")+"،",
+   "مع حضرتك قسم الجودة — مركز أورام طنطا. نرجو متابعة الطلب التالي:",
+   "",
+   "رقم البلاغ: "+c.id,
+   "المشكلة: "+(snap.desc||ND),
+   "القسم الذي به المشكلة: "+(snap.deptAr||ND),
+   "الخطورة: "+([snap.harmAr,snap.sevAr].filter(Boolean).join(" · ")||ND),
+   "المطلوب من حضرتك: "+req.join("، "),
+   due?("الموعد: "+fmtDate(due)):null,
+   link?("رابط المتابعة داخل البرنامج: "+link):null,
+   "",
+   "شاكرين تعاونكم لسلامة مرضانا.",
+   "قسم الجودة — مركز أورام طنطا (OVR Smart)"
+ ]:[
+   "Hello"+(recipientName?" "+recipientName:"")+",",
+   "This is the Quality Department — Tanta Cancer Center. Please follow up this request:",
+   "",
+   "Report number: "+c.id,
+   "Problem: "+(snap.descEn||ND),
+   "Department with the problem: "+(snap.deptEn||ND),
+   "Severity: "+([snap.harmEn,snap.sevEn].filter(Boolean).join(" · ")||ND),
+   "Required from you: "+req.join(", "),
+   due?("Due: "+fmtDate(due)):null,
+   link?("Follow-up link in the program: "+link):null,
+   "",
+   "Thank you for your cooperation for our patients' safety.",
+   "Quality Department — Tanta Cancer Center (OVR Smart)"
+ ];
+ return lines.filter(function(x){return x!==null;}).join("\n");}
+function qwWhatsHTML(c,ar){if(currentRole!=="quality"||c.status==="resolved")return "";
+ var recips=qwWhatsRecipients(c),first=recips[0]||null;
+ var h="<section class='qw-assign-block' aria-label='"+esc(ar?"مشاركة واتساب":"WhatsApp share")+"'><h4>"
+  +esc(ar?"مشاركة واتساب — إرسال بيانات الطلب":"WhatsApp share — send the request details")+"</h4>"
+  +"<details class='qw-eff'><summary><span class='qw-sec-title'>"
+  +esc(ar?"مشاركة واتساب (اختياري)":"Share on WhatsApp (optional)")+"</span></summary><div class='qw-form'>";
+ if(recips.length)h+="<p class='sub'><b>"+esc(ar?"اختر المستلم بالنقر":"Choose the recipient by tap")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"مستلم واتساب":"WhatsApp recipient")+"'>"
+  +recips.map(function(u,i){var nm=ar?u.nameAr:u.nameEn;
+    var role=u.kind==="assistant"?(ar?"مساعد الجودة المسند":"Assigned Quality assistant"):(ar?"مشرف/مسؤول القسم":"Department supervisor/head");
+    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='waRecip-"+esc(c.id)+"' data-wa-recip='"+esc(u.user)+"' data-wa-name='"+esc(nm)+"' data-wa-number='"+esc(u.whatsapp||"")+"'"+(i===0?" checked":"")+">"
+     +esc(nm+" — "+role)+(u.whatsapp?"":" "+esc(ar?"(لا رقم واتساب مسجل)":"(no WhatsApp number on record)"))+"</label>";}).join("")+"</div>";
+ else h+="<p class='sub'>"+esc(ar?"لا مساعد مسند ولا مشرف قسم معروف بعد — أدخل رقم الواتساب يدويًا.":"No assigned assistant or known department supervisor yet — enter the WhatsApp number manually.")+"</p>";
+ h+="<label>"+esc(ar?"رقم الواتساب":"WhatsApp number")
+  +"<input type='tel' inputmode='tel' dir='ltr' maxlength='20' placeholder='+20…' data-wa-number-input value='"+esc(first?first.whatsapp||"":"")+"'></label>"
+  +"<p class='sub'>"+esc(ar?"الرقم من سجل المستخدم إن وجد، أو أدخله مرة واحدة؛ يتحقق البرنامج من صيغته قبل الفتح.":"The number comes from the user record when present, or enter it once; the program validates its format before opening.")+"</p>"
+  +"<label>"+esc(ar?"معاينة الرسالة — قابلة للتعديل قبل الإرسال":"Message preview — editable before sending")
+  +"<textarea rows='10' data-wa-msg>"+esc(qwWhatsMessage(c,ar,first?(ar?first.nameAr:first.nameEn):""))+"</textarea></label>"
+  +"<p class='sub'>"+esc(ar?"الرسالة بلا هوية مُبلِّغ ولا بيانات مريض تعريفية. يفتح واتساب بالنص المعبأ وتؤكدين الإرسال بنفسك؛ يُسجل في سجل الأحداث أن المشاركة فُتحت ولمن ومتى، دون ادعاء وصول.":"The message carries no reporter identity or patient identifying data. WhatsApp opens with the text filled and you confirm sending yourself; the event log records that sharing was opened, to whom and when, with no delivery claim.")+"</p>"
+  +"</div><div class='qw-savebar'><button type='button' data-wa-open='"+esc(c.id)+"'>"
+  +esc(ar?"فتح واتساب بالرسالة الجاهزة":"Open WhatsApp with the ready message")+"</button></div></details></section>";
+ return h;}
+
 function deptCopyTasksHTML(ar){if(!isDeptHead(currentUser))return ""; /* V89: copies are for the department head only; ordinary members never see them */
  var myDept=userDeptRecordIdx(currentUser);if(myDept===null||myDept===undefined)return "";
  var list=deptCopiesAll().filter(function(x){return x.toDept===myDept;});
@@ -3681,7 +3766,7 @@ function qualityWorkspaceHTML(s){
     var role=typeof userRoleLabel==="function"?userRoleLabel(e.role||"assistant",ar):"";
     var dept=ar?(e.deptsAr||e.deptAr||""):(e.deptsEn||e.deptEn||"");
     var wl=qwWl[e.user]||{open:0,overdue:0,urgent:0,cases:0,tasks:0};
-    var spec=(qwCaseDept!==null&&qwCaseDept!==undefined&&typeof assignedDeptIndexes==="function"&&assignedDeptIndexes(e.user,e.role).indexOf(qwCaseDept)>-1);
+    var spec=(qwCaseDept!==null&&qwCaseDept!==undefined&&typeof assignedDeptIndexes==="function"&&assignedDeptIndexes(e.user,e.role).map(function(ix){return typeof inspToRecordDept==="function"?inspToRecordDept(ix):ix;}).indexOf(qwCaseDept)>-1);
     var why=spec?(ar?"مرشح: قسمه المسند يطابق قسم الحالة":"Suggested: assigned department matches the case")
       :(ar?"مرشح بحسب عبء العمل الأقل":"Suggested by lower workload");
     return {value:nm,spec:spec?0:1,wlOpen:wl.open,
@@ -3765,7 +3850,7 @@ function qualityWorkspaceHTML(s){
   }
   h+="</div><div class='qw-preview' role='region' aria-label='"+esc(c.id)+"'><div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b><span>"+esc(c.deptLabel||"")+"</span>"+(c.severity?"<span>"+esc(qwSevLabel(c.severity,ar))+"</span>":"")+"<span>"+esc(qwClsLabel(c.clsCode,ar))+"</span></div><h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
     +qwProblemHTML(c,ar)
-    +qwDeptCopyHTML(c,ar)
+    +qwDeptCopyHTML(c,ar)+qwWhatsHTML(c,ar)
     +(isSentinel?"":(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})())
     +qwSaveNextHTML(c,ar)+uxShortcutsHTML(ar)
     +(function(){var r=qwRecord(c.id)||{},sla=qwSla(c,r);if(!sla.escalated)return "";
@@ -4025,6 +4110,31 @@ function $panelDeptCopyBind(){
       "Department "+x.toDeptEn+" replied to copy "+x.ref+": "+deptActionLabel(act,false),{ref:x.ref});
     toast(lang==="ar"?"سُجّل إجراء القسم وانعكس في ملف الحالة عند الجودة والمساعد المتابع.":"Department action recorded and reflected in the case file for Quality and the following assistant.");
     renderPanel();});});
+  panel.querySelectorAll("[data-wa-recip]").forEach(function(rd){rd.addEventListener("change",function(){
+    var sec=rd.closest("details")||panel;
+    var num=sec.querySelector("[data-wa-number-input]");if(num)num.value=rd.getAttribute("data-wa-number")||"";
+    var msg=sec.querySelector("[data-wa-msg]");
+    if(msg){var lines=msg.value.split("\n");
+      lines[0]=(lang==="ar"?"السلام عليكم ":"Hello ")+(rd.getAttribute("data-wa-name")||"")+(lang==="ar"?"،":",");
+      msg.value=lines.join("\n");}});});
+  panel.querySelectorAll("[data-wa-open]").forEach(function(b){b.addEventListener("click",function(){
+    var key=b.getAttribute("data-wa-open")||"";if(currentRole!=="quality"||!qwVerify(key))return;
+    var sec=b.closest("details")||panel,ar=lang==="ar";
+    var numEl=sec.querySelector("[data-wa-number-input]");
+    var num=(typeof validContactPhone==="function")?validContactPhone(numEl?numEl.value:""):null;
+    if(!num){toast(ar?"أدخل رقم واتساب صحيحًا أولًا (أرقام فقط ٨–١٥ مع + اختيارية).":"Enter a valid WhatsApp number first (digits only, 8–15, optional +).");
+      if(numEl)numEl.focus();return;}
+    var digits=num.replace(/^\+/,"");
+    if(/^01[0-9]{9}$/.test(digits))digits="20"+digits.slice(1);
+    var msgEl=sec.querySelector("[data-wa-msg]"),text=msgEl?msgEl.value.trim():"";
+    if(!text){toast(ar?"نص الرسالة فارغ — اكتب الرسالة أولًا.":"The message text is empty — write the message first.");return;}
+    var sel=sec.querySelector("[data-wa-recip]:checked");
+    var toName=sel?(sel.getAttribute("data-wa-name")||""):"";
+    window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(text),"_blank","noopener");
+    qwLog(key,"فُتحت مشاركة واتساب لبيانات الطلب"+(toName?" إلى "+toName:"")+" — الإرسال يؤكده المستخدم في واتساب، ولا ادعاء وصول",
+      "WhatsApp share of the request details opened"+(toName?" to "+toName:"")+" — sending is confirmed by the user in WhatsApp, no delivery claim");
+    toast(ar?"فُتح واتساب بالرسالة الجاهزة — أكّدي الإرسال بنفسك هناك. سُجل فتح المشاركة في سجل الأحداث دون ادعاء وصول.":"WhatsApp opened with the ready message — confirm sending yourself there. Opening the share was logged with no delivery claim.");});});
+
 }
 function bindNotifications(){
  $("panel").querySelectorAll("[data-notif-read]").forEach(function(b){b.addEventListener("click",function(){
@@ -7364,8 +7474,9 @@ function renderStep(){
   var search=$("qCatSearch");
   if(search)search.addEventListener("input",function(){
     var q=search.value;
+    var QCAT_KEYS=["دواء أدوية دوائي جرعة صيدلية medicine drug dose pharmacy","تعريف مريض سوار ملصق identification wristband","سقوط وقوع إصابة fall injury","إجراء جراحة عملية procedure surgery operation","دم نقل وحدة blood transfusion","عينة تحليل معمل مختبر sample lab laboratory","عدوى تعقيم infection sterilisation","جهاز معدات عطل device equipment","قسطرة أنبوب catheter tube","أكسجين غاز oxygen gas","تواصل تسليم توثيق handover communication","طوارئ إنعاش نداء emergency resuscitation","أمن بيئة حريق security environment fire","شكوى حقوق خصوصية complaint rights privacy","غير متأكد فرز unsure triage"];
     var items=t.cats.map(function(c,i){return{c:c,i:i};}).filter(function(x){
-      return !q.trim()||(window.OVRReporting?OVRReporting.matches(q,[T.ar.cats[x.i],T.en.cats[x.i]]):x.c.toLowerCase().indexOf(q.toLowerCase())>-1);});
+      return !q.trim()||(window.OVRReporting?OVRReporting.matches(q,[T.ar.cats[x.i],T.en.cats[x.i],QCAT_KEYS[x.i]||""]):x.c.toLowerCase().indexOf(q.toLowerCase())>-1);});
     $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'" aria-pressed="'+(qState.cat===x.i)+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
     $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qReopen.cat=false;qState.sub=null;applyMohMapping();saveDraft();renderStep();});});
   });
@@ -7508,10 +7619,12 @@ function fallbackCopy(text,done){
 }
 function prefillDept(){var sess=readValidDemoSession(),prof=sess?(PROFILES[sess.user]||(sess.profileDept!==null&&sess.profileDept!==undefined?{dept:sess.profileDept,subDept:sess.profileSubDept}:null)):null;
   /* Profile department from the validated account profile — never inferred from role or session claims. */
-  if(prof&&qState.dept===null){qState.dept=prof.dept;qState.subDept=prof.subDept;qDeptPrefilled=true;}
-  if(prof&&qState.reporterDept===null){qState.reporterDept=prof.dept;
-    if(prof.subDept!==null&&prof.subDept!==undefined&&!qState.reporterSpecialty)
-      qState.reporterSpecialty=prof.dept+":"+prof.subDept;}}
+  /* V100 live fix: occurrence department is suggested from the category
+     (medication errors -> Pharmacy), never prefilled from the reporter's
+     own profile department; reporter department maps through DEPT_TO_MOH
+     into the Ministry dictionary index space. */
+  if(prof&&qState.reporterDept===null&&typeof DEPT_TO_MOH!=="undefined"&&DEPT_TO_MOH[prof.dept]!==null&&DEPT_TO_MOH[prof.dept]!==undefined)
+    qState.reporterDept=DEPT_TO_MOH[prof.dept];}
 
 /* V99 declared keyboard shortcuts + undo suitable edit */
 var uxUndoStack=[];
@@ -7558,13 +7671,13 @@ function renderTrack(code){
   var localReceipt=receiptStateOf(r)!=="central";
   var steps=localReceipt?[receiptLabel(r,ar),t.stTriage,t.stReview,t.stAction,t.stClosed]:[t.stReceived,t.stTriage,t.stReview,t.stAction,t.stClosed];
   var recStage=(window.OVRDemo&&OVRDemo.stageKey)?OVRDemo.stageKey(r):null;
-  var stageIdx=localReceipt&&r.status==="new"?0:r.status==="resolved"||recStage==="closed"?4:r.status==="new"||recStage==="triage"?1:
+  var stageIdx=localReceipt?0:r.status==="resolved"||recStage==="closed"?4:r.status==="new"||recStage==="triage"?1:
     (r.capa||recStage==="capa"||recStage==="effectiveness")?3:2;
   r.stage=stageIdx;
   var upd=fmtDate(r.submittedAt||r.time);
   var html='<p class="conf-note" role="note">'+esc(ar?"نطاق المتابعة التجريبي: جلسة المتصفح نفسها فقط — لا استرجاع من جهاز/تبويب آخر ولا وصول للجودة قبل إيصال خادم معتمد.":"Demo tracking scope: this browser session only — no retrieval from another device/tab and no Quality access before an approved server receipt.")+'</p><dl class="track-head"><div><dt>'+esc(ar?"رقم البلاغ":"Report number")+'</dt><dd dir="ltr">'+esc(code)+'</dd></div>'
     +'<div><dt>'+esc(ar?"حالة الاستلام":"Receipt state")+'</dt><dd>'+esc(receiptLabel(r,ar))+'</dd></div>'
-    +'<div><dt>'+esc(ar?"الحالة الحالية":"Current status")+'</dt><dd>'+esc(localReceipt&&r.status==="new"?(ar?"لم يبدأ فرز الجودة — لا استلام مركزي مؤكد بعد":"Quality triage has not started — no confirmed central receipt yet"):steps[r.stage])+'</dd></div>'
+    +'<div><dt>'+esc(ar?"الحالة الحالية":"Current status")+'</dt><dd>'+esc(localReceipt?(ar?"لم يبدأ فرز الجودة — لا استلام مركزي مؤكد بعد":"Quality triage has not started — no confirmed central receipt yet"):steps[r.stage])+'</dd></div>'
     +'<div><dt>'+esc(ar?"آخر تحديث":"Last update")+'</dt><dd>'+esc(upd||(ar?"لا يوجد تحديث مسجل":"No update recorded"))+'</dd></div></dl>'
     +'<p>'+esc(t.trackCat)+esc(t.cats[r.cat])+' · '+esc(t.trackDept)+esc(deptLabel(t,{dept:(r.subDept===undefined&&r.dept===5?12:r.dept),subDept:r.subDept}))
     +((r.photoCount||0)?'<br>'+esc(t.attCount)+r.photoCount+' — '+esc(t.attOnDevice):"")+'</p>'

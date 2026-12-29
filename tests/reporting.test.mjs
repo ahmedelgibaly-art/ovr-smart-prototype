@@ -140,7 +140,7 @@ T('V32-clicks','signed-in near miss clicks; no auto step bypass', clicksV32===8 
 T('V33-fold-all','all completed choices fold to edit rows', login.includes('qDoneRow(t.newCat')&&login.includes('qDoneRow(t.subCat')&&login.includes('qDoneRow(t.qDept')&&login.includes('qDoneRow(t.qDegree')&&login.includes('"outcome",ar)')&&login.includes('"intercept",ar)')&&login.includes('"affected",ar)'));
 T('V33-track-separate','tracking clears success screen', login.includes('tracking fully separate from success screen')&&login.includes('sc.innerHTML=""'));
 T('V33-simple','simple outcome text, no technical draft phrase in form', login.includes('اختر الوصف الأقرب لما حدث، وسيراجع فريق الجودة التصنيف')&&!login.includes('اختصار وصفي مسودة'));
-T('V33-prefill','signed-in dept prefilled editable row', login.includes('qDeptPrefilled=true')&&login.includes('من ملفك الوظيفي — قابل للتعديل'));
+T('V33-prefill','reporter dept prefilled via DEPT_TO_MOH; occurrence dept suggested by category (V100)', login.includes('qState.reporterDept=DEPT_TO_MOH[prof.dept]')&&login.includes('قسم مقترح لهذه الفئة (قابل للتغيير)'));
 T('V33-height','V3.3 compact form heights', login.includes('V3.3 compact form heights'));
 T('V33-quality-admin','quality workspace quality-only; admin/director excluded', login.includes('currentRole==="quality"&&["dash","triage","cases","sentinel"]')&&login.includes('محتوى أي بلاغ أو تفاصيله'));
 
@@ -1452,7 +1452,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&log.includes('١ · الإجراء الفوري')&&log.includes('٢ · الخط الزمني')
     &&log.includes('٣ · العوامل المساهمة')&&log.includes('٤ · السبب الجذري')
     &&log.includes('ترتيب التحقيق الثابت')
-    &&(log.match(/\+\"<\/div><div class='qw-savebar'>/g)||[]).length===4
+    &&(log.match(/\+\"<\/div><div class='qw-savebar'>/g)||[]).length>=4
     &&log.includes('.qw-savebar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom))'));
   // 6 quick progress + radios
   T('V82-quick','segmented 1/3 progress with progressbar aria; clear radio circles/contrast',
@@ -2073,7 +2073,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('data-rca-guided'));
   T('V99-capa-card-stage','CAPA summary card with stage primary action',
     login.includes('function capaSummaryCardHTML')&&login.includes('بطاقة CAPA المختصرة')&&
-    login.includes('ابدأ التنفيذ')&&login.includes('أضف الدليل')&&login.includes('تحقق من الفعالية')&&
+    login.includes('أنشئ CAPA أولًا')&&login.includes('أضف الدليل')&&login.includes('تحقق من الفعالية')&&
     login.includes('data-capa-stage-action'));
   T('V99-success-progress-shortcuts-undo','success check after confirmed save, progress, place kept, undo, declared shortcuts',
     login.includes('function uxSuccessToast')&&login.includes('ux-success-check')&&
@@ -2087,6 +2087,49 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('html,body{overflow-x:hidden}')&&login.includes('data-today-open=')&&
     login.includes('qwSaveNextHTML'));
   T('V99-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
+
+
+  /* V100 WhatsApp share + live v99 fixes */
+  T('V100-whatsapp-share','manager optional WhatsApp share in case file, recipient tap assistant/head',
+    login.includes('مشاركة واتساب (اختياري)')&&login.includes('function qwWhatsHTML')&&
+    login.includes('data-wa-recip')&&login.includes('مساعد الجودة المسند')&&
+    login.includes('مشرف/مسؤول القسم')&&login.includes('qwDeptCopyHTML(c,ar)+qwWhatsHTML(c,ar)'));
+  T('V100-whatsapp-number','number from user record or entered once, validated',
+    login.includes('data-wa-number-input')&&login.includes('الرقم من سجل المستخدم إن وجد، أو أدخله مرة واحدة')&&
+    login.includes('validContactPhone(numEl?numEl.value:"")')&&login.includes('أدخل رقم واتساب صحيحًا أولًا'));
+  T('V100-whatsapp-message','professional editable message: greeting/ref/problem/department/severity/required/due/link/signature, no reporter identity',
+    login.includes('function qwWhatsMessage')&&login.includes('السلام عليكم')&&
+    login.includes('رقم البلاغ: ')&&login.includes('القسم الذي به المشكلة: ')&&
+    login.includes('المطلوب من حضرتك: ')&&login.includes('رابط المتابعة داخل البرنامج: ')&&
+    login.includes('قسم الجودة — مركز أورام طنطا (OVR Smart)')&&
+    login.includes('الرسالة بلا هوية مُبلِّغ ولا بيانات مريض تعريفية')&&
+    login.includes('data-wa-msg')&&!login.includes('reporterSpecialty:qState.reporterSpecialty||null,\n      officialSeverity:qState.officialSeverity,ministryStatus:"NOT_SENT",ministrySentAt:null,\n      ministryEdits:[],suggestions:qState.suggestions,receiptState:"local",\n      photoCount:quickPhotos.length,photos:quickPhotos.slice(),payload:payload,eventLog:[{at:new Date().toISOString(),event:"حُفظ البلاغ محليًا')===false);
+  T('V100-whatsapp-open-log','official wa.me link, manager confirms, log opened/to/when no delivery claim',
+    login.includes('https://wa.me/')&&login.includes('encodeURIComponent(text)')&&
+    login.includes('فُتحت مشاركة واتساب لبيانات الطلب')&&login.includes('لا ادعاء وصول')&&
+    login.includes('أكّدي الإرسال بنفسك هناك'));
+  T('V100-track-local-consistent','local report tracking never shows triage/review/investigation done before central receipt',
+    login.includes('var stageIdx=localReceipt?0:')&&
+    login.includes('esc(localReceipt?(ar?"لم يبدأ فرز الجودة'));
+  T('V100-suggested-dept-pharmacy','medication suggested department is Pharmacy; occurrence dept not prefilled from profile, reporter dept via DEPT_TO_MOH',
+    login.includes('0:[0,4]')&&login.includes('occurrence department is suggested from the category')&&
+    login.includes('qState.reporterDept=DEPT_TO_MOH[prof.dept]')&&
+    !login.includes('if(prof&&qState.dept===null){qState.dept=prof.dept'));
+  T('V100-capa-create-first','CAPA awaiting creation/no owner button creates first, not start implementation',
+    login.includes('if(!cp.description)return ar?"أنشئ CAPA أولًا":"Create CAPA first";'));
+  T('V100-candidates-specialty-workload','candidate specialty maps assigned indexes to record dept; one workload source',
+    login.includes('assignedDeptIndexes(e.user,e.role).map(function(ix){return typeof inspToRecordDept==="function"?inspToRecordDept(ix):ix;})')&&
+    login.includes('function qwWorkloadMap()'));
+  T('V100-search-synonyms','category search synonyms: دواء finds medication errors',
+    login.includes('QCAT_KEYS')&&login.includes('دواء أدوية دوائي جرعة صيدلية')&&
+    E.matches('دواء',['أخطاء الأدوية','دواء أدوية دوائي جرعة صيدلية']));
+  T('V100-demo-1145-consistent','demo records ministry/reporter/specialty consistent with category/department (1145 nursing/procedures)',
+    demoSrc.includes('ministryCategory: [5,2,2,7,1,7,0,10,7,8,2,7,4,6][i % 14]')&&
+    demoSrc.includes('reporterDept: [11,15,8,10][i % 4]')&&
+    demoSrc.includes('reporterSpecialty: String([1,4,6,7][i % 4])')&&
+    (()=>{const D=require('../lib/incidents/demo-records.js');const r=D.records.filter(x=>x.ref==='OVR-DEMO-1145')[0];
+      return r&&r.dept===1&&r.cat===3&&r.ministryCategory===7&&r.reporterDept===15&&r.reporterSpecialty==='4';})());
+  T('V100-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
