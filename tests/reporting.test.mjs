@@ -1734,6 +1734,21 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V86-assign-assistant','assistant My Tasks shows case+problem+required checklist; done items reflect in case file, closure by manager',
     login.includes('function assistantAssignmentsHTML')&&login.includes('تحقيقات مسندة إليّ — المطلوب مني')&&
     login.includes('data-assign-done')&&login.includes('الإغلاق النهائي بموافقتها')&&login.includes('assignment:r.assignment||null'));
+  T('V86-audit-no-leak','Admin/director have no triage/cases/sentinel/RCA/CAPA screens; intents resolve only inside role screens',
+    (()=>{const scr=r=>{const m=login.match(new RegExp("\\n"+r+":\\{.*?screens:\\[(.*?)\\]}","s"));return m?[...m[1].matchAll(/S\("([a-zA-Z]+)"/g)].map(x=>x[1]):[];};
+     const banned=["triage","cases","sentinel","rca","capa"];
+     return ["admin","director"].every(r=>scr(r).every(x=>banned.indexOf(x)<0))
+      &&scr("quality").length===16&&scr("assistant").length===9
+      &&login.includes('if(ids.indexOf(want[i])>-1)return want[i];return ids[0];');})());
+  T('V86-audit-links','every internal .html link target exists; no undefined/NaN literals in page copy',
+    ['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html'].every(f=>{
+     const c=readFileSync(new URL(f,root),'utf8');
+     const hrefs=[...c.matchAll(/href="([a-z-]+\.html)/g)].map(x=>x[1]);
+     return hrefs.every(h=>{try{readFileSync(new URL(h,root));return true;}catch(e){return false;}})
+      &&!c.includes('>undefined<')&&!c.includes('>NaN<')&&!c.includes('منذ undefined');}));
+  T('V86-audit-path','governed path: triage decision -> specific assignment -> assistant tasks -> investigation -> CAPA -> effectiveness -> manager closure, back always',
+    login.includes('qwAfterTriageDecision')&&login.includes('QW_ASSIGN_TASKS')&&login.includes('assistantAssignmentsHTML')
+    &&login.includes('data-qwcapa')&&login.includes('data-qweff')&&login.includes('nav-back-btn'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
