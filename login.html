@@ -1361,7 +1361,7 @@ html,body{overflow-x:clip}
 .rca-head>summary::-webkit-details-marker,.rca-field-lib>summary::-webkit-details-marker{display:none}
 .rca-head[open],.rca-field-lib[open]{padding-bottom:12px}
 .rca-head input[type=search]{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line,#cfded6);padding:9px 12px;font:inherit;margin:6px 0 10px;box-sizing:border-box}
-.rca-chip{min-height:42px;font-size:.93rem;padding:7px 13px}
+.rca-chip{min-height:44px;font-size:.93rem;padding:7px 13px}
 .inv-progress{align-items:center}
 .inv-progress b{font-size:1.05rem;color:var(--deep,#07303d)}
 /* save bar: fully visible at detail-column bottom, never clipped */
@@ -1517,7 +1517,7 @@ label,summary,details,h1,h2,h3{scroll-margin-top:var(--sticky-offset)}
 .qw-case .qw-meta{font-size:14px!important}
 .qw-meta-seg{display:inline-block;white-space:nowrap}
 .qw-age{white-space:nowrap}
-#appView .acct-menu{position:static;width:100%;min-width:0;max-width:100%;margin-top:10px;max-height:min(70dvh,520px);overflow:auto}
+/* V83: identity menu compact dropdown — see v83-live-fixes (in-flow menu expanded the dark head) */
 #appView .acct-wrap{min-width:0}
 .qw-assign-block .qw-assign-group{border-top:1px solid var(--line,#cfded6);padding-top:10px;margin-top:10px}
 .qw-assign-block .qw-assign-group:first-of-type{border-top:0;padding-top:0;margin-top:0}
@@ -1590,7 +1590,21 @@ footer .foot-one{color:#cfe6da!important}
 footer .foot-one a{color:#9fd4ba!important}
 #quickView.track-mode #trackToggle{display:none!important}
 .qw-preview{padding-bottom:16px}
-</style></head>
+</style><style id="v83-live-fixes">
+/* V83 live-audit fixes: compact identity menu (never expands the dark
+   sticky head), truly sticky save bars in open sections, date-format
+   hints, unbreakable age phrase. */
+#appView .acct-wrap{position:relative;min-width:0}
+#appView .acct-menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;width:min(320px,calc(100vw - 32px));min-width:0;max-width:calc(100vw - 32px);height:auto;max-height:min(70dvh,480px);overflow:auto;margin:0;z-index:80}
+#appView .app-head{height:auto;min-height:0}
+.qw-preview details.qw-eff[open]>.qw-savebar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;z-index:9}
+.qw-preview{scroll-padding-bottom:104px}
+.date-hint{display:block;font-size:13.5px;font-weight:700;color:#33545f;margin-top:4px}
+.date-hint bdi{unicode-bidi:isolate}
+.ovr-age{white-space:nowrap}
+@media print{#appView .acct-menu{display:none!important}.qw-savebar{position:static}}
+</style>
+</head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -1711,9 +1725,9 @@ footer .foot-one a{color:#9fd4ba!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=82"></script>
-<script src="lib/incidents/reporting-engine.js?v=82"></script>
-<script src="lib/incidents/demo-records.js?v=82"></script>
+<script src="lib/incidents/moh-dictionary.js?v=83"></script>
+<script src="lib/incidents/reporting-engine.js?v=83"></script>
+<script src="lib/incidents/demo-records.js?v=83"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -1740,7 +1754,7 @@ var ICONS = {
 function S(id,icon,ar,en,dar,den,funcs,rows){return{id:id,icon:icon,ar:ar,en:en,dar:dar,den:den,funcs:funcs||[],rows:rows||[]};}
 function R(ar,en,chip,cls,dar,den,actAr,actEn){return{ar:ar,en:en,chip:chip,cls:cls||"",dar:dar||"",den:den||"",actAr:actAr||"",actEn:actEn||""};}
 var ROLES = {
-assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",nameAr:"مساعد جودة ١ (تجريبي)",nameEn:"Quality Assistant 1 (demo)",deptAr:"الصيدلية الإكلينيكية والمعمل",deptEn:"Clinical Pharmacy & Laboratory",
+assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",nameAr:"منى سامي (تجريبي)",nameEn:"Mona Samy (demo)",deptAr:"الصيدلية الإكلينيكية والمعمل",deptEn:"Clinical Pharmacy & Laboratory",
  stats:[[2,"أقسامي المسندة","My assigned departments"],[6,"مهام أتابعها","Tasks I follow up"],[3,"بلاغات بانتظار متابعتي","Reports awaiting my follow-up"]],
  cannotAr:["أقسام مساعدي الجودة الآخرين","إنشاء مستخدمين أو إعادة توزيع الأقسام بدل مديرة الجودة","مؤشرات المركز المجمعة لمدير المركز","إغلاق CAPA نهائيًا دون اعتماد مديرة الجودة وفحص فعالية"],
  cannotEn:["Other quality assistants' departments","Creating users or reassigning departments instead of the Quality Manager","Center aggregate indicators for the Center Director","Finally closing CAPA without Quality Manager approval and an effectiveness check"],
@@ -1766,7 +1780,7 @@ assistant:{user:"assistant",ar:"مساعد جودة",en:"Quality Assistant",name
    [R("مهام في موعدها — 5 من 6","Tasks on time — 5 of 6",["مؤشر","Indicator"],"info","الصيدلية والمعمل فقط، بمقام معلن","Pharmacy and Laboratory only, declared denominator","عرض","View"),
     R("بلاغات Near Miss — 4 هذا الشهر","Near Miss reports — 4 this month",["تعلّم","Learning"],"","ارتفاع الإبلاغ علامة ثقة لا فشل","More reporting signals trust, not failure","عرض","View")])
  ]},
-employee:{user:"employee",ar:"موظف تنفيذي",en:"Executive Employee",nameAr:"موظف تنفيذي (تجريبي)",nameEn:"Executive Employee (demo)",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",
+employee:{user:"employee",ar:"موظف تنفيذي",en:"Executive Employee",nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",
  stats:[[4,"مهام مسندة إليّ","Tasks assigned to me"],[1,"تستحق اليوم","Due today"],[6,"تحققات مكتملة هذا الشهر","Verifications completed this month"]],
  cannotAr:["مهام أو بلاغات زملائه","إنشاء مستخدمين أو توزيع مهام على غيره","مؤشرات الإدارة أو نتائج المركز المجمعة","إغلاق CAPA أو اعتماد فعاليته بدل مديرة الجودة"],
  cannotEn:["Colleagues' tasks or reports","Creating users or assigning tasks to others","Management indicators or center aggregate results","Closing CAPA or approving its effectiveness instead of the Quality Manager"],
@@ -1843,10 +1857,10 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
   S("mine","list","بلاغاتي","My Reports","بلاغاتك التي أرسلتها فقط، بحالتها والخطوة التالية.","Only reports you submitted, with status and next step.",[],[]),
   S("inspect","clip","معاينة بنفسي / تسجيل مشكلة","Inspect Myself / Record a Problem","الفي على الأقسام بنفسك: اختاري القسم، قيّمي بالضغط، صوّري العيوب، وأرسلي.","Tour departments yourself: pick a department, tap-rate, photograph defects, and submit.",[],[]),
   S("assistants","users","مساعدو الجودة وأقسامهم","Quality Assistants & Their Departments","من ٢ إلى ٤ مساعدين وقابلون للزيادة، كل مساعد بأقسامه المسندة ومهامه ومؤشراته، والموظفون والمشرفون تحت متابعته.","2 to 4 assistants, expandable, each with assigned departments, tasks, and indicators, with employees and supervisors under his follow-up.",[],
-   [R("مساعد جودة ١ — الصيدلية والمعمل","Quality Assistant 1 — Pharmacy & Laboratory",["6 مهام","6 tasks"],"warn","مؤشراته: مهام في موعدها 5 من 6 (بيانات وهمية)","His indicators: tasks on time 5 of 6 (dummy data)","متابعة","Follow up"),
-    R("مساعد جودة ٢ — التمريض والإقامة","Quality Assistant 2 — Nursing & Inpatient",["4 مهام","4 tasks"],"info","موظفو ومشرفو أقسامه تحت متابعته","His departments' employees and supervisors under his follow-up","متابعة","Follow up"),
-    R("مساعد جودة ٣ — الأشعة والعلاج الإشعاعي","Quality Assistant 3 — Radiology & Radiotherapy",["3 مهام","3 tasks"],"","لا يرى أقسام المساعدين الآخرين","Does not see other assistants' departments","متابعة","Follow up"),
-    R("مساعد جودة ٤ — قابل للإضافة","Quality Assistant 4 — addable",["اختياري","Optional"],"info","يُنشأ كمستخدم جديد بقرار مديرة الجودة، ويمكن الزيادة فوق ٤ عند الحاجة","Created as a new user by the Quality Manager; expandable beyond 4 when needed","عرض","View")]),
+   [R("منى سامي (تجريبي) — مساعد جودة، الصيدلية والمعمل","Mona Samy (demo) — Quality Assistant, Pharmacy & Laboratory",["6 مهام","6 tasks"],"warn","مؤشراته: مهام في موعدها 5 من 6 (بيانات وهمية)","His indicators: tasks on time 5 of 6 (dummy data)","متابعة","Follow up"),
+    R("كريم عادل (تجريبي) — مساعد جودة، التمريض والإقامة","Karim Adel (demo) — Quality Assistant, Nursing & Inpatient",["4 مهام","4 tasks"],"info","موظفو ومشرفو أقسامه تحت متابعته","His departments' employees and supervisors under his follow-up","متابعة","Follow up"),
+    R("هبة محمود (تجريبي) — مساعد جودة، الأشعة والعلاج الإشعاعي","Heba Mahmoud (demo) — Quality Assistant, Radiology & Radiotherapy",["3 مهام","3 tasks"],"","لا يرى أقسام المساعدين الآخرين","Does not see other assistants' departments","متابعة","Follow up"),
+    R("مساعد جودة رابع — قابل للإضافة","Fourth Quality Assistant — addable",["اختياري","Optional"],"info","يُنشأ كمستخدم جديد بقرار مديرة الجودة، ويمكن الزيادة فوق ٤ عند الحاجة","Created as a new user by the Quality Manager; expandable beyond 4 when needed","عرض","View")]),
   S("users","users","إنشاء المستخدمين","Create Users","اسم الموظف أولًا، ثم اسم المستخدم للدخول والدور والقسم — واسم الموظف هو اسم العرض في الهوية والإسناد.","Employee name first, then login username, role, and department — the employee name is the display name in identity and assignment.",[],[]),
   S("assign","check","توزيع المهام","Assign Tasks","توزيع مهام CAPA والتحقق على الموظفين بمالك وموعد ودليل تنفيذ.","Assign CAPA and verification tasks to employees with owner, deadline, and evidence.",[],
    [R("فحص ملصقات المحاليل — موظف تنفيذي","Check IV bag labels — executive employee",["يستحق اليوم","Due today"],"warn","الموعد: اليوم — دليل تنفيذ مطلوب","Deadline: today — evidence required","متابعة","Follow up"),
@@ -1862,7 +1876,7 @@ quality:{user:"quality",ar:"مديرة الجودة",en:"Quality Manager",nameAr
    [R("تحديث قالب ملصق المحاليل","Update IV label template",["تنفيذ","Implementing"],"warn","المالك: مشرف الصيدلية — يستحق غدًا","Owner: pharmacy supervisor — due tomorrow","متابعة","Follow up"),
     R("فحص مزدوج لجرعات عالية الخطورة","Double check for high-alert doses",["فحص فعالية","Effectiveness check"],"info","يستحق هذا الأسبوع","Due this week","فحص","Check")]),
   S("inspectRes","clipList","نتائج التفتيش","Inspection Results","زيارات مساعدي الجودة لأقسامهم بنسب المطابقة وصور الإثبات، للمراجعة والمتابعة.","Quality assistants' department visits with compliance percentages and evidence photos, for review and follow-up.",[],
-   [R("زيارة الصيدلية الإكلينيكية — مطابقة 86%","Clinical Pharmacy visit — 86% compliance",["تفتيش","Inspection"],"info","مساعد جودة ١ — صور إثبات مرفقة (بيانات وهمية)","Quality Assistant 1 — evidence photos attached (dummy data)","مراجعة","Review"),
+   [R("زيارة الصيدلية الإكلينيكية — مطابقة 86%","Clinical Pharmacy visit — 86% compliance",["تفتيش","Inspection"],"info","منى سامي (تجريبي) — صور إثبات مرفقة (بيانات وهمية)","Mona Samy (demo) — evidence photos attached (dummy data)","مراجعة","Review"),
     R("زيارة المعمل — مطابقة 72%","Laboratory visit — 72% compliance",["متابعة","Follow-up"],"warn","بنود ضعيفة تحتاج مهمة متابعة","Weak items need a follow-up task","إسناد مهمة","Assign task")]),
   S("ind","chart","مؤشرات وتقارير","Indicators & Reports","ضرر وإبلاغ وتعلّم منفصلة، بمقامات معلنة وخلايا صغيرة محجوبة.","Harm, reporting, and learning kept separate, with declared denominators and small cells suppressed.",[],
    [R("معدل الإبلاغ لكل 1000 يوم مريض","Reporting rate per 1000 patient-days",["مؤشر","Indicator"],"info","مقام معلن دائمًا","Denominator always declared","عرض","View"),
@@ -2495,7 +2509,8 @@ function qwDurText(hours,ar){var h=Math.abs(hours); /* Smart Workflow: minutes/h
  if(h<24)return Math.round(h)+(ar?" ساعة":" h");
  if(h<24*7)return Math.floor(h/24)+(ar?" يوم و":" d ")+Math.round(h%24)+(ar?" ساعة":" h");
  return Math.round(h/24)+(ar?" يوم":" d");}
-function qwAgeText(c,r,ar){return (ar?"منذ ":"")+qwDurText(qwAgeHours(c,r),ar)+(ar?"":" ago");}
+function qwAgeText(c,r,ar){/* V83: whole age phrase is one segment — «يوم» never wraps alone after «منذ 112» */
+ return ((ar?"منذ ":"")+qwDurText(qwAgeHours(c,r),ar)+(ar?"":" ago")).replace(/ /g,"\u00a0");}
 function qwLastAction(c,r,ar){var log=(r&&r.eventLog)||[];
  if(log.length){var x=log[log.length-1];return (ar?x.event:(x.eventEn||x.event))+" · "+fmtDateTime(x.at,true);}
  if(r&&r.effectivenessResult)return ar?"فحص فعالية مسجل":"Effectiveness check recorded";
@@ -2601,7 +2616,7 @@ f:[["جهاز تحليل خارج المعايرة/الضبط","Analyser out of 
 r:[["ضبط جودة داخلي غير موثق يوميًا","Internal QC not documented daily"],["لا تحقق من النتائج الشاذة قبل الإصدار","Abnormal results not verified before release"]],
 w:[["لماذا صدرت النتيجة دون اكتشاف الخلل؟","Why was the result released without detecting the flaw?"]],
 c:[["ضبط جودة يومي موثق قبل التشغيل","Documented daily QC before operation"],["مراجعة نتائج شاذة قبل الإصدار","Review abnormal results before release"]]},
-{id:"dept-radio",ar:"قسم: الأشعة والعلاج الإشعاعي",en:"Dept: Radiology & radiotherapy",cats:[],depts:["أشعة","إشعاعي"],
+{id:"dept-radio",ar:"قسم: الأشعة التشخيصية",en:"Dept: Diagnostic radiology",cats:[],depts:["أشعة"],
 f:[["تحقق هوية/موضع فحص غير مكتمل","Identity/site check incomplete"],["حمل/حساسية صبغة لم تُسأل","Pregnancy/contrast allergy not asked"],["جرعة/خطة علاج إشعاعي دون تحقق ثانٍ","Radiotherapy dose/plan without second check"]],
 r:[["لا قائمة تحقق قبل الفحص/الجلسة","No pre-exam/session checklist"],["فحص جودة أجهزة غير موثق دوريًا","Equipment QA not documented periodically"]],
 w:[["لماذا بدأ الفحص/الجلسة دون اكتمال التحقق؟","Why did exam/session start without full check?"]],
@@ -2616,7 +2631,7 @@ f:[["قائمة عمليات مزدحمة/تأخير متسلسل","Crowded list
 r:[["جدولة عمليات دون هامش طوارئ","Operating scheduling without emergency margin"],["لا تأكيد تحضير قبل نقل المريض","No preparation confirmation before transfer"]],
 w:[["لماذا وصل المريض غير جاهز للإجراء؟","Why did the patient arrive unprepared?"]],
 c:[["تأكيد تحضير موثق قبل النقل","Documented preparation confirmation before transfer"],["توقيت مضاد وقائي ضمن قائمة التحقق","Prophylactic antibiotic timing in checklist"]]},
-{id:"dept-icu",ar:"قسم: الطوارئ والعناية المركزة",en:"Dept: Emergency & ICU",cats:[],depts:["طوارئ","عناية"],
+{id:"dept-icu",ar:"قسم: العناية المركزة",en:"Dept: Intensive care",cats:[],depts:["عناية مركزة","رعاية مركزة","عناية"],
 f:[["فرز أولوية غير دقيق عند الوصول","Inaccurate triage priority on arrival"],["سرير عناية غير متاح/تأخر نقل","ICU bed unavailable / transfer delay"],["مراقبة مريض حرج متقطعة","Intermittent monitoring of critical patient"]],
 r:[["مسار تصعيد للسرير/العناية غير واضح","Bed/ICU escalation pathway unclear"],["نسبة فريق لحالات حرجة غير كافية","Staffing inadequate for critical cases"]],
 w:[["لماذا تأخر الفرز/النقل/المراقبة؟","Why were triage/transfer/monitoring delayed?"]],
@@ -2627,10 +2642,219 @@ r:[["لا حد أدنى معلن لمخزون المكونات","No declared min
 w:[["لماذا لم يتوفر المكون وقت الطلب؟","Why was the component unavailable when requested?"]],
 c:[["حد أدنى للمخزون وتنبيه نقص مبكر","Minimum stock with early shortage alert"],["تدوير FEFO ومراجعة صلاحية يومية","FEFO rotation and daily expiry review"]]}
 ];
+/* V83 (Sally 2026-12-29): RCA library expanded to every department.
+   15 event templates + 25 department/family templates. Every one of the
+   46 Ministry reporting departments maps explicitly to a department or
+   labelled family template (RCA_MOH_MAP); the ten pharmacy units carry
+   their own distinctive choices (RCA_PHARM_UNITS). All entries are
+   suggestions pending Quality approval — no institutional approval,
+   no invented policy, deadline, or statistic is claimed. */
+var RCA_PHARM_UNITS=[
+{unit:"صرف داخلي",en:"Inpatient dispensing",
+ f:[["صرف داخلي: جرعة/تركيز لا يطابق أمر الطبيب","Inpatient dispensing: dose/strength differs from order"],["صرف داخلي: دواء مريض آخر في عربة الصرف","Inpatient dispensing: another patient's medicine in the cart"]],
+ r:[["صرف داخلي: لا مراجعة صيدلي ثانية قبل خروج العربة","Inpatient dispensing: no second pharmacist check before cart leaves"]],
+ c:[["صرف داخلي: مراجعة مزدوجة موثقة لعربة الأدوية قبل الإرسال","Inpatient dispensing: documented double-check of medicine cart before dispatch"]]},
+{unit:"صرف خارجي",en:"Outpatient dispensing",
+ f:[["صرف خارجي: شرح الاستخدام للمريض غير مكتمل","Outpatient dispensing: patient counselling incomplete"],["صرف خارجي: وصفة منتهية/غير مختومة صُرفت","Outpatient dispensing: expired/unstamped prescription dispensed"]],
+ r:[["صرف خارجي: ازدحام شباك دون مسار مراجعة أخيرة","Outpatient dispensing: crowded window with no final-check step"]],
+ c:[["صرف خارجي: تحقق أخير وشرح استخدام موثق عند الشباك","Outpatient dispensing: final check and documented counselling at window"]]},
+{unit:"الألم",en:"Pain pharmacy",
+ f:[["صيدلية الألم: جرعة أفيونية دون مراجعة تحمل/تفاعلات","Pain pharmacy: opioid dose without tolerance/interaction review"],["صيدلية الألم: سجل مخدرات غير مطابق للرصيد","Pain pharmacy: controlled-drug register differs from stock"]],
+ r:[["صيدلية الألم: لا مراجعة دورية لوصفات الألم عالية الخطورة","Pain pharmacy: no periodic review of high-risk pain prescriptions"]],
+ c:[["صيدلية الألم: مطابقة سجل المخدرات يوميًا بتوقيعين","Pain pharmacy: daily two-signature controlled-drug reconciliation"]]},
+{unit:"التردد",en:"Frequency (repeat-visit) pharmacy",
+ f:[["صيدلية التردد: صرف متكرر دون مراجعة تراكم الجرعات","Frequency pharmacy: repeat dispensing without cumulative-dose review"],["صيدلية التردد: موعد جرعة تالية غير واضح للمريض","Frequency pharmacy: next-dose date unclear to patient"]],
+ r:[["صيدلية التردد: لا سجل متابعة موحد لمرضى التردد","Frequency pharmacy: no unified follow-up record for repeat patients"]],
+ c:[["صيدلية التردد: بطاقة متابعة بمواعيد الجرعات والتراكم","Frequency pharmacy: follow-up card with dose dates and cumulative total"]]},
+{unit:"الكلينيكال الداخلي",en:"Inpatient clinical pharmacy",
+ f:[["كلينيكال داخلي: تدخل صيدلي لم يُوثق/يُتابع","Inpatient clinical: pharmacist intervention undocumented/unfollowed"],["كلينيكال داخلي: تعديل جرعة كلى/كبد لم يُراجع","Inpatient clinical: renal/hepatic dose adjustment not reviewed"]],
+ r:[["كلينيكال داخلي: لا قائمة مرضى عاليي الخطورة للمراجعة اليومية","Inpatient clinical: no daily high-risk patient review list"]],
+ c:[["كلينيكال داخلي: مراجعة يومية موثقة لمرضى عاليي الخطورة","Inpatient clinical: documented daily review of high-risk patients"]]},
+{unit:"الكلينيكال الخارجي",en:"Outpatient clinical pharmacy",
+ f:[["كلينيكال خارجي: تفاعل دوائي مع علاج منزلي لم يُرصد","Outpatient clinical: interaction with home medicines missed"],["كلينيكال خارجي: خطة متابعة آثار جانبية غير معلنة للمريض","Outpatient clinical: side-effect follow-up plan not explained"]],
+ r:[["كلينيكال خارجي: لا مطابقة أدوية عند كل زيارة عيادة","Outpatient clinical: no medication reconciliation at each clinic visit"]],
+ c:[["كلينيكال خارجي: مطابقة أدوية موثقة بكل زيارة","Outpatient clinical: documented medication reconciliation every visit"]]},
+{unit:"تحضير IV الداخلي",en:"Inpatient IV preparation",
+ f:[["تحضير IV: تركيز/حجم محلول غير مطابق للأمر","IV preparation: concentration/volume differs from order"],["تحضير IV: ملصق محضر ناقص وقت التحضير/الانتهاء","IV preparation: label missing preparation/expiry time"]],
+ r:[["تحضير IV: لا تحقق مزدوج للحسابات قبل التحضير","IV preparation: no double-check of calculations before compounding"]],
+ c:[["تحضير IV: ورقة تحضير بحسابات موقعة من محضر ومراجع","IV preparation: worksheet signed by preparer and checker"]]},
+{unit:"التحضير الكيماوي الداخلي",en:"Inpatient chemotherapy preparation",
+ f:[["تحضير كيماوي داخلي: جرعة BSA دون مراجعة ثانية","Inpatient chemo prep: BSA dose without second review"],["تحضير كيماوي داخلي: انسكاب دون عدة/إجراء معلن","Inpatient chemo prep: spill without kit/declared procedure"]],
+ r:[["تحضير كيماوي داخلي: لا تحقق مستقل لبروتوكول المريض قبل التحضير","Inpatient chemo prep: no independent protocol check before preparation"]],
+ c:[["تحضير كيماوي داخلي: تحقق مزدوج بروتوكول/BSA/جرعة قبل التحضير","Inpatient chemo prep: double-check protocol/BSA/dose before preparation"]]},
+{unit:"التحضير الكيماوي الخارجي",en:"Outpatient chemotherapy preparation",
+ f:[["تحضير كيماوي خارجي: جرعة جُهزت قبل اكتمال تحاليل اليوم","Outpatient chemo prep: dose prepared before day labs complete"],["تحضير كيماوي خارجي: تأخر تسليم الجرعة لكرسي العلاج","Outpatient chemo prep: dose delivery to treatment chair delayed"]],
+ r:[["تحضير كيماوي خارجي: لا إشارة جاهزية معلنة بين التحضير والعلاج اليومي","Outpatient chemo prep: no declared readiness signal between prep and day unit"]],
+ c:[["تحضير كيماوي خارجي: بدء التحضير بعد اعتماد تحاليل اليوم فقط","Outpatient chemo prep: start preparation only after day labs approved"]]},
+{unit:"مخازن الصيدلية",en:"Pharmacy stores",
+ f:[["مخازن الصيدلية: رصيد نظام لا يطابق الجرد الفعلي","Pharmacy stores: system balance differs from physical count"],["مخازن الصيدلية: صنف قريب الانتهاء دون تنبيه/تدوير","Pharmacy stores: near-expiry item without alert/rotation"]],
+ r:[["مخازن الصيدلية: لا جرد دوري وحد أدنى معلن للأصناف الحرجة","Pharmacy stores: no periodic count or declared minimum for critical items"]],
+ c:[["مخازن الصيدلية: جرد دوري وحد أدنى وتنبيه قرب انتهاء","Pharmacy stores: periodic count, minimum stock, near-expiry alert"]]}];
+var RCA_TPL_TIMELINE={
+med:[["اكتُشف خطأ الدواء قبل/بعد الإعطاء ورُصدت حالة المريض","Medication error detected before/after administration; patient assessed"],["أُوقف الدواء/عولج الأثر وأُبلغ الطبيب والصيدلي","Drug stopped/effect treated; doctor and pharmacist informed"]],
+identity:[["اكتُشف عدم تطابق الهوية وأُوقف الإجراء","Identity mismatch detected and procedure stopped"],["أُعيد التحقق بمعرفين وصُحح السوار/الملصق","Re-verified with two identifiers; band/label corrected"]],
+falls:[["وُجد المريض بعد السقوط وقُيّمت الإصابات والعلامات","Patient found after fall; injuries and vitals assessed"],["أُبلغ الطبيب وطُبقت احتياطات سقوط معززة","Doctor informed; enhanced fall precautions applied"]],
+procedure:[["أُوقف الإجراء عند اكتشاف الخلل في التحقق","Procedure paused when verification gap found"],["أُعيدت قائمة التحقق كاملة قبل الاستئناف","Full checklist repeated before resuming"]],
+blood:[["أُوقف نقل الدم عند الاشتباه ورُصدت العلامات","Transfusion stopped on suspicion; vitals monitored"],["أُبلغ بنك الدم وأُعيدت الوحدة/العينات للفحص","Blood bank informed; unit/samples returned for testing"]],
+lab:[["اكتُشفت مشكلة العينة/النتيجة وأُبلغ القسم الطالب","Sample/result problem detected; requesting unit informed"],["أُعيد سحب العينة/إصدار نتيجة مصححة موثقة","Sample recollected / corrected result issued and documented"]],
+infection:[["رُصدت ممارسة/عدوى محتملة وطُبق العزل الاحتياطي","Practice/possible infection spotted; precaution isolation applied"],["أُبلغت مكافحة العدوى وبُدئ الترصد/التطهير","Infection control informed; surveillance/disinfection started"]],
+device:[["تعطل الجهاز أثناء الاستخدام واستُبدل ببديل جاهز","Device failed in use and was replaced with a ready backup"],["أُبلغت الهندسة الطبية ووُسم الجهاز خارج الخدمة","Biomedical engineering informed; device tagged out of service"]],
+lines:[["اكتُشف خروج/انسداد الأنبوب ورُصدت حالة المريض","Tube dislodgement/blockage detected; patient assessed"],["أُعيد التثبيت/التركيب بتحقق موضع موثق","Re-secured/reinserted with documented position check"]],
+oxygen:[["اكتُشف نقص الأكسجين واستُبدل المصدر فورًا","Oxygen shortage detected; source replaced immediately"],["رُصد تشبع المريض حتى الاستقرار","Patient saturation monitored until stable"]],
+handover:[["اكتُشفت المعلومة الناقصة عند مراجعة الملف/التسليم","Missing information found on chart/handover review"],["أُعيد التسليم بأداة موحدة وقراءة راجعة","Handover repeated with standard tool and read-back"]],
+emergency:[["رُصد التدهور ونُودي فريق الطوارئ/الإنعاش","Deterioration recognized; emergency/resuscitation team called"],["بُدئ الإنعاش/التدخل وسُجلت الأوقات والأدوار","Resuscitation/intervention started; times and roles recorded"]],
+environment:[["رُصد الخطر البيئي وعُزل المكان فورًا","Environmental hazard spotted; area isolated immediately"],["أُبلغت الصيانة/الأمن وتُوبع الإصلاح حتى التأكيد","Maintenance/security informed; repair followed to confirmation"]],
+complaint:[["استُلمت الشكوى وأُكد استلامها للمريض/ذويه","Complaint received and acknowledged to patient/family"],["رُوجع الملف ورُد على الشاكي بموعد معلن","Record reviewed; complainant answered by declared date"]],
+general:[["اكتُشفت الواقعة وأُوقف الضرر أو احتُوي","Event discovered; harm stopped or contained"],["جُمعت الحقائق الأولية من الفريق والملف","Initial facts gathered from team and record"]],
+"dept-pharm":[["اكتُشف خلل الصيدلية وحُجز الصنف/الجرعة المتأثرة","Pharmacy gap found; affected item/dose quarantined"],["رُوجع الرصيد/السجل وأُبلغت الأقسام المتأثرة","Stock/register reviewed; affected units informed"]],
+"dept-nursing":[["رُصدت الملاحظة/التوثيق المتأخر وكُمل التقييم","Delayed observation/documentation spotted; assessment completed"],["أُبلغ مشرف التمريض وأُعيد توزيع المهام","Nurse supervisor informed; tasks reallocated"]],
+"dept-lab":[["اكتُشف خلل المعمل وأُوقفت النتائج المتأثرة","Laboratory flaw found; affected results held"],["أُعيد ضبط الجودة وإصدار النتائج المصححة","QC repeated and corrected results issued"]],
+"dept-radio":[["أُوقف الفحص/الجلسة عند اكتشاف خلل التحقق","Exam/session paused when check gap found"],["أُعيد التحقق من الهوية/الموضع/الخطة قبل الاستئناف","Identity/site/plan re-verified before resuming"]],
+"dept-onco":[["رُصد التفاعل/التسرب وأُوقف التسريب فورًا","Reaction/extravasation spotted; infusion stopped immediately"],["طُبق إجراء التسرب/التفاعل وأُبلغ الطبيب والصيدلي","Extravasation/reaction procedure applied; doctor/pharmacist informed"]],
+"dept-surgery":[["اكتُشف عدم جاهزية المريض قبل النقل/البدء","Patient unpreparedness detected before transfer/start"],["أُكمل التحضير وأُعيد تأكيده موثقًا","Preparation completed and re-confirmed with documentation"]],
+"dept-icu":[["رُصد تأخر الفرز/النقل وصُعّد لطلب سرير/مراقبة","Triage/transfer delay spotted; bed/monitoring escalated"],["أُعيد تقييم الأولوية ووُثق قرار النقل","Priority reassessed; transfer decision documented"]],
+"dept-blood":[["اكتُشف نقص/خلل مكون الدم وأُبلغ القسم الطالب","Component shortage/flaw found; requesting unit informed"],["دُور المخزون/طُلب بديل ووُثق التسليم","Stock rotated/alternative requested; handover documented"]]};
+var RCA_EXTRA_TEMPLATES=[
+{id:"dept-radiotherapy",ar:"قسم: العلاج الإشعاعي",en:"Dept: Radiotherapy",cats:[],depts:["علاج إشعاعي","إشعاعي"],
+ f:[["محاكاة/تخطيط دون تحقق هوية وموضع كامل","Simulation/planning without full identity and site check"],["تعديل خطة لم يصل لفريق الجلسة","Plan change not received by session team"],["إعداد جهاز/مثبت مريض غير مطابق للخطة","Machine setup/immobilization differs from plan"],["جلسة فائتة دون إعادة جدولة موثقة","Missed session without documented rescheduling"]],
+ r:[["لا تحقق فيزيائي مستقل موثق لكل خطة قبل أول جلسة","No documented independent physics check per plan before first session"],["تغييرات الخطة بلا مسار إبلاغ مغلق","Plan changes without a closed communication loop"]],
+ w:[["لماذا بدأت الجلسة دون اكتمال التحقق؟","Why did the session start without full verification?"],["لماذا لم يصل تعديل الخطة للفريق؟","Why did the plan change not reach the team?"]],
+ c:[["تحقق فيزيائي مستقل موثق قبل أول جلسة","Documented independent physics check before first session"],["قائمة تحقق هوية/موضع/خطة بكل جلسة","Identity/site/plan checklist every session"],["إبلاغ مغلق موثق بأي تعديل خطة","Closed-loop documented notice of any plan change"]],
+ t:[["أُوقفت الجلسة عند اكتشاف عدم تطابق الخطة/الموضع","Session paused when plan/site mismatch found"],["أُعيد التحقق الفيزيائي والهوية قبل الاستئناف","Physics and identity re-verified before resuming"]]},
+{id:"dept-outpatient",ar:"قسم: العيادات الخارجية والاستقبال",en:"Dept: Outpatient clinics & reception",cats:[],depts:["عيادات","استقبال","حجز"],
+ f:[["حجز/استدعاء مريض خاطئ أو ملف مريض آخر","Wrong patient called or another patient's file used"],["نتيجة/تحويل لم يصل للعيادة قبل الزيارة","Result/referral not in clinic before visit"],["انتظار طويل دون فرز أولوية أو إبلاغ","Long wait without priority triage or updates"],["طلب فحص/دواء دون شرح موعد ومتابعة","Test/medicine ordered without explaining date and follow-up"]],
+ r:[["لا تحقق هوية بمعرفين عند الاستقبال والاستدعاء","No two-identifier check at reception and call-in"],["مسار النتائج والتحويلات غير متتبع حتى الاستلام","Results/referrals not tracked to receipt"]],
+ w:[["لماذا استُدعي/عولج المريض الخاطئ؟","Why was the wrong patient called/treated?"],["لماذا لم تصل النتيجة قبل الزيارة؟","Why did the result not arrive before the visit?"]],
+ c:[["معرفان عند الاستقبال والاستدعاء ودخول العيادة","Two identifiers at reception, call-in, and clinic entry"],["قائمة نتائج/تحويلات منتظرة تُراجع يوميًا","Daily review of pending results/referrals list"],["إبلاغ المرضى بزمن الانتظار وأولوية الفرز","Inform patients of wait time and triage priority"]],
+ t:[["اكتُشف خطأ الاستدعاء/الملف وأُوقف قبل الإجراء","Call-in/file error detected and stopped before procedure"],["صُحح الحجز/الملف وأُبلغ المريض بالموعد الصحيح","Booking/file corrected; patient told the correct appointment"]]},
+{id:"dept-infection-quality",ar:"قسم: مكافحة العدوى والجودة وسلامة المرضى",en:"Dept: Infection control, Quality & patient safety",cats:[],depts:["عدوى","جودة","سلامة مرضى"],
+ f:[["تدقيق/جولة سلامة فائتة دون إعادة جدولة","Missed audit/safety round without rescheduling"],["بلاغ جسيم لم يُصعّد في مساره المعلن","Severe report not escalated on its declared pathway"],["مؤشر سلامة دون مقام/تعريف معلن","Safety indicator without declared denominator/definition"],["إجراء تصحيحي أُغلق دون دليل فعالية","Corrective action closed without effectiveness evidence"]],
+ r:[["لا تقويم تدقيق وجولات بمسؤول ومتابعة إغلاق","No audit/round calendar with owner and closure follow-up"],["تعريفات المؤشرات غير موثقة وموحدة","Indicator definitions not documented and unified"]],
+ w:[["لماذا فات التدقيق/التصعيد دون اكتشاف؟","Why was the audit/escalation missed undetected?"],["لماذا أُغلق الإجراء دون دليل؟","Why was the action closed without evidence?"]],
+ c:[["تقويم تدقيق وجولات بمسؤول وتتبع إغلاق","Audit/round calendar with owner and closure tracking"],["تعريف موثق لكل مؤشر بمقامه وفترته","Documented definition, denominator, and period per indicator"],["لا إغلاق CAPA دون دليل وفعالية موثقة","No CAPA closure without documented evidence and effectiveness"]],
+ t:[["رُصد تأخر التدقيق/التصعيد وصُعّد لمديرة الجودة","Audit/escalation delay spotted and escalated to Quality Manager"],["أُعيد جدولة الجولة ووُثق سبب التأخير","Round rescheduled with delay reason documented"]]},
+{id:"dept-admin-support",ar:"قسم: الإدارة والخدمات المساندة (صيانة/هندسة/نظافة/أمن/مخازن)",en:"Dept: Administration & support (maintenance/biomedical/cleaning/security/stores)",cats:[],depts:["إدارة","صيانة","هندسة","نظافة","أمن","مخازن عامة"],
+ f:[["طلب صيانة متأخر دون أولوية أو رد","Maintenance request delayed without priority or reply"],["جهاز طبي خارج الخدمة دون وسم/بديل","Medical device out of service without tag/backup"],["نظافة/نفايات غير مطابقة بمنطقة رعاية","Cleaning/waste non-compliant in a care area"],["مخزون مستلزمات حرجة نفد دون تنبيه","Critical supplies ran out without alert"]],
+ r:[["طلبات الخدمة لا تُتتبع حتى تأكيد الإصلاح","Service requests not tracked to repair confirmation"],["لا حد أدنى معلن لمخزون المستلزمات الحرجة","No declared minimum stock for critical supplies"]],
+ w:[["لماذا تأخر طلب الخدمة دون تصعيد؟","Why was the service request delayed without escalation?"],["لماذا نفد المخزون دون تنبيه مبكر؟","Why did stock run out without early alert?"]],
+ c:[["تتبع طلب خدمة برقم وأولوية وتأكيد إصلاح","Service-request tracking with number, priority, repair confirmation"],["وسم جهاز خارج الخدمة وبديل جاهز","Tag out-of-service device and provide ready backup"],["حد أدنى وتنبيه نقص للمستلزمات الحرجة","Minimum stock and shortage alert for critical supplies"]],
+ t:[["رُصد تأخر الخدمة/نقص المخزون وصُعّد للمسؤول","Service delay/stock shortage spotted and escalated"],["وُفر بديل مؤقت ووُثق موعد الإصلاح/التوريد","Temporary alternative provided; repair/supply date documented"]]},
+{id:"dept-anesthesia",ar:"قسم: التخدير والإفاقة",en:"Dept: Anaesthesia & recovery",cats:[],depts:["تخدير","إفاقة"],
+ f:[["تقييم ما قبل التخدير/صيام غير مؤكد","Pre-anaesthesia assessment/fasting not confirmed"],["دواء تخدير/تركيز متشابه دون تحقق","Similar anaesthetic drug/strength without check"],["تسليم للإفاقة دون معلومات حرجة","Recovery handover missing critical information"],["ألم/غثيان بعد العملية دون خطة موثقة","Post-operative pain/nausea without documented plan"]],
+ r:[["لا قائمة تحقق تخدير وإفاقة موحدة موثقة","No unified documented anaesthesia/recovery checklist"],["معايير خروج من الإفاقة غير مطبقة بانتظام","Recovery discharge criteria not consistently applied"]],
+ w:[["لماذا بدأ التخدير دون اكتمال التقييم؟","Why did anaesthesia start without complete assessment?"],["لماذا نقصت معلومات تسليم الإفاقة؟","Why was recovery handover information incomplete?"]],
+ c:[["قائمة تحقق تخدير: تقييم/صيام/حساسية/أدوية","Anaesthesia checklist: assessment/fasting/allergy/drugs"],["تسليم إفاقة موحد بمعايير خروج موثقة","Standard recovery handover with documented discharge criteria"],["وسم سرنجات التخدير بالاسم والتركيز والوقت","Label anaesthetic syringes with name, strength, time"]],
+ t:[["رُصدت مشكلة التخدير/الإفاقة ورُصدت العلامات الحيوية","Anaesthesia/recovery problem spotted; vitals monitored"],["أُبلغ طبيب التخدير وطُبقت خطة الإفاقة/الألم","Anaesthetist informed; recovery/pain plan applied"]]},
+{id:"dept-emergency",ar:"قسم: الطوارئ",en:"Dept: Emergency",cats:[],depts:["طوارئ"],
+ f:[["فرز أولوية لا يطابق خطورة الحالة","Triage priority mismatched to acuity"],["إعادة تقييم منتظري الطوارئ متأخرة","Waiting-patient reassessment delayed"],["نتيجة عاجلة لم تصل لفريق الطوارئ","Urgent result not received by emergency team"],["نقل/تحويل دون تسليم موثق","Transfer/referral without documented handover"]],
+ r:[["معايير فرز وإعادة تقييم غير مطبقة بانتظام","Triage/reassessment criteria not consistently applied"],["مسار نتائج عاجلة غير مغلق الحلقة","Urgent-result pathway not closed-loop"]],
+ w:[["لماذا قُدّرت الأولوية بأقل من الخطورة؟","Why was priority underestimated?"],["لماذا تأخرت إعادة التقييم/النتيجة؟","Why were reassessment/result delayed?"]],
+ c:[["فرز بمعايير معلنة وإعادة تقييم مجدولة","Declared triage criteria with scheduled reassessment"],["تبليغ نتيجة عاجلة بقراءة راجعة موثقة","Urgent result read-back documented"],["تسليم نقل موحد موثق","Standard documented transfer handover"]],
+ t:[["رُصد تدهور منتظر الطوارئ وأُعيد فرزه فورًا","Waiting patient deterioration spotted and re-triaged immediately"],["صُعّدت الحالة لطبيب الطوارئ/العناية","Case escalated to emergency/ICU doctor"]]},
+{id:"dept-dialysis",ar:"قسم: الغسيل الكلوي",en:"Dept: Dialysis",cats:[],depts:["غسيل","كلوي"],
+ f:[["وصفة غسيل/وزن جاف غير محدثة","Dialysis prescription/dry weight not updated"],["فحص ماء/جهاز غسيل غير موثق قبل الجلسة","Water/machine check undocumented before session"],["وصلة وعائية دون تقييم قبل الإبر","Vascular access not assessed before needling"],["هبوط ضغط أثناء الجلسة دون خطة معلنة","Intradialytic hypotension without declared plan"]],
+ r:[["لا قائمة بدء جلسة موحدة موثقة","No unified documented session-start checklist"],["مراجعة وصفة الغسيل الدورية غير مجدولة","Periodic dialysis-prescription review not scheduled"]],
+ w:[["لماذا بدأت الجلسة دون اكتمال الفحوص؟","Why did the session start without complete checks?"],["لماذا لم تُحدّث وصفة الغسيل؟","Why was the dialysis prescription not updated?"]],
+ c:[["قائمة بدء جلسة: هوية/وصفة/وزن/وصلة/ماء","Session-start checklist: identity/prescription/weight/access/water"],["مراجعة دورية موثقة لوصفة الغسيل والوزن الجاف","Documented periodic prescription and dry-weight review"],["خطة معلنة لهبوط الضغط أثناء الجلسة","Declared intradialytic hypotension plan"]],
+ t:[["رُصدت مشكلة أثناء الجلسة وأُبطئ/أُوقف الغسيل بأمان","In-session problem spotted; dialysis slowed/stopped safely"],["رُصدت العلامات وأُبلغ الطبيب المسؤول","Vitals monitored and responsible doctor informed"]]},
+{id:"dept-cardiology",ar:"قسم: القلب والقسطرة القلبية ورعاية القلب",en:"Dept: Cardiology, cath lab & cardiac care",cats:[],depts:["قلب","قسطرة"],
+ f:[["ألم صدر دون رسم قلب/تروبونين في مساره","Chest pain without ECG/troponin on its pathway"],["دواء مضاد تجلط/صفائح دون مراجعة نزف","Anticoagulant/antiplatelet without bleeding review"],["تحضير قسطرة: حساسية صبغة/كلى غير مؤكدة","Cath preparation: contrast allergy/kidney not confirmed"],["مراقبة قلب متقطعة لمريض عالي الخطورة","Intermittent cardiac monitoring for high-risk patient"]],
+ r:[["مسار ألم الصدر غير مطبق بزمن ومسؤول معلن","Chest-pain pathway not applied with declared time/owner"],["لا قائمة تحقق قبل القسطرة موثقة","No documented pre-cath checklist"]],
+ w:[["لماذا تأخر رسم القلب/التقييم؟","Why were ECG/assessment delayed?"],["لماذا بدأت القسطرة دون اكتمال التحضير؟","Why did cath start without complete preparation?"]],
+ c:[["مسار ألم صدر بزمن ومسؤول معلن","Chest-pain pathway with declared time and owner"],["قائمة تحقق قسطرة: حساسية/كلى/أدوية/موافقة","Cath checklist: allergy/kidney/medicines/consent"],["مراقبة مستمرة موثقة لعاليي الخطورة","Documented continuous monitoring for high-risk patients"]],
+ t:[["رُصد ألم الصدر/تغير المراقبة وصُعّد فورًا","Chest pain/monitor change spotted and escalated immediately"],["أُجري رسم القلب وأُبلغ طبيب القلب","ECG done and cardiologist informed"]]},
+{id:"dept-peds",ar:"قسم: الأطفال وحديثي الولادة",en:"Dept: Paediatrics & neonatology",cats:[],depts:["أطفال","حديثي","حضّانات","حضانات"],
+ f:[["جرعة طفل دون وزن حديث موثق","Child dose without recent documented weight"],["تعريف وليد/سوار أم وطفل غير متطابق","Newborn/mother band mismatch"],["تغذية/حليب لمريض خاطئ أو بموعد خاطئ","Feed/milk to wrong baby or wrong time"],["تدهور طفل لم يُرصد بدرجة إنذار مبكر","Child deterioration missed by early-warning score"]],
+ r:[["لا إلزام بوزن حديث وحساب جرعة مزدوج للأطفال","No enforced recent weight and double dose calculation for children"],["مسار تعريف الوليد والتغذية غير محكم","Newborn identification/feeding pathway not controlled"]],
+ w:[["لماذا حُسبت الجرعة دون وزن حديث؟","Why was the dose calculated without recent weight?"],["لماذا لم يُكتشف عدم تطابق السوار؟","Why was the band mismatch not detected?"]],
+ c:[["وزن حديث موثق وحساب جرعة مزدوج للأطفال","Recent documented weight and double dose calculation"],["مطابقة سوار الأم والوليد قبل كل تغذية/إجراء","Mother/newborn band match before every feed/procedure"],["درجة إنذار مبكر أطفال وتصعيد معلن","Paediatric early-warning score with declared escalation"]],
+ t:[["رُصدت مشكلة الطفل/الوليد وأُوقف الإجراء/التغذية","Child/newborn problem spotted; procedure/feed stopped"],["أُبلغ طبيب الأطفال/الوليد ورُصدت العلامات","Paediatrician/neonatologist informed; vitals monitored"]]},
+{id:"dept-obgyn",ar:"قسم: النسا والولادة",en:"Dept: Obstetrics & gynaecology",cats:[],depts:["نسا","ولادة"],
+ f:[["مراقبة جنين/طلق غير موثقة بانتظام","Fetal/labour monitoring not regularly documented"],["دواء محفز ولادة دون خطة ومراقبة معلنة","Induction drug without declared plan/monitoring"],["نزف بعد الولادة لم يُقدّر/يُصعّد مبكرًا","Postpartum bleeding underestimated/escalated late"],["موافقة/شرح إجراء غير مكتمل","Procedure consent/explanation incomplete"]],
+ r:[["لا مسار تصعيد ولادة/نزف بزمن ومسؤول معلن","No labour/bleeding escalation pathway with declared time/owner"],["مراجعة حالات الولادة الحرجة غير منتظمة","Critical obstetric case review not regular"]],
+ w:[["لماذا تأخر تصعيد حالة الولادة/النزف؟","Why was labour/bleeding escalation delayed?"],["لماذا نقص توثيق مراقبة الجنين؟","Why was fetal monitoring documentation incomplete?"]],
+ c:[["مسار تصعيد ولادة ونزف بزمن ومسؤول معلن","Labour/bleeding escalation pathway with declared time/owner"],["توثيق مراقبة جنين وطلق بجدول معلن","Fetal/labour monitoring documented on declared schedule"],["عدة نزف بعد الولادة جاهزة ومعلنة","Ready, posted postpartum haemorrhage kit"]],
+ t:[["رُصد نزف/تدهور ولادة وصُعّد لفريق النسا فورًا","Bleeding/labour deterioration spotted and escalated immediately"],["قُدّر فقد الدم وبُدئت خطة النزف الموثقة","Blood loss estimated; documented haemorrhage plan started"]]},
+{id:"dept-surgical-specialties",ar:"عائلة: الجراحات التخصصية (عظام/مسالك/جراحة أطفال/قلب وصدر/أوعية/تجميل/مخ وأعصاب/عمود فقري)",en:"Family: Surgical specialties (orthopaedics/urology/paediatric surgery/cardiothoracic/vascular/plastics/neurosurgery/spine)",cats:[],depts:["عظام","مسالك","جراحة أطفال","قلب وصدر","أوعية","تجميل","مخ وأعصاب","عمود فقري"],
+ f:[["تحديد موضع/جانب الجراحة غير موثق","Surgical site/side marking undocumented"],["تحضير تخصصي (أمعاء/جلد/مثانة) غير مكتمل","Specialty preparation (bowel/skin/bladder) incomplete"],["غرسة/طرف/دعامة بمقاس غير مؤكد قبل البدء","Implant/prosthesis/stent size unconfirmed before start"],["خطة ما بعد عملية تخصصية غير معلنة للفريق","Specialty post-operative plan not shared with team"]],
+ r:[["لا قائمة تحقق تخصصية قبل العملية موثقة","No documented specialty pre-operative checklist"],["توفر الغرسات والمقاسات لا يُؤكد قبل الجدولة","Implant/size availability not confirmed before scheduling"]],
+ w:[["لماذا بدأت العملية دون تأكيد الموضع/الغرسة؟","Why did surgery start without site/implant confirmation?"],["لماذا لم تصل خطة ما بعد العملية للفريق؟","Why did the post-op plan not reach the team?"]],
+ c:[["تحديد موضع/جانب موثق قبل التخدير","Documented site/side marking before anaesthesia"],["تأكيد غرسة ومقاس وبدائل قبل الجدولة","Confirm implant, size, and alternatives before scheduling"],["خطة ما بعد عملية مكتوبة بتسليم موثق","Written post-op plan with documented handover"]],
+ t:[["أُوقفت العملية عند اكتشاف خلل موضع/غرسة","Operation paused when site/implant gap found"],["أُعيد تأكيد الموضع والغرسة والخطة قبل البدء","Site, implant, and plan re-confirmed before starting"]]},
+{id:"dept-senses",ar:"عائلة: العيون والرمد والأنف والأذن والجلدية والأسنان",en:"Family: Ophthalmology, ENT, dermatology & dental",cats:[],depts:["عيون","رمد","أنف وأذن","جلدية","أسنان"],
+ f:[["عين/سن/جانب إجراء غير مؤكد قبل البدء","Eye/tooth/side unconfirmed before starting"],["قطرة/مخدر موضعي بتركيز أو مريض خاطئ","Eye drop/local anaesthetic wrong strength or patient"],["أدوات أسنان/منظار دون تعقيم موثق","Dental/scope instruments without documented sterilization"],["حساسية مخدر موضعي لم تُسأل","Local-anaesthetic allergy not asked"]],
+ r:[["لا تحقق جانب/موضع موحد قبل الإجراءات الصغيرة","No unified side/site check before minor procedures"],["تتبع تعقيم الأدوات غير موثق بالدفعة","Instrument sterilization not batch-tracked"]],
+ w:[["لماذا بدأ الإجراء دون تأكيد الجانب/السن؟","Why did the procedure start without side/tooth confirmation?"],["لماذا لم يُوثق تعقيم الأدوات؟","Why was instrument sterilization undocumented?"]],
+ c:[["تحقق هوية وجانب/عين/سن قبل كل إجراء","Identity and side/eye/tooth check before every procedure"],["وسم قطرات ومخدر موضعي بالاسم والتركيز","Label drops/local anaesthetic with name and strength"],["تتبع تعقيم أدوات برقم دفعة موثق","Batch-tracked instrument sterilization"]],
+ t:[["أُوقف الإجراء عند الشك في الجانب/السن/العين","Procedure stopped on side/tooth/eye doubt"],["أُعيد التحقق من الهوية والموضع قبل الاستئناف","Identity and site re-verified before resuming"]]},
+{id:"dept-endo-rehab",ar:"عائلة: المناظير والعلاج الطبيعي والتخاطب",en:"Family: Endoscopy, physiotherapy & speech therapy",cats:[],depts:["مناظير","علاج طبيعي","تخاطب"],
+ f:[["تحضير منظار (صيام/أمعاء/أدوية سيولة) غير مؤكد","Endoscopy preparation (fasting/bowel/anticoagulants) unconfirmed"],["تطهير منظار عالي المستوى غير موثق بالدفعة","High-level scope disinfection not batch-documented"],["جلسة تأهيل دون تقييم ألم/قدرة حديث","Rehab session without recent pain/ability assessment"],["خطة بلع/تخاطب لم تصل لفريق التمريض","Swallowing/speech plan not received by nursing team"]],
+ r:[["لا قائمة تحضير منظار موحدة موثقة","No unified documented endoscopy preparation checklist"],["خطط التأهيل والبلع بلا مسار إبلاغ مغلق","Rehab/swallowing plans without closed communication loop"]],
+ w:[["لماذا بدأ المنظار دون اكتمال التحضير؟","Why did endoscopy start without complete preparation?"],["لماذا لم تصل خطة البلع/التأهيل للفريق؟","Why did the swallowing/rehab plan not reach the team?"]],
+ c:[["قائمة تحضير منظار: صيام/أمعاء/سيولة/موافقة","Endoscopy prep checklist: fasting/bowel/anticoagulants/consent"],["توثيق تطهير منظار برقم دفعة ومريض","Scope disinfection documented by batch and patient"],["خطة تأهيل/بلع مكتوبة بتسليم موثق","Written rehab/swallowing plan with documented handover"]],
+ t:[["أُوقف المنظار/الجلسة عند اكتشاف خلل التحضير","Endoscopy/session stopped when preparation gap found"],["أُعيد تأكيد التحضير والخطة قبل الاستئناف","Preparation and plan re-confirmed before resuming"]]},
+{id:"dept-internal",ar:"عائلة: الباطنة والصدرية والحمى",en:"Family: Internal medicine, chest & fever",cats:[],depts:["باطنة","صدرية","حمى"],
+ f:[["تدهور باطني لم يُرصد بدرجة إنذار مبكر","Medical deterioration missed by early-warning score"],["مضاد حيوي دون مراجعة زرع/حساسية/كلى","Antibiotic without culture/allergy/kidney review"],["عزل عدوى تنفسية/حمى غير مطبق","Respiratory/fever infection isolation not applied"],["خطة خروج ومتابعة أدوية غير واضحة","Discharge and medicine follow-up plan unclear"]],
+ r:[["مراجعة يومية للمرضى المتدهورين غير منتظمة","Daily review of deteriorating patients not regular"],["سياسة مضادات وعزل غير مدققة بالتغذية الراجعة","Antibiotic/isolation policy not audited with feedback"]],
+ w:[["لماذا تأخر اكتشاف التدهور؟","Why was deterioration detected late?"],["لماذا لم تُراجع المضادات/العزل؟","Why were antibiotics/isolation not reviewed?"]],
+ c:[["درجة إنذار مبكر وتصعيد بحدود معلنة","Early-warning score with declared escalation thresholds"],["مراجعة مضاد حيوي: زرع/حساسية/وظائف كلى","Antibiotic review: culture/allergy/kidney function"],["خطة خروج مكتوبة بأدوية وموعد متابعة","Written discharge plan with medicines and follow-up date"]],
+ t:[["رُصد تدهور المريض وصُعّد للطبيب/العناية","Patient deterioration spotted and escalated to doctor/ICU"],["طُبق العزل الاحتياطي وأُبلغت مكافحة العدوى","Precaution isolation applied; infection control informed"]]},
+{id:"dept-neuropsych",ar:"عائلة: النفسية والعصبية ووحدة السكتة الدماغية",en:"Family: Psychiatry, neurology & stroke unit",cats:[],depts:["نفسية","عصبية","سكتة"],
+ f:[["خطر إيذاء نفس/هروب دون تقييم وملاحظة معلنة","Self-harm/absconding risk without declared assessment/observation"],["أعراض سكتة لم تُصعّد بمسار زمني معلن","Stroke symptoms not escalated on declared time pathway"],["دواء نفسي دون مراجعة تفاعلات/آثار جانبية","Psychiatric medicine without interaction/side-effect review"],["تقييد/عزل دون مبرر ومراجعة موثقة","Restraint/seclusion without documented rationale/review"]],
+ r:[["تقييم خطر نفسي وملاحظة غير موحدين","Psychiatric risk assessment/observation not standardized"],["مسار سكتة بزمن ومسؤول غير مطبق بانتظام","Stroke pathway time/owner not consistently applied"]],
+ w:[["لماذا تأخر تصعيد السكتة/الخطر النفسي؟","Why was stroke/psychiatric-risk escalation delayed?"],["لماذا لم تُطبق الملاحظة المعلنة؟","Why was declared observation not applied?"]],
+ c:[["تقييم خطر نفسي وملاحظة بمستوى معلن","Psychiatric risk assessment with declared observation level"],["مسار سكتة بزمن بدء أعراض ومسؤول معلن","Stroke pathway with symptom-onset time and declared owner"],["مراجعة موثقة لأي تقييد/عزل وبدائله","Documented review of any restraint/seclusion and alternatives"]],
+ t:[["رُصدت أعراض سكتة/خطر نفسي وصُعّدت فورًا","Stroke symptoms/psychiatric risk spotted and escalated immediately"],["سُجل وقت بدء الأعراض وبُدئت الملاحظة المعلنة","Symptom-onset time recorded; declared observation started"]]},
+{id:"dept-burns-transport",ar:"عائلة: الحروق والإسعاف والنقل",en:"Family: Burns, ambulance & transport",cats:[],depts:["حروق","إسعاف","نقل"],
+ f:[["تقدير مساحة/عمق حرق وسوائل غير موثق","Burn area/depth and fluids not documented"],["ضماد حرق دون تعقيم/مسكن موثق","Burn dressing without documented asepsis/analgesia"],["نقل مريض دون أكسجين/مراقبة/تسليم كافٍ","Patient transport without adequate oxygen/monitoring/handover"],["تأخر إسعاف/نقل دون إبلاغ القسم المستقبل","Ambulance/transport delay without informing receiving unit"]],
+ r:[["لا قائمة نقل مريض موحدة بمعدات وتسليم","No unified patient-transport checklist with equipment/handover"],["خطة حروق وسوائل غير مراجعة بجدول معلن","Burn/fluid plan not reviewed on declared schedule"]],
+ w:[["لماذا نُقل المريض دون تجهيز كافٍ؟","Why was the patient transported without adequate preparation?"],["لماذا تأخر النقل دون إبلاغ؟","Why was transport delayed without notification?"]],
+ c:[["قائمة نقل: أكسجين/مراقبة/أدوية/تسليم موثق","Transport checklist: oxygen/monitoring/medicines/documented handover"],["توثيق مساحة الحرق والسوائل ومراجعتها","Document burn area, fluids, and their review"],["إبلاغ القسم المستقبل بموعد وحالة النقل","Inform receiving unit of transport time and condition"]],
+ t:[["رُصدت مشكلة حرق/نقل ورُصدت العلامات الحيوية","Burn/transport problem spotted; vitals monitored"],["أُبلغ القسم المستقبل/الطبيب بحالة المريض وموعد الوصول","Receiving unit/doctor told patient condition and arrival time"]]},
+{id:"dept-family",ar:"عائلة: طب الأسرة والعلاج الحر وأقسام أخرى",en:"Family: Family medicine, private treatment & other departments",cats:[],depts:["طب الأسرة","علاج حر","أخرى"],
+ f:[["تحويل/متابعة دون ملخص ومسؤول واضح","Referral/follow-up without summary and clear owner"],["فحص دوري/تطعيم فائت دون استدعاء","Missed screening/vaccination without recall"],["نتيجة فحص لم تُبلَّغ للمريض بموعد معلن","Test result not communicated by declared date"],["قسم غير مصنف دون مسار جودة واضح","Unclassified department without clear quality pathway"]],
+ r:[["لا سجل متابعة واستدعاء موحد","No unified follow-up/recall register"],["الأقسام الأخرى بلا قالب ومسؤول جودة معلن","Other departments without declared template/quality owner"]],
+ w:[["لماذا فاتت المتابعة/النتيجة دون اكتشاف؟","Why were follow-up/result missed undetected?"],["لماذا لا مسار واضح لهذا القسم؟","Why is there no clear pathway for this department?"]],
+ c:[["سجل متابعة واستدعاء بمواعيد ومسؤول","Follow-up/recall register with dates and owner"],["إبلاغ نتيجة بموعد معلن وتوثيق الاستلام","Communicate results by declared date with documented receipt"],["تحديد مسؤول جودة وقالب لكل قسم آخر","Named quality owner and template for every other department"]],
+ t:[["اكتُشفت متابعة/نتيجة فائتة واستُدعي المريض","Missed follow-up/result found; patient recalled"],["وُثق ملخص التحويل ومسؤول المتابعة","Referral summary and follow-up owner documented"]]}];
+RCA_LIBRARY=RCA_LIBRARY.concat(RCA_EXTRA_TEMPLATES);
+/* Explicit map: each of the 46 Ministry reporting departments -> template.
+   Family templates are labelled as families in their names above. */
+var RCA_MOH_MAP={"الطوارئ":"dept-emergency","قسم العمليات":"dept-surgery","الإفاقة":"dept-anesthesia",
+"وحدة الرعاية المركزة للبالغين":"dept-icu","وحدة رعاية القلب المركزة":"dept-cardiology",
+"وحدة رعاية الأطفال حديثي الولادة المركزة":"dept-peds","وحدة رعاية الأطفال المركزة":"dept-peds",
+"الاستقبال/الاستعلامات":"dept-outpatient","الأشعة":"dept-radio","بنك الدم":"dept-blood","المعمل":"dept-lab",
+"الصيدلية":"dept-pharm","العيادات الخارجية":"dept-outpatient","وحدة/قسم الغسيل الكلوي":"dept-dialysis",
+"وحدة/قسم القسطرة القلبية":"dept-cardiology","القسم الداخلي باطنة":"dept-internal","القسم الداخلي جراحة":"dept-surgery",
+"القسم الداخلي أطفال":"dept-peds","القسم الداخلي نسا وولادة":"dept-obgyn","القسم الداخلي عظام":"dept-surgical-specialties",
+"القسم الداخلي عيون":"dept-senses","القسم الداخلي أنف وأذن وحنجرة":"dept-senses","القسم الداخلي جلدية":"dept-senses",
+"القسم الداخلي نفسية وعصبية":"dept-neuropsych","القسم الداخلي مسالك":"dept-surgical-specialties",
+"القسم الداخلي أسنان":"dept-senses","القسم الداخلي مناظير":"dept-endo-rehab","القسم الداخلي علاج طبيعي":"dept-endo-rehab",
+"القسم الداخلي تخاطب":"dept-endo-rehab","القسم الداخلي أورام":"dept-onco","القسم الداخلي علاج أورام إشعاعي":"dept-radiotherapy",
+"القسم الداخلي صدرية":"dept-internal","القسم الداخلي حمى":"dept-internal","القسم الداخلي رمد":"dept-senses",
+"القسم الداخلي جراحة أطفال":"dept-surgical-specialties","القسم الداخلي جراحة قلب وصدر":"dept-surgical-specialties",
+"القسم الداخلي جراحة أوعية دموية":"dept-surgical-specialties","القسم الداخلي جراحة تجميل":"dept-surgical-specialties",
+"القسم الداخلي جراحة مخ وأعصاب":"dept-surgical-specialties","القسم الداخلي جراحة عمود فقري":"dept-surgical-specialties",
+"أخرى":"dept-family","وحدة السكتة الدماغية":"dept-neuropsych","إسعاف":"dept-burns-transport",
+"العلاج الحر":"dept-family","طب الأسرة":"dept-family","وحدة الحروق":"dept-burns-transport"};
+function rcaMohDepts(id){return Object.keys(RCA_MOH_MAP).filter(function(k){return RCA_MOH_MAP[k]===id;});}
+function rcaUnitFor(deptLabel){var dl=deptLabel||"";
+ return RCA_PHARM_UNITS.filter(function(u){return dl.indexOf(u.unit)>-1;})[0]||null;}
+function rcaCounts(){var n=RCA_TIMELINE.length;
+ RCA_LIBRARY.forEach(function(t){n+=t.f.length+t.r.length+t.w.length+t.c.length
+  +((t.t||RCA_TPL_TIMELINE[t.id]||[]).length);});
+ RCA_PHARM_UNITS.forEach(function(u){n+=u.f.length+u.r.length+u.c.length;});
+ return {templates:RCA_LIBRARY.length,choices:n};}
 var qwRcaTpl=null,qwRcaCtx=null;
 function rcaSuggest(c,r){var cat=(r&&typeof r.cat==="number")?r.cat:null,dl=(c&&c.deptLabel)||"";
- return RCA_LIBRARY.map(function(t,i){var s=0;if(cat!==null&&t.cats.indexOf(cat)>-1)s+=3;
-  t.depts.forEach(function(k){if(dl.indexOf(k)>-1)s+=2;});return{t:t,i:i,s:s};})
+ /* V83: department template and event template both surface first (★):
+    exact Ministry-department map, then department keyword, then event. */
+ return RCA_LIBRARY.map(function(t,i){var s=0;
+  if(cat!==null&&t.cats.indexOf(cat)>-1)s+=3;
+  var kw=false;t.depts.forEach(function(k){if(k&&dl.indexOf(k)>-1)kw=true;});
+  if(kw)s+=t.id.indexOf("dept-")===0?5:2;
+  Object.keys(RCA_MOH_MAP).forEach(function(k){if(RCA_MOH_MAP[k]===t.id&&dl.indexOf(k)>-1)s+=7;});
+  return{t:t,i:i,s:s};})
  .sort(function(a,b){return b.s-a.s||a.i-b.i;});}
 function rcaChip(target,pair,ar,prefix,suffix){var txt=(prefix||"")+(ar?pair[0]:pair[1])+(suffix||"");
  return "<button type='button' class='rca-chip' data-rca-add='"+target+"' data-rca-text='"+esc(txt)+"' aria-pressed='false'>"+esc(ar?pair[0]:pair[1])+"</button>";}
@@ -2643,15 +2867,24 @@ function rcaLibHTML(c,r,ar){qwRcaCtx={id:c.id,cat:(r&&typeof r.cat==="number")?r
     under their own field (rcaFieldLibHTML), not one long library
     pushing the three fields and save button off screen. */
  return "<details class='rca-head' id='rcaLib'><summary>"+esc((ar?"مكتبة RCA — القالب: ":"RCA library — template: ")+(ar?t.ar:t.en)+(ar?" (★ مقترح لهذا البلاغ؛ مقترحات بانتظار اعتماد الجودة)":" (★ suggested for this report; suggestions pending Quality approval)"))+"</summary>"
-  +"<p class='rca-note'>"+esc(ar?"اختر القالب ثم افتح «اختيارات جاهزة» تحت كل حقل — النقر يملأ الحقل ويبقى قابلًا للتعديل، ولا يُحفظ شيء إلا بزر الحفظ.":"Pick a template, then open “Ready choices” under each field — tapping fills the field, still editable; nothing saves until the save button.")+"</p>"
+  +"<p class='rca-note'>"+esc(ar?("اختر القالب ثم افتح «اختيارات جاهزة» تحت كل حقل — النقر يملأ الحقل ويبقى قابلًا للتعديل، ولا يُحفظ شيء إلا بزر الحفظ. المكتبة: "+rcaCounts().templates+" قالبًا (١٥ نوع واقعة + ٢٥ قسمًا/عائلة أقسام تغطي أقسام الإبلاغ الـ46 ووحدات الصيدلية العشر) و"+rcaCounts().choices+" اختيارًا، كلها مقترحات بانتظار اعتماد الجودة.")
+      :("Pick a template, then open “Ready choices” under each field — tapping fills the field, still editable; nothing saves until the save button. Library: "+rcaCounts().templates+" templates (15 event types + 25 department/family templates covering all 46 reporting departments and the ten pharmacy units) and "+rcaCounts().choices+" choices, all suggestions pending Quality approval."))+"</p>"
   +"<input id='rcaSearch' type='search' aria-label='"+esc(ar?"ابحث في مكتبة RCA":"Search RCA library")+"' placeholder='"+esc(ar?"ابحث: ثلاجة، سقوط، تسليم، LASA…":"Search: fridge, fall, handover, LASA…")+"'>"
-  +"<div class='rca-chips'>"+x.sug.map(function(y){return "<button type='button' class='rca-chip rca-tpl"+(y.t.id===t.id?" on":"")+"' data-rca-tpl='"+y.t.id+"' aria-pressed='"+(y.t.id===t.id)+"'>"+(y.s>0?"★ ":"")+esc(ar?y.t.ar:y.t.en)+"</button>";}).join("")+"</div></details>";}
+  +"<div class='rca-chips'>"+x.sug.map(function(y){
+     var hay=[y.t.ar,y.t.en].concat(rcaMohDepts(y.t.id)).concat(y.t.depts||[])
+      .concat(y.t.id==="dept-pharm"?RCA_PHARM_UNITS.map(function(u){return u.unit+" "+u.en;}):[])
+      .concat([].concat(y.t.f,y.t.r,y.t.w,y.t.c,y.t.t||[]).map(function(q){return q[0]+" "+q[1];})).join(" ");
+     return "<button type='button' class='rca-chip rca-tpl"+(y.t.id===t.id?" on":"")+"' data-rca-tpl='"+y.t.id+"' data-rca-search='"+esc(hay)+"' aria-pressed='"+(y.t.id===t.id)+"'>"+(y.s>0?"★ ":"")+esc(ar?y.t.ar:y.t.en)+"</button>";}).join("")
+  +"</div><p class='sub rca-none' id='rcaNone' role='status' hidden>"+esc(ar?"لا قالب أو اختيار مطابق لبحثك — جرّب اسم قسم أو كلمة أخرى.":"No template or choice matches your search — try a department name or another word.")+"</p></details>";}
 function rcaFieldLibHTML(c,r,ar,field){var t=rcaTplOf(c,r).t;
- var defs={timeline:[ar?"الخط الزمني":"Timeline",RCA_TIMELINE.map(function(q){return rcaChip("qwInvTimeline",q,ar);}).join("")],
-  factors:[ar?"العوامل المساهمة":"Contributory factors",t.f.map(function(q){return rcaChip("qwInvFactors",q,ar);}).join("")],
-  root:[ar?"السبب الجذري":"Root cause",t.r.map(function(q){return rcaChip("qwInvRoot",q,ar);}).join("")
+ var unit=t.id==="dept-pharm"?rcaUnitFor(c&&c.deptLabel):null;
+ var unitChips=function(target,list){return unit?list.map(function(q){return rcaChip(target,q,ar);}).join(""):"";};
+ var tplTimeline=(t.t||RCA_TPL_TIMELINE[t.id]||[]).concat(RCA_TIMELINE);
+ var defs={timeline:[ar?"الخط الزمني":"Timeline",tplTimeline.map(function(q){return rcaChip("qwInvTimeline",q,ar);}).join("")],
+  factors:[ar?"العوامل المساهمة":"Contributory factors",unitChips("qwInvFactors",unit?unit.f:[])+t.f.map(function(q){return rcaChip("qwInvFactors",q,ar);}).join("")],
+  root:[ar?"السبب الجذري":"Root cause",unitChips("qwInvRoot",unit?unit.r:[])+t.r.map(function(q){return rcaChip("qwInvRoot",q,ar);}).join("")
     +t.w.map(function(q){return rcaChip("qwInvRoot",q,ar,ar?"لماذا؟ ":"Why? "," ← ");}).join("")],
-  capa:["CAPA",t.c.map(function(q){return rcaChip("qwCapaDesc",q,ar);}).join("")]};
+  capa:["CAPA",unitChips("qwCapaDesc",unit?unit.c:[])+t.c.map(function(q){return rcaChip("qwCapaDesc",q,ar);}).join("")]};
  var d=defs[field];if(!d)return "";
  return "<details class='rca-field-lib' data-rca-group='"+field+"'><summary>"+esc((ar?"اختيارات جاهزة — ":"Ready choices — ")+d[0])+"</summary><div class='rca-chips'>"+d[1]+"</div></details>";}
 function rcaRefreshChips(){document.querySelectorAll("[data-rca-add]").forEach(function(b){
@@ -2677,11 +2910,18 @@ function bindRcaLib(){var lib=$("rcaLib");if(!lib&&!document.querySelector("[dat
   else f.value=(f.value.trim()?f.value.trim()+"\n":"")+"• "+txt;
   rcaRefreshChips();
   if(b.getAttribute("data-rca-add")==="qwCapaDesc")toast(lang==="ar"?"أُضيف لوصف CAPA — أكمل المسؤول والموعد والدليل.":"Added to CAPA description — complete owner, due date, evidence.");});});
- var srch=$("rcaSearch");if(srch)srch.addEventListener("input",function(){var q=srch.value.trim().toLowerCase();
+ var srch=$("rcaSearch");if(srch)srch.addEventListener("input",function(){var q=srch.value.trim();
+  var match=function(txt){return !q||(typeof qwSearchMatch==="function"?qwSearchMatch(q,[txt]):txt.toLowerCase().indexOf(q.toLowerCase())>-1);};
+  var anyTpl=false;
+  document.querySelectorAll("[data-rca-tpl]").forEach(function(ch){
+   var show=match(ch.textContent+" "+(ch.getAttribute("data-rca-search")||""));
+   ch.style.display=show?"":"none";if(show)anyTpl=true;});
+  var anyField=false;
   document.querySelectorAll("[data-rca-group]").forEach(function(g){var any=false;
-   g.querySelectorAll(".rca-chip").forEach(function(ch){var show=!q||ch.textContent.toLowerCase().indexOf(q)>-1;
+   g.querySelectorAll(".rca-chip").forEach(function(ch){var show=match(ch.textContent);
     ch.style.display=show?"":"none";if(show)any=true;});
-   g.style.display=any?"":"none";if(q&&any)g.open=true;});});}
+   g.style.display=any?"":"none";if(any)anyField=true;if(q&&any)g.open=true;});
+  var none=$("rcaNone");if(none)none.hidden=!q||anyTpl||anyField;});}
 
 function qwClsLabel(code,ar){var m={NEAR_MISS:["حدث كاد يقع","Near miss"],HARM_INCIDENT:["حدث بضرر","Harm incident"],NO_HARM_INCIDENT:["حدث دون ضرر","No-harm incident"],UNSAFE_CONDITION:["ظرف غير آمن","Unsafe condition"],NON_PATIENT_INCIDENT:["واقعة غير مرتبطة بمريض","Non-patient incident"],PENDING_CLASSIFICATION:["بانتظار تصنيف الجودة","Pending Quality classification"]};var x=m[code];return x?(ar?x[0]:x[1]):(code||"—");}
 function qwSevLabel(sev,ar){var m={MILD:["ضرر خفيف","Mild harm"],MODERATE:["ضرر متوسط","Moderate harm"],SEVERE:["ضرر جسيم","Severe harm"],DEATH:["وفاة مرتبطة محتملًا","Possibly related death"],UNKNOWN:["ضرر غير مؤكد","Uncertain harm"],NONE:["لم يُلاحظ ضرر","No observed harm"]};var x=m[sev];return x?(ar?x[0]:x[1]):"";}
@@ -2855,13 +3095,19 @@ function qualityWorkspaceHTML(s){
   qwSel=selIdx;
   var c=(!qwHoldSelection&&selIdx>-1&&cases[selIdx])?cases[selIdx]:null;
   qwCurrentRef=c?c.id:null;
-  var invNames=(typeof qualityEmployees==="function"?qualityEmployees():[]).map(function(e){
-    var real=e.employeeName&&String(e.employeeName).trim();
-    return real?real:((ar?e.nameAr:e.nameEn)+(ar?" (تجريبي)":" (demo)"));});
-  invNames.push((typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"));
-  var inv=invNames.filter(function(n,i){return n&&invNames.indexOf(n)===i;}).slice(0,6);
+  /* V83: investigator choices come from the user registry employeeName
+     first; fictitious demo people show a realistic name labelled demo
+     with role and department — never a numbered generic assistant / role alone. */
+  var inv=(typeof qualityEmployees==="function"?qualityEmployees():[]).map(function(e){
+    var nm=employeeName(e.user,ar);
+    var role=typeof userRoleLabel==="function"?userRoleLabel(e.role||"assistant",ar):"";
+    var dept=ar?(e.deptsAr||e.deptAr||""):(e.deptsEn||e.deptEn||"");
+    return {value:nm,label:nm+(role?" — "+role:"")+(dept?" · "+dept:"")};});
+  inv.push({value:(typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"),
+    label:((typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"))+(ar?" — مديرة الجودة · قسم الجودة":" — Quality Manager · Quality Department")});
+  inv=inv.filter(function(n,i){return n.value&&inv.findIndex(function(x){return x.value===n.value;})===i;}).slice(0,7);
   var assignHTML=c?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق":"Assign investigator")+"</h4><div class='qw-assign'>"
-    +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")
+    +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")
     +"</div><p class='sub' id='qwAssignMsg'>"+esc(qwAssigned[c.id]?(ar?"أُسند إلى ":"Assigned to ")+qwAssigned[c.id]:(ar?"لم يُسند بعد (بيانات وهمية).":"Not assigned yet (dummy data)."))+"</p></section>":"";
   /* V82: ONE assignment block in the case file. Escalation owner and
      investigator are distinct roles, labelled separately in one place;
@@ -2869,11 +3115,11 @@ function qualityWorkspaceHTML(s){
   var caseAssignHTML=c?(function(){var rr=qwRecord(c.id)||{};
     var escGroup=qwEscalated(c,rr)?"<div class='qw-assign-group'><h5>"+esc(ar?"مسؤول التصعيد":"Escalation owner")+"</h5>"
       +"<p class='sub'>"+esc(qwEscOwner(c,rr,ar))+"</p><div class='qw-assign'>"
-      +inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")
+      +inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")
       +"</div></div>":"";
     var invGroup="<div class='qw-assign-group'><h5>"+esc(ar?"المحقق":"Investigator")+"</h5>"
       +"<p class='sub' id='qwAssignMsg'>"+esc(qwInvestigatorName(rr,ar))+"</p><div class='qw-assign'>"
-      +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")
+      +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")
       +"</div></div>";
     return "<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد الحالة":"Case assignment")+"'><h4>"
       +esc(ar?"إسناد الحالة":"Case assignment")+"</h4>"+escGroup+invGroup+"</section>";})():"";
@@ -2941,7 +3187,7 @@ function qualityWorkspaceHTML(s){
       +"<div><dt>"+esc(ar?"المهلة (مسودة بانتظار اعتماد الجودة)":"Deadline (draft, pending Quality approval)")+"</dt><dd>"+esc(ar?"حسم التصعيد خلال ٢٤ ساعة من الاستلام":"Resolve escalation within 24h of receipt")+"</dd></div>"
       +"<div><dt>"+esc(ar?"المتبقي / التجاوز":"Remaining / overdue")+"</dt><dd>"+esc(remain)+"</dd></div>"
       +"<div><dt>"+esc(ar?"آخر إجراء موثق":"Last documented action")+"</dt><dd>"+esc(qwLastAction(c,r,ar))+"</dd></div>"
-      + "</dl>"+((isSentinel&&!qwEscAssigned(c,r))?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق — مسؤول التصعيد":"Assign investigator — escalation owner")+"</h4><div class='qw-assign'>"+inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")+"</div></section>":"")+"</div>";})()
+      + "</dl>"+((isSentinel&&!qwEscAssigned(c,r))?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق — مسؤول التصعيد":"Assign investigator — escalation owner")+"</h4><div class='qw-assign'>"+inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")+"</div></section>":"")+"</div>";})()
     +"<p>"+esc(c.desc)+"</p>"
     +"<dl class='qw-details'>"
     +"<div><dt>"+esc(ar?"التصنيف":"Classification")+"</dt><dd>"+esc(qwClsLabel(c.clsCode,ar))+"</dd></div>"
@@ -2962,13 +3208,7 @@ function qualityWorkspaceHTML(s){
       +"<p class='sub qw-step-note'>"+esc(ar?"اختر خطوة واحدة: طلب المعلومات أو القبول أو إسناد المحقق ينقل الحالة إلى مساحة الحالات. حسم التصعيد وحده لا ينهي قرار الفرز.":"Choose one step: requesting information, accepting, or assigning an investigator moves the case to the Case Workspace. Resolving escalation alone does not complete the triage decision.")+"</p></div>"
       :isSentinel?"<div class='qw-actions'><button type='button' class='primary' data-qwopen-exact='"+esc(c.id)+"'>"+esc(c.status==="new"?(ar?"فتح في فرز البلاغات لقرار البدء":"Open in Report Triage for the start decision"):(ar?"فتح الحالة في مساحة الحالات":"Open case in Case Workspace"))+"</button></div>"
       :c.status==="resolved"?"<p class='sub' id='qwArchiveNote' role='status'>"+esc(ar?"أرشيف مغلق — للاطلاع فقط، بلا تعديل أو إعادة فتح من هنا.":"Closed archive — read only, with no editing or reopening here.")+"</p>"
-      :"<details class='qw-more-actions'><summary><span class='qw-sec-title'>"+esc(ar?"المزيد: متابعة أثناء التنفيذ":"More: follow-up during execution")+"</span><span class='qw-sec-status'>"+esc((function(){var m=qwMissing(c);return m.length?(ar?("قبل الإغلاق: "+m.length+" بنود"):("Before closure: "+m.length+" items")):(ar?"شروط الإغلاق مكتملة":"Closure conditions complete");})())+"</span></summary><div class='qw-actions'>"
-      +"<label>"+esc(ar?"معلومات متابعة مطلوبة (اختياري)":"Follow-up information requested (optional)")+"<input id='qwInfoText' maxlength='300'></label>"
-      +"<button type='button' data-qwinfo='"+esc(c.id)+"'>"+esc(ar?"طلب معلومات متابعة":"Request follow-up information")+"</button>"
-      +"<button type='button' data-qweff='"+esc(c.id)+"'>"+esc(ar?"تسجيل فحص الفعالية":"Record effectiveness check")+"</button>"
-      +(currentRole==="assistant"?"<p class='sub'>"+esc(ar?"الإغلاق النهائي بيد مديرة الجودة.":"Final closure is by the Quality Manager.")+"</p>"
-        :"<button type='button' id='qwCloseBtn' data-qwclose='"+esc(c.id)+"'>"+esc(ar?"إغلاق البلاغ":"Close report")+"</button>")
-      +"</div></details>")
+:"")
     +(function(){var r=qwRecord(c.id)||{},inv=r.investigation||{},cp=r.capa||{},escR=r.escalationResolved;var nxT=qwNextAction(c,r,ar).target;var openSec=nxT==="qwEscDecision"?"esc":(nxT.indexOf("qwInv")===0&&c.status!=="new")?"inv":nxT.indexOf("qwCapa")===0?"capa":nxT==="qwEffResult"?"eff":""; /* V3.9 smart fold: only current-stage form open, escalation always visible while unresolved */
       var h2="";
       if(qwEscalated(c,r))h2+="<details class='qw-eff'"+(!escR?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"حسم التصعيد":"Escalation resolution")+"</span><span class='qw-sec-status "+(escR?"ok":"danger")+"'>"+esc(escR?(ar?"حُسم التصعيد":"Escalation resolved"):(ar?"تصعيد غير محسوم":"Unresolved escalation"))+"</span></summary><div class='qw-form'>"
@@ -2997,7 +3237,7 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
         +rcaFieldLibHTML(c,r,ar,"capa")
         +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'><option value=''>"+esc(ar?"— اختر مسؤولًا —":"— Choose owner —")+"</option>"+allManagedUsers().concat([{user:"quality",employeeName:ar?"مديرة الجودة":"Quality Manager",nameAr:"مديرة الجودة",nameEn:"Quality Manager"}]).map(function(u){var nm=u.employeeName||(ar?u.nameAr:u.nameEn);return "<option value='"+esc(u.user)+"'"+(cp.owner===u.user||cp.owner===nm?" selected":"")+">"+esc(nm+" ("+u.user+")")+"</option>";}).join("")+"</select></label>"
-        +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'></label>"
+        +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
         +"</div><div class='qw-savebar'><button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
       var log=(r.eventLog||[]).slice(-8);
@@ -3010,8 +3250,15 @@ function qualityWorkspaceHTML(s){
       +(e.result?"<p class='sub'>"+esc((ar?"آخر فحص: ":"Last check: ")+({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result)+" · "+fmtDate(e.at)+" · "+(e.by||"")+" · "+e.evidence)+"</p>":"")
       +"<label>"+esc(ar?"نتيجة الفحص":"Check result")+"<select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
       +"<label>"+esc(ar?"دليل التحقق":"Verification evidence")+"<textarea id='qwEffEvidence' maxlength='300' rows='2' placeholder='"+esc(ar?"ماذا تحققت منه وكيف؟":"What did you verify and how?")+"'></textarea></label>"
-      +"<label>"+esc(ar?"تاريخ التحقق (يُدخل عند الفحص الفعلي)":"Verification date (entered at the actual check)")+"<input dir=ltr id='qwEffDate' type='date'></label>"
+      +"<label>"+esc(ar?"تاريخ التحقق (يُدخل عند الفحص الفعلي)":"Verification date (entered at the actual check)")+"<input dir=ltr id='qwEffDate' type='date'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
       +"<label>"+esc(ar?"المسؤول عن الفحص (يُدخل عند الفحص الفعلي)":"Checked by (entered at the actual check)")+"<input id='qwEffBy' maxlength='80' placeholder='"+esc(ar?"اسم من أجرى الفحص فعليًا":"Name of who actually checked")+"'></label></div></details>";})():"")
+    +(isCases&&c.status!=="resolved"?"<details class='qw-more-actions'><summary><span class='qw-sec-title'>"+esc(ar?"المزيد: متابعة أثناء التنفيذ":"More: follow-up during execution")+"</span><span class='qw-sec-status'>"+esc((function(){var m=qwMissing(c);return m.length?(ar?("قبل الإغلاق: "+m.length+" بنود"):("Before closure: "+m.length+" items")):(ar?"شروط الإغلاق مكتملة":"Closure conditions complete");})())+"</span></summary><div class='qw-actions'>"
+      +"<label>"+esc(ar?"معلومات متابعة مطلوبة (اختياري)":"Follow-up information requested (optional)")+"<input id='qwInfoText' maxlength='300'></label>"
+      +"<button type='button' data-qwinfo='"+esc(c.id)+"'>"+esc(ar?"طلب معلومات متابعة":"Request follow-up information")+"</button>"
+      +"<button type='button' data-qweff='"+esc(c.id)+"'>"+esc(ar?"تسجيل فحص الفعالية":"Record effectiveness check")+"</button>"
+      +(currentRole==="assistant"?"<p class='sub'>"+esc(ar?"الإغلاق النهائي بيد مديرة الجودة.":"Final closure is by the Quality Manager.")+"</p>"
+        :"<button type='button' id='qwCloseBtn' data-qwclose='"+esc(c.id)+"'>"+esc(ar?"إغلاق البلاغ":"Close report")+"</button>")
+      +"</div></details>":"")
     +"</div></div>";
   return h;
 }
@@ -4036,11 +4283,14 @@ var assignState={user:"assistant"};
 var schemaState={dept:0,q:"",draft:null};
 function qualityEmployees(){syncCreatedAssistants();
  var out=assistantsList.concat(createdUsers.filter(function(u){return !assistantsList.some(function(a){return a.user===u.user;});})).concat([
- {user:"employee",nameAr:"موظف تنفيذي",nameEn:"Executive employee",deptsAr:"حسب تعيين مديرة الجودة",deptsEn:"As assigned by Quality Manager"},
- {user:"supervisor",nameAr:"مشرف قسم",nameEn:"Department supervisor",deptsAr:"قسمه",deptsEn:"Own department"}]);
+ {user:"employee",employeeName:"يوسف ناصر",employeeNameEn:"Youssef Nasser",demo:true,role:"employee",nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",deptsAr:"الصيدلية الإكلينيكية",deptsEn:"Clinical Pharmacy"},
+ {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,role:"supervisor",nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",deptsAr:"الصيدلية الإكلينيكية",deptsEn:"Clinical Pharmacy"}]);
  return out.filter(function(e,i){return out.findIndex(function(x){return x.user===e.user;})===i;});}
 function employeeName(u,ar){var e=qualityEmployees().filter(function(x){return x.user===u;})[0];
- return e?(e.employeeName||(ar?e.nameAr:e.nameEn)):u;}
+ if(!e)return u;var nm=ar?(e.employeeName||e.nameAr):(e.employeeNameEn||e.employeeName||e.nameEn);
+ /* V83: fictitious demo people are always labelled demo; a real
+    registry employeeName (created user) shows plain, first. */
+ return e.demo?(nm+(ar?" (تجريبي)":" (demo)")):nm;}
 function assignmentOf(u){return qualityAssignments[u]||{roles:[],depts:[]};}
 function deptResponsible(deptIdx){
  var best=null;
@@ -4057,18 +4307,18 @@ var customCriteria={};try{customCriteria=JSON.parse(localStorage.getItem("ovrCus
 function inspCriteria(){if(inspState.dept===null)return[];return schemaItemsFor(inspState.dept);}
 var inspState={mode:"visit",dept:null,ratings:{},notes:{},freeNotes:{},paperDept:null,paperPct:"",paperNote:"",done:null,schedDept:null,schedWhen:"",schedWhy:""};
 var inspVisits=[
- {ref:"INSP-DEMO-198",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",pct:86,photos:2,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-20 10:30"},
- {ref:"INSP-DEMO-199",deptAr:"المعمل",deptEn:"Laboratory",pct:72,photos:3,paper:false,whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",when:"2026-12-22 12:00"}];
+ {ref:"INSP-DEMO-198",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",pct:86,photos:2,paper:false,whoAr:"منى سامي (تجريبي)",whoEn:"Mona Samy (demo)",when:"2026-12-20 10:30"},
+ {ref:"INSP-DEMO-199",deptAr:"المعمل",deptEn:"Laboratory",pct:72,photos:3,paper:false,whoAr:"منى سامي (تجريبي)",whoEn:"Mona Samy (demo)",when:"2026-12-22 12:00"}];
 var inspSchedule=[
- {deptIdx:0,deptAr:"صيدلية صرف داخلي",deptEn:"Inpatient Dispensing Pharmacy",when:"2026-12-29 09:00",whoAr:"مساعد جودة ١",whoEn:"Quality Assistant 1",whyAr:"زيارة دورية",whyEn:"Routine visit"}];
+ {deptIdx:0,deptAr:"صيدلية صرف داخلي",deptEn:"Inpatient Dispensing Pharmacy",when:"2026-12-29 09:00",whoAr:"منى سامي (تجريبي)",whoEn:"Mona Samy (demo)",whyAr:"زيارة دورية",whyEn:"Routine visit"}];
 var defectTasks=[
  {id:"DEF-DEMO-1",deptIdx:10,assignee:"assistant",deptAr:"المعمل",deptEn:"Laboratory",critAr:"سجلات ضبط الجودة QC مكتملة وموقعة",critEn:"QC records complete and signed",rating:3,status:"open",before:1,after:0,when:"2026-12-22"}];
 var qualityPlans=[
- {ar:"رفع مطابقة المعمل من 72% إلى 85% خلال شهر: متابعة QC أسبوعيًا",en:"Raise Laboratory compliance 72% to 85% in a month: weekly QC follow-up",ownerAr:"مساعد جودة ١",ownerEn:"Quality Assistant 1",due:"2027-01-22"}];
+ {ar:"رفع مطابقة المعمل من 72% إلى 85% خلال شهر: متابعة QC أسبوعيًا",en:"Raise Laboratory compliance 72% to 85% in a month: weekly QC follow-up",ownerAr:"منى سامي (تجريبي)",ownerEn:"Mona Samy (demo)",due:"2027-01-22"}];
 var assistantsList=[
- {user:"assistant",nameAr:"مساعد جودة ١",nameEn:"Quality Assistant 1",deptsAr:"الصيدلية والمعمل",deptsEn:"Pharmacy & Laboratory"},
- {user:"assistant2",nameAr:"مساعد جودة ٢",nameEn:"Quality Assistant 2",deptsAr:"التمريض والإقامة",deptsEn:"Nursing & Inpatient"},
- {user:"assistant3",nameAr:"مساعد جودة ٣",nameEn:"Quality Assistant 3",deptsAr:"الأشعة والعلاج الإشعاعي",deptsEn:"Radiology & Radiotherapy"}];
+ {user:"assistant",employeeName:"منى سامي",employeeNameEn:"Mona Samy",demo:true,role:"assistant",nameAr:"منى سامي (تجريبي)",nameEn:"Mona Samy (demo)",deptsAr:"الصيدلية والمعمل",deptsEn:"Pharmacy & Laboratory"},
+ {user:"assistant2",employeeName:"كريم عادل",employeeNameEn:"Karim Adel",demo:true,role:"assistant",nameAr:"كريم عادل (تجريبي)",nameEn:"Karim Adel (demo)",deptsAr:"التمريض والإقامة",deptsEn:"Nursing & Inpatient"},
+ {user:"assistant3",employeeName:"هبة محمود",employeeNameEn:"Heba Mahmoud",demo:true,role:"assistant",nameAr:"هبة محمود (تجريبي)",nameEn:"Heba Mahmoud (demo)",deptsAr:"الأشعة والعلاج الإشعاعي",deptsEn:"Radiology & Radiotherapy"}];
 function readyNotesFor(c){
  var t=c[2],base=[["مطابق تمامًا","Fully compliant"],["يحتاج متابعة بسيطة","Needs minor follow-up"],["غير مطبق","Not applied"],["لا ينطبق اليوم","Not applicable today"]];
  if(/ثلاجة|حرارة/.test(t))return [["ثلاجة غير نظيفة","Fridge not clean"],["حرارة خارج النطاق","Temperature out of range"],["تسجيل حرارة ناقص","Temperature log incomplete"],["أطعمة داخل ثلاجة الأدوية","Food in medicine fridge"],["باب الثلاجة لا يغلق جيدًا","Fridge door not closing well"]].concat(base);
@@ -4219,11 +4469,11 @@ function bindCapaFollow(){
    renderPanel();});});}
 /* ===== Employee weekly scheme: interactive tasks/times/status ===== */
 var SCHEME_EMP=[
- {id:"a1",ar:"مساعد جودة ١",en:"Quality Assistant 1",deptAr:"الصيدلية والمعمل",deptEn:"Pharmacy & Laboratory"},
- {id:"a2",ar:"مساعد جودة ٢",en:"Quality Assistant 2",deptAr:"التمريض والإقامة",deptEn:"Nursing & Inpatient"},
- {id:"a3",ar:"مساعد جودة ٣",en:"Quality Assistant 3",deptAr:"الأشعة والعلاج الإشعاعي",deptEn:"Radiology & Radiotherapy"},
- {id:"emp",ar:"موظف تنفيذي",en:"Executive employee",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy"},
- {id:"sup",ar:"مشرف قسم",en:"Department supervisor",deptAr:"التمريض",deptEn:"Nursing"}];
+ {id:"a1",ar:"منى سامي (تجريبي) — مساعد جودة",en:"Mona Samy (demo) — Quality Assistant",deptAr:"الصيدلية والمعمل",deptEn:"Pharmacy & Laboratory"},
+ {id:"a2",ar:"كريم عادل (تجريبي) — مساعد جودة",en:"Karim Adel (demo) — Quality Assistant",deptAr:"التمريض والإقامة",deptEn:"Nursing & Inpatient"},
+ {id:"a3",ar:"هبة محمود (تجريبي) — مساعد جودة",en:"Heba Mahmoud (demo) — Quality Assistant",deptAr:"الأشعة والعلاج الإشعاعي",deptEn:"Radiology & Radiotherapy"},
+ {id:"emp",ar:"يوسف ناصر (تجريبي) — موظف تنفيذي",en:"Youssef Nasser (demo) — Executive employee",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy"},
+ {id:"sup",ar:"سامح رضوان (تجريبي) — مشرف قسم",en:"Sameh Radwan (demo) — Department supervisor",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy"}];
 var SCHEME_TASKS=[
  {id:"t1",emp:"a1",day:0,time:"09:00",ar:"معاينة صيدلية صرف داخلي",en:"Inspect internal dispensing pharmacy",st:"done"},
  {id:"t2",emp:"a1",day:1,time:"10:00",ar:"تحقيق RCA — بلاغ أدوية",en:"RCA investigation — medication report",st:"doing"},
@@ -4613,7 +4863,7 @@ function inspectHTML(){
     +"<button type='button' class='insp-mode"+(inspState.mode==="paper"?" on":"")+"' data-insp-mode='paper'>"+(ar?"نموذج ورقي":"Paper form")+"<small>"+(ar?"بدون نت":"No internet")+"</small></button></div>";
   if(inspState.mode==="schedule"){
     h+="<div class='field'><label for='schedDept'>"+(ar?"القسم":"Department")+"</label><select id='schedDept'>"+deptOptions(inspState.schedDept)+"</select></div>"
-      +"<div class='field'><label for='schedWhen'>"+(ar?"التاريخ والوقت":"Date & time")+"</label><input dir=ltr id='schedWhen' type='datetime-local' value='"+esc(inspState.schedWhen)+"'></div>"
+      +"<div class='field'><label for='schedWhen'>"+(ar?"التاريخ والوقت":"Date & time")+"</label><input dir=ltr id='schedWhen' type='datetime-local' value='"+esc(inspState.schedWhen)+"'><span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+" <bdi dir='ltr'>dd/mm/yyyy HH:mm</bdi></span></div>"
       +"<div class='field'><label for='schedWhy'>"+(ar?"سبب الزيارة":"Visit purpose")+"</label><input id='schedWhy' maxlength='200' value='"+esc(inspState.schedWhy)+"'></div>"
       +"<p class='form-err' id='inspErr' role='alert'></p>"
       +"<button class='btn w-full' type='button' id='schedSend'>"+(ar?"جدولة الزيارة":"Schedule visit")+"</button>"
@@ -4725,11 +4975,11 @@ function userRoleLabel(role,ar){return {assistant:ar?"مساعد جودة":"Qual
  employee:ar?"موظف تنفيذي":"Executive employee",supervisor:ar?"مشرف قسم":"Department supervisor",
  reporter:ar?"موظف — مُبلّغ":"Employee — Reporter"}[role]||role;}
 function allManagedUsers(){
- var base=assistantsList.map(function(a){return {user:a.user,employeeName:a.employeeName||a.nameAr,nameAr:a.nameAr,nameEn:a.nameEn,role:"assistant",deptAr:a.deptsAr,deptEn:a.deptsEn,status:"active"};})
+ var base=assistantsList.map(function(a){return {user:a.user,employeeName:a.employeeName||a.nameAr,employeeNameEn:a.employeeNameEn,demo:!!a.demo,nameAr:a.nameAr,nameEn:a.nameEn,role:"assistant",deptAr:a.deptsAr,deptEn:a.deptsEn,status:"active"};})
  .concat([
-  {user:"employee",employeeName:"موظف تنفيذي",nameAr:"موظف تنفيذي",nameEn:"Executive employee",role:"employee",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
-  {user:"supervisor",employeeName:"مشرف الصيدلية",nameAr:"مشرف الصيدلية",nameEn:"Pharmacy Supervisor",role:"supervisor",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
-  {user:"reporter",employeeName:"صيدلي إكلينيكي",nameAr:"صيدلي إكلينيكي",nameEn:"Clinical Pharmacist",role:"reporter",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"}]);
+  {user:"employee",employeeName:"يوسف ناصر",employeeNameEn:"Youssef Nasser",demo:true,nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",role:"employee",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
+  {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",role:"supervisor",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
+  {user:"reporter",employeeName:"ندى خليل",employeeNameEn:"Nada Khalil",demo:true,nameAr:"ندى خليل (تجريبي)",nameEn:"Nada Khalil (demo)",role:"reporter",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"}]);
  createdUsers.forEach(function(u){if(!base.some(function(x){return x.user===u.user;}))base.push(u);});
  return base;}
 function usersHTML(){
@@ -4754,7 +5004,7 @@ function usersHTML(){
   +"<p class='form-err' id='nuErr' role='alert'></p>"
   +"<button class='btn w-full' type='button' id='nuCreate'>"+esc(ar?"إنشاء المستخدم":"Create user")+"</button></div>"
   +"<h3 style='margin:1.2rem 0 .6rem'>"+esc(ar?"قائمة المستخدمين":"User list")+"</h3><div class='rows'>"
-  +users.map(function(u){var nm=ar?(u.employeeName||u.nameAr):(u.employeeName||u.nameEn);
+  +users.map(function(u){var nm=(ar?(u.employeeName||u.nameAr):(u.employeeNameEn||u.employeeName||u.nameEn))+(u.demo?(ar?" (تجريبي)":" (demo)"):"");
     return "<div class='row user-row'><b><span class='avatar' aria-hidden='true'>"+esc(window.ovrAvatarInitials(nm))+"</span> "+esc(nm)+"</b>"
     +"<span class='chip info'>"+esc(u.user)+"</span>"
     +"<p>"+esc(userRoleLabel(u.role,ar)+" · "+(ar?u.deptAr:u.deptEn)+" · "+(u.status==="active"?(ar?"نشط":"Active"):u.status))+"</p></div>";}).join("")
@@ -4984,7 +5234,7 @@ function deptRequestHTML(mode){
    +"<div class='field'><label for='reqUrgency'>"+esc(ar?"الأولوية":"Priority")+"</label><select id='reqUrgency'>"
    +[["normal",ar?"عادية":"Normal"],["urgent",ar?"عاجلة — تؤثر على العمل/السلامة":"Urgent — affects work/safety"]].map(function(o){return "<option value='"+o[0]+"'"+(reqState.urgency===o[0]?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select></div>"
    +"<div class='field'><label for='reqNote'>"+esc(ar?"ملاحظة قصيرة (اختيارية)":"Short note (optional)")+"</label><textarea id='reqNote' rows='2' maxlength='400'>"+esc(reqState.note)+"</textarea></div>"
-   +"<div class='field'><label for='reqDue'>"+esc(ar?"الموعد المطلوب (اختياري)":"Requested due date (optional)")+"</label><input dir=ltr id='reqDue' type='date' value='"+esc(reqState.due)+"'></div>"
+   +"<div class='field'><label for='reqDue'>"+esc(ar?"الموعد المطلوب (اختياري)":"Requested due date (optional)")+"</label><input dir=ltr id='reqDue' type='date' value='"+esc(reqState.due)+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</div>"
    +attachHTML("req",ar?"صورة دليل اختيارية (بلا وجه مريض)":"Optional evidence photo (no patient face)")
    +"<p class='form-err' id='reqErr' role='alert'></p>"
    +"<button class='btn w-full' type='button' id='sendDeptReq'>"+esc(ar?"إرسال الطلب إلى الجودة":"Send request to Quality")+"</button>";
@@ -5131,7 +5381,7 @@ function qualityInspectHTML(){
     +"<p class='desc'>"+esc(ar?"تذهب تلقائيًا كمهمة متابعة لموظف/مسؤول القسم المعيّن (أو مشرف القسم إن لم يوجد تعيين) مع إشعار وحالة متابعة. لا تصوّري وجه مريض أو بيانات تعريفية؛ الصورة تمر بتغطية الوجه قبل الحفظ.":"Automatically becomes a follow-up task for the assigned department employee/responsible (or department supervisor if none assigned), with notification and tracking status. No patient face/identifying data; photo passes face-cover before saving.")+"</p>"
     +"<div class='field'><label for='roundDept'>"+esc(ar?"قسم الملاحظة":"Observation department")+"</label><select id='roundDept'>"+deptOptions(roundState.dept,true)+"</select></div>"
     +"<div class='field'><label for='roundNote'>"+esc(ar?"الملاحظة المطلوب متابعتها":"Observation to follow up")+"</label><textarea id='roundNote' rows='2' maxlength='400'>"+esc(roundState.note)+"</textarea></div>"
-    +"<div class='field'><label for='roundDue'>"+esc(ar?"موعد الإصلاح/المتابعة (اختياري)":"Fix/follow-up due (optional)")+"</label><input dir=ltr id='roundDue' type='date' value='"+esc(roundState.due)+"'></div>"
+    +"<div class='field'><label for='roundDue'>"+esc(ar?"موعد الإصلاح/المتابعة (اختياري)":"Fix/follow-up due (optional)")+"</label><input dir=ltr id='roundDue' type='date' value='"+esc(roundState.due)+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</div>"
     +attachHTML("round",ar?"صورة الملاحظة (بلا وجه مريض)":"Observation photo (no patient face)")
     +"<p class='form-err' id='roundErr' role='alert'></p>"
     +"<button class='btn w-full' type='button' id='sendRound'>"+esc(ar?"إرسال كمهمة متابعة لمسؤول القسم":"Send as follow-up task to department responsible")+"</button>"
@@ -5177,7 +5427,7 @@ function qualityInspectHTML(){
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"خطة التحسين ومتابعتها":"Improvement plan & follow-up")+"</h3><div class='rows' style='margin-bottom:1.2rem'>"
     +qualityPlans.map(function(pl){return "<div class='row'><b>"+esc(ar?pl.ar:pl.en)+"</b><span class='chip warn'>"+esc(fmtDate(pl.due))+"</span><p>"+(ar?"المسؤول: ":"Owner: ")+esc(ar?pl.ownerAr:pl.ownerEn)+"</p></div>";}).join("")+"</div>"
     +"<div class='field'><label for='planText'>"+(ar?"خطة تحسين جديدة من نتائج التفتيش":"New improvement plan from inspection results")+"</label><textarea id='planText' rows='2' maxlength='300'></textarea></div>"
-    +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input dir=ltr id='planDue' type='date'></div>"
+    +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input dir=ltr id='planDue' type='date'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</div>"
     +"<p class='form-err' id='planErr' role='alert'></p>"
     +"<button class='btn w-full' type='button' id='addPlan'>"+(ar?"اعتماد الخطة ومتابعتها":"Approve plan & follow up")+"</button>";
   return h+curveHTML()+defectTasksHTML("quality")+visitLogHTML();
@@ -5637,7 +5887,7 @@ function renderStep(){
       +'<b style="color:var(--red)">'+esc(ar?"سلامة المريض أولًا":"Patient safety first")+'</b><p>'+esc(ar?"اتبع إجراءات الاستجابة العاجلة المعتمدة بالمستشفى وتواصل فورًا مع الفريق المسؤول. لا تنتظر إرسال البلاغ الإلكتروني.":"Follow approved hospital emergency procedures and contact the responsible team immediately. Do not wait for electronic submission.")+'</p>'
       +'<p class="sub">'+esc(ar?"بيانات الاتصال المؤسسية بانتظار الاعتماد.":"Institutional contact details are pending approval.")+'</p>'
       +'<div class="field"><label for="qEscWho">'+esc(ar?"من تم إبلاغه؟":"Who was notified?")+'</label><input id="qEscWho" value="'+esc(qState.escWho)+'" autocomplete="off"></div>'
-      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"></div>'
+      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'<div class="field"><label for="qEscAction">'+esc(ar?"الإجراء الفوري المتخذ":"Immediate action taken")+'</label><input id="qEscAction" value="'+esc(qState.action||qState.escAction)+'" autocomplete="off"></div>'
       +'<div class="field"><label for="qEscStatus">'+esc(ar?"حالة الإبلاغ":"Notification status")+'</label><select id="qEscStatus">'
       +[["NOT_NOTIFIED",ar?"لم يتم الإبلاغ بعد":"Not notified yet"],["NOTIFICATION_ATTEMPTED",ar?"حاولت الإبلاغ":"Notification attempted"],["NOTIFIED",ar?"تم الإبلاغ":"Notified"],["ACKNOWLEDGED",ar?"تم الاستلام والتأكيد":"Acknowledged"],["UNKNOWN",ar?"غير معروف":"Unknown"]].map(function(o){return '<option value="'+o[0]+'"'+(qState.escStatus===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")
@@ -5693,7 +5943,7 @@ function renderStep(){
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
     html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
-     +'<input dir=ltr id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
+     +'<input dir=ltr id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span>'
      +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
      +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
@@ -5749,7 +5999,7 @@ function renderStep(){
       +'<details data-qgroup="time"'+(qOpenGroups.time?' open':'')+'><summary><b>'+esc(ar?"وقت الواقعة والاكتشاف (اختياري)":"Event/discovery time (optional)")+'</b></summary><h2 style="margin-top:1.2rem">'+esc(ar?"متى حدثت الواقعة؟":"When did it occur?")+'</h2>'
       +qChoices(ar?["الآن","خلال الساعة الماضية","خلال المناوبة الحالية","وقت سابق","غير معروف"]:["Now","Within the past hour","Current shift","Earlier time","Unknown"],qState.eventChoice,"eventchoice")
       +(qState.eventChoice===3?'<p class="sub">'+esc(ar?"تاريخ/وقت الحدوث الرسمي في الخطوة الأولى: ":"Official event date/time is in step one: ")+esc(qState.occurredAt?fmtDateTime(qState.occurredAt,true):"—")+'</p>':"")
-      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input dir=ltr id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"></div>'
+      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input dir=ltr id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'</details>'+(qState.cat===0?medDetailsHTML(ar):"")
       +'<h2>'+esc(ar?"هل تم إعلام أي جهة؟ *":"Was anyone notified? *")+'</h2>'+mohChoiceHTML(MOH_NOTIFIED,qState.notifiedYN,"mohnotified",ar)
       +'<div class="field"><label for="qSuggestions">'+esc(ar?"المقترحات (اختيارية)":"Suggestions (optional)")+'</label>'
@@ -5759,7 +6009,7 @@ function renderStep(){
       +(qState.notifySuggest!==null&&qState.notified.indexOf(qState.notifySuggest)<0?'<p class="conf-note">'+esc(ar?"اقتراح من إجراءك: تأكيد إبلاغ المشرف المناوب؟ لن يُسجَّل إخطار لم تؤكده.":"Suggested from your action: confirm the duty supervisor was notified? Nothing is recorded until you confirm.")+' <button type="button" class="btn ghost small" id="qNotifyConfirm">'+esc(ar?"تأكيد":"Confirm")+'</button></p>':"")
       +'<div class="qbig">' 
       +(ar?["الطبيب المعالج","الصيدلي المسؤول","التمريض المسؤول","المشرف المناوب","مسؤول سلامة المرضى","إدارة الجودة","جهة أخرى","لم يتم الإبلاغ بعد","غير معروف"]:["Treating physician","Responsible pharmacist","Responsible nursing","Duty supervisor","Patient safety officer","Quality management","Other party","Not notified yet","Unknown"]).map(function(l,i){var sel=qState.notified.indexOf(i)>-1;return '<button type="button" data-notified="'+i+'" class="'+(sel?"sel":"")+'" aria-pressed="'+sel+'">'+esc(l)+'</button>';}).join("")
-      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"></div>'
+      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'<div class="field"><label for="qNotifyMethod">'+esc(ar?"طريقة الإبلاغ":"Notification method")+'</label><input id="qNotifyMethod" value="'+esc(qState.notifyMethod)+'" autocomplete="off"></div>'
       +'</details><details data-qgroup="attach"'+(qOpenGroups.attach?' open':'')+'><summary><b>'+esc(ar?"صور الواقعة — قسم داخلي (مرفقات اختيارية)":"Incident photos — internal section (optional attachments)")+'</b></summary>'+attachHTML("quick")+'</details>'
       +nav;

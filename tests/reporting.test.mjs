@@ -388,8 +388,8 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
   T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=82') && proto.includes('demo-records.js?v=82') &&
-   sw.includes('ovr-shell-v82') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=83') && proto.includes('demo-records.js?v=83') &&
+   sw.includes('ovr-shell-v83') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -698,18 +698,18 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 
 /* RCA ready library 2026-12-28 (Sally): tap-to-select templates by event/department */
 { const libSrc=login.slice(login.indexOf('var RCA_TIMELINE='),login.indexOf('var qwRcaTpl='));
-  const RCA_LIBRARY=new Function(libSrc+';return RCA_LIBRARY;')();
+  const RCA_ALL=new Function(libSrc+';return {RCA_LIBRARY,RCA_MOH_MAP};')(); const RCA_LIBRARY=RCA_ALL.RCA_LIBRARY;
   const cats=new Set(RCA_LIBRARY.flatMap(t=>t.cats));
   const items=RCA_LIBRARY.reduce((n,t)=>n+t.f.length+t.r.length+t.w.length+t.c.length,0);
-  T('RCA-library','23 templates (15 event types + 8 departments), all categories covered, 250+ tap items',
-    RCA_LIBRARY.length===23&&cats.size===15&&[...Array(15).keys()].every(i=>cats.has(i))&&items>=250&&
+  T('RCA-library','40 templates (15 event types + 25 department/family), all categories covered, 250+ tap items',
+    RCA_LIBRARY.length===40&&cats.size===15&&[...Array(15).keys()].every(i=>cats.has(i))&&items>=250&&
     RCA_LIBRARY.every(t=>t.f.length>=3&&t.r.length>=2&&t.w.length>=1&&t.c.length>=2&&t.ar&&t.en));
   const sugSrc=login.slice(login.indexOf('function rcaSuggest('),login.indexOf('function rcaChip('));
-  const rcaSuggest=new Function('RCA_LIBRARY',sugSrc+';return rcaSuggest;')(RCA_LIBRARY);
+  const rcaSuggest=new Function('RCA_LIBRARY','RCA_MOH_MAP',sugSrc+';return rcaSuggest;')(RCA_LIBRARY,RCA_ALL.RCA_MOH_MAP);
   T('RCA-suggest','suggested template follows event category + department (medication/pharmacy first)',
-    rcaSuggest({deptLabel:'الصيدلية — تحضير كيماوي'},{cat:0})[0].t.id==='med'&&
+    rcaSuggest({deptLabel:'الصيدلية — تحضير كيماوي'},{cat:0})[0].t.id==='dept-pharm'&&rcaSuggest({deptLabel:'الصيدلية — تحضير كيماوي'},{cat:0})[1].t.id==='med'&&
     rcaSuggest({deptLabel:'التمريض والإقامة'},{cat:2})[0].t.id==='falls'&&
-    rcaSuggest({deptLabel:'بنك الدم'},{cat:4})[0].t.id==='blood');
+    rcaSuggest({deptLabel:'بنك الدم'},{cat:4})[0].t.id==='dept-blood'&&rcaSuggest({deptLabel:'بنك الدم'},{cat:4})[1].t.id==='blood');
   T('RCA-wiring','library inside investigation form, chips fill timeline/factors/root/CAPA, search, no auto-save',
     login.includes('+rcaLibHTML(c,r,ar)')&&login.includes('data-rca-tpl')&&login.includes('data-rca-add')&&
     login.includes('rcaChip("qwInvFactors"')&&login.includes('rcaChip("qwInvRoot"')&&
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1053,7 +1053,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')&&login.includes('?v=82'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
 }
 
 
@@ -1172,8 +1172,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v78',
     support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
     support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
-    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')&&
-    login.includes('demo-records.js?v=82')&&proto.includes('demo-records.js?v=82'));
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&
+    login.includes('demo-records.js?v=83')&&proto.includes('demo-records.js?v=83'));
 }
 
 /* V78 (2026-12-29, Sally screenshot): no sharp focus box around identity name;
@@ -1196,7 +1196,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('return employeeName(r.owner,ar)')&&
     login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
     !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')&&login.includes('?v=82'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
 }
 
 
@@ -1266,8 +1266,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('#appView .role-chip,#appView .demo-chip{display:inline-block;flex:none;white-space:nowrap;margin-inline-end:8px')
     && login.includes('html,body{overflow-x:clip}')
     && login.includes('ابدأ بهذه')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')
-    && login.includes('?v=82'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
+    && login.includes('?v=83'));
   // 7. v78 regressions still hold: unassigned owner + identity focus
   T('V79-v78-regression','unassigned RCA owner explicit; identity name plain text, whole-button ring',
     login.includes('لم يُسند بعد — إدارة الجودة') && !login.includes('return employeeName(r.owner,ar)')
@@ -1298,10 +1298,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && readFileSync(new URL('support.html',root),'utf8').includes(en)
     && readFileSync(new URL('index.html',root),'utf8').includes('الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى')
     && readFileSync(new URL('central-test.html',root),'utf8').includes('الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى'));
-  T('V80-quick-and-policy-kept','quick no-name report + tracking kept; identity visibility pending signed policy; cache v82',
+  T('V80-quick-and-policy-kept','quick no-name report + tracking kept; identity visibility pending signed policy; cache v83',
     login.includes('بلاغ سريع بدون حساب')&&login.includes('رقم متابعة')
     && readFileSync(new URL('support.html',root),'utf8').includes('رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')&&login.includes('?v=82'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')&&login.includes('?v=83'));
 }
 
 /* V81 (2026-12-29 Sally case-detail screenshot): assignment choices never
@@ -1336,15 +1336,15 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V81b-triage-steps-names','triage decision = numbered steps 1 info / 2 accept / 3 assign; registry employeeName, generic demo names labelled',
     login.includes("class='qw-step-no'>١") && login.includes("class='qw-step-no'>٢") && login.includes("class='qw-step-no'>٣")
     && login.includes('طلب معلومات (اختياري)') && login.includes('إسناد محقق وبدء المعالجة')
-    && login.includes('var real=e.employeeName') && login.includes('(تجريبي)')
+    && login.includes('var nm=employeeName(e.user,ar)') && login.includes('(تجريبي)')
     && login.includes('var assignHTML=') && login.includes('assignHTML+"</section>"'));
   T('V81-queue-readable','queue secondary text >=13.5px, selected card AA meta/badges',
     login.includes('.qw-case .qw-meta{font-size:14px!important')
     && login.includes('#appView .qw-case.sel .qw-meta{color:#e8f4ef}')
     && login.includes('#appView .qw-case.sel .chip.danger{background:#fff!important;color:#8f1d14!important')
     && login.includes('.qw-badges .chip{font-size:13px')
-    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')
-    && login.includes('?v=82'));
+    && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
+    && login.includes('?v=83'));
 }
 
 /* V81 comprehensive whole-site review (2026-12-29 Sally expansion):
@@ -1460,10 +1460,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&log.includes('على جهاز مشترك لا تبقى بيانات جلستك على الجهاز')
     &&!log.includes('مُسحت بيانات OVR على هذا الجهاز — حسابات منشأة'));
   // 8 admin duplication + identity menu in flow
-  T('V82-admin','admin/director home has no sidebar-duplicate cards/quicknav; identity menu pushes content, Escape refocuses',
+  T('V82-admin','admin/director home has no sidebar-duplicate cards/quicknav; identity menu compact dropdown, Escape refocuses',
     log.includes('s.id==="dash"&&(currentRole==="admin"||currentRole==="director")')
     &&log.includes('currentRole!=="admin"&&currentRole!=="director"')
-    &&log.includes('#appView .acct-menu{position:static')
+    &&log.includes('#appView .acct-menu{position:absolute;top:calc(100% + 8px)')
     &&log.includes('$("whoBtn").focus()'));
   // 9 modules alignment/spacing
   T('V82-modules','modules title+subtitle unified centred; brand separator spaced',
@@ -1528,9 +1528,102 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&pro.includes('.sticky-bar{bottom:calc(12px + env(safe-area-inset-bottom))!important')
     &&cen.includes('autocomplete="off" value=""')&&cen.includes('data-ph-en="Central test account name"')
     &&[acc,sup,cen].every(x=>x.includes('viewport-fit=cover')));
-  T('V82-cache','cache v82 + lib links v82 everywhere',
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v82')
-    &&pages.every(x=>!x.includes('?v=81')));
+  T('V82-cache','cache v83 + lib links v83 everywhere',
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v83')
+    &&pages.every(x=>!x.includes('?v=82')));
+}
+
+
+/* ===== V83: RCA library for every department + assignment position/names
+   (Sally 2026-12-29: expand templates to all departments; assignment
+   block near the top of the case file; realistic demo employee names) ===== */
+{
+  const log = login;
+  const sup = readFileSync(new URL('support.html', root), 'utf8');
+  const moh = require('../lib/incidents/moh-dictionary.js');
+  const seg = log.slice(log.indexOf('var RCA_TIMELINE='), log.indexOf('var qwRcaTpl'));
+  const lib = new Function(seg + ';return {RCA_LIBRARY,RCA_TIMELINE,RCA_PHARM_UNITS,RCA_TPL_TIMELINE,RCA_MOH_MAP,rcaCounts,rcaUnitFor,rcaMohDepts};')();
+  const counts = lib.rcaCounts();
+  T('V83-rca-counts','RCA library 40 templates (15 event + 25 department/family), 602 choices, counts shown in UI and guide',
+    counts.templates === 40 && counts.choices === 602
+    && lib.RCA_LIBRARY.filter(t=>t.id.startsWith('dept-')).length === 25
+    && log.includes('rcaCounts().templates') && log.includes('rcaCounts().choices')
+    && sup.includes('40 قالبًا و602 اختيارًا') && sup.includes('40 templates and 602'));
+  T('V83-rca-46-mapped','every one of the 46 Ministry reporting departments maps explicitly to a template',
+    moh.departments.length === 46
+    && moh.departments.every(d => lib.RCA_MOH_MAP[d.ar]
+      && lib.RCA_LIBRARY.some(t => t.id === lib.RCA_MOH_MAP[d.ar]))
+    && Object.keys(lib.RCA_MOH_MAP).length === 46);
+  const units = ['صرف داخلي','صرف خارجي','الألم','التردد','الكلينيكال الداخلي','الكلينيكال الخارجي',
+    'تحضير IV الداخلي','التحضير الكيماوي الداخلي','التحضير الكيماوي الخارجي','مخازن الصيدلية'];
+  T('V83-rca-pharmacy-units','ten pharmacy units each carry distinctive choices and resolve from the report department label',
+    lib.RCA_PHARM_UNITS.length === 10
+    && units.every(u => lib.RCA_PHARM_UNITS.some(x => x.unit === u && x.f.length >= 2 && x.r.length >= 1 && x.c.length >= 1))
+    && lib.rcaUnitFor('الصيدلية — صيدلية التحضير الكيماوي الخارجي').unit === 'التحضير الكيماوي الخارجي'
+    && lib.rcaUnitFor('الصيدلية — مخازن الصيدلية').unit === 'مخازن الصيدلية'
+    && log.includes('unitChips("qwInvFactors"'));
+  T('V83-rca-template-complete','every template: timeline + factors + root + 5-Whys + CAPA, bilingual, no duplicate choice inside a template',
+    lib.RCA_LIBRARY.every(t => {
+      const all = [].concat(t.f, t.r, t.w, t.c, t.t || lib.RCA_TPL_TIMELINE[t.id] || []);
+      return t.f.length && t.r.length && t.w.length && t.c.length
+        && (t.t || lib.RCA_TPL_TIMELINE[t.id] || []).length >= 2
+        && all.every(q => q[0] && q[1])
+        && new Set(all.map(q=>q[0])).size === all.length
+        && new Set(all.map(q=>q[1])).size === all.length;
+    }));
+  T('V83-rca-suggest-search','department + event templates suggested first (★), search by department name AR/EN with no-result state, tap add/remove kept',
+    log.includes('RCA_MOH_MAP[k]===t.id') && log.includes('s+=7')
+    && log.includes('data-rca-search') && log.includes('rcaMohDepts(y.t.id)')
+    && log.includes('id=\'rcaNone\'') && log.includes('لا قالب أو اختيار مطابق لبحثك')
+    && log.includes('No template or choice matches your search')
+    && log.includes('data-rca-add') && log.includes('aria-pressed')
+    && log.includes('.rca-chip{min-height:44px'));
+  T('V83-rca-approval-limit','RCA choices labelled suggestions pending Quality approval, no approval claim',
+    log.includes('مقترحات بانتظار اعتماد الجودة')
+    && sup.includes('مقترحات بانتظار اعتماد الجودة')
+    && sup.includes('suggestions pending Quality approval'));
+  const dlPos = log.indexOf('+"</dl>"\n    +((isCases&&c.status!=="resolved")?caseAssignHTML:"")');
+  const invPos = log.indexOf('توثيق التحقيق":"Investigation documentation"');
+  const effPos = log.indexOf('فحص فعالية CAPA":"CAPA effectiveness check"');
+  const morePos = log.indexOf("<details class='qw-more-actions'>");
+  T('V83-assign-position','one assignment block near top of case file after paired data, before investigation/CAPA/effectiveness; more-actions last',
+    dlPos > -1 && dlPos < invPos && invPos < effPos && effPos < morePos
+    && (log.match(/aria-label='\"\+esc\(ar\?"إسناد الحالة"/g) || []).length === 1);
+  T('V83-demo-names','realistic fictitious employee names labelled demo with role/department; no numbered generic assistant or role-alone name',
+    !/مساعد جودة [١٢٣٤]|Quality Assistant [1234]|موظف تنفيذي \(تجريبي\)|Executive Employee \(demo\)/.test(log + index + sup)
+    && log.includes('منى سامي') && log.includes('كريم عادل') && log.includes('هبة محمود')
+    && log.includes('يوسف ناصر') && log.includes('سامح رضوان') && log.includes('ندى خليل')
+    && index.includes('منى سامي (تجريبي)') && index.includes('يوسف ناصر (تجريبي)')
+    && log.includes('label:nm+(role?" — "+role:"")+(dept?" · "+dept:"")')
+    && log.includes('e.demo?(nm+(ar?" (تجريبي)":" (demo)")):nm'));
+  T('V83-date-card','queue card dates dd/mm/yyyy (v82 format kept) and readable meta segments',
+    log.includes('function fmtDate(v)') && log.includes('m[3]+"/"+m[2]+"/"+m[1]')
+    && log.includes("class='qw-meta-seg qw-age'"));
+  T('V83-cache','cache v83 + lib links v83, no v82 links left',
+    sw.includes('ovr-shell-v83') && !login.includes('?v=82') && !proto.includes('?v=82'));
+}
+
+{
+  const log=login, pro=proto;
+  T('V83-identity-menu-compact','identity menu compact dropdown at content height, never expands dark sticky head (all roles)',
+    log.includes('#appView .acct-menu{position:absolute;top:calc(100% + 8px)')
+    && log.includes('width:min(320px,calc(100vw - 32px))')
+    && log.includes('height:auto;max-height:min(70dvh,480px)')
+    && !log.includes('#appView .acct-menu{position:static;width:100%'));
+  T('V83-savebar-sticky','save bar sticky at bottom while escalation/investigation/CAPA section open, safe-area, folds with section',
+    log.includes(".qw-preview details.qw-eff[open]>.qw-savebar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom))")
+    && log.includes('.qw-preview{scroll-padding-bottom:104px}')
+    && (log.match(/class='qw-savebar'/g)||[]).length>=3);
+  T('V83-date-format-hint','native date/datetime fields carry dd/mm/yyyy hint LTR beside field; ISO values unchanged',
+    (log.match(/date-hint/g)||[]).length>=10
+    && log.includes('dd/mm/yyyy HH:mm') && log.includes('الصيغة: يوم/شهر/سنة')
+    && log.includes('id="qOccurredAt" type="datetime-local"')
+    && log.includes("id='schedWhen' type='datetime-local'"));
+  T('V83-age-unbreakable','age phrase one segment: منذ 112 يوم never wraps يوم alone',
+    log.includes('replace(/ /g,"\\u00a0")') && log.includes('.ovr-age{white-space:nowrap}'));
+  T('V83-prototype-footer-aa','prototype footer AA contrast on light background',
+    pro.includes('.foot,.foot-one,footer{color:#33545f}')
+    && !pro.includes('.foot,.foot-one,footer{color:#dcefe4}'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
