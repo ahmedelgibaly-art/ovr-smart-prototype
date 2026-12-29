@@ -397,6 +397,19 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn h1{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
 </style>
+<style id="identity-dedup-20261229">.avatar{white-space:nowrap;letter-spacing:0}.user-chip .avatar,#appView .who-btn .avatar{font-size:.82rem!important}.me .avatar{font-size:1rem!important}</style><script id="identity-dedup-20261229-js">
+(function(){function cleanName(name){return String(name||"").replace(/\(.*?\)/g," ").replace(/[_\u2014\u2013-]+/g," ").replace(/\s+/g," ").trim();}
+window.ovrAvatarInitials=function(name){var words=cleanName(name).split(" ").map(function(w){return w.replace(/^[.,:;()\[\]{}"']+|[.,:;()\[\]{}"']+$/g,"");}).filter(function(w){return w&&w!=="\u0627\u0644";});
+ var picked=words.slice(0,2).map(function(w){var x=w;if(x.length>3&&x.indexOf("\u0627\u0644")===0)x=x.slice(2);return Array.from(x)[0].toUpperCase();});
+ if(words[2]&&/^[0-9\u0660-\u0669\u06f0-\u06f9]+$/.test(words[2])&&picked.length===2)picked[1]+=words[2];
+ return picked.join(" ");};
+function normIdentity(s){return cleanName(s).replace(/[:\uFF1A\u00B7|/]+/g," ").replace(/\s+/g," ").trim().toLowerCase();}
+window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normIdentity(role),d=normIdentity(dept),parts=[];
+ var roleDuplicate=!!(r&&(n===r||n.indexOf(r+" ")===0||r.indexOf(n+" ")===0));
+ if(role&&!roleDuplicate)parts.push(String(role).trim());
+ if(dept&&d!==n&&d!==r)parts.push(String(dept).trim());
+ return parts.join(" \u00B7 ");};})();
+</script>
 </head>
 <body>
 <div class="demo-banner" id="demoBanner"></div>
@@ -418,9 +431,9 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=76"></script>
-<script src="lib/incidents/reporting-engine.js?v=76"></script>
-<script src="lib/incidents/demo-records.js?v=76"></script>
+<script src="lib/incidents/moh-dictionary.js?v=77"></script>
+<script src="lib/incidents/reporting-engine.js?v=77"></script>
+<script src="lib/incidents/demo-records.js?v=77"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -832,13 +845,13 @@ function slaBadge(c){
 function viewTriage(){
  var order={urgent:0,high:1,normal:2};
  var sorted=cases.slice().sort(function(a,b){return order[a.prio]-order[b.prio]||b.ageH-a.ageH});
- var list=sorted.filter(function(c){return c.status!=="closed"}),archive=sorted.filter(function(c){return c.status==="closed"});
+ var list=sorted.filter(function(c){return c.status==="new"}),archive=[];
  var h=head(L("طابور فرز إدارة الجودة","Quality triage queue"),
-  L("مرتب بالأولوية: خطر قائم، ضرر فعلي، حدث جسيم محتمل، تكرار. تجاوز المهلة يُصعَّد تلقائيًا في النظام الحقيقي.",
-    "Sorted by priority: ongoing danger, actual harm, possible sentinel event, recurrence. SLA breaches auto-escalate in the real system."));
+  L("بلاغات تنتظر قرار البدء والأولوية فقط — بعد القرار تنتقل الحالة إلى مساحة الحالات. مرتبة بالأولوية ثم الأقدم.",
+    "Reports awaiting a start and priority decision only — after the decision, the case moves to the Case Workspace. Sorted by priority, then oldest."));
  h+='<div class="row" style="margin-bottom:14px"><span class="badge b-danger">🚨 '+list.filter(function(c){return c.prio==="urgent"&&c.status!=="closed"}).length+" "+esc(L("عاجل","urgent"))+"</span>"+
   '<span class="badge b-warn">⏰ '+list.filter(function(c){return c.ageH>c.slaH&&c.status!=="closed"}).length+" "+esc(L("متجاوز المهلة","SLA breached"))+"</span>"+
-  '<span class="badge b-info">'+list.filter(function(c){return c.status==="new"}).length+" "+esc(L("جديد","new"))+"</span>"+'<span class="badge b-ok">'+list.length+" "+esc(L("طابور مفتوح","open queue"))+"</span>"+'<span class="badge b-grey">'+archive.length+" "+esc(L("أرشيف مغلق","closed archive"))+"</span></div><h2>"+esc(L("الطابور المفتوح","Open queue"))+"</h2>";
+  '<span class="badge b-info">'+list.length+" "+esc(L("بانتظار قرار الفرز","awaiting triage decision"))+"</span></div><h2>"+esc(L("بانتظار قرار الفرز","Awaiting triage decision"))+"</h2>";
  list.forEach(function(c){
   h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+"</span>"+
    (c.sentinel?' <span class="badge b-danger">🚨 '+esc(L("اشتباه حدث جسيم","Suspected sentinel"))+"</span>":"")+
@@ -846,20 +859,17 @@ function viewTriage(){
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
    prioBadge(c)+slaBadge(c)+badge(c.status)+"</button>";
  });
- h+='<details><summary><b>'+esc(L("أرشيف الحالات المغلقة","Closed-case archive"))+" ("+archive.length+")</b></summary>";
- archive.forEach(function(c){h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+'</span><br><span class="small muted">'+esc(L(c.desc[0],c.desc[1]))+'</span></span>'+badge(c.status)+"</button>";});
- h+="</details>";
  h+='<p class="small muted">'+esc(L("هوية المُبلِّغ لا تظهر هنا؛ نموذجها (مجهول أم سري للجودة) قرار مؤسسي قبل البناء الإنتاجي.",
   "Reporter identity is not shown here; its model (anonymous vs confidential-to-quality) is an institutional decision before production build."))+"</p>";
  return h;
 }
-function getCase(){return cases.filter(function(c){return c.ref===selectedCase})[0]||cases[0]}
+function getCase(){var accepted=cases.filter(function(c){return c.status!=="new"});return accepted.filter(function(c){return c.ref===selectedCase})[0]||accepted[0]||cases[0]}
 function viewCase(){
  var c=getCase();
  var h=head(L("مساحة عمل الحالة والتحقيق","Case workspace & investigation"),
-  L("تصنيف مشتق من حقول مستقلة، وحقول الفرز بيد الجودة لا المُبلِّغ.","Classification derived from independent fields; triage fields belong to quality, not the reporter."));
+  L("حالات قُبلت بعد الفرز — تابع التحقيق وCAPA والفعالية حتى الإغلاق.","Cases accepted after triage — follow investigation, CAPA, and effectiveness through closure."));
  h+='<div class="field"><label for="casePick">'+esc(L("اختر حالة وهمية","Pick a demo case"))+'</label><select id="casePick">'+
-  cases.map(function(x){return '<option value="'+x.ref+'"'+(x.ref===c.ref?" selected":"")+">"+x.ref+" — "+esc(catName(x.cat))+"</option>"}).join("")+"</select></div>";
+  cases.filter(function(x){return x.status!=="new"}).map(function(x){return '<option value="'+x.ref+'"'+(x.ref===c.ref?" selected":"")+">"+x.ref+" — "+esc(catName(x.cat))+"</option>"}).join("")+"</select></div>";
  h+='<div class="card"><div class="row spread"><span class="b num" style="font-size:19px">'+c.ref+"</span><span class='row'>"+prioBadge(c)+badge(c.status)+"</span></div>"+
   '<dl class="kv" style="margin-top:14px">'+
   "<dt>"+esc(L("الفئة","Category"))+"</dt><dd>"+esc(catName(c.cat))+"</dd>"+

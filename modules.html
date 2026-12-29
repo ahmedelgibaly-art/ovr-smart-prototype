@@ -702,6 +702,19 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn h1{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
 </style>
+<style id="identity-dedup-20261229">.avatar{white-space:nowrap;letter-spacing:0}.user-chip .avatar,#appView .who-btn .avatar{font-size:.82rem!important}.me .avatar{font-size:1rem!important}</style><script id="identity-dedup-20261229-js">
+(function(){function cleanName(name){return String(name||"").replace(/\(.*?\)/g," ").replace(/[_\u2014\u2013-]+/g," ").replace(/\s+/g," ").trim();}
+window.ovrAvatarInitials=function(name){var words=cleanName(name).split(" ").map(function(w){return w.replace(/^[.,:;()\[\]{}"']+|[.,:;()\[\]{}"']+$/g,"");}).filter(function(w){return w&&w!=="\u0627\u0644";});
+ var picked=words.slice(0,2).map(function(w){var x=w;if(x.length>3&&x.indexOf("\u0627\u0644")===0)x=x.slice(2);return Array.from(x)[0].toUpperCase();});
+ if(words[2]&&/^[0-9\u0660-\u0669\u06f0-\u06f9]+$/.test(words[2])&&picked.length===2)picked[1]+=words[2];
+ return picked.join(" ");};
+function normIdentity(s){return cleanName(s).replace(/[:\uFF1A\u00B7|/]+/g," ").replace(/\s+/g," ").trim().toLowerCase();}
+window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normIdentity(role),d=normIdentity(dept),parts=[];
+ var roleDuplicate=!!(r&&(n===r||n.indexOf(r+" ")===0||r.indexOf(n+" ")===0));
+ if(role&&!roleDuplicate)parts.push(String(role).trim());
+ if(dept&&d!==n&&d!==r)parts.push(String(dept).trim());
+ return parts.join(" \u00B7 ");};})();
+</script>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -775,17 +788,17 @@ var btns=[].slice.call(document.querySelectorAll('.filters button')),cards=[].sl
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 <script>
 (function(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");if(!sess||!sess.user)return;
-var en=document.documentElement.lang==="en";var name=en?(sess.nameEn||sess.user):(sess.nameAr||sess.user);
-var role=en?(sess.roleEn||""):(sess.roleAr||"");
-var initials=name.replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
+var en=document.documentElement.lang==="en";var name=en?(sess.employeeName||sess.nameEn||sess.user):(sess.employeeName||sess.nameAr||sess.user);
+var role=en?(sess.roleEn||""):(sess.roleAr||"");var dept=en?(sess.deptEn||""):(sess.deptAr||"");var identityMeta=window.ovrIdentityMeta(name,role,dept);
+var initials=window.ovrAvatarInitials(name);
 var d=new Date(sess.lastLogin||sess.loginAt);var when=isNaN(d)?"":d.toLocaleString(en?"en-GB":"ar-EG",{dateStyle:"medium",timeStyle:"short"});
 var util=document.querySelector(".util-links");var chip=document.createElement("div");chip.className="user-chip";
 chip.innerHTML='<span class="avatar" aria-hidden="true"></span><span class="who"><b></b><small></small></span><button class="out" type="button"></button>';
 chip.querySelector(".avatar").textContent=initials;chip.style.cursor="pointer";chip.title=en?"My account settings":"إعدادات حسابي";
 var out=chip.querySelector(".out");
 chip.addEventListener("click",function(e){if(e.target!==out)location.href="account.html";});
-chip.querySelector(".who b").textContent=name+(role?" — "+role:"");
-chip.querySelector(".who small").textContent=(en?"Last login: ":"آخر دخول: ")+when;
+chip.querySelector(".who b").textContent=name;
+chip.querySelector(".who small").textContent=(identityMeta?identityMeta+" · ":"")+(en?"Last login: ":"آخر دخول: ")+when;
 out.textContent=en?"Sign out":"خروج";
 out.addEventListener("click",function(){try{sessionStorage.removeItem("ovrSession");}catch(e){}location.reload();});
 if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn");if(lang&&lang.parentNode)lang.parentNode.insertBefore(chip,lang);}
@@ -822,9 +835,9 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
  var sess=null;try{sess=JSON.parse(sessionStorage.getItem('ovrSession')||'null');}catch(e){}
  if(chip&&sess&&sess.user){
   var en=document.documentElement.lang==='en';
-  var name=en?(sess.nameEn||sess.user):(sess.nameAr||sess.user);
-  var role=en?(sess.roleEn||''):(sess.roleAr||'');
-  var initials=name.replace(/\(.*?\)/g,'').trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join('');
+  var name=en?(sess.employeeName||sess.nameEn||sess.user):(sess.employeeName||sess.nameAr||sess.user);
+  var role=en?(sess.roleEn||''):(sess.roleAr||'');var dept=en?(sess.deptEn||""):(sess.deptAr||"");var identityMeta=window.ovrIdentityMeta(name,role,dept);
+  var initials=window.ovrAvatarInitials(name);
   var d=new Date(sess.lastLogin||sess.loginAt);
   var when=isNaN(d)?'':d.toLocaleString(en?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'});
   var wrap=document.createElement('div');wrap.className='acct-wrap';
@@ -836,7 +849,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
   wrap.querySelector('.who b').textContent=name;
   var menu=wrap.querySelector('.acct-menu'),btn=wrap.querySelector('.user-chip');
   menu.querySelector('.acct-head b').textContent=name;
-  menu.querySelector('.acct-head small').textContent=role;
+  menu.querySelector('.acct-head small').textContent=identityMeta;menu.querySelector('.acct-head small').style.display=identityMeta?'':'none';
   menu.querySelector('.acct-last').textContent=(en?'Last login: ':'آخر دخول: ')+when;
   var ls=menu.querySelectorAll('a');ls[0].textContent=en?'My workspace':'مساحة عملي';ls[1].textContent=en?'Account settings':'إعدادات الحساب';
   var langB=menu.querySelector('.acct-lang');langB.textContent=en?'العربية':'English';

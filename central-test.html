@@ -219,6 +219,19 @@ html[dir=ltr] #appView .side button.on{box-shadow:inset -4px 0 0 var(--green),0 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important}#appView .app-head{background:#fff!important;color:var(--deep)!important;box-shadow:none}#appView .who-btn h1{color:var(--deep)!important}.card,.panel,.side{box-shadow:none!important}}
 </style>
+<style id="identity-dedup-20261229">.avatar{white-space:nowrap;letter-spacing:0}.user-chip .avatar,#appView .who-btn .avatar{font-size:.82rem!important}.me .avatar{font-size:1rem!important}</style><script id="identity-dedup-20261229-js">
+(function(){function cleanName(name){return String(name||"").replace(/\(.*?\)/g," ").replace(/[_\u2014\u2013-]+/g," ").replace(/\s+/g," ").trim();}
+window.ovrAvatarInitials=function(name){var words=cleanName(name).split(" ").map(function(w){return w.replace(/^[.,:;()\[\]{}"']+|[.,:;()\[\]{}"']+$/g,"");}).filter(function(w){return w&&w!=="\u0627\u0644";});
+ var picked=words.slice(0,2).map(function(w){var x=w;if(x.length>3&&x.indexOf("\u0627\u0644")===0)x=x.slice(2);return Array.from(x)[0].toUpperCase();});
+ if(words[2]&&/^[0-9\u0660-\u0669\u06f0-\u06f9]+$/.test(words[2])&&picked.length===2)picked[1]+=words[2];
+ return picked.join(" ");};
+function normIdentity(s){return cleanName(s).replace(/[:\uFF1A\u00B7|/]+/g," ").replace(/\s+/g," ").trim().toLowerCase();}
+window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normIdentity(role),d=normIdentity(dept),parts=[];
+ var roleDuplicate=!!(r&&(n===r||n.indexOf(r+" ")===0||r.indexOf(n+" ")===0));
+ if(role&&!roleDuplicate)parts.push(String(role).trim());
+ if(dept&&d!==n&&d!==r)parts.push(String(dept).trim());
+ return parts.join(" \u00B7 ");};})();
+</script>
 </head>
 <body>
 <header><b>OVR Smart</b> — بيئة الاختبار المركزية (Worker + D1)</header>

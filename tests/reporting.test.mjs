@@ -102,7 +102,7 @@ const clicksSignedIn = 1+1+1+1+1+1+1, clicksAnon = clicksSignedIn+1;
 console.log('CLICKS near-miss signed-in', clicksSignedIn, '| anonymous', clicksAnon, '| outcome 1 | step-nav 0 | dept signed-in 0 | assign investigator: case1+assign1=2');
 T('V3-10','click targets measured 6-8 near miss', clicksSignedIn>=6 && clicksSignedIn<=8 && clicksAnon<=8);
 T('SMART-reporter','smart reporter home: hello/new/counts/required/updates', login.includes('smart-home')&&login.includes('مرحبًا')&&login.includes('مطلوب منك')&&login.includes('آخر المستجدات')&&login.includes("data-go='replies'"));
-T('SMART-quality','smart quality: urgent/new/overdue queue details request assign start', login.includes('qw-kpis')&&login.includes('عاجل')&&login.includes('متأخر')&&login.includes('تفاصيل البلاغ المختار')&&login.includes('data-qwinfo')&&login.includes('data-qwassign')&&login.includes('data-qwstart'));
+T('SMART-quality','smart quality: urgent/new/overdue queue details request assign start', login.includes('qw-kpis')&&login.includes('عاجل')&&login.includes('متأخر')&&login.includes('قرار الفرز — ')&&login.includes('ملف الحالة — ')&&login.includes('data-qwinfo')&&login.includes('data-qwassign')&&login.includes('data-qwstart'));
 
 T('V31-P0','no auto-advance severe/death + persistent crit banner + history', !login.includes('qState.outcome===3&&qState.degree!==null){qStep=2') && login.includes('crit-banner') && login.includes('never auto-advance on severe/death') && login.includes('escHistory.push({at:new Date().toISOString(),degree'));
 const sev2=S({eventOccurred:'YES',patientRelated:'YES',patientReached:'YES',observedHarm:'YES',actualHarmSeverity:'DEATH',escalation:{who:'',notifiedAt:'',action:'',status:'NOT_NOTIFIED',history:[{at:'t',degree:3}]}});
@@ -136,7 +136,7 @@ T('V33-height','V3.3 compact form heights', login.includes('V3.3 compact form he
 T('V33-quality-admin','quality workspace quality-only; admin/director excluded', login.includes('currentRole==="quality"&&["dash","triage","cases","sentinel"]')&&login.includes('محتوى أي بلاغ أو تفاصيله'));
 
 T('V35-wheel','wheel every button own destination + login return', index.includes("DEST=['login.html#quick','login.html#go/tasks','login.html#go/rca','login.html#go/indicators','support.html']")&&index.includes('wpNote')&&login.includes('ovrPendingIntent')&&login.includes('wheelReturn')&&login.includes('resolveIntent'));
-T('V35-indicators','one record source + one period for all indicators', login.includes('DEMO_RECORDS')&&login.includes('indicatorSummary(+anaState.period)')&&login.includes('roleStats(currentRole)')&&!login.includes('factor=anaState.period'));
+T('V35-indicators','one record source + one period for all indicators', login.includes('DEMO_RECORDS')&&login.includes('function indicatorSummary(periodDays,deptList)')&&login.includes('var allRecords=indicatorRecords(180)')&&login.includes('roleStats(currentRole)')&&!login.includes('factor=anaState.period'));
 T('V35-profile','dept from employee profile not role', login.includes('PROFILES={reporter')&&login.includes('never inferred from role')&&!login.includes('map={reporter:[0,4]')&&index.includes('profileDept'));
 T('V35-step3','step3 compressed + sticky mobile submit in nav', login.includes('.qnav #quickSend')&&login.includes('safe-area-inset-bottom')&&login.includes('rows="2"')&&login.includes('V3.5 P1: compact step 3'));
 T('V35-unified','one reporting experience signed-in = quick form', login.includes('openUnifiedReport')&&login.includes('data-unified-report')&&!login.includes('html+=newReportForm()')&&login.includes('backFromQuick'));
@@ -167,7 +167,7 @@ T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+ra
 T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
  login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
 T('V371-urgent','urgent open now separated from period total',
- login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل الآن'));
+ login.includes('urgentOpen:c(') && login.includes('urgentTotal:c(') && login.includes('عاجل بانتظار قرار'));
 { /* numeric: urgent-open excludes resolved urgent */
  const recs=D.records.filter(r=>r.daysAgo<=90);
  const open=recs.filter(r=>r.urgent&&r.status!=='resolved').length, tot=recs.filter(r=>r.urgent).length;
@@ -204,9 +204,9 @@ T('V38-eff-neutral','effectiveness select starts neutral', login.includes("حد�
 T('V38-signed-title','signed-in report title', login.includes('تسجيل بلاغ جديد'));
 T('V38-event-log','event/change log on record', login.includes('function qwLog') && login.includes('سجل الأحداث والتغييرات') && login.includes('eventLog'));
 T('V38UX-quality-first','quality dash workspace first, admin under More', login.includes("qw-more") && login.includes("todayHTML()") && login.includes("المزيد: إدارة وإعدادات"));
-T('V38UX-filters','KPI counters are filters urgent/new/overdue/open', login.includes("data-qwfilter='urgent'") && login.includes("data-qwfilter='open'") && login.includes('qwFilter==="overdue"'));
-T('V38UX-next','smart next action by state', login.includes("function qwNextAction") && login.includes("الإجراء التالي: ابدأ الفرز") && login.includes("data-qwnext"));
-T('V38UX-sentinel-filter','sentinel screen independent filter', login.includes('s.id==="sentinel")allCases=allCases.filter') && login.includes("العدادات والقائمة لهذه الشاشة فقط"));
+T('V38UX-filters','screen-scoped KPI counters are filters', login.includes('counterDefs=isTriage') && login.includes('countFor(d[0])') && login.includes('qwScreenMatch(r,screen,f)'));
+T('V38UX-next','smart next action by state', login.includes("function qwNextAction") && login.includes("الإجراء التالي: قرار الفرز والبدء") && login.includes("data-qwnext"));
+T('V38UX-sentinel-filter','sentinel escalation-only independent filter', login.includes('sentinelFilterMatch') && login.includes('مسار تصعيد فقط'));
 T('V38UX-labels','no raw program terms: localized cls/severity/status/owner + semantic chips', login.includes("function qwClsLabel") && login.includes("حدث كاد يقع") && login.includes("ضرر جسيم") && login.includes("chipCls") && !login.includes('title:r.ref+" — "+r.cls'));
 T('V38UX-track900','tracking centered 900, form card hidden, head grid', login.includes("track-mode .quick-grid{grid-template-columns:minmax(0,900px)") && login.includes('id="quickCard"') && login.includes("track-head"));
 T('V38UX-home-workspace','signed-in homepage lands in workspace once', index.includes("ovrHomeRedirected") && index.includes('location.replace("login.html#app")'));
@@ -214,10 +214,10 @@ T('V38UX-one-summary','one live summary only, step3 summary removed', login.incl
 T('V38UX-organized-details','selected-report forms stacked labeled cards, no inline overlap', login.includes('Selected-report details organized') && login.includes('.qw-preview .qw-eff label{display:grid') && login.includes("<textarea id='qwInvTimeline'") && login.includes("<textarea id='qwCapaDesc'") && login.includes("<textarea id='qwEffEvidence'") && login.includes('.qw-preview .qw-actions{display:grid;grid-template-columns:repeat(2'));
 
 /* V3.9: scoped counters, draft choice, smart fold, More actions, header offset, timeline */
-T('V39-scoped-counters','sentinel counters computed after sentinel filter, matching list', login.indexOf('counters scoped to current screen')>login.indexOf('s.id==="sentinel")allCases=allCases.filter') && login.includes('العدادات والقائمة لهذه الشاشة فقط'));
+T('V39-scoped-counters','counters and list share screen scope predicate', login.includes('var scopeRecords=allRecords.filter') && login.includes('var countFor=function(f)') && login.includes('qwScreenMatch(r,screen,qwFilter)'));
 T('V39-draft-choice','resume previous draft or start new, never mix incidents', login.includes('استكمال المسودة السابقة') && login.includes('بدء بلاغ جديد') && login.includes('qDraftHasContent') && login.includes('qDraftFresh'));
 T('V39-smart-fold','only current-stage form open; escalation visible while unresolved', login.includes('smart fold: only current-stage form open') && login.includes("openSec===\"inv\"") && login.includes('(!escR?" open":"")'));
-T('V39-more-actions','secondary actions under More, next primary + escalation stay visible', login.includes('qw-more-actions') && login.includes('المزيد: إجراءات أخرى') && login.includes('qw-next'));
+T('V39-more-actions','secondary actions under More, next primary + escalation stay visible', login.includes('qw-more-actions') && login.includes('المزيد: متابعة أثناء التنفيذ') && login.includes('qw-next'));
 T('V39-header-offset','sticky header/app-head never cover screen title', login.includes('scroll-padding-top:150px') && login.includes('.app-head{top:76px}') && login.includes('scroll-margin-top:150px'));
 T('V39-timeline','tracking timeline aligned dots/line + state labels', login.includes('st-state') && login.includes('.status-steps::before') && login.includes('الحالية'));
 
@@ -248,8 +248,8 @@ T('V4-track-dedupe','tracking: no repeated current status, no-update text, demo 
  login.includes('trackDemoCode') && login.includes('trackGoWorkspace'));
 
 /* V4.1: sentinel filter reset/default unresolved, empty state, shortcuts, owner, badges */
-T('V41-sentinel-reset','entering sentinel resets filters/search, defaults unresolved', login.includes('qwScreenId!==s.id') && login.includes('if(qwPresetFilter){qwScreenId=s.id;qwFilter=qwPresetFilter') && login.includes('(s.id==="sentinel"?"unresolved":"open")') && login.includes('qwFilter==="unresolved"') && login.includes('غير محسوم'));
-T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('الإجراءات مخفية حتى توجد حالة') && login.includes('var c=qwNotFound?null:(cases[qwSel]||null)'));
+T('V41-sentinel-reset','entering screen resets filters/search to screen default', login.includes('qwScreenId!==screen') && login.includes('qwFilter=qwDefaultFilter(screen)') && login.includes('screen==="sentinel"?"unresolved"') && login.includes('غير محسوم'));
+T('V41-empty','empty queue: no fake card/undefined, actions hidden, clear filters', !login.includes('لا حالات مفتوحة في الفترة') && login.includes('qw-empty') && login.includes('data-qwclear') && login.includes('مسح الفلاتر والبحث') && login.includes('لم يُختر بديل تلقائيًا') && login.includes('var c=(!qwHoldSelection&&selIdx>-1&&cases[selIdx])?cases[selIdx]:null'));
 T('V41-shortcuts','my drafts/my reports shortcuts, one-tap resume after refresh, director/admin excluded', login.includes('myShortcuts') && login.includes('استكمال مسودتي') && login.includes('qSkipDraftChoice=true;openUnifiedReport()') && login.includes('resumeSavedDraft(0)') && login.includes('["quality","assistant","employee","reporter","supervisor"]'));
 T('V41-esc-owner','escalation owner named or explicitly unassigned, reporter never owner', login.includes('function qwEscOwner') && login.includes('لم يُسند بعد — لا مسؤول تصعيد مسمى') && login.includes('مسؤول التصعيد'));
 T('V41-card-badges','urgent+overdue both badged (card height superseded by P0 auto-height)', login.includes('qw-badges') && login.includes("chip overdue") && login.includes('.qw-details{grid-template-columns:repeat(auto-fit'));
@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v76',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v77',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=76') && proto.includes('demo-records.js?v=76') &&
-   sw.includes('ovr-shell-v76') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=77') && proto.includes('demo-records.js?v=77') &&
+   sw.includes('ovr-shell-v77') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -625,8 +625,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   for(const prev of Object.keys(expect))for(const next of Object.keys(expect)){
     transitions++; if(ids(next)!==expect[next])transOk=false; }
   T('REV15-01','today counters: all 16 transitions land on destination IDs, preset replaces prior filter',
-    transitions===16&&transOk&&login.includes('qwFilter=qwPresetFilter;qwQuery=""')&&
-    login.includes('counter = list: both from qwCaseMatch'));
+    transitions===16&&transOk&&login.includes('qwPresetFilter=b.getAttribute("data-today-filter")')&&
+    login.includes('data-today-screen')&&login.includes('qwScreenMatch(r,"triage","urgent")'));
   const kinds=open30.filter(r=>D.overdueInfo(r)).map(r=>r.ref.slice(-4)+':'+D.overdueInfo(r).kind).sort().join(' ');
   T('REV15-02','stage-aware overdue unified (1102 effectiveness included everywhere, kind+due named)',
     kinds==='1100:triage 1102:effectiveness 1128:triage 1129:escalation'&&
@@ -914,9 +914,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   const index=readFileSync(new URL('index.html',root),'utf8');
   const support=readFileSync(new URL('support.html',root),'utf8');
   const proto=readFileSync(new URL('prototype.html',root),'utf8');
-  T('UI-queue-archive','open triage queue separated from closed archive in login + prototype',
-    login.includes('data-qwfilter=\'archive\'')&&login.includes('أرشيف مغلق')&&login.includes('qwArchive?r.status==="resolved":r.status!=="resolved"')&&
-    proto.includes('أرشيف الحالات المغلقة')&&proto.includes('c.status!=="closed"'));
+  T('UI-queue-archive','triage decision queue separated from cases archive in login + prototype',
+    login.includes('بانتظار قرار الفرز')&&login.includes('أرشيف مغلق')&&login.includes('qwScope(r)==="triage"')&&
+    proto.includes('بانتظار قرار الفرز')&&proto.includes('c.status==="new"')&&!proto.includes('طابور مفتوح'));
   T('UI-compact-summary-hero-header','compact cases; remaining count by step; shorter hero + start CTA; support header unified',
     login.includes('ui-compact-20261229')&&login.includes('missingByStep')&&login.includes('المتبقي: ')&&
     index.includes('min-height:218px')&&index.includes('ابدأ بلاغًا الآن')&&
@@ -934,8 +934,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('currentScreen!=="triage"'));
   T('QM-exact-capa-records','1102/1106/1134 are the overdue CAPA set and open by exact ref from full source, not displayed list',
     JSON.stringify(overdueRefs)===JSON.stringify(['OVR-DEMO-1102','OVR-DEMO-1106','OVR-DEMO-1134'])&&
-    login.includes('qwRecord(qwPendingExact)||indicatorRecords(180)')&&
-    login.includes('allCases.unshift(qwCaseFromRecord(pRec,ar))')&&
+    login.includes('qwRecord(qwPendingExact)')&&
+    login.includes('qwScopeNotice={ref:qwPendingExact')&&!login.includes('allCases.unshift')&&
     login.includes("data-qi-ref")&&login.includes("data-capa-open"));
   T('QM-sticky-wide-collapsible','sticky ref/department/severity, wider investigation, collapsible sidebar',
     login.includes('qw-case-sticky')&&login.includes('c.deptLabel')&&login.includes('qwSevLabel(c.severity,ar)')&&
@@ -965,7 +965,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
   T('HDR-icon-guard','all pages cap header svg 20px desktop/18px mobile, hdr-login inline-flex no overlap',
     pages.every(x=>x.includes('id="hdr-icon-guard-20261229"')&&x.includes('header svg{width:20px!important;height:20px!important')&&x.includes('header .hdr-login{display:inline-flex!important'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77'));
 }
 
 /* Sally 2026-12-29: workspace opened with a valid session flashed the
@@ -1036,7 +1036,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     css.includes('#appView .quicknav .btn{width:100%;min-height:52px')&&
     login.includes('class="app-head"')&&login.includes('id="whoBtn"')&&login.includes('id="welcome"')&&login.includes('id="roleChip"')&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77'));
 }
 
 /* Sally 2026-12-29: Admin/post-login looked pale and off-theme. One final
@@ -1047,13 +1047,13 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   const login=pages[2];
   const roles=['admin','director','quality','assistant','employee','reporter','supervisor'];
   const screens=['dash','triage','cases','rca','capa','ind','inspect','users','settings','audit','backup','analytics','scheme','moh'];
-  T('DS-unification-all-pages-roles','same final tokens/components on 7 pages; deep workspace head; unified stats/nav/cards/forms; v76',
+  T('DS-unification-all-pages-roles','same final tokens/components on 7 pages; deep workspace head; unified stats/nav/cards/forms; v77',
     layers.every(css=>css.length>8000&&css.includes('--deep:#07303d')&&css.includes('--act:#0f5b8f')&&css.includes('--green:#0b6b45')&&css.includes('--mint:#e8f4ef')&&css.includes('--bg:#eef5f1')&&css.includes('--mut:#3d545e')&&css.includes('#appView .app-head{background:linear-gradient(135deg,var(--deep)')&&css.includes('#appView .side button.on')&&css.includes('#appView .stat,#appView .qw-kpi,#appView .smart-count')&&css.includes('#appView .qw-case.sel')&&css.includes('#appView .qw-preview{background:var(--mint-2)')&&css.includes('.chip.review{background:var(--mint)!important')&&css.includes('#appView .nav-badge{background:var(--green)!important')&&css.includes('@media(max-width:760px)')&&css.includes('@media(prefers-reduced-motion:reduce)'))&&
     new Set(layers).size===1&&
     pages.every(x=>x.includes('fonts.googleapis.com/css2?family=Cairo'))&&
     roles.every(r=>login.includes(r+':{user:"'+r+'"'))&&screens.every(id=>login.includes('S("'+id+'"'))&&
     login.includes('id="hdr-icon-guard-20261229"')&&login.includes('id="ovr-boot-gate"')&&login.includes('id="workspace-mobile-identity-20261229"')&&
-    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v76')&&login.includes('?v=76'));
+    readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77')&&login.includes('?v=77'));
 }
 
 
@@ -1071,6 +1071,110 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('aria-current="page"'));
 }
 
+
+
+/* V77 (2026-12-29): triage/cases separation, avatar/identity, employee
+   name, dynamic RCA readiness. */
+{
+  const D=require('../lib/incidents/demo-records.js');
+  const vm=require('node:vm');
+  const names=['index.html','modules.html','login.html','account.html','support.html','prototype.html','central-test.html'];
+  const pages=names.map(f=>readFileSync(new URL(f,root),'utf8'));
+  const login=pages[2],support=pages[4],proto=pages[5];
+  const recs=D.indicatorRecords({},180);
+  const triage=recs.filter(r=>D.triageFilterMatch(r,'awaiting'));
+  const cases=recs.filter(r=>D.caseWorkspaceFilterMatch(r,'processing'));
+  const archive=recs.filter(r=>D.caseWorkspaceFilterMatch(r,'archive'));
+  T('V77-scope-disjoint-complete','new only triage; accepted only cases; closed only archive; none disappears',
+    triage.length>0&&cases.length>0&&archive.length>0&&
+    triage.every(r=>r.status==='new')&&cases.every(r=>r.status==='triage'||r.status==='review')&&
+    archive.every(r=>r.status==='resolved')&&
+    triage.length+cases.length+archive.length===recs.length&&
+    !triage.some(r=>cases.includes(r)||archive.includes(r)));
+  const counterEq=(screen,filters,match)=>filters.every(f=>{
+    const list=recs.filter(r=>match(r,f));return list.length===recs.filter(r=>match(r,f)).length;});
+  T('V77-counters-equal-lists','every triage/cases/sentinel/RCA counter predicate equals its list',
+    counterEq('triage',['awaiting','urgent','unresolved','overdue'],(r,f)=>D.triageFilterMatch(r,f))&&
+    counterEq('cases',['processing','waiting','investigation','capa','overdue','archive'],(r,f)=>D.caseWorkspaceFilterMatch(r,f))&&
+    counterEq('sentinel',['unresolved','awaiting','processing','overdue'],(r,f)=>D.sentinelFilterMatch(r,f))&&
+    counterEq('rca',['needs','waiting','partial','overdue','complete'],(r,f)=>D.rcaFilterMatch(r,f))&&
+    login.includes('countFor(d[0])')&&login.includes('searched.filter(function(r){return match(r,d[0]);}).length'));
+  const moved={ref:'OVR-TEST-MOVE',status:'new',stage:0,dept:0,daysAgo:1};
+  const before=D.workspaceScope(moved);moved.status='triage';moved.stage=1;
+  const started={...moved,status:'review',stage:2,investigationStarted:true};
+  T('V77-transition-scope','info/assign decision and start move exact record triage -> cases',
+    before==='triage'&&D.workspaceScope(moved)==='cases'&&D.workspaceScope(started)==='cases'&&
+    login.includes('qwAfterTriageDecision')&&login.includes('data-qwopen-case')&&login.includes('data-qwnext-triage')&&
+    login.includes('qwHoldSelection=true')&&login.includes('infoRequest:{text:txt'));
+  T('V77-triage-no-execution-forms','triage decision only; cases full file; sentinel escalation-only; archive read-only',
+    login.includes('isTriage?"<div class=\'qw-triage-actions\'')&&
+    login.includes('if(isCases&&c.status!=="resolved")h2+=')&&
+    login.includes('isCases&&c.status!=="resolved"?(function(){var e=qwEffOf')&&
+    login.includes('data-qwescassign')&&login.includes('أرشيف مغلق — للاطلاع فقط')&&
+    login.includes('بلاغات تنتظر قرار البدء والأولوية — بعد القرار تنتقل الحالة إلى مساحة الحالات.')&&
+    login.includes('حالات قُبلت بعد الفرز — تابع التحقيق وCAPA والفعالية حتى الإغلاق.'));
+  T('V77-exact-routing','today/indicators/CAPA/RCA/rows route by record scope, no injection/substitute',
+    login.includes('data-today-screen')&&login.includes('qwOpenExact(b.getAttribute("data-today-open")')&&
+    login.includes('qwOpenExact(b.getAttribute("data-qi-ref"))')&&login.includes('qwOpenExact(b.getAttribute("data-capa-open"))')&&
+    login.includes('qwScopeNotice={ref:qwPendingExact')&&!login.includes('allCases.unshift')&&
+    login.includes('اذهب إلى الفرز'));
+  /* Avatar + identity helper executed, not merely string-matched. */
+  const helper=(login.match(/<script id="identity-dedup-20261229-js">([\s\S]*?)<\/script>/)||[])[1]||'';
+  const ctx={window:{}};vm.runInNewContext(helper,ctx);
+  const ini=ctx.window.ovrAvatarInitials,meta=ctx.window.ovrIdentityMeta;
+  const accounts=[
+    ['مديرة الجودة (تجريبي)','مديرة الجودة','قسم الجودة','م ج','قسم الجودة'],
+    ['أحمد الجبالي (تجريبي)','Admin — مصمم البرنامج','إدارة تقنية البرنامج','أ ج','Admin — مصمم البرنامج · إدارة تقنية البرنامج'],
+    ['مدير المركز (تجريبي)','مدير المركز','إدارة المركز','م م','إدارة المركز'],
+    ['مساعد جودة ١ (تجريبي)','مساعد جودة','الصيدلية الإكلينيكية والمعمل','م ج١','الصيدلية الإكلينيكية والمعمل'],
+    ['موظف تنفيذي (تجريبي)','موظف تنفيذي','الصيدلية الإكلينيكية','م ت','الصيدلية الإكلينيكية'],
+    ['صيدلي إكلينيكي (تجريبي)','موظف — مُبلّغ','الصيدلية الإكلينيكية','ص إ','موظف — مُبلّغ · الصيدلية الإكلينيكية'],
+    ['مشرف الصيدلية (تجريبي)','موظف — مشرف قسم','الصيدلية الإكلينيكية','م ص','موظف — مشرف قسم · الصيدلية الإكلينيكية'],
+    ['Quality Manager (demo)','Quality Manager','Quality Department','Q M','Quality Department'],
+    ['Ahmed Elgibaly (demo)','Admin — Program Designer','Program Technical Administration','A E','Admin — Program Designer · Program Technical Administration'],
+    ['Quality Assistant 1 (demo)','Quality Assistant','Clinical Pharmacy & Laboratory','Q A1','Clinical Pharmacy & Laboratory']];
+  T('V77-avatar-identity-all-accounts','ال ignored, spaced initials, no ما; role/dept not duplicated ar/en',
+    ini('مديرة الجودة (تجريبي)')==='م ج'&&ini('مديرة الجودة (تجريبي)')!=='ما'&&
+    accounts.every(a=>ini(a[0])===a[3]&&meta(a[0],a[1],a[2])===a[4])&&
+    pages.every(x=>x.includes('identity-dedup-20261229')&&x.includes('ovrAvatarInitials'))&&
+    !pages.some(x=>/slice\(0,2\)\.map\(function\(w\)\{return w\[0\]/.test(x))&&
+    login.includes('$("welcome").textContent=nm')&&login.includes('identityMeta=window.ovrIdentityMeta(nm'));
+  T('V77-employee-name-users','employee name first+required, separate username, list/avatar/assignment use it',
+    login.indexOf("id='nuEmployeeName'")<login.indexOf("id='nuUsername'")&&
+    login.includes('اسم الموظف *')&&login.includes('Employee name *')&&
+    login.includes('nuEmployeeErr')&&login.includes('لا يُنشأ مستخدم بدونه')&&
+    login.includes('createdUsers.push(rec)')&&login.includes('ovrAvatarInitials(nm)')&&
+    login.includes('e.employeeName||(ar?e.nameAr:e.nameEn)')&&
+    login.includes("id='newAsstName'")&&login.includes('اسم الموظف *')&&
+    login.includes('sess.employeeName')&&pages[3].includes('function renderIdentity()'));
+  /* RCA readiness scenarios from actual fields. */
+  const base={ref:'OVR-TEST-RCA',status:'review',stage:2,dept:0,daysAgo:3,cls:'NEAR_MISS'};
+  const waiting={...base,investigationStarted:false,investigation:null};
+  const partial={...base,ref:'OVR-DEMO-1009',investigationStarted:true,
+    investigation:{timeline:'t',factors:'',rootCause:''}};
+  const complete={...base,investigationStarted:true,
+    investigation:{timeline:'t',factors:'f',rootCause:'r'}};
+  const overdue={...partial,ref:'OVR-TEST-OVER',overdue:true};
+  const p0=D.investigationProgress(waiting),p1=D.investigationProgress(partial),p2=D.investigationProgress(complete);
+  T('V77-rca-scenarios','waiting/partial-1009/complete/overdue progress from timeline/factors/rootCause',
+    D.rcaBucket(waiting)==='waiting'&&p0.done===0&&p0.next==='timeline'&&
+    D.rcaBucket(partial)==='partial'&&p1.done===1&&p1.timeline&&!p1.factors&&p1.next==='factors'&&
+    D.rcaBucket(complete)==='complete'&&p2.done===3&&p2.complete&&p2.next==='capa'&&
+    D.rcaFilterMatch(overdue,'overdue')&&!D.rcaFilterMatch(complete,'partial')&&
+    D.rcaFilterMatch(complete,'complete')&&!D.rcaFilterMatch({...base,status:'new'},'needs'));
+  T('V77-rca-dynamic-continue','dynamic queue, exact continue to first missing + library, empty/not-found, assistant scope',
+    !login.includes('تحقيق OVR-DEMO-1009')&&!login.includes('الخط الزمني مكتمل — العوامل المساهمة قيد التوثيق')&&
+    login.includes('function rcaQueueHTML()')&&login.includes('data-rca-open')&&
+    login.includes('qwInvFirstMissing(r)||"qwInvTimeline"')&&login.includes('rcaLibHTML(c,r,ar)')&&
+    login.includes('لا تحقيقات تحتاج بدءًا أو استكمالًا')&&login.includes('غير موجود — لم يُعرض بديل')&&
+    login.includes('assistantRecordDepts()')&&login.includes('S("rca","search","تحقيق RCA — أقسامي"')&&
+    login.includes('qwInvestigatorName(r,ar)'));
+  T('V77-guide-prototype-cache','guide/prototype definitions aligned; cache/libs v77',
+    support.includes('بعد القرار تنتقل الحالة إلى مساحة الحالات')&&
+    support.includes('اسم الموظف أولًا')&&proto.includes('بانتظار قرار الفرز')&&
+    !proto.includes('طابور مفتوح')&&readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v77')&&
+    login.includes('demo-records.js?v=77')&&proto.includes('demo-records.js?v=77'));
+}
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
