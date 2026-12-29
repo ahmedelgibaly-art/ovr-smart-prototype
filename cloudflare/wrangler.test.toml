@@ -1,0 +1,23 @@
+# OVR Smart — CENTRAL TEST environment only (fictitious data).
+# Account: ahmedelgibaly2024@gmail.com (sign in with that account only).
+# This config deploys ONLY the test Worker ovr-smart-api-test bound to the
+# test database ovr-smart-test-db. Never point it at ovr-smart-db or the
+# old ovr-smart-api Worker (bound to a non-OVR database).
+# main is relative to this config file's directory (cloudflare/).
+name = "ovr-smart-api-test"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ovr-smart-test-db"
+database_id = "ecb70ac3-d313-4314-96bb-a4f3f823da07"
+
+[vars]
+SESSION_HOURS = "8"
+# Test environment only. Production setup stays disabled until signed
+# institutional approval; never enable it for fictitious/demo data.
+ENVIRONMENT = "test"
+ALLOW_PRODUCTION_SETUP = "0"
+ALLOWED_ORIGINS = "https://ovr-smart.pages.dev,https://ahmedelgibaly-art.github.io"

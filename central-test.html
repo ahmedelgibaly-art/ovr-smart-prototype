@@ -326,7 +326,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <header><h1 style="font-size:19px;margin:0;color:#fff">OVR Smart — <span data-ar="بيئة اختبار الحفظ المركزي" data-en="Central saving test environment">بيئة اختبار الحفظ المركزي</span></h1>
 <nav aria-label="التنقل"><a href="index.html" style="color:#fff;font-weight:700" data-ar="العودة للرئيسية" data-en="Back to home">العودة للرئيسية</a>
 <button id="langBtn" type="button" class="ghost" style="min-height:44px">English</button></nav></header>
-<div class="warn" data-ar="بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا." data-en="Fictitious-data test environment only — not operational, no real patient data, demo accounts do not work here.">بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا.</div>
+<div class="warn" data-ar="بيئة اختبار ببيانات وهمية فقط (Worker الاختبار ovr-smart-api-test) — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا." data-en="Fictitious-data test environment only (test Worker ovr-smart-api-test) — not operational, no real patient data, demo accounts do not work here.">بيئة اختبار ببيانات وهمية فقط (Worker الاختبار ovr-smart-api-test) — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا.</div>
 <main>
 <section class="card"><h2 data-ar="حالة الخادم المركزي" data-en="Central server status">حالة الخادم المركزي</h2>
 <button id="healthBtn" data-ar="فحص الاتصال" data-en="Check connection">فحص الاتصال</button><div class="msg" id="healthMsg" data-ar="لم يُفحص بعد" data-en="Not checked yet">لم يُفحص بعد</div></section>
@@ -354,7 +354,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <small>الصلاحيات تُفرض من الخادم: Admin ومدير المركز لا يقرآن محتوى البلاغات، والمساعد لأقسامه المسندة فقط. الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى؛ رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.</small>
 </main>
 <script>
-var API="https://ovr-smart-api.ahmedelgibaly2024.workers.dev/api";
+var API="https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api"; /* بيئة اختبار فقط: Worker الاختبار ovr-smart-api-test — لا تستخدم ovr-smart-api القديم */
 function $(id){return document.getElementById(id)}
 var busy={},idem={};
 function newKey(scope){return scope+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2))}

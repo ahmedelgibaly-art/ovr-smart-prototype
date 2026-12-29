@@ -577,7 +577,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     worker.includes('closure blocked')&&worker.includes('only quality manager closes'));
   T('CENTRAL-page','central-test page labelled fictitious, no demo credentials shown',
     central.includes('بيانات وهمية فقط')&&!central.includes('admin / admin')&&
-    central.includes('ovr-smart-api.ahmedelgibaly2024.workers.dev'));
+    central.includes('ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api')&&!central.includes('https://ovr-smart-api.ahmedelgibaly2024.workers.dev'));
 }
 /* UX review 2026-12-28 */
 { const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html','central-test.html']
@@ -2336,7 +2336,29 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.indexOf('id="v106-sticky-offset"')>login.indexOf('id="v105-sticky-offset"')&&
     v106js.includes('ResizeObserver')&&v106js.includes('MutationObserver')&&
     login.includes('var off=(window.ovrCaseHeadOffset?window.ovrCaseHeadOffset():(window.innerWidth<=860?72:175))+(head?head.offsetHeight+8:0)'));
-  T('V106-cache','cache/libs at v106 current version',CUR_VER===106&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V106-cache','cache/libs at current version',CUR_VER>=106&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+
+  /* V107 central test preparation: test Worker only, runbook guardrails, test wrangler config. */
+  const fs107=await import('node:fs');
+  const central=fs107.readFileSync(new URL('../central-test.html',import.meta.url),'utf8');
+  const runbook=fs107.readFileSync(new URL('../docs/CENTRAL-EXECUTION-RUNBOOK.md',import.meta.url),'utf8');
+  const wtest=fs107.readFileSync(new URL('../cloudflare/wrangler.test.toml',import.meta.url),'utf8');
+  T('V107-central-test-worker','central-test targets test Worker only and declares test environment',
+    central.includes('https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api')&&
+    !central.includes('https://ovr-smart-api.ahmedelgibaly2024.workers.dev')&&
+    central.includes('ovr-smart-api-test'));
+  T('V107-runbook-guardrails','runbook forbids ovr-smart-db/ovr-smart-api, test DB/Worker only, env flags, column check before 0004',
+    runbook.includes('لا تلمس')&&runbook.includes('ovr-smart-test-db')&&runbook.includes('ovr-smart-api-test')&&
+    runbook.includes('ENVIRONMENT=test')&&runbook.includes('ALLOW_PRODUCTION_SETUP=0')&&
+    runbook.includes('PRAGMA table_info(reports)')&&
+    !runbook.includes('d1 execute ovr-smart-db')&&!runbook.includes('https://ovr-smart-api.ahmedelgibaly2024'));
+  T('V107-wrangler-test','wrangler.test.toml: test worker name, worker.js main, test DB id, test vars',
+    wtest.includes('name = "ovr-smart-api-test"')&&wtest.includes('main = "worker.js"')&&
+    wtest.includes('database_name = "ovr-smart-test-db"')&&
+    wtest.includes('database_id = "ecb70ac3-d313-4314-96bb-a4f3f823da07"')&&
+    wtest.includes('ENVIRONMENT = "test"')&&wtest.includes('ALLOW_PRODUCTION_SETUP = "0"'));
+  T('V107-cache','cache/libs at v107 current version',CUR_VER===107&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
