@@ -1800,6 +1800,12 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('button:focus-visible,.btn:focus-visible')&&
     login.includes('touch-action:manipulation'));
 
+  T('V88-assign-fields-no-overlap','due date and note separated grid fields; chips/cards wrap fully, no edge clipping',
+    login.includes('.qw-assign-tasks label{display:grid;gap:6px;margin-top:14px')&&
+    login.includes('.qw-assign-tasks label input{width:100%;min-width:0;max-width:100%')&&
+    login.includes('.qw-preview .qw-assign button,.qw-assign button{white-space:normal;overflow-wrap:anywhere')&&
+    login.includes('.qw-queue,.qw-case{min-width:0;max-width:100%;box-sizing:border-box}'));
+
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
