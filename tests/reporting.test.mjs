@@ -1675,6 +1675,10 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('max-height:none;min-height:0;overflow:visible}')&&
     login.includes('data-qwmore')&&login.includes('عرض المزيد (بقي ')&&
     login.includes('"عرض "+cases.length+" من "+qwTotal'));
+  T('V84-field-help','(?) help beside immediate/timeline/factors/root/CAPA/effectiveness, tap toggle + Escape, timeline placeholder questions',
+    ['qwHelpBtn("immediate"','qwHelpBtn("timeline"','qwHelpBtn("factors"','qwHelpBtn("root"','qwHelpBtn("capa"','qwHelpBtn("effectiveness"',
+     'ما المشكلة؟ متى حدثت ومتى اكتُشفت؟ من صدر عنه الفعل ومن اكتشفه؟','data-help','aria-expanded','help-box:not([hidden])','.help-btn{flex:0 0 auto;width:44px;height:44px']
+     .every(x=>login.includes(x)));
   T('V84-cache','cache v84 everywhere',
     ['login.html','prototype.html','sw.js']
     .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&

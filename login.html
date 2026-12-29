@@ -1637,6 +1637,10 @@ body.qw-frame .quality-ws .qw-queue,body.qw-frame .quality-ws .qw-preview{height
 body.qw-frame .qw-more,body.qw-frame .today-list{overflow:visible;max-height:none}
 .qw-case{height:auto;max-height:none;overflow:visible}
 @media(min-width:861px){body.qw-frame .app-grid{height:auto}}
+.field-head{display:flex;align-items:center;gap:.5rem}
+.help-btn{flex:0 0 auto;width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid #176B87;background:#e8f4ef;color:#0b5d45;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer}
+.help-box{border:1.5px solid #9fd0ba;background:#f2faf6;border-radius:12px;padding:.8rem 1rem;line-height:1.8;margin:.4rem 0}
+.help-box[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -3034,6 +3038,18 @@ function qwOverdueLabel(info,ar){if(!info)return "";
  return k+(info.due?(ar?" · الموعد ":" · due ")+fmtDate(info.due):"")+(info.overdueDays?(ar?" · تجاوز ":" · by ")+info.overdueDays+(ar?" يوم":"d"):"")+(info.draft?(ar?" · مهلة مسودة":" · draft deadline"):"");}
 /* V84: every overdue stage gets its OWN badge — a case in several
    counters shows several badges, never one blended lateness. */
+/* V84 (Sally): «الخط الزمني» unexplained — (?) help beside every
+   investigation/CAPA/effectiveness heading, tap to open/close. */
+var QW_HELP={
+ immediate:["ما الذي فُعل فورًا لاحتواء الخطر وحماية المريض؟ مثال صيدلية: أُوقف صرف الدواء الخاطئ واستُرجعت الجرعة قبل إعطائها.","What was done immediately to contain the risk and protect the patient? Pharmacy example: the wrong medicine was stopped and the dose retrieved before administration."],
+ timeline:["اكتب ما حدث بالترتيب: ما المشكلة؟ متى حدثت ومتى اكتُشفت؟ من صدر عنه الفعل ومن اكتشفه؟ ماذا حدث بعدها؟ وما التأثير على المريض أو المستشفى؟ مثال: ٩:١٠ صُرف دواء مشابه الاسم، ٩:٢٥ اكتشفته الممرضة قبل الإعطاء، فلا تأثير على المريض وتأخرت الجرعة الصحيحة ساعة.","Write what happened in order: What was the problem? When did it happen and when was it discovered? Who did the act and who discovered it? What happened next? What was the effect on the patient or hospital? Example: 09:10 a look-alike medicine was dispensed, 09:25 the nurse caught it before administration; no patient harm, correct dose delayed one hour."],
+ factors:["ما الظروف التي ساعدت على حدوث الخطأ؟ مثال: تشابه أسماء دواءين، ازدحام وقت الصرف، غياب التحقق المزدوج. ليست لومًا لشخص، بل ظروف عمل.","What conditions helped the error happen? Example: look-alike medicine names, dispensing rush, no double check. Not blame of a person — working conditions."],
+ root:["لماذا حدثت المشكلة أصلًا، بحيث لو أصلحنا هذا السبب لا تتكرر؟ مثال: الدواءان المتشابهان على رف واحد بلا فصل أو تنبيه.","Why did it happen at all, so fixing this cause prevents recurrence? Example: the two look-alike medicines sat on one shelf with no separation or warning."],
+ capa:["إجراء تصحيحي ووقائي: ما الذي سنغيّره حتى لا تتكرر المشكلة، ومن المسؤول، ومتى؟ مثال: فصل الدواءين المتشابهين وملصق تنبيه خلال أسبوع، مسؤول الصيدلية.","Corrective and preventive action: what will change so it does not recur, who owns it, and by when? Example: separate the look-alike medicines with a warning label within a week, pharmacy owner."],
+ effectiveness:["بعد تنفيذ CAPA: هل نجح فعلًا؟ تحقق بدليل بعد مدة. مثال: مراجعة صرف أسبوعين بلا تكرار للخطأ.","After CAPA: did it actually work? Verify with evidence after a period. Example: two weeks of dispensing reviewed with no recurrence."]};
+function qwHelpBtn(key,ar){
+ return "<button type='button' class='help-btn' data-help='"+key+"' aria-expanded='false' aria-controls='help-"+key+"' aria-label='"+esc(ar?"شرح هذا العنوان":"Explain this heading")+"'>؟</button>"
+ +"<div class='help-box' id='help-"+key+"' hidden role='note'>"+esc(QW_HELP[key][ar?0:1])+"</div>";}
 function qwStageBadges(r,ar){var D=window.OVRDemo;if(!D||!D.overdueStages||!r)return "";
  return D.overdueStages(r).map(function(x){return "<span class='chip overdue'>"+esc(qwOverdueLabel(x,ar))+"</span>";}).join("");}
 /* V84: the five stage deadlines, each independent; no declared due
@@ -3282,19 +3298,19 @@ function qualityWorkspaceHTML(s){
           var chip=function(label,done){return "<span class='"+(done?"done":"missing")+"'>"+esc(label+" — "+(done?(ar?"مكتمل":"complete"):(ar?"ناقص":"missing")))+"</span>";};
           return "<div class='rca-progress inv-progress' aria-label='"+esc(ar?"تقدم توثيق التحقيق":"Investigation documentation progress")+"'><b>"+pr.done+"/3</b>"
            +chip(ar?"الخط الزمني":"Timeline",pr.timeline)+chip(ar?"العوامل المساهمة":"Contributory factors",pr.factors)+chip(ar?"السبب الجذري":"Root cause",pr.rootCause)+"</div>";})()
-        +"<div class='qw-immediate'><b>"+esc(ar?"١ · الإجراء الفوري / الاحتواء الموثق":"1 · Documented immediate action / containment")+"</b>"
+        +"<div class='qw-immediate'><div class='field-head'><b>"+esc(ar?"١ · الإجراء الفوري / الاحتواء الموثق":"1 · Documented immediate action / containment")+"</b>"+qwHelpBtn("immediate",ar)+"</div>"
         +"<p class='sub'>"+esc(r.action?r.action:(ar?"غير موثق في بيانات البلاغ — لا يُفترض إجراء لم يُسجل.":"Not documented in the report data — no unrecorded action is assumed."))+"</p>"
         +"<p class='sub'>"+esc(ar?"ترتيب التحقيق الثابت: الإجراء الفوري، ثم الخط الزمني، ثم العوامل المساهمة، ثم السبب الجذري.":"Fixed investigation order: immediate action, then timeline, then contributory factors, then root cause.")+"</p></div>"
         +rcaLibHTML(c,r,ar)
-        +"<label>"+esc(ar?"٢ · الخط الزمني":"2 · Timeline")+"<textarea id='qwInvTimeline' maxlength='1500' rows='2'>"+esc(inv.timeline||"")+"</textarea></label>"
+        +"<div class='field-head'><label for='qwInvTimeline'>"+esc(ar?"٢ · الخط الزمني":"2 · Timeline")+"</label>"+qwHelpBtn("timeline",ar)+"</div><textarea id='qwInvTimeline' maxlength='1500' rows='2' placeholder='"+esc(ar?"ما المشكلة؟ متى حدثت ومتى اكتُشفت؟ من صدر عنه الفعل ومن اكتشفه؟ ما التأثير على المريض أو المستشفى؟":"What was the problem? When did it happen and when was it discovered? Who did it and who discovered it? Effect on patient or hospital?")+"'>"+esc(inv.timeline||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"timeline")
-        +"<label>"+esc(ar?"٣ · العوامل المساهمة":"3 · Contributory factors")+"<textarea id='qwInvFactors' maxlength='1500' rows='2'>"+esc(inv.factors||"")+"</textarea></label>"
+        +"<div class='field-head'><label for='qwInvFactors'>"+esc(ar?"٣ · العوامل المساهمة":"3 · Contributory factors")+"</label>"+qwHelpBtn("factors",ar)+"</div><textarea id='qwInvFactors' maxlength='1500' rows='2'>"+esc(inv.factors||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"factors")
-        +"<label>"+esc(ar?"٤ · السبب الجذري / خلاصة التحقيق":"4 · Root cause / investigation summary")+"<textarea id='qwInvRoot' maxlength='1500' rows='2'>"+esc(inv.rootCause||"")+"</textarea></label>"
+        +"<div class='field-head'><label for='qwInvRoot'>"+esc(ar?"٤ · السبب الجذري / خلاصة التحقيق":"4 · Root cause / investigation summary")+"</label>"+qwHelpBtn("root",ar)+"</div><textarea id='qwInvRoot' maxlength='1500' rows='2'>"+esc(inv.rootCause||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"root")
         +"</div><div class='qw-savebar'><button type='button' data-qwinv='"+esc(c.id)+"'>"+esc(ar?"حفظ توثيق التحقيق":"Save investigation documentation")+"</button></div></details>"
         +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</span><span class='qw-sec-status "+(qwCapaDoc(r)?"ok":qwCapaStarted(r)?"warn":"")+"'>"+esc(qwCapaDoc(r)?(ar?"CAPA موثقة":"CAPA documented"):qwCapaStarted(r)?(ar?"CAPA غير مكتملة":"CAPA incomplete"):(ar?"CAPA غير موثقة":"CAPA not documented"))+"</span></summary><div class='qw-form'>"
-        +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
+        +"<div class='field-head'><label for='qwCapaDesc'>"+esc(ar?"وصف الإجراء التصحيحي والوقائي (CAPA)":"Corrective and preventive action (CAPA) description")+"</label>"+qwHelpBtn("capa",ar)+"</div><textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"capa")
         +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'><option value=''>"+esc(ar?"— اختر مسؤولًا —":"— Choose owner —")+"</option>"+allManagedUsers().concat([{user:"quality",employeeName:ar?"مديرة الجودة":"Quality Manager",nameAr:"مديرة الجودة",nameEn:"Quality Manager"}]).map(function(u){var nm=u.employeeName||(ar?u.nameAr:u.nameEn);return "<option value='"+esc(u.user)+"'"+(cp.owner===u.user||cp.owner===nm?" selected":"")+">"+esc(nm+" ("+u.user+")")+"</option>";}).join("")+"</select></label>"
         +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
@@ -3308,7 +3324,7 @@ function qualityWorkspaceHTML(s){
       return "<details class='qw-eff'"+(effOpen?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"فحص فعالية CAPA":"CAPA effectiveness check")+"</span><span class='qw-sec-status "+(e.result==="effective"?"ok":e.result?"warn":"")+"'>"+esc(e.result?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result):(ar?"لم يُسجل بعد":"Not recorded yet"))+"</span></summary><div class='qw-form'>"
       +"<p class='sub' role='status'>"+esc((ar?"قبل الإغلاق يلزم: ":"Before closure: ")+missTxt)+"</p>"
       +(e.result?"<p class='sub'>"+esc((ar?"آخر فحص: ":"Last check: ")+({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result)+" · "+fmtDate(e.at)+" · "+(e.by||"")+" · "+e.evidence)+"</p>":"")
-      +"<label>"+esc(ar?"نتيجة الفحص":"Check result")+"<select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
+      +"<div class='field-head'><label for='qwEffResult'>"+esc(ar?"نتيجة فحص الفعالية":"Effectiveness check result")+"</label>"+qwHelpBtn("effectiveness",ar)+"</div><select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
       +"<label>"+esc(ar?"دليل التحقق":"Verification evidence")+"<textarea id='qwEffEvidence' maxlength='300' rows='2' placeholder='"+esc(ar?"ماذا تحققت منه وكيف؟":"What did you verify and how?")+"'></textarea></label>"
       +"<label>"+esc(ar?"تاريخ التحقق (يُدخل عند الفحص الفعلي)":"Verification date (entered at the actual check)")+"<input dir=ltr id='qwEffDate' type='date'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
       +"<label>"+esc(ar?"المسؤول عن الفحص (يُدخل عند الفحص الفعلي)":"Checked by (entered at the actual check)")+"<input id='qwEffBy' maxlength='80' placeholder='"+esc(ar?"اسم من أجرى الفحص فعليًا":"Name of who actually checked")+"'></label></div></details>";})():"")
@@ -3813,6 +3829,11 @@ function renderPanel(){
   $("panel").querySelectorAll("[data-qwnext-triage]").forEach(function(b){b.addEventListener("click",function(){qwTransition=null;qwHoldSelection=false;qwSelRef=null;renderPanel();var n=$("panel").querySelector("[data-qwcase]");if(n)n.focus({preventScroll:true});});});
   $("panel").querySelectorAll("[data-qwother-search]").forEach(function(b){b.addEventListener("click",function(){currentScreen=currentScreen==="triage"?"cases":"triage";qwScreenId=null;qwPreserveQuery=true;qwSelRef=null;qwHoldSelection=false;saveUserSettings();renderApp();var n=$("qwSearch");if(n)n.focus({preventScroll:true});});});
   $("panel").querySelectorAll("[data-qwnext]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-qwnext"));if(t){var d=t.closest("details");if(d)d.open=true;t.scrollIntoView({behavior:"smooth",block:"center"});t.focus({preventScroll:true});}});});
+  if(!$("panel").dataset.helpEsc){$("panel").dataset.helpEsc="1";$("panel").addEventListener("keydown",function(ev){
+    if(ev.key!=="Escape")return;var open=$("panel").querySelector(".help-box:not([hidden])");if(!open)return;
+    open.hidden=true;var b=$("panel").querySelector("[aria-controls='"+open.id+"']");if(b){b.setAttribute("aria-expanded","false");b.focus();}ev.preventDefault();ev.stopPropagation();});}
+  $("panel").querySelectorAll("[data-help]").forEach(function(b){b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();
+    var box=$(b.getAttribute("aria-controls"));if(!box)return;var open=box.hidden;box.hidden=!open;b.setAttribute("aria-expanded",open?"true":"false");});});
   $("panel").querySelectorAll("[data-qwmore]").forEach(function(b){b.addEventListener("click",function(){qwShown+=8;renderPanel();});});
   $("panel").querySelectorAll("[data-qwcase]").forEach(function(b){b.addEventListener("click",function(){qwSelRef=b.getAttribute("data-qwcase");qwNotFound=null;qwScopeNotice=null;qwHoldSelection=false;renderPanel();var pv=$("panel").querySelector(".qw-preview");if(pv){pv.scrollTop=0;if(window.innerWidth<=860)pv.scrollIntoView({block:"start"});}var n=$("panel").querySelector("[data-qwcase='"+qwSelRef+"']");if(n&&window.innerWidth>860)n.focus({preventScroll:true});});});
   $("panel").querySelectorAll("[data-today-filter]").forEach(function(b){b.addEventListener("click",function(){qwPresetFilter=b.getAttribute("data-today-filter");qwQuery="";qwSelRef=null;qwShown=b.getAttribute("data-today-showall")?999:8;qwNotFound=null;qwScopeNotice=null;qwHoldSelection=false;currentScreen=b.getAttribute("data-today-screen")||"triage";saveUserSettings();renderApp();});});
