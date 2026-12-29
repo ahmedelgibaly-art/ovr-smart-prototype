@@ -1668,6 +1668,13 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V84-role-tag','department employee vs quality assistant visible: role+dept tag, assigned chips, option labels, role hint',
     ['مساعد جودة — قسم الجودة','موظف قسم','الأقسام المسندة:','roleTagHTML','personOptionLabel','nuRoleHint','.role-tag.assistant'].every(x=>login.includes(x))&&
     (login.match(/personOptionLabel\(e,ar\)/g)||[]).length>=4);
+  T('V84-list-scroll','triage/cases/RCA/CAPA/tasks lists: one page scroll, no trapped frame, counter=reachable, show-more to last card',
+    login.includes('body.qw-frame{overflow:visible}')&&
+    login.includes('body.qw-frame .app-grid{height:auto')&&
+    login.includes('.quality-ws .qw-queue,.quality-ws .qw-preview,')&&
+    login.includes('max-height:none;min-height:0;overflow:visible}')&&
+    login.includes('data-qwmore')&&login.includes('عرض المزيد (بقي ')&&
+    login.includes('"عرض "+cases.length+" من "+qwTotal'));
   T('V84-cache','cache v84 everywhere',
     ['login.html','prototype.html','sw.js']
     .every(f=>{const c=readFileSync(new URL(f,root),'utf8');return c.includes('?v=84')&&!c.includes('?v=83');})&&

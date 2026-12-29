@@ -1624,6 +1624,19 @@ footer .foot-one a{color:#9fd4ba!important}
 .task-row .task-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 @media print{.qw-preview details.qw-eff[open]>.qw-savebar:has([data-qwinv]){position:static;transform:none;width:auto}}
+/* V84 (Sally screenshots 20:54): triage/cases queue showed 2-3 cards
+   and the rest was unreachable — the fixed qw-frame trapped scrolling.
+   One page scroll for every list; queue and preview grow with content,
+   show-more + «عرض X من Y» counter stay truthful. */
+body.qw-frame{overflow:visible}
+body.qw-frame .app-grid{height:auto;min-height:0}
+body.qw-frame #panel{height:auto;overflow:visible;display:block}
+body.qw-frame .quality-ws{flex:none;min-height:0}
+.quality-ws .qw-queue,.quality-ws .qw-preview,
+body.qw-frame .quality-ws .qw-queue,body.qw-frame .quality-ws .qw-preview{height:auto;max-height:none;min-height:0;overflow:visible}
+body.qw-frame .qw-more,body.qw-frame .today-list{overflow:visible;max-height:none}
+.qw-case{height:auto;max-height:none;overflow:visible}
+@media(min-width:861px){body.qw-frame .app-grid{height:auto}}
 </style>
 </head>
 <body>
