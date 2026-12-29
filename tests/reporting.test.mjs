@@ -49,7 +49,7 @@ T(19,'severe->near miss cleanup, escalation kept', changed.actualHarmSeverity ==
 T(20,'category change clears details', login.includes('qState.med={}'));
 T(21,'back preserves answers (draft state)', login.includes('saveDraft()') && login.includes('qBackBtn'));
 T(22,'one live summary (V3.8 UX)', login.includes('id="liveSummary"') && login.includes('ONE summary only'));
-T(23,'independent success screen', login.includes('renderSuccess') && login.includes('تم استلام بلاغك التجريبي بنجاح'));
+T(23,'independent success screen', login.includes('renderSuccess') && login.includes('حُفظ بلاغك التجريبي محليًا على هذا الجهاز') && login.includes('محلي على الجهاز — لم يصل الجودة بعد') && !login.includes('الخطوة التالية: فرز إدارة الجودة'));
 T(24,'no form under success', login.includes('$("quickSteps").innerHTML=""'));
 T(25,'copy reference + fallback', login.includes('qCopyRef') && login.includes('fallbackCopy'));
 T(26,'reference lookup', login.includes('renderTrack') && login.includes('OVR-DEMO-1001'));
@@ -126,7 +126,7 @@ T('V31-height','compact heights 48px choices', login.includes('.qbig button{min-
 T('V31-home','homepage less duplication, shorter cards, role strip', index.includes('id="roleHome"') && index.includes('min-height:84px') && (index.split('بلاغ جديد').length-1)<=6 /* +direct-search index */);
 
 T('V32-P0-cat','category stays visible after danger folded', login.includes('V3.2 P0: fold only the completed danger question'));
-T('V32-P0-valid','validation opens+focuses first missing field', login.includes('miss="#qCatSearch"') && login.includes('f.focus({preventScroll:true})'));
+T('V32-P0-valid','validation opens+focuses first missing field', login.includes('add(t.needCat,"#qCatSearch")') && login.includes('qShowErrors(errs)') && login.includes('first.focus({preventScroll:true})'));
 T('V32-P0-outcome','no repeated reached/harm outside guided', login.includes('qState.guided&&qState.occurred===0&&qState.related===0') && login.includes('qState.guided&&qState.occurred===0&&qState.reached===0'));
 T('V32-notify','action suggests notified party, confirm required', login.includes('notifySuggest') && login.includes('qNotifyConfirm') && login.includes('لن يُسجَّل إخطار لم تؤكده'));
 T('V32-crit-stage','escalation text by stage', login.includes('أنت في مرحلة الإرسال'));
@@ -877,9 +877,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('r.payload.ministryForm.subcategory=null'));
   T('T02-drug-near-miss','drug near-miss path has no infection summary and no step bypass; first missing highlighted',
     !login.includes('qStep=1;});')&&!login.includes('qStep=2; /* no auto-advance')&&
-    login.includes('else if(!qState.occurredAt)')&&login.includes('else if(!qState.shift)')&&
-    login.includes('else if(qState.reporterDept===null)')&&login.includes('f.classList.add("q-missing")')&&
-    login.indexOf('else if(!qState.occurredAt)')<login.indexOf('else if(qMohMapping().status!=="needs-quality"&&qState.mohCategory===null)'));
+    login.includes('if(!qState.occurredAt)add(')&&login.includes('if(!qState.shift)add(')&&
+    login.includes('if(qState.reporterDept===null)add(')&&login.includes('f.classList.add("q-missing")')&&
+    login.indexOf('if(!qState.occurredAt)add(')<login.indexOf('if(qState.mohCategory===null)add('));
   T('T03-harm-edit','changing harm away from harm clears degree; severe stays escalated until reviewed',
     login.includes('if(qState.harm!==0)qState.degree=null;')&&
     login.includes('if(qState.reached===1){qState.harm=null;qState.degree=null;}')&&
@@ -2002,6 +2002,47 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.indexOf('applyLang();armIdleTimers();')&&
     login.includes('history.replaceState(null,"","#app")'));
   T('V96-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
+
+  /* V98 Sally review: counter overlap/unique, receipt states,
+     single-choice autofill, imminent-danger path, grouped errors
+     with auto-correct, fewer reporter taps, top-3 assignment +
+     reassignment reason + assistant acceptance. Gate stays closed:
+     no operational readiness claim, decisions 0/13. */
+  T('V98-counter-unique','today counters declare overlap + unique de-duplicated count, never summed',
+    login.includes('الحالات المفتوحة الفريدة')&&login.includes('عدّاد فريد واحد بلا تكرار')&&
+    login.includes('الجسيمة غير المحسومة والمتأخرة داخل «مقبولة مفتوحة» أيضًا'));
+  T('V98-counter-overlap-everywhere','overlap declared on triage/cases/sentinel/CAPA/RCA counters',
+    (login.match(/لا تُجمع العدّادات/g)||[]).length>=5&&login.includes('never sum the counters'));
+  T('V98-receipt-states','three receipt states; local demo never claims Quality triage',
+    login.includes('function receiptLabel')&&login.includes('محلي على الجهاز — لم يصل الجودة بعد')&&
+    login.includes('ينتظر المزامنة')&&login.includes('استلام مركزي مؤكد')&&
+    login.includes('لم يبدأ فرز الجودة — لا استلام مركزي مؤكد بعد')&&
+    login.includes('receiptState:"local"')&&!login.includes('الخطوة التالية: فرز إدارة الجودة'));
+  T('V98-autofill-single','single compatible choice autofills (official class/harm, shift, affected, reporter dept), editable',
+    login.includes('function qAutoFill()')&&login.includes('a.classification.length===1')&&
+    login.includes('a.harmResult.length===1')&&login.includes('DEPT_TO_MOH')&&
+    login.includes('qState.affectedWho="PATIENT"'));
+  T('V98-imminent-danger','imminent danger one-tap escalation, no extra steps',
+    login.includes('id="qEscNow"')&&login.includes('تصعيد فوري الآن')&&
+    login.includes('خطر وشيك: احتوِ الخطر وأبلغ فورًا'));
+  T('V98-grouped-errors','one grouped error message, all items listed, first focused',
+    login.includes('function qShowErrors(errs)')&&login.includes('qShowErrors(errs)')&&
+    login.includes('qShowErrors(_serrs)')&&login.includes('first.focus({preventScroll:true})'));
+  T('V98-autocorrect','Arabic digits/spaces auto-corrected before validation',
+    login.includes('function qNormalizeText')&&login.includes('function qAutoCorrect()')&&
+    login.includes('saveText();qAutoCorrect();qAutoFill();'));
+  T('V98-fewer-taps','now-button fills event time + shift; ready choices kept',
+    login.includes('id="qNowBtn"')&&login.includes('حدث الآن — املأ الوقت الحالي'));
+  T('V98-top3-qualified','3 qualified candidates with reason, whole team folded, manager decides',
+    login.includes('٣ مرشحين مؤهلين')&&login.includes('inv.slice(0,3)')&&
+    login.includes('القرار النهائي للمديرة')&&login.includes('كل الفريق'));
+  T('V98-reassign-reason','reassignment reason mandatory tap, logged',
+    login.includes('data-reassign-reason')&&login.includes('سبب إعادة الإسناد (إلزامي بالنقر')&&
+    login.includes('اختر سبب إعادة الإسناد بالنقر أولًا'));
+  T('V98-accept-task','assistant accepts task; acceptance state clear to manager',
+    login.includes('data-assign-accept')&&login.includes('استلام المهمة')&&
+    login.includes('بانتظار استلام المساعد للمهمة')&&login.includes('استلم المساعد المهمة'));
+  T('V98-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
