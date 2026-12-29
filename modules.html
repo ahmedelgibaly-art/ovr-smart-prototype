@@ -726,7 +726,51 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 @media(max-width:760px){#appView .who-btn .who-name{font-size:18px;line-height:1.45}}
 @media print{#appView .who-btn .who-name{color:var(--deep)!important}}
 </style><style id="v81-review-pages">.foot-cols a{min-height:44px;display:flex;align-items:center}.designer-line a[href^="mailto:"]{font-size:max(13px,1em)}</style>
-</head>
+
+<style id="v82-live-audit-mobile">
+/* V82 live-audit + structural mobile layer (360/390/430 reviewed in CSS/DOM;
+   Sally's real phone remains the visual verdict). One sticky offset, no
+   clipped RTL subtitles, avatar initials read left-to-right as written. */
+:root{--sticky-offset:196px}
+html{scroll-padding-top:var(--sticky-offset)}
+html,body{overflow-x:clip;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+main,section,header,footer,.panel,.card,.hero,.desc,.sub,.qw-defs,.qw-subtitle{min-width:0;max-width:100%}
+.desc,.sub,.qw-defs,.qw-subtitle,.hero p{white-space:normal!important;overflow:visible;overflow-wrap:break-word;text-wrap:pretty;padding-inline:2px}
+header .brand .t2{gap:8px}
+header .brand .dept::before{content:"|"!important;margin-inline:2px 6px}
+.avatar{direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap}
+.ovr-date{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{direction:ltr;text-align:left}
+button,a,input,select,textarea,summary{min-height:44px}
+input,select,textarea{font-size:16px;scroll-margin-top:var(--sticky-offset);scroll-margin-bottom:96px}
+label,summary,details,h1,h2,h3{scroll-margin-top:var(--sticky-offset)}
+:focus-visible{outline:3px solid #0f7a4d;outline-offset:2px}
+.topbar{height:auto!important;min-height:32px;white-space:normal!important;overflow:visible;line-height:1.45;padding-block:6px}
+.foot,.foot-one,footer{color:#dcefe4}
+.foot-one{font-size:14.5px;line-height:1.65;color:#33545f}
+.foot-one a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:860px){
+ :root{--sticky-offset:132px}
+ header .nav{max-width:100vw}
+ main,body>section,.hero,.foot{padding-inline:14px}
+ .panel,.card{padding-inline:14px}
+ img,svg,video{max-width:100%}
+ table{display:block;max-width:100%;overflow-x:auto}
+}
+@media(max-width:430px){
+ :root{--sticky-offset:124px}
+ body{font-size:16px}
+ h1{font-size:24px;line-height:1.4}
+ h2{font-size:21px;line-height:1.45}
+ .desc,.sub{font-size:15px;line-height:1.7}
+}
+@media print{
+ .topbar,#demoNote,.demo-note,.login-note{display:none!important}
+ .ovr-date{direction:ltr}
+}
+</style>
+<style id="v82-modules-head">#modules>h1,#modules>.sub{text-align:center;margin-inline:auto;max-width:760px;padding-inline:8px}#modules>h1{margin-bottom:6px}</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
@@ -802,7 +846,7 @@ var btns=[].slice.call(document.querySelectorAll('.filters button')),cards=[].sl
 var en=document.documentElement.lang==="en";var name=en?(sess.employeeName||sess.nameEn||sess.user):(sess.employeeName||sess.nameAr||sess.user);
 var role=en?(sess.roleEn||""):(sess.roleAr||"");var dept=en?(sess.deptEn||""):(sess.deptAr||"");var identityMeta=window.ovrIdentityMeta(name,role,dept);
 var initials=window.ovrAvatarInitials(name);
-var d=new Date(sess.lastLogin||sess.loginAt);var when=isNaN(d)?"":d.toLocaleString(en?"en-GB":"ar-EG",{dateStyle:"medium",timeStyle:"short"});
+var d=new Date(sess.lastLogin||sess.loginAt);var when=isNaN(d)?"":(function(x){var p=function(n){return (n<10?"0":"")+n};return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+" "+p(x.getHours())+":"+p(x.getMinutes())})(d);
 var util=document.querySelector(".util-links");var chip=document.createElement("div");chip.className="user-chip";
 chip.innerHTML='<span class="avatar" aria-hidden="true"></span><span class="who"><b></b><small></small></span><button class="out" type="button"></button>';
 chip.querySelector(".avatar").textContent=initials;chip.style.cursor="pointer";chip.title=en?"My account settings":"إعدادات حسابي";
@@ -850,7 +894,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
   var role=en?(sess.roleEn||''):(sess.roleAr||'');var dept=en?(sess.deptEn||""):(sess.deptAr||"");var identityMeta=window.ovrIdentityMeta(name,role,dept);
   var initials=window.ovrAvatarInitials(name);
   var d=new Date(sess.lastLogin||sess.loginAt);
-  var when=isNaN(d)?'':d.toLocaleString(en?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'});
+  var when=isNaN(d)?'':(function(x){var p=function(n){return (n<10?"0":"")+n};return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+" "+p(x.getHours())+":"+p(x.getMinutes())})(d);
   var wrap=document.createElement('div');wrap.className='acct-wrap';
   wrap.innerHTML='<button class="user-chip" type="button" aria-haspopup="menu" aria-expanded="false"><span class="avatar" aria-hidden="true"></span><span class="who"><b></b></span><span aria-hidden="true">▾</span></button>'
    +'<div class="acct-menu" role="menu" hidden><div class="acct-head"><b></b><small></small><small class="acct-last"></small></div>'
