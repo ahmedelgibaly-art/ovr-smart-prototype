@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v70',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v71',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=70') && proto.includes('demo-records.js?v=70') &&
-   sw.includes('ovr-shell-v70') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=71') && proto.includes('demo-records.js?v=71') &&
+   sw.includes('ovr-shell-v71') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -941,6 +941,14 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('qw-case-sticky')&&login.includes('c.deptLabel')&&login.includes('qwSevLabel(c.severity,ar)')&&
     login.includes('minmax(280px,.72fr) minmax(0,1.68fr)')&&login.includes('id="sideToggle"')&&
     login.includes('ovrSideCollapsed')&&login.includes('side-collapsed'));
+}
+
+/* Sally screenshot 2026-12-29: filled datetime kept mandatory error; giant approx checkbox */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  T('FORM-datetime-clear-approx','datetime input+change clears error, Next syncs DOM value, approx checkbox 22px aligned',
+    login.includes('function qClearError')&&login.includes('["input","change"]')&&
+    login.includes('var _oa=$("qOccurredAt");if(_oa)qState.occurredAt=_oa.value;')&&
+    login.includes('.field input[type=checkbox]{width:22px;height:22px')&&login.includes('class="approx-row"'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

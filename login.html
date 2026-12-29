@@ -918,7 +918,7 @@ header .menu-close{display:none}
 .qbig button{min-height:48px;padding:9px 10px}
 #quickSteps h2{font-size:1.08rem;margin:.85rem 0 .45rem}
 .qnav{position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0;z-index:3}
-.q-missing{outline:3px solid var(--red)!important;outline-offset:2px}.q-inline-err{color:#b42318;font-weight:800;background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.55rem .75rem;margin:.4rem 0}
+.q-missing{outline:3px solid var(--red)!important;outline-offset:2px}.field input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:var(--green)}.approx-row{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer;font-weight:700}.q-inline-err{color:#b42318;font-weight:800;background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.55rem .75rem;margin:.4rem 0}
 @keyframes uxStep{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #quickSteps.ux-step{animation:uxStep .22s ease-out}
 @media(prefers-reduced-motion:reduce){#quickSteps.ux-step{animation:none}}
@@ -1154,9 +1154,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=70"></script>
-<script src="lib/incidents/reporting-engine.js?v=70"></script>
-<script src="lib/incidents/demo-records.js?v=70"></script>
+<script src="lib/incidents/moh-dictionary.js?v=71"></script>
+<script src="lib/incidents/reporting-engine.js?v=71"></script>
+<script src="lib/incidents/demo-records.js?v=71"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4174,6 +4174,7 @@ function qShowError(err,miss){
     f.classList.add("q-missing");f.setAttribute("aria-invalid","true");f.scrollIntoView({block:"center",behavior:"smooth"});f.focus({preventScroll:true});}
   else{var e=document.getElementById("qStepErr");if(e)e.textContent=err;}
 }
+function qClearError(el){if(el){el.classList.remove('q-missing');el.removeAttribute('aria-invalid');}document.querySelectorAll('.q-inline-err').forEach(function(e){e.remove();});var e=document.getElementById('qStepErr');if(e)e.textContent='';}
 function qOutcome(t){
   var code=window.OVRReporting?OVRReporting.deriveClassification(qEngineState()):
     (qState.occurred===1?"UNSAFE_CONDITION":qState.occurred!==0?"PENDING_CLASSIFICATION":
@@ -4348,7 +4349,7 @@ function renderStep(){
     html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
      +'<input id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
-     +'<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
+     +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
      +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
      +'<select id="qReporterDept"><option value="">'+esc(ar?"— اختر قسم المُبلِّغ —":"— Choose reporter department —")+'</option>'
@@ -4464,7 +4465,7 @@ function renderStep(){
     else{if(i===7)qState.notified=[7];else{qState.notified=qState.notified.filter(function(x){return x!==7;});qState.notified.push(i);}}
     saveDraft();renderStep();});});
   [["qOccurredAt","occurredAt"],["qDiscoveredAt","discoveredAt"],["qNotifyTime","notifyTime"],["qNotifyMethod","notifyMethod"],["qAdrRef","adrRef"]].forEach(function(p){
-    var el=$(p[0]);if(el)el.addEventListener("input",function(){qState[p[1]]=el.value;saveDraft();});});
+    var el=$(p[0]);if(el)["input","change"].forEach(function(ev){el.addEventListener(ev,function(){qState[p[1]]=el.value;if(el.value&&!(p[1]==="occurredAt"&&new Date(el.value)>new Date()))qClearError(el);saveDraft();renderLiveSummary();});});});
   var ap=$("qApprox");if(ap)ap.addEventListener("change",function(){qState.approx=ap.checked;saveDraft();});
   box.querySelectorAll("[data-med]").forEach(function(el){el.addEventListener("input",function(){qState.med[el.getAttribute("data-med")]=el.value;saveDraft();});});
   var mu=$("medUnavailable");if(mu)mu.addEventListener("change",function(){qState.med.unavailable=mu.checked;saveDraft();});
@@ -4478,6 +4479,7 @@ function renderStep(){
     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];renderStep();});
   var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){saveText();qStep=Math.max(0,qStep-1);renderStep();});
   var nx=$("qNextBtn");if(nx)nx.addEventListener("click",function(){
+    var _oa=$("qOccurredAt");if(_oa)qState.occurredAt=_oa.value;
     var err="",miss=null;
     if(qStep===0){if(qState.danger===null){err=t.needDanger;miss="[data-danger]";qReopen.danger=true;}else if(qState.cat===null){err=t.needCat;miss="#qCatSearch";qReopen.cat=true;}else if(qState.sub===null){err=ar?"اختر الفئة الفرعية (حقل رسمي إلزامي).":"Choose the subcategory (mandatory official field).";miss="[data-sub]";qReopen.sub=true;}else if(qState.dept===null||qState.subDept===null){err=qState.dept===null?t.needDept:t.needSubDept;miss="#qDeptSearch";qReopen.dept=true;}
       else if(!qState.occurredAt){err=ar?"أدخل تاريخ ووقت حدوث الواقعة (حقل رسمي إلزامي).":"Enter the event date and time (mandatory official field).";miss="#qOccurredAt";}
