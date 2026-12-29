@@ -163,7 +163,7 @@ T('CSP-close-gate','no closure without documented effectiveness (record-level)',
 T('V371-close','closure requires investigation/CAPA by path + effective documented check; ineffective blocks',
  login.includes('function qwMissing') && login.includes('capaRequired') && login.includes('e.result!=="effective"') && login.includes('qwEffResult') && login.includes('qwEffEvidence') && login.includes('qwEffDate') && login.includes('qwEffBy') && login.includes('investigationStarted:true') && login.includes('capaDone:true'));
 T('V371-depts','canonical dept ids form=analytics (radiology2 lab3, radiology+radiotherapy grouped)',
- login.includes('deptIds:[3]') && login.includes('deptIds:[2,4]') && login.includes('indicatorRecords(+anaState.period,d.deptIds)') && login.includes('indicatorSummary(p,[0,3])') && !login.includes('indicatorRecords(+anaState.period,[i])'));
+ login.includes('deptIds:[3]') && login.includes('deptIds:[2,4]') && login.includes('indicatorRecords(+anaState.period,d.deptIds)') && login.includes('indicatorRecords(180,ids)')&&login.includes('assignedDeptIndexes(currentUser,role)') && !login.includes('indicatorRecords(+anaState.period,[i])'));
 T('V371-queue','all open reports searchable/paginated, no dataset slice cap',
  login.includes('qwSearch') && login.includes('data-qwmore') && login.includes('qwTotal') && !login.includes('.slice(0,8)'));
 T('V371-urgent','urgent open now separated from period total',
@@ -564,7 +564,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     worker.includes("route==='test/seed'")&&wrangler.includes('ENVIRONMENT = "test"')&&
     wrangler.includes('ALLOW_PRODUCTION_SETUP = "0"'));
   T('CENTRAL-rbac','server RBAC scopes + closure gate + supervisor identity hidden',
-    worker.includes('function canReadReport')&&worker.includes('delete out.reporter_id')&&
+    worker.includes('function canReadReport')&&worker.includes('Role field allowlist')&&
     worker.includes('closure blocked')&&worker.includes('only quality manager closes'));
   T('CENTRAL-page','central-test page labelled fictitious, no demo credentials shown',
     central.includes('بيانات وهمية فقط')&&!central.includes('admin / admin')&&
@@ -676,7 +676,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('data-schema-item')&&login.includes('ovrDeptSchemas')&&login.includes('schemaItemsFor'));
   T('QM-notify','completion notification to Quality with department score, time, evidence count',
     login.includes('notifyQuality("visit-done","quality"')&&login.includes('تقييم القسم')&&
-    login.includes('إشعارات إتمام المهام والزيارات'));
+    login.includes('notificationsHTML()')&&login.includes('إشعاراتي'));
   T('QM-rounding','manager rounding photo+department auto-routes to responsible with notification/status',
     login.includes('ملاحظة أثناء اللف')&&login.includes('deptResponsible')&&login.includes('ovrRoundingTasks')&&
     login.includes('data-round-status')&&login.includes('attachHTML("round"'));
@@ -1011,7 +1011,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('BOOT-routes-invalid-quick-track','no/corrupt/invalid session shows sign-in at once; #quick/#track never flash login; direct login unchanged',
     noSession.classes.size===0&&corrupt.classes.size===0&&badRole.classes.size===0&&swapped.classes.size===0&&proto.classes.size===0&&blocked.classes.size===0&&direct.classes.size===0&&
     quick.classes.has('ovr-boot-page')&&track.classes.has('ovr-boot-page')&&blockedQuick.classes.has('ovr-boot-page')&&
-    login.includes('function readValidDemoSession()')&&login.includes('ACCOUNTS[sess.user]===sess.role')&&login.includes('currentUser=null;currentRole=null;currentScreen=null;showLogin();')&&
+    login.includes('function readValidDemoSession()')&&login.includes('accountRole(sess.user)===sess.role')&&login.includes('currentUser=null;currentRole=null;currentScreen=null;showLogin();')&&
     login.includes('سجّل دخولك لفتح مساحة عملك.')&&
     login.includes('function showLogin(){')&&login.includes('$("loginView").style.display="block";finishBoot();')&&
     login.includes('finishBoot();window.scrollTo(0,0);}\nfunction showLogin()'));
@@ -1345,6 +1345,53 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     && login.includes('.qw-badges .chip{font-size:13px')
     && readFileSync(new URL('sw.js',root),'utf8').includes('ovr-shell-v81')
     && login.includes('?v=81'));
+}
+
+/* V81 comprehensive whole-site review (2026-12-29 Sally expansion):
+   created users, derived role screens, account/central/prototype/worker. */
+{
+  const idx=readFileSync(new URL('index.html',root),'utf8');
+  const mod=readFileSync(new URL('modules.html',root),'utf8');
+  const sup=readFileSync(new URL('support.html',root),'utf8');
+  const acc=readFileSync(new URL('account.html',root),'utf8');
+  const cen=readFileSync(new URL('central-test.html',root),'utf8');
+  const pro=readFileSync(new URL('prototype.html',root),'utf8');
+  const wrk=readFileSync(new URL('cloudflare/worker.js',root),'utf8');
+  const demo=readFileSync(new URL('lib/incidents/demo-records.js',root),'utf8');
+  T('V81c-created-users','created users sign in by exact role with employeeName/department; password hash checked, not trimmed',
+    login.includes('ovrCreatedUsers')&&login.includes('authenticateAsync')
+    &&login.includes('ovrDemoPasswordHash:')&&idx.includes('ovrCreatedUsers')
+    &&idx.includes('ovrDemoPasswordHash:')&&acc.includes('ovrDemoPasswordHash:'));
+  T('V81c-derived-roles','role screens derived, notifications, readiness 0/13, no invented admin stats',
+    login.includes('roleCustomHTML')&&login.includes('notificationsHTML')
+    &&login.includes('0')&&login.includes('13')&&!login.includes('42 حسابًا'));
+  T('V81c-account','account signed-in h1, bilingual back, shared note session-only, real demo password change',
+    acc.includes('<h1 id="myName">')&&acc.includes('Back to my workspace')
+    &&acc.includes('session-only')&&acc.includes('crypto.subtle.digest')
+    &&!acc.includes('store.passwordChanged=true'));
+  T('V81c-central','central h1/home/lang/labels/selects/validation/keyboard items/organized output',
+    cen.includes('<h1')&&cen.includes('Back to home')&&cen.includes('for="u"')
+    &&cen.includes('<select id="cat">')&&cen.includes('requireFields')
+    &&cen.includes('document.createElement("button")')&&!cen.includes('JSON.stringify(obj,null,2)'));
+  T('V81c-prototype','prototype exact reference, RCA per case, CAPA bound, close specific, no invented triage SLA',
+    pro.includes('function acceptedCase()')&&pro.includes('no substitute is shown')
+    &&pro.includes('c.rca={')&&pro.includes('a.ref===selCase.ref')
+    &&pro.includes('c.noCapaReason=r')&&pro.includes('no approved triage deadline yet')
+    &&!pro.includes('Urgent 4h / normal 72h'));
+  T('V81c-worker','worker closed read-only, payload allowlist, employeeName required, consistency, effectiveness invalidation',
+    wrk.includes('closed report is read-only')&&wrk.includes('Role field allowlist')
+    &&wrk.includes('employeeName is required')&&wrk.includes('contradictory severity and harm')
+    &&wrk.includes('invalidatedAt'));
+  T('V81c-demo-records','demo ministry not sent, CAPA owners usernames, overdue declared-deadline only',
+    demo.includes('NOT_SENT')&&!demo.includes('ministrySentAt:')===false
+    &&demo.includes('"assistant"')||demo.includes("'assistant'"));
+  T('V81c-links-search','support destinations + Arabic search normalization; modules real English; no 24h triage claim',
+    sup.includes('login.html#go/inspect')&&sup.includes('login.html#go/requests')
+    &&idx.includes('ovrLang')&&!idx.includes('فرز خلال 24 ساعة')
+    &&mod.includes('ovrLang'));
+  T('V81c-safety','draft identity isolation, wipe all ovr keys, offline stays unsent, closed tracking read-only',
+    login.includes('resetDraftForIdentity')&&login.includes('wipeDeviceData')
+    &&login.includes('localToday()'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

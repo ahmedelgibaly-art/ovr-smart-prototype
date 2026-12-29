@@ -435,7 +435,7 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
   <div class="counter-bar" id="counterBar"></div>
 </header>
 <div class="wrap">
-  <nav class="screens" id="screenNav" aria-label="screens"></nav>
+  <nav class="screens" id="screenNav" aria-label="شاشات النموذج المتقدم"></nav>
   <main id="main"></main>
 </div>
 <footer id="foot"></footer>
@@ -526,11 +526,11 @@ function saveShared(code,rec){try{var all=sharedStore();all[code]=rec;sessionSto
  });
 })();
 var capas=[
- {id:"CAPA-DEMO-01",title:["فصل الأدوية المتشابهة بأرفف وملصقات Tall Man","Separate look-alike drugs with Tall Man labels"],owner:["مسؤول الصيدلية (وهمي)","Pharmacy lead (demo)"],due:["منذ 41 يومًا","41 days ago"],over:41,status:"overdue",eff:""},
- {id:"CAPA-DEMO-02",title:["لافتات أرضية مبللة + جولة تفتيش بيئية","Wet-floor signs + environment rounds"],owner:["مشرف الخدمات (وهمي)","Services supervisor (demo)"],due:["منذ 12 يومًا","12 days ago"],over:12,status:"overdue",eff:""},
- {id:"CAPA-DEMO-03",title:["مراجعة مزدوجة إلزامية قبل صرف الجرعات العالية","Mandatory double-check for high doses"],owner:["الجودة (وهمي)","Quality (demo)"],due:["بعد 6 أيام","In 6 days"],over:0,status:"open",eff:""},
- {id:"CAPA-DEMO-04",title:["صيانة إنذارات مضخات التسريب واختبارها","Service and test infusion-pump alarms"],owner:["الهندسة الطبية (وهمي)","Biomedical engineering (demo)"],due:["بعد 2 يوم","In 2 days"],over:0,status:"effcheck",eff:""},
- {id:"CAPA-DEMO-05",title:["تدريب تسليم الحالات بنموذج موحد","Standardised handover training"],owner:["التعليم والتدريب (وهمي)","Education (demo)"],due:["أُغلق بعد فحص فعالية","Closed after effectiveness check"],over:0,status:"closed",eff:"passed"}
+ {id:"CAPA-DEMO-01",ref:"OVR-DEMO-1002",title:["فصل الأدوية المتشابهة بأرفف وملصقات Tall Man","Separate look-alike drugs with Tall Man labels"],owner:["مسؤول الصيدلية (وهمي)","Pharmacy lead (demo)"],due:["منذ 41 يومًا","41 days ago"],over:41,status:"overdue",eff:""},
+ {id:"CAPA-DEMO-02",ref:"OVR-DEMO-1005",title:["لافتات أرضية مبللة + جولة تفتيش بيئية","Wet-floor signs + environment rounds"],owner:["مشرف الخدمات (وهمي)","Services supervisor (demo)"],due:["منذ 12 يومًا","12 days ago"],over:12,status:"overdue",eff:""},
+ {id:"CAPA-DEMO-03",ref:"OVR-DEMO-1004",title:["مراجعة مزدوجة إلزامية قبل صرف الجرعات العالية","Mandatory double-check for high doses"],owner:["الجودة (وهمي)","Quality (demo)"],due:["بعد 6 أيام","In 6 days"],over:0,status:"open",eff:""},
+ {id:"CAPA-DEMO-04",ref:"OVR-DEMO-1007",title:["صيانة إنذارات مضخات التسريب واختبارها","Service and test infusion-pump alarms"],owner:["الهندسة الطبية (وهمي)","Biomedical engineering (demo)"],due:["بعد 2 يوم","In 2 days"],over:0,status:"effcheck",eff:""},
+ {id:"CAPA-DEMO-05",ref:"OVR-DEMO-1008",title:["تدريب تسليم الحالات بنموذج موحد","Standardised handover training"],owner:["التعليم والتدريب (وهمي)","Education (demo)"],due:["أُغلق بعد فحص فعالية","Closed after effectiveness check"],over:0,status:"closed",eff:"passed"}
 ];
 var form={danger:"",cat:"",sub:"",event:"",patient:"",reached:"",harm:"",sev:"",desc:"",action:"",notified:"",
  sentinel:false,dept:"pharmacy",when:"",draftSaved:false};
@@ -546,7 +546,7 @@ var ROLES=[["reporter","مُبلِّغ","Reporter"],["quality","إدارة ال�
 
 function renderChrome(){
  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.getElementById("demoBanner").innerHTML="⚠ "+esc(L("بيئة اختبار منفصلة — النموذج المتقدم، ليست مساحة العمل الرئيسية؛ بيانات افتراضية فقط، ليست للاستخدام السريري. أعداد قوائمها التجريبية قد تختلف عن مساحة العمل، والمؤشرات الأربعة من مصدر السجلات المشترك نفسه.","Separate test environment — advanced prototype, not the main workspace; hypothetical data only, not for clinical use. Its demo queue counts may differ from the workspace; the four indicators come from the same shared record source."))+
+ document.getElementById("demoBanner").innerHTML=""+esc(L("بيئة اختبار منفصلة — النموذج المتقدم، ليست مساحة العمل الرئيسية؛ بيانات افتراضية فقط، ليست للاستخدام السريري. أعداد قوائمها التجريبية قد تختلف عن مساحة العمل، والمؤشرات الأربعة من مصدر السجلات المشترك نفسه.","Separate test environment — advanced prototype, not the main workspace; hypothetical data only, not for clinical use. Its demo queue counts may differ from the workspace; the four indicators come from the same shared record source."))+
   '<span class="tag">'+esc(L("بيئة اختبار منفصلة","SEPARATE TEST ENV"))+"</span>";
  document.getElementById("brandSub").textContent=L("مركز أورام طنطا · قسم الجودة — الإبلاغ عن الوقائع وسلامة المرضى","Tanta Cancer Center · Quality Department — occurrence reporting & patient safety");
  document.getElementById("roleSeg").innerHTML=ROLES.map(function(r){
@@ -560,7 +560,7 @@ function renderChrome(){
   "<span>"+esc(L("التعريف: كل نقرة أو لمسة + كل حركة تمرير، شاملًا الرجوع وتصحيح الخطأ؛ الكتابة لا تُحسب. الهدف لبلاغ بسيط ≤ 7 نقرات بخلاف الكتابة.",
    "Definition: every click/tap + every scroll gesture, including back and error correction; typing excluded. Target for a simple report: ≤ 7 clicks excluding typing."))+"</span>"+
   '<button id="counterReset">'+esc(L("تصفير","Reset"))+"</button></div>";
- var nav=document.getElementById("screenNav");
+ var nav=document.getElementById("screenNav");nav.setAttribute("aria-label",lang==="en"?"Advanced prototype screens":"شاشات النموذج المتقدم");
  nav.innerHTML=SCREENS[role].map(function(s){
   return '<button data-screen="'+s[0]+'" aria-current="'+(screen===s[0]?"page":"false")+'">'+esc(L(s[1],s[2]))+"</button>"}).join("");
  document.getElementById("foot").textContent=L(
@@ -571,7 +571,7 @@ function go(s,keepScroll){
  scrollPos[screen]=window.scrollY; screen=s; renderChrome(); render();
  window.scrollTo(0,keepScroll?(scrollPos[s]||0):0);
 }
-function demoTag(){return '<span class="badge b-warn">⚠ '+esc(L("بيانات افتراضية","Hypothetical data"))+"</span>"}
+function demoTag(){return '<span class="badge b-warn">'+esc(L("بيانات افتراضية","Hypothetical data"))+"</span>"}
 function head(title,sub){return "<h1>"+esc(title)+'</h1><p class="sub">'+esc(sub)+" "+demoTag()+"</p>"}
 
 function viewHome(){
@@ -603,7 +603,7 @@ function viewEscalation(){
  var h=head(L("تصعيد عاجل وأحداث جسيمة","Urgent escalation & sentinel events"),
   L("عند خطر قائم أو اشتباه حدث جسيم: احمِ المريض أولًا، ثم أكمل البلاغ. لا تنتظر قائمة الفرز العادية.",
     "With ongoing danger or a suspected sentinel event: protect the patient first, then complete the report. Never wait in the ordinary queue."));
- h+='<div class="alert alert-danger"><h3>🚨 '+esc(L("اتصل الآن — مسار هاتفي لا يعتمد على الشبكة","Call now — phone path that does not depend on the network"))+"</h3>"+
+ h+='<div class="alert alert-danger"><h3>'+esc(L("اتصل الآن — مسار هاتفي لا يعتمد على الشبكة","Call now — phone path that does not depend on the network"))+"</h3>"+
   "<p>"+esc(L("الفريق المعالج أو المشرف المناوب أولًا، ثم مسؤول سلامة المرضى المناوب. أرقام افتراضية للتجربة فقط: تحويلة 0000 / 0001.",
    "Treating team or duty supervisor first, then the on-call patient safety officer. Demo extensions only: 0000 / 0001."))+"</p>"+
   "<p>"+esc(L("عند انقطاع الشبكة يبقى البلاغ في قائمة الانتظار بحالة «لم يُرسل بعد» ولا تظهر رسالة نجاح كاذبة أبدًا.",
@@ -702,7 +702,7 @@ function viewReport(){
  h+='<fieldset class="field" id="fld-cat"><legend>٢. '+esc(L("فئة الواقعة","Event category"))+'</legend>'+
   '<p class="hint">'+esc(L("الأكثر استخدامًا أولًا، أو ابحث من أول حرف بالعربي أو الإنجليزي ثم Enter لاختيار أول نتيجة.","Most used first, or search from the first letter in Arabic or English, then Enter picks the first match."))+"</p>"+
   '<input type="search" id="catSearch" placeholder="'+esc(L("ابحث عن فئة… مثال: دواء / medication","Search a category… e.g. medication"))+'" aria-label="'+esc(L("بحث الفئات","Category search"))+'" style="margin-bottom:10px">'+
-  '<div class="chips" id="freqCats">'+freq.map(catChip).join("")+
+  '<p id="catNoResult" class="hint" hidden>'+esc(L("لا فئة مطابقة — جرّب كلمة أخرى أو اختر غير متأكد.","No matching category — try another word or choose Unsure."))+'</p><div class="chips" id="freqCats">'+freq.map(catChip).join("")+
   '<label class="chip cat-chip" data-search="'+esc(L("غير متأكد فرز","unsure triage"))+'"><input type="radio" name="cat" value="unsure" aria-label="'+esc(L("غير متأكد — يحتاج فرز الجودة","Unsure — needs quality triage"))+'"'+(f.cat==="unsure"?" checked":"")+
   "><span>"+esc(L("غير متأكد — يحتاج فرز الجودة","Unsure — needs quality triage"))+"</span></label></div>"+
   '<details id="allCats" style="margin-top:10px"><summary>'+esc(L("كل الفئات الأربع عشرة","All fourteen categories"))+'</summary><div class="chips">'+
@@ -744,7 +744,7 @@ function viewReport(){
   .map(function(o){return '<option value="'+o[0]+'"'+(f.when===o[0]?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select></div></div>";
 
  h+='<div class="field"><label class="chip danger-opt" style="width:100%"><input type="checkbox" id="sentinel" aria-label="'+esc(L("أشتبه بحدث جسيم","Suspected sentinel event"))+'"'+(f.sentinel?" checked":"")+
-  "><span>🚨 "+esc(L("أشتبه بحدث جسيم — صعّد فورًا","I suspect a sentinel event — escalate immediately"))+"</span></label></div>";
+  "><span>"+esc(L("أشتبه بحدث جسيم — صعّد فورًا","I suspect a sentinel event — escalate immediately"))+"</span></label></div>";
  h+='<div class="field"><label class="chip" style="width:100%"><input type="checkbox" id="offlineSim" aria-label="'+esc(L("محاكاة انقطاع الشبكة","Simulate network outage"))+'"'+(offline?" checked":"")+
   "><span>"+esc(L("محاكاة انقطاع الشبكة عند الإرسال (للاختبار)","Simulate network outage on submit (for testing)"))+"</span></label></div>";
  h+="</div>";
@@ -759,7 +759,7 @@ function refreshForm(){
  var db=document.getElementById("dangerBanner");
  if(db){
   if(f.danger==="yes"||f.danger==="unsure"){
-   db.innerHTML='<div class="alert alert-danger"><h3>🚨 '+esc(L("احمِ المريض الآن قبل استكمال البلاغ","Protect the patient now, before completing the report"))+"</h3><p>"+
+   db.innerHTML='<div class="alert alert-danger"><h3>'+esc(L("احمِ المريض الآن قبل استكمال البلاغ","Protect the patient now, before completing the report"))+"</h3><p>"+
     esc(L("اتصل بالفريق المعالج أو المشرف المناوب هاتفيًا، وسجّل من أُبلغ. «غير متأكد» يُعامل عاجلًا حتى الفرز.",
      "Phone the treating team or duty supervisor and record who was notified. “Not sure” is treated as urgent until triage."))+
     '</p><button type="button" class="btn btn-danger" id="goEsc">'+esc(L("فتح مسار التصعيد العاجل","Open urgent escalation path"))+"</button></div>";
@@ -776,9 +776,9 @@ function refreshForm(){
  }
  var rw=document.getElementById("reachedWrap"), hw=document.getElementById("harmWrap");
  if(rw){
-  if(f.event==="no")rw.innerHTML='<div class="alert alert-info"><p>ℹ '+esc(L("حقل «وصل إلى المريض؟» غير منطبق تلقائيًا لأنه لم يقع حدث بعد.",
+  if(f.event==="no")rw.innerHTML='<div class="alert alert-info"><p>'+esc(L("حقل «وصل إلى المريض؟» غير منطبق تلقائيًا لأنه لم يقع حدث بعد.",
     "“Reached the patient?” is automatically Not Applicable because no event occurred."))+"</p></div>";
-  else if(f.event==="yes"&&f.patient==="no")rw.innerHTML='<div class="alert alert-info"><p>ℹ '+esc(L("غير مرتبط بمريض: حقل الوصول إلى المريض غير منطبق، وتُقيَّم إصابة الشخص أو الخطر بمساره.",
+  else if(f.event==="yes"&&f.patient==="no")rw.innerHTML='<div class="alert alert-info"><p>'+esc(L("غير مرتبط بمريض: حقل الوصول إلى المريض غير منطبق، وتُقيَّم إصابة الشخص أو الخطر بمساره.",
     "Not patient-related: the reached-patient field is Not Applicable; person injury or hazard is assessed on its own path."))+"</p></div>";
   else if(f.event==="yes")rw.innerHTML='<fieldset class="field" id="fld-reached"><legend>'+esc(L("هل وصل الحدث إلى المريض؟","Did the event reach the patient?"))+"</legend>"+
     radioChips("reached",YESNOUNK,f.reached)+"</fieldset>";
@@ -843,14 +843,13 @@ function submitReport(){
  render();window.scrollTo(0,0);
 }
 function prioBadge(c){
- if(c.prio==="urgent")return '<span class="badge b-danger">🚨 '+esc(L("عاجل","Urgent"))+"</span>";
+ if(c.prio==="urgent")return '<span class="badge b-danger">'+esc(L("عاجل","Urgent"))+"</span>";
  if(c.prio==="high")return '<span class="badge b-warn">▲ '+esc(L("أولوية عالية","High priority"))+"</span>";
  return '<span class="badge b-grey">● '+esc(L("عادي","Normal"))+"</span>";
 }
 function slaBadge(c){
  if(c.status==="closed")return "";
- if(c.ageH>c.slaH)return '<span class="badge b-danger">⏰ '+esc(L("تجاوز مهلة الفرز","Triage SLA breached"))+" ("+c.ageH+"h / "+c.slaH+"h)</span>";
- return '<span class="badge b-ok">⏱ '+esc(L("داخل المهلة","Within SLA"))+" ("+c.ageH+"h / "+c.slaH+"h)</span>";
+ return '<span class="badge b-info">'+esc(L("العمر ","Age "))+c.ageH+"h — "+esc(L("لا مهلة فرز معتمدة بعد","no approved triage deadline yet"))+"</span>";
 }
 function viewTriage(){
  var order={urgent:0,high:1,normal:2};
@@ -859,12 +858,11 @@ function viewTriage(){
  var h=head(L("طابور فرز إدارة الجودة","Quality triage queue"),
   L("بلاغات تنتظر قرار البدء والأولوية فقط — بعد القرار تنتقل الحالة إلى مساحة الحالات. مرتبة بالأولوية ثم الأقدم.",
     "Reports awaiting a start and priority decision only — after the decision, the case moves to the Case Workspace. Sorted by priority, then oldest."));
- h+='<div class="row" style="margin-bottom:14px"><span class="badge b-danger">🚨 '+list.filter(function(c){return c.prio==="urgent"&&c.status!=="closed"}).length+" "+esc(L("عاجل","urgent"))+"</span>"+
-  '<span class="badge b-warn">⏰ '+list.filter(function(c){return c.ageH>c.slaH&&c.status!=="closed"}).length+" "+esc(L("متجاوز المهلة","SLA breached"))+"</span>"+
+ h+='<div class="row" style="margin-bottom:14px"><span class="badge b-danger">'+list.filter(function(c){return c.prio==="urgent"}).length+" "+esc(L("عاجل بانتظار قرار","urgent awaiting decision"))+"</span>"+
   '<span class="badge b-info">'+list.length+" "+esc(L("بانتظار قرار الفرز","awaiting triage decision"))+"</span></div><h2>"+esc(L("بانتظار قرار الفرز","Awaiting triage decision"))+"</h2>";
  list.forEach(function(c){
   h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+"</span>"+
-   (c.sentinel?' <span class="badge b-danger">🚨 '+esc(L("اشتباه حدث جسيم","Suspected sentinel"))+"</span>":"")+
+   (c.sentinel?' <span class="badge b-danger">'+esc(L("اشتباه حدث جسيم","Suspected sentinel"))+"</span>":"")+
    '<br><span class="small muted">'+esc(L(c.desc[0],c.desc[1]))+"</span><br><span class='small muted'>"+
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
    prioBadge(c)+slaBadge(c)+badge(c.status)+"</button>";
@@ -873,9 +871,13 @@ function viewTriage(){
   "Accounts also sit inside each department for reporting an occurrence or a complaint, and the quick report needs no name and no account. Reporter-identity visibility follows a signed institutional policy that is not yet approved."))+"</p>";
  return h;
 }
-function getCase(){var accepted=cases.filter(function(c){return c.status!=="new"});return accepted.filter(function(c){return c.ref===selectedCase})[0]||accepted[0]||cases[0]}
+function getCase(){return cases.filter(function(c){return c.ref===selectedCase})[0]||null}
+function acceptedCase(){var c=getCase();return c&&c.status!=="new"?c:null}
 function viewCase(){
- var c=getCase();
+ var c=acceptedCase();
+ if(!c){var sel=getCase();return head(L("مساحة عمل الحالة والتحقيق","Case workspace & investigation"),
+  L("حالات قُبلت بعد الفرز فقط.","Cases accepted after triage only."))+
+  '<div class="card"><p class="b num">'+esc(selectedCase)+'</p><p>'+esc(sel?L("هذا البلاغ ما زال بانتظار قرار الفرز، ولن يُعرض بديل عنه هنا.","This report still awaits a triage decision; no substitute is shown here."):L("المرجع غير موجود في بيانات النموذج.","Reference not found in prototype data."))+'</p><button class="btn btn-primary" data-go-triage="1">'+esc(L("فتح الفرز","Open triage"))+"</button></div>";}
  var h=head(L("مساحة عمل الحالة والتحقيق","Case workspace & investigation"),
   L("حالات قُبلت بعد الفرز — تابع التحقيق وCAPA والفعالية حتى الإغلاق.","Cases accepted after triage — follow investigation, CAPA, and effectiveness through closure."));
  h+='<div class="field"><label for="casePick">'+esc(L("اختر حالة وهمية","Pick a demo case"))+'</label><select id="casePick">'+
@@ -913,34 +915,37 @@ function viewCase(){
  return h;
 }
 function viewRca(){
- var c=getCase();
+ var c=acceptedCase();
+ if(!c)return head(L("تحليل الأسباب والعوامل المساهمة RCA","Root-cause analysis & contributing factors"),"")+
+  '<div class="card"><p class="b num">'+esc(selectedCase)+'</p><p>'+esc(L("لا تحليل قبل قبول الحالة بعد الفرز، ولا يُعرض بديل.","No analysis before triage acceptance, and no substitute is shown."))+'</p><button class="btn btn-primary" data-go-triage="1">'+esc(L("فتح الفرز","Open triage"))+"</button></div>";
  var h=head(L("تحليل الأسباب والعوامل المساهمة RCA","Root-cause analysis & contributing factors"),
   L("تحقيق متدرج: مراجعة مختصرة أو RCA كامل بحسب الخطورة والتكرار والضرر المحتمل — لا RCA كامل لكل بلاغ.",
     "Tiered investigation: brief review or full RCA by severity, recurrence and potential harm — not a full RCA for every report."));
  h+='<p class="sub">'+esc(L("الحالة الحالية:","Current case:"))+' <span class="b num">'+c.ref+"</span> — "+esc(catName(c.cat))+" "+demoTag()+"</p>";
  h+='<div class="card"><fieldset class="field"><legend>'+esc(L("مستوى المراجعة","Review tier"))+"</legend>"+
-  radioChips("tier",[["brief","مراجعة مختصرة","Brief review"],["full","RCA كامل","Full RCA"]],"")+"</fieldset>"+
+  radioChips("tier",[["brief","مراجعة مختصرة","Brief review"],["full","RCA كامل","Full RCA"]],(c.rca&&c.rca.tier)||"")+"</fieldset>"+
   '<fieldset class="field"><legend>'+esc(L("عوامل مساهمة (اختيار متعدد)","Contributing factors (multi-select)"))+'</legend><div class="chips">'+
   [[L("تواصل وتسليم","Communication"),"comm"],[L("عبء عمل وتوظيف","Workload & staffing"),"staff"],
    [L("تشابه أدوية وتخزين","Look-alike drugs & storage"),"storage"],[L("تدريب وكفاءة","Training & competency"),"train"],
    [L("تصميم عملية","Process design"),"process"],[L("أجهزة وتقنية","Devices & technology"),"tech"],
    [L("بيئة عمل","Work environment"),"env"],[L("توثيق","Documentation"),"doc"]]
-  .map(function(o){return '<label class="chip"><input type="checkbox" name="factor" value="'+o[1]+'" aria-label="'+esc(o[0])+'"><span>'+esc(o[0])+"</span></label>"}).join("")+
+  .map(function(o){return '<label class="chip"><input type="checkbox" name="factor" value="'+o[1]+'"'+((c.rca&&c.rca.factors||[]).indexOf(o[1])>=0?" checked":"")+' aria-label="'+esc(o[0])+'"><span>'+esc(o[0])+"</span></label>"}).join("")+
   "</div></fieldset>"+
   '<h3>'+esc(L("لماذا؟ خمس مرات","Five whys"))+"</h3>"+
   [1,2,3,4,5].map(function(i){return '<div class="field"><label for="why'+i+'">'+esc(L("لماذا "+i+"؟","Why "+i+"?"))+
-    '</label><input type="text" id="why'+i+'" placeholder="'+esc(L("سبب قابل للفحص، لا لوم لشخص…","A testable cause, not blame…"))+'"></div>'}).join("")+
+    '</label><input type="text" id="why'+i+'" value="'+esc((c.rca&&c.rca.whys&&c.rca.whys[i-1])||"")+'" placeholder="'+esc(L("سبب قابل للفحص، لا لوم لشخص…","A testable cause, not blame…"))+'"></div>'}).join("")+
   '<button class="btn btn-primary" id="saveRca">'+esc(L("حفظ التحليل التجريبي","Save demo analysis"))+"</button>"+
   '<p class="small muted" style="margin-top:12px">'+esc(L("دعم الموظف المتورط في حدث جسيم (Second Victim) جزء من ثقافة السلامة، لا إجراء تأديبي تلقائي.",
    "Supporting staff involved in a serious event (second victim) is part of safety culture, not automatic discipline."))+"</p></div>";
  return h;
 }
 function viewCapa(){
+ var selCase=acceptedCase();
  var h=head(L("إجراءات تصحيحية ووقائية CAPA","Corrective & preventive actions (CAPA)"),
   L("لا يُغلق أي CAPA بلا فحص فعالية. تنفيذ المهمة لا يعني نجاحها.","No CAPA closes without an effectiveness check. Doing the task is not proof it worked."));
- capas.forEach(function(a,i){
+ capas.filter(function(a){return !selCase||a.ref===selCase.ref;}).forEach(function(a){var i=capas.indexOf(a);
   var st=a.status==="closed"?'<span class="badge b-ok">✓ '+esc(L("مغلق بعد فحص فعالية","Closed after effectiveness check"))+"</span>":
-   a.status==="overdue"?'<span class="badge b-danger">⏰ '+esc(L("متأخر","Overdue"))+" "+a.over+" "+esc(L("يومًا","days"))+"</span>":
+   a.status==="overdue"?'<span class="badge b-danger">'+esc(L("متأخر","Overdue"))+" "+a.over+" "+esc(L("يومًا","days"))+"</span>":
    a.status==="effcheck"?'<span class="badge b-warn">◐ '+esc(L("بانتظار فحص فعالية","Awaiting effectiveness check"))+"</span>":
    '<span class="badge b-info">● '+esc(L("قيد التنفيذ","In progress"))+"</span>";
   h+='<div class="card"><div class="row spread"><span class="b">'+esc(L(a.title[0],a.title[1]))+"</span>"+st+"</div>"+
@@ -958,11 +963,13 @@ function viewCapa(){
   }
   h+="</div>";
  });
+ if(selCase&&!capas.some(function(a){return a.ref===selCase.ref;}))h+='<div class="card"><p>'+esc(L("لا CAPA مرتبط بهذه الحالة بعد.","No CAPA is linked to this case yet."))+'</p></div>';
  h+='<div class="card"><h2>'+esc(L("إغلاق بلاغ بلا CAPA","Close a report without CAPA"))+"</h2>"+
   '<p class="hint">'+esc(L("جائز فقط بعد مراجعة جودة وسبب مكتوب واعتماد مسؤول، ويُراقب معدل الإغلاق بلا إجراء حتى لا يصبح مخرجًا سهلًا.",
    "Allowed only after quality review with a written reason and accountable approval; the no-action closure rate is monitored so it never becomes an easy exit."))+"</p>"+
   '<div class="field"><label for="noCapaReason">'+esc(L("سبب الإغلاق بلا إجراء","Reason for closing without action"))+
   '</label><textarea id="noCapaReason" placeholder="'+esc(L("سبب موثق قابل للمراجعة…","A documented, reviewable reason…"))+'"></textarea></div>'+
+  '<p class="small muted">'+esc(L("الحالة المحددة: ","Selected case: "))+'<span class="b num">'+esc(selCase?selCase.ref:selectedCase)+"</span></p>"+
   '<button class="btn" id="closeNoCapa">'+esc(L("اعتماد الإغلاق بلا CAPA","Approve closure without CAPA"))+"</button></div>";
  return h;
 }
@@ -1013,12 +1020,12 @@ function viewIndicators(){
   '<div class="card"><h2>'+esc(L("نشاط الإبلاغ وNear Miss","Reporting activity & near misses"))+'</h2>'+
   '<p class="hint">'+esc(L("بلاغات لكل شهر (افتراضية) — لوحة منفصلة عمدًا","Reports per month (demo) — deliberately a separate panel"))+"</p>"+
   barChart(reportMonthly,months,"","")+"</div></div>";
- h+='<div class="alert alert-info"><p>ℹ '+esc(L("زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ. ممنوع هدف «تقليل إجمالي البلاغات» لأنه يخلق حافزًا للإخفاء، ولا محور مزدوج يوحي بعلاقة سببية.",
+ h+='<div class="alert alert-info"><p>'+esc(L("زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ. ممنوع هدف «تقليل إجمالي البلاغات» لأنه يخلق حافزًا للإخفاء، ولا محور مزدوج يوحي بعلاقة سببية.",
   "More reports can mean a better reporting culture, not worse safety. A “reduce total reports” target is forbidden because it rewards hiding, and no dual axis implies causation."))+"</p></div>";
  h+='<div class="card"><h2>'+esc(L("قائمة عمل مرتبة بالأولوية","Prioritised work list"))+"</h2>"+
   overdue.map(function(a){return '<div class="case-row"><span class="grow"><span class="b num">'+esc(a.ref)+
    '</span><br><span class="small muted">'+esc(L("CAPA متأخرة من مصدر السجلات المشترك","Overdue CAPA from the shared record source"))+'</span></span>'+
-   '<span class="badge b-danger">⏰ '+esc(L("متأخر","Overdue"))+"</span></div>"}).join("")+
+   '<span class="badge b-danger">'+esc(L("متأخر","Overdue"))+"</span></div>"}).join("")+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("تحقيق سقوط متجاوز مهلة المراجعة","Fall investigation past review window"))+
    '</span><br><span class="small muted num">OVR-DEMO-1002</span></span><span class="badge b-warn">▲ '+esc(L("أولوية عالية","High priority"))+"</span></div>"+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("حدث متكرر بعد CAPA سابقة يحتاج مراجعة فعالية","Recurrence after a previous CAPA needs effectiveness review"))+
@@ -1059,12 +1066,12 @@ function viewSettings(){
   "<dt>"+esc(L("إصدار التصنيف الحالي","Current taxonomy version"))+"</dt><dd class='num'>"+TAXV+"</dd>"+
   "<dt>"+esc(L("سلم الشدة","Severity scale"))+"</dt><dd>"+esc(L("خفيف / متوسط / جسيم / وفاة — تجريبي بانتظار الاعتماد","Mild / moderate / severe / death — demo, pending approval"))+"</dd>"+
   "<dt>"+esc(L("قائمة الأحداث الجسيمة","Sentinel list"))+"</dt><dd>"+esc(L("أمثلة افتراضية بانتظار اعتماد المؤسسة","Demo examples pending institutional approval"))+"</dd>"+
-  "<dt>"+esc(L("مهل الفرز","Triage windows"))+"</dt><dd>"+esc(L("عاجل 4 ساعات / عادي 72 ساعة — افتراضية للتجربة","Urgent 4h / normal 72h — demo values"))+"</dd></dl></div>";
+  "<dt>"+esc(L("مهل الفرز","Triage windows"))+"</dt><dd>"+esc(L("لا مهلة فرز معتمدة بعد — العمر وحده ليس تأخيرًا","No approved triage deadline yet — age alone is not lateness"))+"</dd></dl></div>";
  h+='<div class="card"><h2>'+esc(L("الفئات الأربع عشرة","The fourteen categories"))+"</h2>"+
   CATS.map(function(c){return '<details style="margin-bottom:8px"><summary>'+esc(L(c.ar,c.en))+(c.freq?' <span class="badge b-info">'+esc(L("الأكثر استخدامًا","Most used"))+"</span>":"")+
    '</summary><p class="small muted">'+esc(L("تصنيفات فرعية تجريبية: ","Demo sub-categories: "))+
    c.subs.map(function(s){return esc(L(s[0],s[1]))}).join(L("، ", ", "))+"</p></details>"}).join("")+"</div>";
- h+='<div class="alert alert-warn"><h3>⛔ '+esc(L("بوابة القرار قبل الإنتاج: NO GO","Pre-production decision gate: NO GO"))+"</h3><p>"+
+ h+='<div class="alert alert-warn"><h3>'+esc(L("بوابة القرار قبل الإنتاج: NO GO","Pre-production decision gate: NO GO"))+"</h3><p>"+
   esc(L("لا نشر ولا تشغيل إنتاجي قبل حسم: مالك النظام، نموذج هوية المُبلِّغ، النموذج الرسمي وسلم الشدة وقائمة الأحداث الجسيمة، الصلاحيات، والاستضافة ومدة الاحتفاظ.",
    "No deployment or production use before deciding: system owner, reporter identity model, official form, severity scale and sentinel list, permissions, hosting and retention."))+"</p></div>";
  return h;
@@ -1121,7 +1128,7 @@ function viewSecurity(){
   '<div class="chips" style="margin-bottom:12px">'+Object.keys(previews).map(function(k){
    return '<button class="btn" data-secrole="'+k+'" aria-pressed="'+(secRole===k)+'" style="'+(secRole===k?"background:var(--act);color:#fff;border-color:var(--act)":"")+'">'+esc(previews[k][0])+"</button>"}).join("")+"</div>"+
   '<div class="alert alert-info"><p><span class="b">'+esc(previews[secRole][0])+":</span> "+esc(previews[secRole][1])+"</p></div>"+
-  '<button class="btn btn-danger" id="secAttempt">⛔ '+esc(L("محاكاة محاولة وصول غير مصرح لمحتوى بلاغ","Simulate unauthorised attempt to view report content"))+"</button>"+
+  '<button class="btn btn-danger" id="secAttempt">'+esc(L("محاكاة محاولة وصول غير مصرح لمحتوى بلاغ","Simulate unauthorised attempt to view report content"))+"</button>"+
   (secMsg?'<div class="alert alert-danger" style="margin-top:12px"><p>'+esc(L(secMsg[0],secMsg[1]))+"</p></div>":"")+"</div>";
 
  h+='<div class="grid g2"><div class="card"><h2>'+esc(L("هوية المُبلِّغ وBreak-glass","Reporter identity & break-glass"))+"</h2><ul class='tight'>"+
@@ -1166,7 +1173,7 @@ function viewSecurity(){
    L("استرجاع نسخة احتياطية فعلي، وفشل إشعار مع إعادة محاولة وتصعيد، وتعارض مزامنة عند عودة الشبكة.","Real backup restore, notification failure with retry/escalation, and sync-conflict handling on reconnect."),
    L("ضبط تصدير بالنطاق وتسجيله وإخفاء الخلايا الصغيرة إحصائيًا.","Scoped logged export and small-cell suppression in statistics.")]
   .map(function(s){return "<li>☐ "+esc(s)+"</li>"}).join("")+"</ul>"+
-  '<div class="alert alert-warn" style="margin:12px 0 0"><p>⚠ '+esc(L("هذه المنطقة تصميم ومحاكاة تجريبية فقط. الحماية الإنتاجية تتطلب قرار استضافة مؤسسي واختبارات حقيقية واعتماد أمن معلومات.",
+  '<div class="alert alert-warn" style="margin:12px 0 0"><p>'+esc(L("هذه المنطقة تصميم ومحاكاة تجريبية فقط. الحماية الإنتاجية تتطلب قرار استضافة مؤسسي واختبارات حقيقية واعتماد أمن معلومات.",
    "This area is demo design and simulation only. Production protection requires an institutional hosting decision, real testing and information-security approval."))+"</p></div></div>";
  return h;
 }
@@ -1186,6 +1193,7 @@ function bind(){
   var w=q("#escWho").value;
   if(!w){toast(L("اختر من أُبلغ أولًا.","Choose who was notified first."));return}
   toast(L("سُجل التصعيد التجريبي: أُبلغ ","Demo escalation recorded: notified ")+w)};
+ qa("[data-go-triage]").forEach(function(b){b.onclick=function(){go("triage")}});
  qa("[data-case]").forEach(function(b){b.onclick=function(){selectedCase=b.getAttribute("data-case");go("case")}});
  var cp=q("#casePick"); if(cp)cp.onchange=function(){selectedCase=cp.value;render()};
  ["tfPotential","tfRecurrence","tfSentinel","tfValidation"].forEach(function(id){
@@ -1201,8 +1209,11 @@ function bind(){
  var tr=q("#toRca"); if(tr)tr.onclick=function(){go("rca")};
  var tc=q("#toCapa"); if(tc)tc.onclick=function(){go("capa")};
  var sr=q("#saveRca"); if(sr)sr.onclick=function(){
-  var n=qa('input[name=factor]:checked').length;
-  toast(L("حُفظ تحليل RCA التجريبي مع ","Demo RCA saved with ")+n+L(" عوامل مساهمة."," contributing factors."))};
+  var c=acceptedCase();if(!c)return;
+  c.rca={tier:(q('input[name=tier]:checked')||{}).value||"",
+   factors:Array.prototype.map.call(qa('input[name=factor]:checked'),function(x){return x.value}),
+   whys:[1,2,3,4,5].map(function(i){return q("#why"+i).value})};
+  toast(L("حُفظ تحليل RCA التجريبي للحالة ","Demo RCA saved for case ")+c.ref+L(" مع "," with ")+c.rca.factors.length+L(" عوامل مساهمة."," contributing factors."))};
  qa("[data-close-capa]").forEach(function(b){b.onclick=function(){
   var i=+b.getAttribute("data-close-capa"), sel=document.getElementById("eff"+i);
   if(!sel.value){toast(L("لا إغلاق بلا فحص فعالية — اختر نتيجة الفحص أولًا.","No closure without an effectiveness check — record the result first."));sel.focus();return}
@@ -1210,9 +1221,11 @@ function bind(){
   capas[i].eff="passed";capas[i].status="closed";capas[i].over=0;
   toast(L("أُغلق CAPA التجريبي بعد فحص فعالية ناجح.","Demo CAPA closed after a passed effectiveness check."));render()}});
  var cn=q("#closeNoCapa"); if(cn)cn.onclick=function(){
-  var r=q("#noCapaReason").value.trim();
+  var c=acceptedCase(),r=q("#noCapaReason").value.trim();
+  if(!c){toast(L("اختر حالة مقبولة أولًا — لا إغلاق لمرجع غير محدد.","Pick an accepted case first — no closure for an unspecified reference."));return}
   if(!r){toast(L("الإغلاق بلا CAPA يحتاج سببًا مكتوبًا.","Closing without CAPA requires a written reason."));q("#noCapaReason").focus();return}
-  toast(L("اعتُمد الإغلاق بلا CAPA تجريبيًا، وسيُراقب معدل الإغلاق بلا إجراء.","Demo no-CAPA closure approved; the no-action closure rate will be monitored."))};
+  c.status="closed";c.noCapaReason=r;
+  toast(L("أُغلقت الحالة التجريبية ","Demo case closed ")+c.ref+L(" بلا CAPA بسبب موثق، وسيُراقب معدل الإغلاق بلا إجراء."," without CAPA with a documented reason; the no-action closure rate will be monitored."));render()};
 
  qa("[data-secrole]").forEach(function(b){b.onclick=function(){secRole=b.getAttribute("data-secrole");secMsg=null;render()}});
  var sa=q("#secAttempt"); if(sa)sa.onclick=function(){
@@ -1223,8 +1236,8 @@ function bind(){
     "The quality officer is authorised for case content in scope; the view was recorded in the demo audit log."];
    auditLog.push(["12:00",["اطلاع مصرح على حالة","Authorised case view"],[who[0]+" (وهمي)",who[1]+" (demo)"],"OVR-DEMO-1003"]);
   }else{
-   secMsg=["⛔ رُفض الوصول: دور «"+who[0]+"» غير مصرح له بمحتوى البلاغات، وسُجلت المحاولة في سجل التدقيق الوهمي.",
-    "⛔ Access denied: role “"+who[1]+"” is not authorised for report content; the attempt was recorded in the demo audit log."];
+   secMsg=["رُفض الوصول: دور «"+who[0]+"» غير مصرح له بمحتوى البلاغات، وسُجلت المحاولة في سجل التدقيق الوهمي.",
+    "Access denied: role “"+who[1]+"” is not authorised for report content; the attempt was recorded in the demo audit log."];
    auditLog.push(["12:00",["محاولة وصول غير مصرح — رُفضت","Unauthorised access attempt — denied"],[who[0]+" (وهمي)",who[1]+" (demo)"],"OVR-DEMO-1003"]);
   }
   render()};
@@ -1258,13 +1271,15 @@ function bind(){
      "Suspected sentinel event: escalates immediately on submit — phone now if danger is ongoing."))};
   var off=q("#offlineSim"); off.onchange=function(){offline=off.checked};
   var search=q("#catSearch");
+  function normCat(x){return String(x||"").toLowerCase().replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-0x660;}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-0x6f0;}).replace(/[\u064b-\u0652\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");}
   search.oninput=function(){
-    var term=search.value.trim().toLowerCase(), anyRest=false;
+    var term=normCat(search.value.trim()), anyRest=false, any=false;
     qa(".cat-chip").forEach(function(chip){
-      var show=!term||chip.getAttribute("data-search").indexOf(term)>-1;
-      chip.hidden=!show;
+      var show=!term||normCat(chip.getAttribute("data-search")).indexOf(term)>-1;
+      chip.hidden=!show;if(show)any=true;
       if(show&&chip.closest("#allCats"))anyRest=true;
     });
+    var nr=q("#catNoResult");if(nr)nr.hidden=any;
     if(term&&anyRest)q("#allCats").open=true;
   };
   search.onkeydown=function(e){

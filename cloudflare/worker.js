@@ -123,18 +123,31 @@ function canReadReport(user, r){
   }
 }
 function presentReport(user, r){
-  const out = {...r};
-  if (user.role==='supervisor') delete out.reporter_id; /* identity confidential to Quality */
-  delete out.tracking_hash;
-  for (const k of ['payload_json','investigation_json','capa_json','effectiveness_json','escalation_json'])
-    out[k.replace('_json','')] = jsonField(r[k]), delete out[k];
-  return out;
+  /* Role field allowlist: never pass raw payload (it may carry identifying
+     free text) to supervisor/employee/reporter. Identity visibility awaits
+     signed institutional policy (D-19); Quality/assistant-in-scope only. */
+  const base = {id:r.id,ref:r.ref,category:r.category,subcategory:r.subcategory,
+    department:r.department,subdepartment:r.subdepartment,description:r.description,
+    immediate_action:r.immediate_action,immediate_danger:r.immediate_danger,
+    event_occurred:r.event_occurred,patient_related:r.patient_related,
+    severity:r.severity,harm:r.harm,sentinel:r.sentinel,status:r.status,
+    assignee_id:r.assignee_id,version:r.version,created_at:r.created_at,updated_at:r.updated_at};
+  if (user.role==='quality'||user.role==='assistant'){
+    base.reporter_id=r.reporter_id;
+    base.payload=jsonField(r.payload_json);
+    base.investigation=jsonField(r.investigation_json);
+    base.capa=jsonField(r.capa_json);
+    base.effectiveness=jsonField(r.effectiveness_json);
+    base.escalation=jsonField(r.escalation_json);
+  }
+  return base;
 }
 function closureBlockers(r){
   const missing = [];
   const esc = jsonField(r.escalation_json), inv = jsonField(r.investigation_json),
         capa = jsonField(r.capa_json), eff = jsonField(r.effectiveness_json);
-  const severePath = r.severity==='severe'||r.severity==='death'||!!r.sentinel||['moderate','severe','death'].includes(r.harm);
+  const capaStarted=!!(capa.description||capa.owner||capa.dueDate||capa.evidence);
+  const severePath = r.severity==='severe'||r.severity==='death'||!!r.sentinel||['severe','death'].includes(r.harm)||capaStarted;
   if ((r.immediate_danger==='yes'||severePath) && !esc.resolved) missing.push('unresolved escalation');
   if (!(inv.timeline&&inv.factors&&inv.rootCause)) missing.push('documented investigation');
   if (severePath && !(capa.description&&capa.owner&&capa.dueDate&&capa.evidence)) missing.push('documented CAPA');
@@ -152,7 +165,14 @@ async function insertReport(env, b, reporterId, idempotencyKey=''){
   const related = oneOf(b.patientRelated,['yes','no','unknown']);
   if (!danger||!occurred||!related||!str(b.category,60)||!str(b.description,4000)||!str(b.department,120))
     return {error:'missing or invalid fields'};
+  const sev=oneOf(b.severity,['near_miss','no_harm','mild','moderate','severe','death']);
+  const harm=oneOf(b.harm,['none','mild','moderate','severe','death']);
+  if (!sev||!harm) return {error:'severity and harm are required and must be valid'};
+  if ((sev==='near_miss'||sev==='no_harm')&&harm!=='none') return {error:'contradictory severity and harm'};
+  if (sev==='death'&&harm!=='death') return {error:'contradictory severity and harm'};
   const payload = safeJson(b.payload); if (payload===null) return {error:'payload too large'};
+  const eventAt=b.payload?.eventAt||b.payload?.eventDateTime||b.eventAt;
+  if (eventAt&&new Date(eventAt)>new Date()) return {error:'event date cannot be in the future'};
   /* FORM-01/02 (plan 2026-12-29): server never records a notification
      confirmation without who+when, nor a contradictory not-notified state.
      Urgent report may still submit with documentation gap declared. */
@@ -173,8 +193,7 @@ async function insertReport(env, b, reporterId, idempotencyKey=''){
     immediate_danger,event_occurred,patient_related,severity,harm,sentinel,payload_json,escalation_json,reporter_id,idempotency_hash,created_at,updated_at)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,ref,str(b.category,60),str(b.subcategory,120),
     str(b.department,120),str(b.subdepartment,120),str(b.description,4000),str(b.immediateAction,1000),
-    danger,occurred,related,oneOf(b.severity,['near_miss','no_harm','mild','moderate','severe','death'])||'',
-    oneOf(b.harm,['none','mild','moderate','severe','death'])||'',b.sentinel?1:0,payload,JSON.stringify(escalation),reporterId,idemHash,now(),now()).run();
+    danger,occurred,related,sev,harm,b.sentinel?1:0,payload,JSON.stringify(escalation),reporterId,idemHash,now(),now()).run();
   return {id,ref};
 }
 
@@ -327,10 +346,12 @@ export default {
           return F(403,'quality manager creates her team only');
         if (!validUsername(b.username) || !oneOf(b.role,ROLES)) return F(400,'invalid or reserved username or role');
         if (!validPassword(b.password)) return F(400,'password must be 12+ chars with letter and digit');
+        const employeeName=str(b.employeeName||b.displayName,120);
+        if (!employeeName) return F(400,'employeeName is required (separate from username)');
         const id = uid();
         try {
           await env.DB.prepare(`INSERT INTO users(id,username,display_name,department,role,password_hash,created_at,created_by)
-            VALUES(?,?,?,?,?,?,?,?)`).bind(id,b.username,str(b.displayName,120)||b.username,
+            VALUES(?,?,?,?,?,?,?,?)`).bind(id,b.username,employeeName,
             str(b.department,120),b.role,await hashPassword(b.password),now(),user.id).run();
         } catch { return F(409,'username already exists'); }
         for (const d of (Array.isArray(b.departments)?b.departments.slice(0,20):[]))
@@ -386,6 +407,7 @@ export default {
         if (!canReadReport(user,r)) return F(403,'forbidden for this role or scope');
         if (method==='GET') return json(req,env,{ok:true,report:presentReport(user,r)});
         const b = await body(req);
+        if (r.status==='closed') return F(409,'closed report is read-only; reopening requires an approved policy path');
         if (b.expectedVersion!==undefined && Number(b.expectedVersion)!==Number(r.version||1))
           return json(req,env,{ok:false,error:'version conflict',currentVersion:Number(r.version||1),
             updatedAt:r.updated_at,report:presentReport(user,r)},409);
@@ -396,7 +418,9 @@ export default {
           if (b.status!==undefined){ if (!oneOf(b.status,STATUSES)) return F(400,'invalid status');
             if (b.status==='closed'&&user.role!=='quality') return F(403,'only quality manager closes');
             merged.status=b.status; }
-          if (b.assigneeId!==undefined) merged.assignee_id=str(b.assigneeId,60)||null;
+          if (b.assigneeId!==undefined){ merged.assignee_id=str(b.assigneeId,60)||null;
+            if (merged.assignee_id){ const a=await env.DB.prepare('SELECT id FROM users WHERE id=? AND active=1').bind(merged.assignee_id).first();
+              if (!a) return F(400,'assignee is not an active user'); } }
           for (const [k,c] of [['investigation','investigation_json'],['capa','capa_json'],
               ['effectiveness','effectiveness_json'],['escalation','escalation_json']])
             if (!setJson(k,c)) return F(400,'field too large');
@@ -408,6 +432,13 @@ export default {
           if (r.status!=='new') return F(403,'report already in triage');
           if (b.description!==undefined) merged.description=str(b.description,4000);
           if (b.immediateAction!==undefined) merged.immediate_action=str(b.immediateAction,1000);
+        }
+        /* Material investigation/CAPA change invalidates prior effectiveness. */
+        if ((b.investigation!==undefined&&merged.investigation_json!==r.investigation_json)||
+            (b.capa!==undefined&&merged.capa_json!==r.capa_json)){
+          const eff=jsonField(r.effectiveness_json);
+          if (eff.result&&b.effectiveness===undefined)
+            merged.effectiveness_json=JSON.stringify({history:[...(eff.history||[]),{...eff,invalidatedAt:now(),reason:'investigation or CAPA changed'}]});
         }
         if (merged.status==='closed'&&r.status!=='closed'){
           const missing = closureBlockers(merged);

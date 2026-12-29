@@ -615,7 +615,7 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 
 <div class="card" id="account" hidden>
 <div class="me"><span class="avatar" id="avatar"></span>
-<div><b id="myName"></b><small id="myRole"></small><small id="lastLogin"></small></div></div>
+<div><h1 id="myName"></h1><small id="myRole"></small><small id="lastLogin"></small></div></div>
 
 <label class="remember"><input type="checkbox" id="remember">
 <span data-ar="حفظ إعداداتي على هذا الجهاز" data-en="Save my settings on this device">حفظ إعداداتي على هذا الجهاز</span></label>
@@ -644,14 +644,27 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 var lang="ar";
 function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-ar]").forEach(function(e){e.textContent=e.getAttribute("data-"+l);});
- document.getElementById("langBtn").textContent=l==="ar"?"English":"عربي";renderLast();}
+ document.querySelectorAll("nav.links").forEach(function(n){n.setAttribute("aria-label",l==="en"?"Main navigation":"التنقل الرئيسي");});
+ var back=document.getElementById("backWorkspace");if(back)back.textContent=l==="ar"?"عودة لمساحة عملي (نفس الشاشة والحالة)":"Back to my workspace (same screen and state)";
+ document.getElementById("langBtn").textContent=l==="ar"?"English":"عربي";
+ try{localStorage.setItem("ovrLang",l);}catch(e){}
+ if(typeof renderLast==="function")renderLast();}
 document.getElementById("langBtn").addEventListener("click",function(){setLang(lang==="ar"?"en":"ar");});
 var passToggle=document.getElementById("passToggle"),passPanel=document.getElementById("passPanel");
 if(passToggle&&passPanel)passToggle.addEventListener("click",function(){var open=passPanel.hidden;passPanel.hidden=!open;passToggle.setAttribute("aria-expanded",open?"true":"false");if(open)document.getElementById("curPass").focus();});
 var sess=null;try{sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
-if(!sess||!sess.user){document.getElementById("noSession").hidden=false;return;}
+var STATIC_ROLES={admin:"admin",director:"director",quality:"quality",quality_demo:"quality",assistant:"assistant",assistant2:"assistant",assistant3:"assistant",employee:"employee",reporter:"reporter",supervisor:"supervisor"};
+var created=[];try{created=JSON.parse(localStorage.getItem("ovrCreatedUsers")||"[]");}catch(e){}
+var cu=sess?created.filter(function(u){return u&&u.user===sess.user;})[0]:null;
+var expectedRole=sess?(STATIC_ROLES[sess.user]||(cu?cu.role:null)):null;
+if(!sess||!sess.user||!expectedRole||sess.role!==expectedRole){
+ try{sessionStorage.removeItem("ovrSession");}catch(e){}
+ document.getElementById("noSession").hidden=false;
+ try{if(localStorage.getItem("ovrLang")==="en")setLang("en");}catch(e){}
+ return;}
+if(cu&&!sess.employeeName)sess.employeeName=cu.employeeName;
 document.getElementById("account").hidden=false;
- var back=document.createElement("a");back.href="login.html#app";back.className="btn ghost";
+ var back=document.createElement("a");back.id="backWorkspace";back.href="login.html#app";back.className="btn ghost";
  back.textContent="عودة لمساحة عملي (نفس الشاشة والحالة)";
  back.style.cssText="display:inline-block;margin:.6rem 0";
  var acc=document.getElementById("account");acc.insertBefore(back,acc.firstChild);
@@ -663,31 +676,41 @@ function renderIdentity(){var name=sess.employeeName||(lang==="ar"?(sess.nameAr|
  document.getElementById("myRole").style.display=meta?"":"none";}
 renderIdentity();
 function renderLast(){renderIdentity();var d=new Date(sess.lastLogin);
- document.getElementById("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(d)?"—":d.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"}));}
-renderLast();
+ document.getElementById("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(d)?"—":d.toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":"en-GB",{dateStyle:"medium",timeStyle:"short"}));}
+renderLast();try{if(localStorage.getItem("ovrLang")==="en")setLang("en");}catch(e){}
 var key="ovrAccount:"+sess.user,store={};
 try{store=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}
-function save(){try{localStorage.setItem(key,JSON.stringify(store));}catch(e){}}
+function save(){if(!remember.checked)return;try{localStorage.setItem(key,JSON.stringify(store));}catch(e){}}
 var remember=document.getElementById("remember");
-remember.checked=store.deviceMode==="private";
-if(store.note)document.getElementById("myNote").value=store.note;
+remember.checked=sess.deviceMode? sess.deviceMode==="private" : store.deviceMode==="private";
+if(remember.checked&&store.note)document.getElementById("myNote").value=store.note;
 remember.addEventListener("change",function(){
- store.deviceMode=remember.checked?"private":"shared";save();
+ store.deviceMode=remember.checked?"private":"shared";
+ sess.deviceMode=store.deviceMode;try{sessionStorage.setItem("ovrSession",JSON.stringify(sess));}catch(e){}
+ if(remember.checked)save();else{try{localStorage.removeItem(key);localStorage.removeItem("ovrUser:"+sess.user);}catch(e){}}
  msg("noteMsg",remember.checked?(lang==="ar"?"هيتحفظ على هذا الجهاز ✓":"Saved on this device ✓"):(lang==="ar"?"مش هيتحفظ، وهيتمسح عند الخروج":"Not saved; cleared on sign-out"),true);});
 function msg(id,text,ok){var e=document.getElementById(id);e.textContent=text;e.className="msg "+(ok?"ok":"err");}
 document.getElementById("saveNote").addEventListener("click",function(){
- store.note=document.getElementById("myNote").value.trim();save();
- msg("noteMsg",lang==="ar"?"اتحفظت ✓":"Saved ✓",true);});
-document.getElementById("changePass").addEventListener("click",function(){
+ store.note=document.getElementById("myNote").value.trim();
+ if(remember.checked){save();msg("noteMsg",lang==="ar"?"اتحفظت على هذا الجهاز ✓":"Saved on this device ✓",true);}
+ else msg("noteMsg",lang==="ar"?"جهاز مشترك: الملحوظة للجلسة فقط ولن تُحفظ على الجهاز":"Shared device: note is session-only and will not be saved on the device",true);});
+async function demoHash(pw){var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(sess.user+"\n"+pw));
+ return Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");}
+document.getElementById("changePass").addEventListener("click",async function(){
  var cur=document.getElementById("curPass").value,nw=document.getElementById("newPass").value,nw2=document.getElementById("newPass2").value;
- if(cur!==(store.password||"admin"))return msg("passMsg",lang==="ar"?"الرقم السري الحالي غلط.":"Current password is wrong.",false);
+ var savedHash=null;try{savedHash=localStorage.getItem("ovrDemoPasswordHash:"+sess.user);}catch(e){}
+ var curOk=false;
+ try{curOk=savedHash?(await demoHash(cur))===savedHash:cur==="admin";}catch(e){}
+ if(!curOk)return msg("passMsg",lang==="ar"?"كلمة المرور الحالية غلط.":"Current password is wrong.",false);
  if(nw.length<10||!/[A-Za-z\u0600-\u06FF]/.test(nw)||!/\d/.test(nw))return msg("passMsg",lang==="ar"?"الجديد لازم ١٠ أحرف وفيه حرف ورقم.":"New password needs 10+ characters with a letter and a digit.",false);
  if(nw!==nw2)return msg("passMsg",lang==="ar"?"التأكيد مش مطابق.":"Confirmation does not match.",false);
- store.passwordChanged=true;save();
+ try{localStorage.setItem("ovrDemoPasswordHash:"+sess.user,await demoHash(nw));}
+ catch(e){return msg("passMsg",lang==="ar"?"تعذر تغيير كلمة المرور على هذا الجهاز.":"Could not change the password on this device.",false);}
  document.getElementById("curPass").value=document.getElementById("newPass").value=document.getElementById("newPass2").value="";
- msg("passMsg",lang==="ar"?"اتغير ✓":"Changed ✓",true);});
+ msg("passMsg",lang==="ar"?"اتغيرت ✓ — كلمة admin الابتدائية لم تعد تعمل على هذا الجهاز التجريبي":"Changed ✓ — the initial admin password no longer works on this demo device",true);});
 document.getElementById("logout").addEventListener("click",function(){
- try{sessionStorage.removeItem("ovrSession");
+ try{sessionStorage.removeItem("ovrSession");sessionStorage.removeItem("ovrQuickDraft:"+sess.user);
+ sessionStorage.removeItem("ovrQuickDraft:"+sess.user+":saved");sessionStorage.removeItem("ovrReturnContext");
  if(!remember.checked){localStorage.removeItem(key);localStorage.removeItem("ovrUser:"+sess.user);}}catch(e){}
  location.href="index.html";});
 })();

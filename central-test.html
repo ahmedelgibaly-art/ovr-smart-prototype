@@ -15,7 +15,7 @@ main{max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
 .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 6px #0002}
 h2{margin:0 0 10px;font-size:17px}label{display:block;margin:8px 0 4px;color:var(--mut);font-size:14px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #b9ccc7;border-radius:9px;font:inherit}
-button{background:var(--green);color:#fff;border:0;border-radius:9px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+button{background:var(--green);color:#fff;border:0;border-radius:9px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px;min-height:48px}button.item{width:100%;text-align:start;background:#fff;color:#123;border-top:1px solid #e2ece9;border-radius:0;margin-top:0}
 button.ghost{background:#e3efec;color:var(--teal)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.row{grid-template-columns:1fr}}
 .msg{white-space:pre-wrap;background:#f2f8f6;border-radius:9px;padding:10px;margin-top:10px;font-size:14px}
@@ -244,32 +244,34 @@ window.ovrIdentityMeta=function(name,role,dept){var n=normIdentity(name),r=normI
 @media print{#appView .who-btn .who-name{color:var(--deep)!important}}
 </style></head>
 <body>
-<header><b>OVR Smart</b> — بيئة الاختبار المركزية (Worker + D1)</header>
-<div class="warn">بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا.</div>
+<header><h1 style="font-size:19px;margin:0;color:#fff">OVR Smart — <span data-ar="بيئة الاختبار المركزية (Worker + D1)" data-en="Central test environment (Worker + D1)">بيئة الاختبار المركزية (Worker + D1)</span></h1>
+<nav aria-label="التنقل"><a href="index.html" style="color:#fff;font-weight:700" data-ar="العودة للرئيسية" data-en="Back to home">العودة للرئيسية</a>
+<button id="langBtn" type="button" class="ghost" style="min-height:44px">English</button></nav></header>
+<div class="warn" data-ar="بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا." data-en="Fictitious-data test environment only — not operational, no real patient data, demo accounts do not work here.">بيئة اختبار ببيانات وهمية فقط — ليست البيئة التشغيلية، ولا بيانات مرضى حقيقية، وحسابات العرض التجريبية لا تعمل هنا.</div>
 <main>
-<section class="card"><h2>حالة الخادم المركزي</h2>
-<button id="healthBtn">فحص الاتصال</button><div class="msg" id="healthMsg">لم يُفحص بعد</div></section>
+<section class="card"><h2 data-ar="حالة الخادم المركزي" data-en="Central server status">حالة الخادم المركزي</h2>
+<button id="healthBtn" data-ar="فحص الاتصال" data-en="Check connection">فحص الاتصال</button><div class="msg" id="healthMsg" data-ar="لم يُفحص بعد" data-en="Not checked yet">لم يُفحص بعد</div></section>
 
-<section class="card"><h2>تسجيل الدخول (حسابات اختبار مركزية فقط)</h2>
-<div class="row"><div><label>اسم المستخدم</label><input id="u" autocomplete="username"></div>
-<div><label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password"></div></div>
-<button id="loginBtn">دخول</button><button class="ghost" id="logoutBtn">خروج</button>
-<div class="msg" id="meMsg">غير مسجل</div></section>
+<section class="card"><h2 data-ar="تسجيل الدخول (حسابات اختبار مركزية فقط)" data-en="Sign in (central test accounts only)">تسجيل الدخول (حسابات اختبار مركزية فقط)</h2>
+<div class="row"><div><label for="u" data-ar="اسم المستخدم" data-en="Username">اسم المستخدم</label><input id="u" autocomplete="username"></div>
+<div><label for="p" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="p" type="password" autocomplete="current-password"></div></div>
+<button id="loginBtn" data-ar="دخول" data-en="Sign in">دخول</button><button class="ghost" id="logoutBtn" data-ar="خروج" data-en="Sign out">خروج</button>
+<div class="msg" id="meMsg" data-ar="غير مسجل" data-en="Not signed in">غير مسجل</div></section>
 
-<section class="card"><h2>بلاغ مركزي جديد (بيانات وهمية)</h2>
-<div class="row"><div><label>التصنيف</label><input id="cat" value="medication"></div>
-<div><label>القسم</label><input id="dept" value="Pharmacy"></div></div>
-<label>الوصف الوهمي</label><textarea id="desc" rows="3">بلاغ اختبار مركزي وهمي</textarea>
-<button id="createBtn">حفظ مركزيًا</button><div class="msg" id="createMsg"></div></section>
+<section class="card"><h2 data-ar="بلاغ مركزي جديد (بيانات وهمية)" data-en="New central report (fictitious data)">بلاغ مركزي جديد (بيانات وهمية)</h2>
+<div class="row"><div><label for="cat" data-ar="التصنيف" data-en="Category">التصنيف</label><select id="cat"><option value="medication" data-ar="دواء" data-en="Medication">دواء</option><option value="patient_safety" data-ar="سلامة مريض" data-en="Patient safety">سلامة مريض</option><option value="infection" data-ar="عدوى" data-en="Infection">عدوى</option></select></div>
+<div><label for="dept" data-ar="القسم" data-en="Department">القسم</label><select id="dept"><option value="Pharmacy" data-ar="الصيدلية" data-en="Pharmacy">الصيدلية</option><option value="Nursing" data-ar="التمريض" data-en="Nursing">التمريض</option><option value="Laboratory" data-ar="المعمل" data-en="Laboratory">المعمل</option></select></div></div>
+<label for="desc" data-ar="الوصف الوهمي" data-en="Fictitious description">الوصف الوهمي</label><textarea id="desc" rows="3">بلاغ اختبار مركزي وهمي</textarea>
+<button id="createBtn" data-ar="حفظ مركزيًا" data-en="Save centrally">حفظ مركزيًا</button><div class="msg" id="createMsg"></div></section>
 
-<section class="card"><h2>بلاغاتي / نطاق صلاحيتي (من الخادم)</h2>
-<button id="listBtn">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div></section>
+<section class="card"><h2 data-ar="بلاغاتي / نطاق صلاحيتي (من الخادم)" data-en="My reports / my scope (from server)">بلاغاتي / نطاق صلاحيتي (من الخادم)</h2>
+<button id="listBtn" data-ar="استرجاع من الخادم" data-en="Retrieve from server">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div></section>
 
-<section class="card"><h2>بلاغ سريع بدون حساب + متابعة</h2>
-<button id="quickBtn">إرسال سريع وهمي</button><div class="msg" id="quickMsg"></div>
-<div class="row"><div><label>الرقم المرجعي</label><input id="trackRef"></div>
-<div><label>رمز المتابعة</label><input id="trackCode"></div></div>
-<button id="trackBtn">متابعة</button><div class="msg" id="trackMsg"></div></section>
+<section class="card"><h2 data-ar="بلاغ سريع بدون حساب + متابعة" data-en="Quick report without account + tracking">بلاغ سريع بدون حساب + متابعة</h2>
+<button id="quickBtn" data-ar="إرسال سريع وهمي" data-en="Send fictitious quick report">إرسال سريع وهمي</button><div class="msg" id="quickMsg"></div>
+<div class="row"><div><label for="trackRef" data-ar="الرقم المرجعي" data-en="Reference">الرقم المرجعي</label><input id="trackRef"></div>
+<div><label for="trackCode" data-ar="رمز المتابعة" data-en="Tracking code">رمز المتابعة</label><input id="trackCode"></div></div>
+<button id="trackBtn" data-ar="متابعة" data-en="Track">متابعة</button><div class="msg" id="trackMsg"></div></section>
 <small>الصلاحيات تُفرض من الخادم: Admin ومدير المركز لا يقرآن محتوى البلاغات، والمساعد لأقسامه المسندة فقط. الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى؛ رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.</small>
 </main>
 <script>
@@ -295,8 +297,14 @@ async function api(path,method,body,opts){
       "تعذر الاتصال بالخادم المركزي — لم يتأكد الحفظ ولم يُعتبر البلاغ مرسلًا. قد يكون Worker غير منشور بالإصدار الجديد أو إعداد CORS/الشبكة غير مكتمل. تحقق من الإنترنت ثم أعد المحاولة؛ إعادة المحاولة بنفس النموذج لا تكرر البلاغ."}};
   }finally{clearTimeout(timer)}
 }
-function show(id,obj,err){var el=$(id);el.textContent=typeof obj==="string"?obj:(obj&&obj.error?obj.error:JSON.stringify(obj,null,2));
-  el.className="msg"+(err?" err":"");}
+var lang="ar";
+function show(id,obj,err){var el=$(id);
+ if(typeof obj==="string"||(obj&&obj.error))el.textContent=typeof obj==="string"?obj:obj.error;
+ else if(obj&&obj.report){var r=obj.report;el.textContent=(lang==="en"?"Reference: ":"المرجع: ")+r.ref+"\n"+(lang==="en"?"Category: ":"التصنيف: ")+r.category+"\n"+(lang==="en"?"Department: ":"القسم: ")+r.department+"\n"+(lang==="en"?"Status: ":"الحالة: ")+r.status;}
+ else if(obj&&obj.ref)el.textContent=(lang==="en"?"Reference: ":"المرجع: ")+obj.ref+(obj.status?"\n"+(lang==="en"?"Status: ":"الحالة: ")+obj.status:"");
+ else el.textContent=lang==="en"?"Done.":"تم.";
+ el.className="msg"+(err?" err":"");}
+function requireFields(ids,msgId){for(var i=0;i<ids.length;i++){var e=$(ids[i]);if(!e.value.trim()){show(msgId,lang==="en"?"Complete the highlighted field first.":"أكمل الحقل المحدد أولًا.",true);e.focus();return false;}}return true;}
 async function run(btnId,msgId,fn){
   if(busy[btnId])return;busy[btnId]=true;var b=$(btnId),old=b.textContent;
   b.disabled=true;b.textContent="جارٍ التنفيذ… لا تضغط مرة أخرى";
@@ -311,8 +319,9 @@ $("healthBtn").onclick=function(){run("healthBtn","healthMsg",async function(){
     show("healthMsg","الخادم يرد لكن بإصدار قديم: لا يعلن بيئة الاختبار ولا رفض حسابات العرض. Worker الجديد وربط D1 غير مثبتين بعد — يلزم نشر Worker الجديد وتطبيق الترحيلات قبل أي ادعاء بالحفظ المركزي.",true);
   else show("healthMsg",r.data,true);
 })};
-$("loginBtn").onclick=function(){run("loginBtn","meMsg",async function(){
-  var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:$("p").value});
+$("loginBtn").onclick=function(){if(!requireFields(["u","p"],"meMsg"))return;run("loginBtn","meMsg",async function(){
+  var pw=$("p").value;$("p").value="";
+  var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:pw});
   show("meMsg",r.status===200?("مسجل: "+r.data.user.username+" — "+r.data.user.role+" — بيئة "+r.data.environment):r.data,r.status!==200);
 })};
 $("logoutBtn").onclick=function(){run("logoutBtn","meMsg",async function(){
@@ -322,7 +331,7 @@ function reportBody(){return{category:$("cat").value.trim(),department:$("dept")
   description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:"unknown",
   severity:"near_miss",harm:"none"}}
 ["cat","dept","desc"].forEach(function(id){$(id).addEventListener("input",function(){delete idem.create;delete idem.quick})});
-$("createBtn").onclick=function(){run("createBtn","createMsg",async function(){
+$("createBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"createMsg"))return;run("createBtn","createMsg",async function(){
   var r=await api("/reports","POST",reportBody(),{idempotencyKey:keyFor("create")});
   if(r.status===201||r.status===200){delete idem.create;
     show("createMsg",(r.data.duplicate?"كان محفوظًا من قبل ولم يتكرر: ":"حُفظ مركزيًا: ")+r.data.ref);}
@@ -332,12 +341,12 @@ $("listBtn").onclick=function(){run("listBtn","detailMsg",async function(){
   var r=await api("/reports");var box=$("list");box.innerHTML="";
   if(r.status!==200){show("detailMsg",r.data,true);return}
   if(!r.data.reports.length)box.textContent="لا بلاغات في نطاقك";
-  r.data.reports.forEach(function(x){var d=document.createElement("div");d.className="item";
+  r.data.reports.forEach(function(x){var d=document.createElement("button");d.type="button";d.className="item";
     d.textContent=x.ref+" — "+x.category+" — "+x.department+" — "+x.status;
     d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200)};
     box.appendChild(d);});
 })};
-$("quickBtn").onclick=function(){run("quickBtn","quickMsg",async function(){
+$("quickBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"quickMsg"))return;run("quickBtn","quickMsg",async function(){
   var r=await api("/reports/quick","POST",reportBody(),{idempotencyKey:keyFor("quick")});
   if(r.status===201){delete idem.quick;$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;
     show("quickMsg","حُفظ: "+r.data.ref+" — احتفظ برمز المتابعة المعروض مرة واحدة");}
@@ -345,10 +354,15 @@ $("quickBtn").onclick=function(){run("quickBtn","quickMsg",async function(){
     show("quickMsg","هذا النموذج كان محفوظًا من قبل ولم يتكرر: "+r.data.ref+" — رمز المتابعة لا يُعاد عرضه؛ استخدم الرمز الذي حصلت عليه أول مرة.");}
   else show("quickMsg",r.data,true);
 })};
-$("trackBtn").onclick=function(){run("trackBtn","trackMsg",async function(){
+$("trackBtn").onclick=function(){if(!requireFields(["trackRef","trackCode"],"trackMsg"))return;run("trackBtn","trackMsg",async function(){
   var r=await api("/reports/track","POST",{ref:$("trackRef").value.trim(),trackingCode:$("trackCode").value.trim()});
   show("trackMsg",r.data,r.status!==200);
 })};
+$("langBtn").onclick=function(){lang=lang==="ar"?"en":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(e){e.textContent=e.getAttribute("data-"+lang);});
+ $("langBtn").textContent=lang==="ar"?"English":"عربي";
+ try{localStorage.setItem("ovrLang",lang);}catch(e){}};
+try{if(localStorage.getItem("ovrLang")==="en")$("langBtn").click();}catch(e){}
 </script>
 </body>
 </html>
