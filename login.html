@@ -1703,6 +1703,14 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 .qw-case{overflow:visible}
 .qw-case *{min-width:0}
 @media(prefers-reduced-motion:reduce){button,.btn{transition:none}button:active,.btn:active{transform:none}}
+</style><style id="v89-savebar-clear">/* V89 (Sally 21:40): sticky/fixed save bar never covers checklist
+   items — generous bottom scroll room so the last item scrolls fully
+   above the bar on desktop and phone. */
+.qw-preview{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+#panel{padding-bottom:calc(120px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.qw-preview details.qw-eff[open]{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.qw-assign-block,.qw-assign-tasks{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}
+@media print{.qw-preview,#panel{padding-bottom:0!important}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1824,9 +1832,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=88"></script>
-<script src="lib/incidents/reporting-engine.js?v=88"></script>
-<script src="lib/incidents/demo-records.js?v=88"></script>
+<script src="lib/incidents/moh-dictionary.js?v=89"></script>
+<script src="lib/incidents/reporting-engine.js?v=89"></script>
+<script src="lib/incidents/demo-records.js?v=89"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2046,9 +2054,22 @@ function accountRole(u){if(Object.prototype.hasOwnProperty.call(ACCOUNTS,u))retu
  var c=demoCreatedUsers().filter(function(x){return x.user===u;})[0];return c?c.role:null;}
 function accountProfile(u){var c=demoCreatedUsers().filter(function(x){return x.user===u;})[0];if(!c)return null;
  var map={0:0,1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:3,11:1,12:7,13:2,14:4,15:6,16:8,17:9,18:10};
+ var resp=c.role==="assistant"?null:(c.deptResponsibility==="head"||c.role==="supervisor"?"head":"member");
  return {employeeName:c.employeeName||c.nameAr||u,nameAr:c.employeeName||c.nameAr||u,nameEn:c.employeeName||c.nameEn||u,
   deptAr:c.deptAr||"",deptEn:c.deptEn||"",deptIndex:(typeof c.deptIndex==="number"?c.deptIndex:null),
+  deptResponsibility:resp,
+  roleAr:resp==="head"?"مسؤول قسم":resp==="member"?"موظف قسم":null,
+  roleEn:resp==="head"?"Department head":resp==="member"?"Department employee":null,
   profileDept:(typeof c.deptIndex==="number"?map[c.deptIndex]:null),profileSubDept:null};}
+/* V89 (Sally): department responsibility — head vs ordinary member.
+   Demo supervisor is head; demo employee/reporter are members; created
+   users carry the choice made at creation. Assistants/Quality: neither. */
+function deptResponsibilityOf(u){if(u==="supervisor")return "head";
+ if(u==="employee"||u==="reporter")return "member";
+ var c=demoCreatedUsers().filter(function(x){return x.user===u;})[0];
+ if(!c||c.role==="assistant")return null;
+ return (c.deptResponsibility==="head"||c.role==="supervisor")?"head":"member";}
+function isDeptHead(u){return deptResponsibilityOf(u||currentUser)==="head";}
 function demoPasswordHash(u,pw){var text="ovr-demo:"+u+":"+pw;
  if(window.crypto&&crypto.subtle&&crypto.subtle.digest)return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
   return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");});
@@ -2072,7 +2093,7 @@ function readValidDemoSession(){
  if(!ok){try{sessionStorage.removeItem("ovrSession");}catch(e){}return null;}
  return {user:sess.user,role:sess.role,deviceMode:sess.deviceMode==="private"?"private":"shared",
   employeeName:sess.employeeName||null,nameAr:sess.nameAr||null,nameEn:sess.nameEn||null,
-  roleAr:sess.roleAr||null,roleEn:sess.roleEn||null,deptAr:sess.deptAr||null,deptEn:sess.deptEn||null,
+  roleAr:sess.roleAr||null,roleEn:sess.roleEn||null,deptAr:sess.deptAr||null,deptEn:sess.deptEn||null,deptResponsibility:sess.deptResponsibility||null,
   lastLogin:sess.lastLogin,loginAt:sess.loginAt};}
 function sessionNotice(msg){var n=$("sessionNotice");if(!n)return;n.textContent=msg||"";n.classList.toggle("on",!!msg);}
 function focusWorkspaceTitle(){var ae=document.activeElement;
@@ -2338,7 +2359,7 @@ $("loginForm").addEventListener("submit",async function(ev){
   try{var prof=accountProfile(u),prevLogin=deviceMode==="private"?localStorage.getItem("ovrLastLogin:"+u):null;
    var sess={user:u,role:res.role,employeeName:prof?prof.employeeName:null,
     nameAr:prof?prof.nameAr:(ACCOUNT_NAMES[u]||ROLES[res.role]).nameAr,nameEn:prof?prof.nameEn:(ACCOUNT_NAMES[u]||ROLES[res.role]).nameEn,
-    roleAr:ROLES[res.role].ar,roleEn:ROLES[res.role].en,deptAr:prof?prof.deptAr:(ROLES[res.role].deptAr||""),deptEn:prof?prof.deptEn:(ROLES[res.role].deptEn||""),
+    roleAr:(prof&&prof.roleAr)||ROLES[res.role].ar,roleEn:(prof&&prof.roleEn)||ROLES[res.role].en,deptResponsibility:prof?prof.deptResponsibility:deptResponsibilityOf(u),deptAr:prof?prof.deptAr:(ROLES[res.role].deptAr||""),deptEn:prof?prof.deptEn:(ROLES[res.role].deptEn||""),
     profileDept:prof?prof.profileDept:(PROFILES[u]?PROFILES[u].dept:null),profileSubDept:prof?prof.profileSubDept:(PROFILES[u]?PROFILES[u].subDept:null),
     lastLogin:prevLogin||new Date().toISOString(),loginAt:new Date().toISOString(),deviceMode:deviceMode};
    sessionStorage.setItem("ovrSession",JSON.stringify(sess));
@@ -2508,7 +2529,7 @@ function renderApp(){
   var ld=new Date(sess&&(sess.lastLogin||sess.loginAt));
   $("lastLogin").textContent=(lang==="ar"?"آخر دخول: ":"Last sign-in: ")+(isNaN(ld)?"—":fmtDateTime(ld,true));
   $("whoBtn").title=lang==="ar"?"إعدادات صفحتي":"My page settings";
-  var identityMeta=window.ovrIdentityMeta(nm,lang==="ar"?r.ar:r.en,lang==="ar"?((sess&&sess.deptAr)||r.deptAr):((sess&&sess.deptEn)||r.deptEn));
+  var identityMeta=window.ovrIdentityMeta(nm,lang==="ar"?((sess&&sess.roleAr)||r.ar):((sess&&sess.roleEn)||r.en),lang==="ar"?((sess&&sess.deptAr)||r.deptAr):((sess&&sess.deptEn)||r.deptEn));
   $("roleChip").textContent=identityMeta;$("roleChip").style.display=identityMeta?"":"none";
   $("demoChip").textContent="";$("demoChip").style.display="none"; /* V79: topbar is the one dummy-data warning */$("logoutBtn").textContent=t.logout;$("acctSettings").textContent=lang==="ar"?"إعدادات الحساب":"Account settings";$("acctLang").textContent=lang==="ar"?"English":"عربي";var lb=$("langBtn");if(lb)lb.style.display="none";
   var dn=$("demoNote");if(dn)dn.style.display="none";
@@ -3232,7 +3253,7 @@ function userDeptRecordIdx(u){var p=(typeof PROFILES!=="undefined")?PROFILES[u]:
  var c=(typeof demoCreatedUsers==="function")?demoCreatedUsers().filter(function(x){return x.user===u;})[0]:null;
  if(c&&typeof c.deptIndex==="number"&&typeof inspToRecordDept==="function")return inspToRecordDept(c.deptIndex);return null;}
 function deptUsersFor(deptIdx){return (typeof allManagedUsers==="function"?allManagedUsers():[]).filter(function(u){
- return (u.role==="supervisor"||u.role==="employee")&&userDeptRecordIdx(u.user)===deptIdx;});}
+ return isDeptHead(u.user)&&userDeptRecordIdx(u.user)===deptIdx;});}
 function deptCopySnapshot(c){var r=qwRecord(c.id)||c,p=r.payload||{};
  var cat=(typeof r.cat==="number")?r.cat:null;
  var harm=null;if(r.harmResult&&window.OVRMOH&&OVRMOH.harm){var hm=OVRMOH.harm.filter(function(x){return x.code===r.harmResult;})[0];if(hm)harm=hm;}
@@ -3289,7 +3310,7 @@ function qwDeptCopyHTML(c,ar){var r=qwRecord(c.id)||c,copies=deptCopiesFor(c.id)
    +"</div><div class='qw-savebar'><button type='button' data-deptcopy-send='"+esc(c.id)+"'>"
    +esc(ar?"إرسال النسخة وإعلام القسم الآن":"Send the copy and notify the department now")+"</button></div></details>";}
  return h+"</section>";}
-function deptCopyTasksHTML(ar){if(currentRole!=="supervisor"&&currentRole!=="employee")return "";
+function deptCopyTasksHTML(ar){if(!isDeptHead(currentUser))return ""; /* V89: copies are for the department head only; ordinary members never see them */
  var myDept=userDeptRecordIdx(currentUser);if(myDept===null||myDept===undefined)return "";
  var list=deptCopiesAll().filter(function(x){return x.toDept===myDept;});
  var h="<section class='qw-assign-block'><h4>"+esc(ar?"نسخ مشكلات أرسلتها الجودة لقسمي — إجراء مطلوب":"Problem copies Quality sent to my department — action required")+"</h4>";
@@ -3763,12 +3784,12 @@ function $panelDeptCopyBind(){
     users.forEach(function(u){notifyQuality("dept-copy",u.user,
       "نسخة مشكلة من الجودة لقسمك "+key+" — المطلوب الآن: "+req.map(function(id){return deptActionLabel(id,true);}).join("، ")+(copy.replyDue?" · موعد الرد "+fmtDate(copy.replyDue):""),
       "Problem copy from Quality for your department "+key+" — required now: "+req.map(function(id){return deptActionLabel(id,false);}).join(", "),{ref:key});});
-    toast(lang==="ar"?("أُرسلت النسخة إلى قسم "+copy.toDeptAr+" وأُعلم بمهمة في مهامه (تجريبي على هذا الجهاز)."+(users.length?"":" لا حساب مشرف/موظف معروف لهذا القسم بعد في التجريبي — تظهر المهمة عند إنشاء حسابه."))
-      :("Copy sent to "+copy.toDeptEn+" department with a task in its tasks (demo on this device)."+(users.length?"":" No known supervisor/employee account for this department yet in the demo — the task appears when its account is created.")));
+    toast(lang==="ar"?("أُرسلت النسخة إلى قسم "+copy.toDeptAr+" وأُعلم بمهمة في مهامه (تجريبي على هذا الجهاز)."+(users.length?"":" لا حساب مسؤول قسم معروف لهذا القسم بعد في التجريبي — تظهر المهمة عند إنشاء حسابه."))
+      :("Copy sent to "+copy.toDeptEn+" department with a task in its tasks (demo on this device)."+(users.length?"":" No known department-head account for this department yet in the demo — the task appears when its account is created.")));
     renderPanel();});});
   panel.querySelectorAll("[data-deptcopy-seen]").forEach(function(b){b.addEventListener("click",function(){
     var x=deptCopiesAll().filter(function(y){return y.id===b.getAttribute("data-deptcopy-seen");})[0];if(!x)return;
-    if(userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة ليست لقسمك.":"This copy is not for your department.");return;}
+    if(!isDeptHead(currentUser)||userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة لمسؤول القسم المستلم فقط.":"This copy is for the receiving department head only.");return;}
     x.status="seen";x.seenAt=new Date().toISOString();x.seenBy=currentUser;saveDeptCopies();
     if(qwRecord(x.ref)){qwAdvance(x.ref,{deptCopy:deptCopiesFor(x.ref)});
       qwLog(x.ref,"شاهد قسم "+x.toDeptAr+" نسخة المشكلة","Department "+x.toDeptEn+" viewed the problem copy");}
@@ -3776,7 +3797,7 @@ function $panelDeptCopyBind(){
     renderPanel();});});
   panel.querySelectorAll("[data-deptcopy-act]").forEach(function(b){b.addEventListener("click",function(){
     var x=deptCopiesAll().filter(function(y){return y.id===b.getAttribute("data-deptcopy-act");})[0];if(!x)return;
-    if(userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة ليست لقسمك.":"This copy is not for your department.");return;}
+    if(!isDeptHead(currentUser)||userDeptRecordIdx(currentUser)!==x.toDept){toast(lang==="ar"?"هذه النسخة لمسؤول القسم المستلم فقط.":"This copy is for the receiving department head only.");return;}
     var act=(panel.querySelector("[data-deptcopy-action='"+x.id+"']")||{}).value||"contain";
     var other=((panel.querySelector("[data-deptcopy-action-other='"+x.id+"']")||{}).value||"").trim();
     var when=(panel.querySelector("[data-deptcopy-action-time='"+x.id+"']")||{}).value||"";
@@ -4138,7 +4159,7 @@ function renderPanel(){
   if(s.id==="defects"){html+=defectTasksHTML("employee");}
   if(currentRole==="supervisor"&&s.id==="dash"){html+=deptCopyTasksHTML(lang==="ar")+deptRequestHTML("assignee");}
   if(currentRole==="supervisor"&&s.id==="tasks"){html+=deptCopyTasksHTML(lang==="ar")+deptRequestHTML("mine")+deptRequestHTML("assignee");}
-  if((currentRole==="employee"||currentRole==="assistant")&&s.id==="tasks"){html+=(currentRole==="employee"?deptCopyTasksHTML(lang==="ar"):"")+assistantAssignmentsHTML(lang==="ar")+deptRequestHTML("assignee");}
+  if((currentRole==="employee"||currentRole==="assistant")&&s.id==="tasks"){html+=assistantAssignmentsHTML(lang==="ar")+deptRequestHTML("assignee");}
   var roleCustom=(s.id==="dash"&&currentRole==="quality")?"":roleCustomHTML(s);
   if(roleCustom)html+=roleCustom;
   var qw=((currentRole==="quality"&&["dash","triage","cases","sentinel"].indexOf(s.id)>-1)||(currentRole==="assistant"&&s.id==="cases"));
@@ -5602,7 +5623,9 @@ function userRoleLabel(role,ar){return {assistant:ar?"مساعد جودة":"Qual
 function personRoleLine(u,ar){
  var dept=ar?(u.deptAr||u.deptsAr||""):(u.deptEn||u.deptsEn||"");
  if(u.role==="assistant")return (ar?"مساعد جودة — قسم الجودة":"Quality assistant — Quality Department");
- if(u.role==="supervisor")return (ar?"مشرف قسم":"Department supervisor")+(dept?" — "+dept:"");
+ var resp=u.deptResponsibility||(u.role==="supervisor"?"head":(u.role==="employee"||u.role==="reporter")?"member":null);
+ if(resp==="head")return (ar?"مسؤول قسم":"Department head")+(dept?" — "+dept:"");
+ if(resp==="member")return (ar?"موظف قسم":"Department employee")+(dept?" — "+dept:"");
  if(u.role==="quality")return ar?"مديرة الجودة — قسم الجودة":"Quality Manager — Quality Department";
  return (ar?"موظف قسم":"Department employee")+(dept?" — "+dept:"");}
 function roleTagHTML(u,ar){
@@ -5619,9 +5642,9 @@ function personOptionLabel(u,ar){
 function allManagedUsers(){
  var base=assistantsList.map(function(a){return {user:a.user,employeeName:a.employeeName||a.nameAr,employeeNameEn:a.employeeNameEn,demo:!!a.demo,nameAr:a.nameAr,nameEn:a.nameEn,role:"assistant",deptAr:a.deptsAr,deptEn:a.deptsEn,status:"active"};})
  .concat([
-  {user:"employee",employeeName:"يوسف ناصر",employeeNameEn:"Youssef Nasser",demo:true,nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",role:"employee",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
-  {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",role:"supervisor",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
-  {user:"reporter",employeeName:"ندى خليل",employeeNameEn:"Nada Khalil",demo:true,nameAr:"ندى خليل (تجريبي)",nameEn:"Nada Khalil (demo)",role:"reporter",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"}]);
+  {user:"employee",employeeName:"يوسف ناصر",employeeNameEn:"Youssef Nasser",demo:true,nameAr:"يوسف ناصر (تجريبي)",nameEn:"Youssef Nasser (demo)",role:"employee",deptResponsibility:"member",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
+  {user:"supervisor",employeeName:"سامح رضوان",employeeNameEn:"Sameh Radwan",demo:true,nameAr:"سامح رضوان (تجريبي)",nameEn:"Sameh Radwan (demo)",role:"supervisor",deptResponsibility:"head",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"},
+  {user:"reporter",employeeName:"ندى خليل",employeeNameEn:"Nada Khalil",demo:true,nameAr:"ندى خليل (تجريبي)",nameEn:"Nada Khalil (demo)",role:"reporter",deptResponsibility:"member",deptAr:"الصيدلية الإكلينيكية",deptEn:"Clinical Pharmacy",status:"active"}]);
  createdUsers.forEach(function(u){if(!base.some(function(x){return x.user===u.user;}))base.push(u);});
  return base;}
 function usersHTML(){
@@ -5643,6 +5666,11 @@ function usersHTML(){
   +"<p class='desc' id='nuRoleHint' role='note'></p>"
   +"<label for='nuDept'>"+esc(ar?"القسم":"Department")+"</label><select id='nuDept'>"
   +INSP_DEPTS.map(function(d,i){return "<option value='"+i+"'>"+esc(ar?d[0]:d[1])+"</option>";}).join("")+"</select>"
+  +"<div id='nuRespWrap'><p class='desc'><b>"+esc(ar?"مسؤولية القسم — اختر بالنقر":"Department responsibility — tap to choose")+"</b></p>"
+  +"<div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"مسؤولية القسم":"Department responsibility")+"'>"
+  +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='nuResp' value='member' checked>"+esc(ar?"مستخدم عادي في القسم — بلاغاته ومهامه المسندة إليه فقط":"Ordinary department user — only own reports and assigned tasks")+"</label>"
+  +"<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='nuResp' value='head'>"+esc(ar?"مسؤول القسم — مهام قسمه ونسخ المشاكل وطلبات قسمه":"Department head — department tasks, problem copies, and department requests")+"</label>"
+  +"</div></div>"
   +"<p class='desc'>"+esc(ar?"يستطيع المستخدم الدخول على هذا الجهاز التجريبي بكلمة admin الابتدائية ثم تغييرها من حسابه؛ الحساب المركزي التشغيلي بعد اعتماد الخادم.":"The user can sign in on this demo device with initial password admin, then change it from their account; the operational central account comes after server approval.")+"</p>"
   +"<p class='form-err' id='nuErr' role='alert'></p>"
   +"<button class='btn w-full' type='button' id='nuCreate'>"+esc(ar?"إنشاء المستخدم":"Create user")+"</button></div>"
@@ -5659,7 +5687,11 @@ function bindUsers(){
    employee:ar?"موظف القسم ينتمي لقسمه الأصلي وينفذ مهام قسمه فقط، ولا يتابع أقسامًا أخرى.":"A department employee belongs to their own department and executes only its tasks; they do not follow other departments.",
    supervisor:ar?"مشرف القسم مسؤول عن عمل قسمه وطلباته إلى الجودة، وليس من قسم الجودة.":"A department supervisor is responsible for their department's work and requests to Quality; they are not Quality Department staff.",
    reporter:ar?"موظف قسم يستطيع الإبلاغ عن واقعة أو شكوى ومتابعة بلاغاته من حساب قسمه.":"A department employee who can report an occurrence or complaint and follow their reports from their department account."}[sel.value]||"";};
- var rs=$("nuRole");if(rs){rs.addEventListener("change",hint);hint();}
+ var rs=$("nuRole");if(rs){rs.addEventListener("change",function(){hint();
+   var w=$("nuRespWrap");if(w)w.style.display=rs.value==="assistant"?"none":"";
+   var head=document.querySelector("input[name='nuResp'][value='head']"),mem=document.querySelector("input[name='nuResp'][value='member']");
+   if(head&&mem){if(rs.value==="supervisor")head.checked=true;else if(rs.value!=="assistant")mem.checked=true;}});hint();
+  var w0=$("nuRespWrap");if(w0)w0.style.display=rs.value==="assistant"?"none":"";}
  var b=$("nuCreate");if(!b)return;
  b.addEventListener("click",function(){
   var ar=lang==="ar",emp=$("nuEmployeeName").value.trim(),user=$("nuUsername").value.trim().toLowerCase();
@@ -5670,7 +5702,11 @@ function bindUsers(){
   if(allManagedUsers().some(function(u){return u.user===user;})||user==="quality"||user==="quality_demo"||user==="admin"){
    $("nuUsernameErr").textContent=ar?"اسم المستخدم مستخدم أو محمي — اختر اسمًا آخر.":"Username is taken or protected — choose another.";$("nuUsername").focus();return;}
   var role=$("nuRole").value,di=+$("nuDept").value;
-  var rec={user:user,employeeName:emp,nameAr:emp,nameEn:emp,role:role,deptIndex:di,
+  var respEl=document.querySelector("input[name='nuResp']:checked");
+  var resp=role==="assistant"?null:(respEl?respEl.value:(role==="supervisor"?"head":"member"));
+  if(resp==="head"&&role!=="assistant")role="supervisor";
+  if(resp==="member"&&role==="supervisor")role="employee";
+  var rec={user:user,employeeName:emp,nameAr:emp,nameEn:emp,role:role,deptResponsibility:resp,deptIndex:di,
    deptAr:INSP_DEPTS[di][0],deptEn:INSP_DEPTS[di][1],deptsAr:INSP_DEPTS[di][0],deptsEn:INSP_DEPTS[di][1],status:"active"};
   createdUsers.push(rec);saveCreatedUsers();syncCreatedAssistants();
   notifyQuality("user-created",user,"أُنشئ حسابك باسم الموظف: "+emp,"Your account was created with employee name: "+emp);
@@ -5869,8 +5905,9 @@ function deptRequestHTML(mode){
  var stLabel={new:ar?"وصل الجودة — بانتظار التحويل":"Received by Quality — awaiting forwarding",forwarded:ar?"حوّلته الجودة للمسؤول":"Forwarded by Quality to responsible",doing:ar?"قيد التنفيذ":"In progress",done:ar?"تم التنفيذ — بانتظار تأكيد رئيس القسم/الجودة":"Done — awaiting department head/Quality confirmation",closed:ar?"مغلق بعد التأكيد":"Closed after confirmation"};
  var list=deptRequests.filter(function(r){
    if(mode==="quality")return true;
-   if(mode==="mine")return r.fromUser===currentUser;
+   if(mode==="mine")return isDeptHead(currentUser)&&(r.fromUser===currentUser||(typeof userDeptRecordIdx==="function"&&userDeptRecordIdx(currentUser)===inspToRecordDept(r.fromDept)));
    return r.assignee===currentUser;});
+ if(mode==="mine"&&!isDeptHead(currentUser))return ""; /* V89: department requests belong to the head; members see only tasks assigned to them */
  var h="";
  if(mode==="mine"){
   var ownIdx=assignedDeptIndexes(currentUser,currentRole);
