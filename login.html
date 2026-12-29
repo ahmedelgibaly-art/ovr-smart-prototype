@@ -1779,6 +1779,69 @@ html,body{overflow-x:hidden}
 .qw-wa-recips .chip{white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.45}
 .qw-wa-recips .chip input{flex:0 0 auto}
 @media(max-width:860px){.qw-preview .qw-assign.qw-wa-recips{grid-template-columns:none}}
+</style><style id="v103-case-redesign">/* V103 case-screen redesign (measured live: page 6727px, case file 509px,
+   assignment 453px, employee card 146x234, two top bars 190px, choice
+   boxes shrinking 0-49px with four invisible). Identity: petrol
+   #073B49, interactive #087F72, page #F4F7F9, white cards, buttons
+   44-48px radius 10-12, cards radius 16, light glass only on nav /
+   secondary / indicators; investigation forms stay high-contrast. */
+:root{--deep:#073B49;--act:#087F72;--page103:#F4F7F9;--ink103:#172B3A;--mut103:#526575;--warn103:#B45309;--danger103:#B42318}
+body{background:var(--page103)}
+/* merge/compact the two top bars in the workspace */
+.topbar{padding:2px 10px;font-size:12px;line-height:1.5}
+header .nav{min-height:56px}
+#appView .app-head{padding:8px 14px;margin-bottom:8px;border-radius:16px}
+#appView .app-head .who-btn{min-height:44px}
+/* workspace split: queue 25% / work area the rest (>=60%), expandable */
+@media(min-width:861px){
+ .quality-ws{grid-template-columns:minmax(290px,25%) minmax(0,1fr);gap:14px}
+ .quality-ws.qw-expanded{grid-template-columns:minmax(0,1fr)}
+ .quality-ws.qw-expanded .qw-queue{display:none}
+ #appView .app-grid{grid-template-columns:210px minmax(0,1fr)}
+}
+.qw-preview{background:#fff;border-radius:16px;padding:16px!important;padding-bottom:120px!important;scroll-padding-bottom:120px;scroll-padding-top:118px;min-width:0}
+.qw-preview *{min-width:0}
+.qw-preview button,.qw-preview label,.qw-preview .chip{overflow-wrap:anywhere;white-space:normal}
+#appView .qw-actions button,#appView .qw-assign button,#appView .today-act,#appView .rca-chip{border-radius:12px;min-height:48px}
+.qw-kpi{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border-radius:16px}
+.side .nav-item,.side button{border-radius:12px}
+/* P0 choice boxes: fixed 22px, never shrink, whole option tappable */
+.qw-preview .qw-assign{display:grid;grid-template-columns:repeat(2,minmax(230px,1fr));gap:10px}
+@media(max-width:700px){.qw-preview .qw-assign{grid-template-columns:minmax(0,1fr)}}
+.qw-preview label.chip,.qw-assign label.chip,.assignment-option{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 16px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;box-sizing:border-box;border:1.5px solid #cfded6;background:#fff;text-align:start;line-height:1.5}
+.qw-preview input[type="checkbox"],.qw-preview input[type="radio"],.assignment-option input[type="checkbox"],.assignment-option input[type="radio"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;accent-color:#087F72;margin:0}
+.qw-preview label.chip:has(input:checked){background:#e6f4f0;border-color:#087F72;box-shadow:inset 0 0 0 1px #087F72;font-weight:800}
+.qw-preview label.chip:has(input:focus-visible){outline:3px solid #087F72;outline-offset:2px}
+/* employee cards 76-92px */
+.qw-emp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.qw-emp-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:76px;max-height:92px;padding:10px 12px;border:1.5px solid #cfded6;border-radius:16px;background:#fff;box-sizing:border-box;overflow:hidden}
+.qw-emp-card.recommended{border-color:#087F72;box-shadow:inset 0 0 0 1px #087F72;background:#f2faf7}
+.qw-emp-ava{width:44px;height:44px;border-radius:50%;background:#073B49;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;direction:ltr}
+.qw-emp-name{font-size:16px;font-weight:800;color:var(--ink103);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qw-emp-sub{font-size:14px;color:var(--mut103);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qw-emp-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.qw-emp-badges .chip{min-height:24px;padding:1px 8px;font-size:12.5px;border-radius:999px}
+.qw-emp-why{font-size:12.5px;color:var(--mut103);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qw-emp-card>button{min-height:48px;border-radius:12px;padding:8px 14px;font-weight:900}
+/* sticky compact case bar + stage tabs: context never lost */
+.qw-case-sticky{position:sticky;top:0;z-index:8;margin:-4px -4px 0;padding:8px 12px;min-height:48px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1.5px solid #cfded6;border-radius:14px}
+.qw-case-sticky b{color:#073B49;font-size:16px}
+.qw-case-sticky .qw-cs-over{color:var(--danger103);font-weight:900}
+.qw-case-sticky .qw-cs-stage{color:#087F72;font-weight:900}
+.qw-expand-btn{margin-inline-start:auto;min-height:44px;border-radius:12px;padding:6px 12px;font-weight:800;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border:1.5px solid #b9d2c9;cursor:pointer}
+.qw-stage-tabs{position:sticky;top:56px;z-index:7;display:flex;gap:6px;flex-wrap:wrap;padding:8px 4px;background:rgba(244,247,249,.94);backdrop-filter:blur(8px)}
+.qw-stage-tabs button{min-height:44px;border-radius:12px;padding:6px 12px;font-weight:800;border:1.5px solid #cfded6;background:rgba(255,255,255,.75);cursor:pointer}
+.qw-stage-tabs button[aria-current="true"]{background:#087F72;color:#fff;border-color:#087F72}
+.qw-stage-tabs small{display:block;font-size:12px;font-weight:700;opacity:.85}
+/* save bar never covers content */
+.qw-preview details.qw-eff[open]{padding-bottom:84px}
+.qw-savebar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:14px}
+.qw-assign-steps{display:grid;gap:12px}
+.qw-assign-step>h5{margin:0 0 8px;font-size:16px;color:#073B49}
+.qw-pri-due{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,1fr);gap:12px;align-items:start}
+@media(max-width:700px){.qw-pri-due{grid-template-columns:minmax(0,1fr)}}
+.qw-assign-tasks-fold>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#073B49}
+@media print{.qw-stage-tabs,.qw-expand-btn{display:none!important}.qw-case-sticky{position:static}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1900,9 +1963,9 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=102"></script>
-<script src="lib/incidents/reporting-engine.js?v=102"></script>
-<script src="lib/incidents/demo-records.js?v=102"></script>
+<script src="lib/incidents/moh-dictionary.js?v=103"></script>
+<script src="lib/incidents/reporting-engine.js?v=103"></script>
+<script src="lib/incidents/demo-records.js?v=103"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3307,14 +3370,20 @@ function qwWorkloadText(w,ar){w=w||{open:0,overdue:0,urgent:0,cases:0,tasks:0};
  return ar?("عبء العمل: "+w.open+" مفتوحة ("+w.cases+" تحقيق + "+w.tasks+" مهمة)"+(w.overdue?" · "+w.overdue+" متأخرة":"")+(w.urgent?" · منها "+w.urgent+" عاجلة":""))
    :("Workload: "+w.open+" open ("+w.cases+" investigations + "+w.tasks+" tasks)"+(w.overdue?" · "+w.overdue+" overdue":"")+(w.urgent?" · "+w.urgent+" urgent":""));}
 function qwAssignPickerHTML(ar){
- return "<div class='qw-assign-tasks'><p class='sub'><b>"+esc(ar?"قالب إسناد جاهز — نقرة تملأ المطلوب والموعد والأولوية، وقابل للتعديل قبل الإرسال. مدد القوالب التلقائية مسودة بانتظار اعتماد الجودة":"Ready assignment template — one tap fills requirements, due date and priority; editable before sending. Automatic template durations are a draft pending Quality approval")+"</b></p><div class='qw-assign'>"
- +QW_ASSIGN_TEMPLATES.map(function(t){return "<button type='button' class='chip' style='min-height:44px;cursor:pointer' data-assign-template='"+t[0]+"' aria-pressed='false'>"+esc(ar?t[1]:t[2])+"</button>";}).join("")
- +"</div><p class='sub'><b>"+esc(ar?"أولوية الإسناد":"Assignment priority")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"أولوية الإسناد":"Assignment priority")+"'>"
- +QW_ASSIGN_PRIORITIES.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;text-align:start'><input type='radio' name='qwAssignPriority' data-assign-priority='"+t[0]+"'"+(t[0]==="normal"?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
- +"</div><p class='sub'><b>"+esc(ar?"المطلوب منه — اختر بالنقر":"Required of them — tap to choose")+"</b></p><div class='qw-assign'>"
+ var defCount=3;
+ return "<div class='qw-assign-tasks qw-assign-steps'>"
+ +"<div class='qw-assign-step'><h5>"+esc(ar?"١ · نوع المهمة":"1 · Task type")+"</h5><div class='qw-assign'>"
+ +QW_ASSIGN_TEMPLATES.map(function(t){return "<button type='button' class='chip' style='min-height:48px;cursor:pointer' data-assign-template='"+t[0]+"' aria-pressed='false'>"+esc(ar?t[1]:t[2])+"</button>";}).join("")
+ +"<button type='button' class='chip' style='min-height:48px;cursor:pointer' data-assign-custom='1'>"+esc(ar?"مخصص":"Custom")+"</button>"
+ +"</div><p class='sub'>"+esc(ar?"نقرة على النوع تملأ المهام والموعد والأولوية، ثم اختيار المحقق يؤكد الإسناد — الإسناد المعتاد نقرتان أو ثلاث. قابل للتعديل قبل الإرسال. مدد القوالب التلقائية مسودة بانتظار اعتماد الجودة.":"One tap on the type fills tasks, due date and priority, then choosing the investigator confirms — usual assignment is two or three taps. Template durations are a draft pending Quality approval.")+"</p></div>"
+ +"<div class='qw-assign-step'><h5>"+esc(ar?"٢ · الأولوية والموعد":"2 · Priority and due date")+"</h5><div class='qw-pri-due'><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"أولوية الإسناد":"Assignment priority")+"'>"
+ +QW_ASSIGN_PRIORITIES.map(function(t){return "<label class='chip assignment-option'><input type='radio' name='qwAssignPriority' data-assign-priority='"+t[0]+"'"+(t[0]==="normal"?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +"</div><label>"+esc(ar?"الموعد النهائي":"Due date")+"<input type='date' dir=ltr data-assign-due></label></div></div>"
+ +"<details class='qw-assign-step qw-assign-tasks-fold'><summary>"+esc(ar?"٣ · المهام المطلوبة — تم تحديد ":"3 · Required tasks — ")+"<span data-assign-count>"+defCount+"</span>"+esc(ar?" مهام تلقائيًا — تعديل":" tasks selected automatically — edit")+"</summary>"
+ +"<p class='sub'><b>"+esc(ar?"المطلوب منه — اختر بالنقر":"Required of them — tap to choose")+"</b></p><div class='qw-assign'>"
  +QW_ASSIGN_TASKS.map(function(t){var def=["timeline","factors","root"].indexOf(t[0])>-1;
-   return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-task-pick='"+t[0]+"'"+(def?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
- +"</div><label>"+esc(ar?"الموعد النهائي":"Due date")+"<input type='date' dir=ltr data-assign-due></label>"
+   return "<label class='chip assignment-option'><input type='checkbox' data-assign-task-pick='"+t[0]+"'"+(def?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +"</div></details>"
  +"<label>"+esc(ar?"ملاحظة (اختيارية)":"Note (optional)")+"<input data-assign-note maxlength='200' placeholder='"+esc(ar?"مثال: ابدأ بمراجعة وصفة اليوم":"e.g. start with today's prescription")+"'></label></div>";}
 var QW_REASSIGN_REASONS=[["workload","تخفيف عبء العمل","Rebalance workload"],["specialty","اختصاص أنسب للقسم","Better department specialty"],["absence","غياب/إجازة المسند إليه","Assignee absent/on leave"],["delay","تأخر التنفيذ","Execution delayed"],["other","أخرى","Other"]];
 function qwReassignReasonLabel(id,ar){var d=QW_REASSIGN_REASONS.filter(function(x){return x[0]===id;})[0];return d?(ar?d[1]:d[2]):id;}
@@ -3409,7 +3478,7 @@ function qwAssignmentHTML(c,ar){var r=qwRecord(c.id)||{};var a=r.assignment;if(!
  +(a.due?"<p class='sub'>"+esc(ar?"الموعد النهائي: ":"Due: ")+esc(fmtDate(a.due))+"</p>":"")
  +(a.note?"<p class='sub'>"+esc(a.note)+"</p>":"")
  +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
-   return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(c.id)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
+   return "<label class='chip assignment-option'><input type='checkbox' data-assign-done='"+esc(c.id)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
  +"<p class='sub'>"+esc(ar?"إتمام كل بند ينعكس هنا عند مديرة الجودة، والإغلاق النهائي بموافقتها.":"Each completed item reflects here for the Quality Manager; final closure needs her approval.")+"</p>"
  +"</section>";}
 /* V92 (live check): return-for-completion was inside qwAssignmentHTML,
@@ -3424,7 +3493,7 @@ function qwReturnHTML(c,ar){if(typeof currentRole==="undefined"||currentRole!=="
  +(assigned?"<p class='sub'>"+esc(ar?"اختر السبب بالنقر ثم أعد الحالة إلى المساعد المسند.":"Tap the reason, then return the case to the assigned assistant.")+"</p>"
    :"<p class='sub' role='status'>"+esc(ar?"يُفعَّل بعد إسناد مساعد لهذه الحالة — أسند محققًا أولًا ثم يمكنك إعادتها إليه للاستكمال بسبب.":"Enabled after an assistant is assigned to this case — assign an investigator first, then you can return it to them for completion with a reason.")+"</p>")
  +"<div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"سبب الإعادة للاستكمال":"Return reason")+"'>"
- +QW_RETURN_REASONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwReturnReason' data-return-reason='"+t[0]+"'"+dis+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +QW_RETURN_REASONS.map(function(t){return "<label class='chip assignment-option'><input type='radio' name='qwReturnReason' data-return-reason='"+t[0]+"'"+dis+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
  +"</div><label>"+esc(ar?"توضيح (اختياري)":"Clarification (optional)")+"<input data-return-note maxlength='200'"+dis+"></label>"
  +"<button type='button' class='btn ghost' style='min-height:44px' data-qwreturn='"+esc(c.id)+"'"+dis+">"+esc(ar?"إعادة للاستكمال إلى المساعد":"Return to the assistant for completion")+"</button></section>";}
 function assistantAssignmentsHTML(ar){
@@ -3449,7 +3518,7 @@ function assistantAssignmentsHTML(ar){
      :"<button type='button' class='btn' style='min-height:48px' data-assign-accept='"+esc(r.ref)+"'>"+esc(ar?"استلام المهمة":"Accept this task")+"</button>")
    +(leftNames.length?"<button type='button' class='btn' style='min-height:44px' data-assign-continue='"+esc(r.ref)+"'>"+esc(ar?"استكمال المهمة":"Continue the task")+"</button>":"")
    +"<div class='qw-assign'>"+a.tasks.map(function(t){var def=QW_ASSIGN_TASKS.filter(function(x){return x[0]===t.id;})[0]||[t.id,t.id,t.id];
-     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
+     return "<label class='chip assignment-option'><input type='checkbox' data-assign-done='"+esc(r.ref)+":"+t.id+"'"+(t.done?" checked":"")+">"+esc(ar?def[1]:def[2])+"</label>";}).join("")+"</div>"
    +assistantQuickHTML(r,ar)+"</div>";}).join("")+"</section>"+assistantDeptCopiesHTML(ar);}
 
 /* V87 optional department copy (Sally 2026-12-29): the Quality Manager
@@ -3801,15 +3870,26 @@ function qualityWorkspaceHTML(s){
     var spec=(qwCaseDept!==null&&qwCaseDept!==undefined&&typeof assignedDeptIndexes==="function"&&assignedDeptIndexes(e.user,e.role).map(function(ix){return typeof inspToRecordDept==="function"?inspToRecordDept(ix):ix;}).indexOf(qwCaseDept)>-1);
     var why=spec?(ar?"مرشح: قسمه المسند يطابق قسم الحالة":"Suggested: assigned department matches the case")
       :(ar?"مرشح بحسب عبء العمل الأقل":"Suggested by lower workload");
-    return {value:nm,spec:spec?0:1,wlOpen:wl.open,
+    return {value:nm,name:nm,role:role,dept:dept,wl:wl,why:why,spec:spec?0:1,wlOpen:wl.open,
       label:nm+(role?" — "+role:"")+(dept?" · "+dept:"")+" · "+qwWorkloadText(wl,ar)+" · "+why};})
     .sort(function(a,b){return (a.spec-b.spec)||(a.wlOpen-b.wlOpen);});
-  inv.push({value:(typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"),
+  inv.push({name:(typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"),role:ar?"مديرة الجودة":"Quality Manager",dept:ar?"قسم الجودة":"Quality Department",wl:{open:0,overdue:0,urgent:0,cases:0,tasks:0},why:ar?"إسناد لنفسك":"Assign to yourself",spec:1,wlOpen:0,value:(typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"),
     label:((typeof sess!=="undefined"&&sess&&sess.employeeName)?sess.employeeName:(ar?"مديرة الجودة (تجريبي)":"Quality Manager (demo)"))+(ar?" — مديرة الجودة · قسم الجودة":" — Quality Manager · Quality Department")});
   inv=inv.filter(function(n,i){return n.value&&inv.findIndex(function(x){return x.value===n.value;})===i;}).slice(0,7);
-  var qwInvButtons=function(list){return list.map(function(n){return "<button type='button' data-qwassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("");};
-  var qwTop3HTML="<p class='sub'><b>"+esc(ar?"٣ مرشحين مؤهلين (اختصاص القسم ثم عبء العمل الأقل) — سبب الترشيح بجانب كل اسم، والقرار النهائي للمديرة":"3 qualified candidates (department specialty, then lowest workload) — reason beside each name; final decision is the manager's")+"</b></p><div class='qw-assign'>"+qwInvButtons(inv.slice(0,3))+"</div>"
-    +(inv.length>3?"<details><summary>"+esc(ar?"كل الفريق ("+inv.length+")":"Whole team ("+inv.length+")")+"</summary><div class='qw-assign'>"+qwInvButtons(inv.slice(3))+"</div></details>":"");
+  var qwInitials=function(nm){var w=String(nm||"").replace(/\(تجريبي\)|\(demo\)/g,"").trim().split(/\s+/).filter(Boolean);
+    return w.slice(0,2).map(function(x){return x.replace(/^ال/,"").charAt(0);}).join(" ");};
+  var qwEmpCard=function(n,attr,rec){var wl=n.wl||{open:0,overdue:0};
+    return "<div class='qw-emp-card"+(rec?" recommended":"")+"'><span class='qw-emp-ava' aria-hidden='true'>"+esc(qwInitials(n.name||n.value))+"</span>"
+    +"<span><span class='qw-emp-name'>"+(rec?"★ ":"")+esc(n.name||n.value)+"</span>"
+    +"<span class='qw-emp-sub'>"+esc([n.role,n.dept].filter(Boolean).join(" · "))+"</span>"
+    +"<span class='qw-emp-badges'><span class='chip info'>"+esc(ar?("مهام مفتوحة: "+wl.open):("Open tasks: "+wl.open))+"</span>"
+    +(wl.overdue?"<span class='chip overdue'>"+esc(ar?("متأخرة: "+wl.overdue):("Overdue: "+wl.overdue))+"</span>":"")
+    +(n.spec===0?"<span class='chip ok'>"+esc(ar?"مطابق للقسم":"Matches department")+"</span>":"")+"</span>"
+    +(n.why?"<span class='qw-emp-why' title='"+esc(n.why)+"'>"+esc(n.why)+"</span>":"")+"</span>"
+    +"<button type='button' class='"+(rec?"primary":"btn ghost")+"' "+attr+"='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"' aria-label='"+esc((ar?"اختيار ":"Choose ")+(n.name||n.value))+"'>"+esc(ar?"اختيار":"Choose")+"</button></div>";};
+  var qwInvButtons=function(list,off){return "<div class='qw-emp-grid'>"+list.map(function(n,i){return qwEmpCard(n,"data-qwassign",(off||0)+i===0);}).join("")+"</div>";};
+  var qwTop3HTML="<p class='sub'><b>"+esc(ar?"٣ مرشحين مؤهلين (اختصاص القسم ثم عبء العمل الأقل) — سبب الترشيح بجانب كل اسم، والقرار النهائي للمديرة":"3 qualified candidates (department specialty, then lowest workload) — reason beside each name; final decision is the manager's")+"</b></p>"+qwInvButtons(inv.slice(0,3),0)
+    +(inv.length>3?"<details><summary>"+esc(ar?"كل الفريق ("+inv.length+")":"Whole team ("+inv.length+")")+"</summary>"+qwInvButtons(inv.slice(3),3)+"</details>":"");
   var assignHTML=c?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق":"Assign investigator")+"</h4>"+qwAssignPickerHTML(ar)+qwTop3HTML
     +"<p class='sub' id='qwAssignMsg'>"+esc(qwAssigned[c.id]?(ar?"أُسند إلى ":"Assigned to ")+qwAssigned[c.id]:(ar?"لم يُسند بعد (بيانات وهمية).":"Not assigned yet (dummy data)."))+"</p></section>":"";
   /* V82: ONE assignment block in the case file. Escalation owner and
@@ -3818,13 +3898,13 @@ function qualityWorkspaceHTML(s){
   var caseAssignHTML=c?(function(){var rr=qwRecord(c.id)||{};
     var escGroup=qwEscalated(c,rr)?"<div class='qw-assign-group'><h5>"+esc(ar?"مسؤول التصعيد":"Escalation owner")+"</h5>"
       +"<p class='sub'>"+esc(qwEscOwner(c,rr,ar))+"</p><div class='qw-assign'>"
-      +inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")
-      +"</div></div>":"";
+      +"<div class='qw-emp-grid'>"+inv.map(function(n,i){return qwEmpCard(n,"data-qwescassign",i===0);}).join("")+"</div>"
+      +"</div>":"";
     var reassignHTML=(rr.assignment&&rr.assignment.to)?"<p class='sub'><b>"+esc(ar?"سبب إعادة الإسناد (إلزامي بالنقر عند تغيير المسند إليه)":"Reassignment reason (required tap when changing the assignee)")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"سبب إعادة الإسناد":"Reassignment reason")+"'>"
-      +QW_REASSIGN_REASONS.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwReassignReason' data-reassign-reason='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</label>";}).join("")+"</div>":"";
+      +QW_REASSIGN_REASONS.map(function(t){return "<label class='chip assignment-option'><input type='radio' name='qwReassignReason' data-reassign-reason='"+t[0]+"'>"+esc(ar?t[1]:t[2])+"</label>";}).join("")+"</div>":"";
     var invGroup="<div class='qw-assign-group'><h5>"+esc(ar?"المحقق":"Investigator")+"</h5>"
       +"<p class='sub' id='qwAssignMsg'>"+esc(qwInvestigatorName(rr,ar))+"</p>"+qwAssignPickerHTML(ar)+reassignHTML+qwTop3HTML+"</div>";
-    return "<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد الحالة":"Case assignment")+"'><h4>"
+    return "<section class='qw-assign-block' id='qwStageAssign' aria-label='"+esc(ar?"إسناد الحالة":"Case assignment")+"'><h4>"
       +esc(ar?"إسناد الحالة":"Case assignment")+"</h4>"+escGroup+invGroup+"</section>";})():"";
   var subtitle=isTriage?(ar?"بلاغات تنتظر قرار البدء والأولوية — بعد القرار تنتقل الحالة إلى مساحة الحالات.":"Reports awaiting a start and priority decision — after the decision, the case moves to the Case Workspace.")
     :isSentinel?(ar?"مسار تصعيد فقط — مالك ومهلة وحسم، ثم الفرز أو مساحة الحالات بحسب الحالة.":"Escalation path only — owner, deadline, and resolution, then Triage or the Case Workspace by status.")
@@ -3880,7 +3960,26 @@ function qualityWorkspaceHTML(s){
       +otherBtn+" <button type='button' data-qwclear>"+esc(ar?"مسح الفلاتر والبحث":"Clear filters and search")+"</button></div></div>";
     return h;
   }
-  h+="</div><div class='qw-preview' role='region' aria-label='"+esc(c.id)+"'><div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b><span>"+esc(c.deptLabel||"")+"</span>"+(c.severity?"<span>"+esc(qwSevLabel(c.severity,ar))+"</span>":"")+"<span>"+esc(qwClsLabel(c.clsCode,ar))+"</span></div><h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
+  h+="</div><div class='qw-preview' role='region' aria-label='"+esc(c.id)+"'>"
+    +(function(){var r=qwRecord(c.id)||{},ov=qwOverdueInfo(r),pr=window.OVRDemo?OVRDemo.investigationProgress(r):{done:0};
+      var nx=qwNextAction(c,r,ar).target;
+      var cur=nx.indexOf("qwInv")===0?"inv":nx.indexOf("qwCapa")===0?"capa":nx==="qwEffResult"?"eff":(r.assignment&&r.assignment.to)?"inv":"assign";
+      var tab=function(id,label,status){return "<button type='button' data-qw-stage-tab='"+id+"' aria-current='"+(cur===id)+"'>"+esc(label)+"<small>"+esc(status)+"</small></button>";};
+      return "<div class='qw-case-sticky' id='qwCaseSummary' tabindex='-1'><b>"+esc(c.id)+"</b>"
+      +"<span class='qw-cs-stage'>"+esc(qwStageLabel(r,ar))+"</span>"
+      +(ov?"<span class='qw-cs-over'>"+esc(qwOverdueLabel(ov,ar))+"</span>":"")
+      +"<span>"+esc(c.deptLabel||"")+"</span>"
+      +(c.severity?"<span>"+esc(qwSevLabel(c.severity,ar))+"</span>":"")
+      +"<span>"+esc((ar?"المحقق: ":"Investigator: ")+qwInvestigatorName(r,ar))+"</span>"
+      +"<button type='button' class='qw-expand-btn' data-qw-expand='1' aria-pressed='false'>"+esc(ar?"توسيع مساحة العمل":"Expand workspace")+"</button></div>"
+      +"<nav class='qw-stage-tabs' aria-label='"+esc(ar?"مراحل العمل":"Work stages")+"'>"
+      +tab("summary",ar?"ملخص البلاغ":"Report summary",ar?"✓ مكتمل":"✓ complete")
+      +tab("assign",ar?"الإسناد":"Assignment",(r.assignment&&r.assignment.to)?(ar?"مسند":"assigned"):(ar?"مطلوب":"required"))
+      +tab("inv",ar?"التحقيق":"Investigation",pr.done+"/3")
+      +tab("capa","CAPA",qwCapaDoc(r)?(ar?"موثقة":"documented"):qwCapaStarted(r)?(ar?"قيد التنفيذ":"in progress"):(ar?"لاحقًا":"later"))
+      +tab("eff",ar?"الفعالية":"Effectiveness",r.effectivenessResult?(ar?"مسجلة":"recorded"):(ar?"لاحقًا":"later"))
+      +tab("log",ar?"السجل":"Log",((r.eventLog||[]).length)+(ar?" أحداث":" events"))
+      +"</nav>";})()+"<h3>"+esc(isTriage?(ar?"قرار الفرز":"Triage decision"):isSentinel?(ar?"تصعيد الحدث الجسيم":"Sentinel escalation"):c.status==="resolved"?(ar?"ملف مغلق للاطلاع":"Closed file, read only"):(ar?"ملف الحالة":"Case file"))+"</h3>"
     +qwProblemHTML(c,ar)
     +qwDeptCopyHTML(c,ar)+qwWhatsHTML(c,ar)
     +(isSentinel?"":(function(){var nx=qwNextAction(c,qwRecord(c.id)||{},ar);return "<button type='button' class='qw-next' data-qwnext='"+esc(nx.target)+"'>"+esc(nx.label)+"</button>";})())
@@ -3894,7 +3993,7 @@ function qualityWorkspaceHTML(s){
       +"<div><dt>"+esc(ar?"المهلة (مسودة بانتظار اعتماد الجودة)":"Deadline (draft, pending Quality approval)")+"</dt><dd>"+esc(ar?"حسم التصعيد خلال ٢٤ ساعة من الاستلام":"Resolve escalation within 24h of receipt")+"</dd></div>"
       +"<div><dt>"+esc(ar?"المتبقي / التجاوز":"Remaining / overdue")+"</dt><dd>"+esc(remain)+"</dd></div>"
       +"<div><dt>"+esc(ar?"آخر إجراء موثق":"Last documented action")+"</dt><dd>"+esc(qwLastAction(c,r,ar))+"</dd></div>"
-      + "</dl>"+((isSentinel&&!qwEscAssigned(c,r))?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق — مسؤول التصعيد":"Assign investigator — escalation owner")+"</h4><div class='qw-assign'>"+inv.map(function(n){return "<button type='button' data-qwescassign='"+esc(n.value)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n.label)+"</button>";}).join("")+"</div></section>":"")+"</div>";})()
+      + "</dl>"+((isSentinel&&!qwEscAssigned(c,r))?"<section class='qw-assign-block' aria-label='"+esc(ar?"إسناد المحقق":"Assign investigator")+"'><h4>"+esc(ar?"إسناد المحقق — مسؤول التصعيد":"Assign investigator — escalation owner")+"</h4><div class='qw-emp-grid'>"+inv.map(function(n,i){return qwEmpCard(n,"data-qwescassign",i===0);}).join("")+"</div></section>":"")+"</div>";})()
     +"<dl class='qw-details qw-details-slim'>"
     +"<div><dt>"+esc(ar?"المرحلة الحالية":"Current stage")+"</dt><dd>"+esc(qwStageLabel(qwRecord(c.id)||c,ar))+"</dd></div>"
     +"<div><dt>"+esc(ar?"المحقق":"Investigator")+"</dt><dd>"+esc(qwInvestigatorName(qwRecord(c.id)||c,ar))+"</dd></div>"
@@ -3920,7 +4019,7 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"قرار الجودة":"Quality decision")+"<select id='qwEscDecision'><option value=''>"+esc(ar?"حدد القرار":"Select decision")+"</option><option value='confirmed'>"+esc(ar?"تأكيد الحدث الجسيم":"Confirm sentinel event")+"</option><option value='dismissed'>"+esc(ar?"استبعاد — ليس حدثًا جسيمًا":"Dismiss — not a sentinel event")+"</option></select></label>"
         +"<label>"+esc(ar?"مبرر القرار":"Decision rationale")+"<input id='qwEscNote' maxlength='300'></label>"
         +"</div><div class='qw-savebar'><button type='button' data-qwesc='"+esc(c.id)+"'>"+esc(ar?"تسجيل حسم التصعيد":"Record escalation resolution")+"</button></div>")+"</details>";
-      if(isCases&&c.status!=="resolved")h2+="<details class='qw-eff'"+(openSec==="inv"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"توثيق التحقيق":"Investigation documentation")+"</span><span class='qw-sec-status "+((window.OVRDemo&&OVRDemo.investigationProgress(r).complete)?"ok":"warn")+"'>"+esc((ar?"تحقيق ":"Investigation ")+(window.OVRDemo?OVRDemo.investigationProgress(r).done:0)+"/3")+"</span></summary><div class='qw-form'>"
+      if(isCases&&c.status!=="resolved")h2+="<details class='qw-eff' id='qwStageInv'"+(openSec==="inv"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"توثيق التحقيق":"Investigation documentation")+"</span><span class='qw-sec-status "+((window.OVRDemo&&OVRDemo.investigationProgress(r).complete)?"ok":"warn")+"'>"+esc((ar?"تحقيق ":"Investigation ")+(window.OVRDemo?OVRDemo.investigationProgress(r).done:0)+"/3")+"</span></summary><div class='qw-form'>"
         +(function(){var pr=window.OVRDemo?OVRDemo.investigationProgress(r):{done:0,timeline:false,factors:false,rootCause:false};
           var chip=function(label,done){return "<span class='"+(done?"done":"missing")+"'>"+esc(label+" — "+(done?(ar?"مكتمل":"complete"):(ar?"ناقص":"missing")))+"</span>";};
           return "<div class='rca-progress inv-progress' aria-label='"+esc(ar?"تقدم توثيق التحقيق":"Investigation documentation progress")+"'><b>"+pr.done+"/3</b>"
@@ -3938,7 +4037,7 @@ function qualityWorkspaceHTML(s){
         +rcaFieldLibHTML(c,r,ar,"root")
         +"</div><div class='qw-savebar'><button type='button' data-qwinv='"+esc(c.id)+"'>"+esc(ar?"حفظ توثيق التحقيق":"Save investigation documentation")+"</button></div></details>"
         +capaSummaryCardHTML(r,ar)
-        +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</span><span class='qw-sec-status "+(qwCapaDoc(r)?"ok":qwCapaStarted(r)?"warn":"")+"'>"+esc(qwCapaDoc(r)?(ar?"CAPA موثقة":"CAPA documented"):qwCapaStarted(r)?(ar?"CAPA غير مكتملة":"CAPA incomplete"):(ar?"CAPA غير موثقة":"CAPA not documented"))+"</span></summary><div class='qw-form'>"
+        +"<details class='qw-eff' id='qwStageCapa'"+(openSec==="capa"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</span><span class='qw-sec-status "+(qwCapaDoc(r)?"ok":qwCapaStarted(r)?"warn":"")+"'>"+esc(qwCapaDoc(r)?(ar?"CAPA موثقة":"CAPA documented"):qwCapaStarted(r)?(ar?"CAPA غير مكتملة":"CAPA incomplete"):(ar?"CAPA غير موثقة":"CAPA not documented"))+"</span></summary><div class='qw-form'>"
         +"<div class='field-head'><label for='qwCapaDesc'>"+esc(ar?"وصف الإجراء التصحيحي والوقائي (CAPA)":"Corrective and preventive action (CAPA) description")+"</label>"+qwHelpBtn("capa",ar)+"</div><textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"capa")
         +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'>"+qwCapaOwnerOptionsHTML(cp,ar)+"</select></label>"
@@ -3946,11 +4045,11 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
         +"</div><div class='qw-savebar'><button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
       var log=(r.eventLog||[]).slice(-8);
-      if(log.length)h2+="<details class='qw-eff'><summary><span class='qw-sec-title'>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</span><span class='qw-sec-status'>"+esc(log.length+(ar?" أحداث":" events"))+"</span></summary><div class='qw-form'><ul>"+log.map(function(x){return "<li>"+esc(fmtDateTime(x.at,true))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul></div></details>";
+      if(log.length)h2+="<details class='qw-eff' id='qwStageLog'><summary><span class='qw-sec-title'>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</span><span class='qw-sec-status'>"+esc(log.length+(ar?" أحداث":" events"))+"</span></summary><div class='qw-form'><ul>"+log.map(function(x){return "<li>"+esc(fmtDateTime(x.at,true))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul></div></details>";
       return h2;})()
     +(isCases&&c.status!=="resolved"?(function(){var e=qwEffOf(c.id),miss=qwMissing(c);var effOpen=qwNextAction(c,qwRecord(c.id)||{},ar).target==="qwEffResult";
       var missTxt=miss.length?miss.map(function(k){return (ar?QW_MISS_AR:QW_MISS_EN)[k]||k;}).join(" · "):(ar?"اكتملت شروط الإغلاق":"Closure conditions complete");
-      return "<details class='qw-eff'"+(effOpen?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"فحص فعالية CAPA":"CAPA effectiveness check")+"</span><span class='qw-sec-status "+(e.result==="effective"?"ok":e.result?"warn":"")+"'>"+esc(e.result?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result):(ar?"لم يُسجل بعد":"Not recorded yet"))+"</span></summary><div class='qw-form'>"
+      return "<details class='qw-eff' id='qwStageEff'"+(effOpen?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"فحص فعالية CAPA":"CAPA effectiveness check")+"</span><span class='qw-sec-status "+(e.result==="effective"?"ok":e.result?"warn":"")+"'>"+esc(e.result?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result):(ar?"لم يُسجل بعد":"Not recorded yet"))+"</span></summary><div class='qw-form'>"
       +"<p class='sub' role='status'>"+esc((ar?"قبل الإغلاق يلزم: ":"Before closure: ")+missTxt)+"</p>"
       +(e.result?"<p class='sub'>"+esc((ar?"آخر فحص: ":"Last check: ")+({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result)+" · "+fmtDate(e.at)+" · "+(e.by||"")+" · "+e.evidence)+"</p>":"")
       +"<div class='field-head'><label for='qwEffResult'>"+esc(ar?"نتيجة فحص الفعالية":"Effectiveness check result")+"</label>"+qwHelpBtn("effectiveness",ar)+"</div><select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
@@ -4621,6 +4720,20 @@ function renderPanel(){
     open.hidden=true;var b=$("panel").querySelector("[aria-controls='"+open.id+"']");if(b){b.setAttribute("aria-expanded","false");b.focus();}ev.preventDefault();ev.stopPropagation();});}
   $("panel").querySelectorAll("[data-help]").forEach(function(b){b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();
     var box=$(b.getAttribute("aria-controls"));if(!box)return;var open=box.hidden;box.hidden=!open;b.setAttribute("aria-expanded",open?"true":"false");});});
+  $("panel").querySelectorAll("[data-qw-expand]").forEach(function(b){b.addEventListener("click",function(){
+    var ws=b.closest(".quality-ws");if(!ws)return;var on=ws.classList.toggle("qw-expanded");
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.textContent=on?(lang==="ar"?"إظهار قائمة الحالات":"Show case list"):(lang==="ar"?"توسيع مساحة العمل":"Expand workspace");});});
+  $("panel").querySelectorAll("[data-qw-stage-tab]").forEach(function(b){b.addEventListener("click",function(){
+    var map={summary:"qwCaseSummary",assign:"qwStageAssign",inv:"qwStageInv",capa:"qwStageCapa",eff:"qwStageEff",log:"qwStageLog"};
+    var el=$(map[b.getAttribute("data-qw-stage-tab")]||"qwCaseSummary");if(!el)return;
+    if(el.tagName==="DETAILS")el.open=true;
+    $("panel").querySelectorAll("[data-qw-stage-tab]").forEach(function(x){x.setAttribute("aria-current",x===b?"true":"false");});
+    el.scrollIntoView({block:"start"});var sm=el.querySelector("summary");if(sm)sm.focus({preventScroll:true});});});
+  $("panel").querySelectorAll("[data-assign-custom]").forEach(function(b){b.addEventListener("click",function(){
+    var sec=b.closest("section");if(!sec)return;
+    sec.querySelectorAll("[data-assign-template]").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    var fold=sec.querySelector(".qw-assign-tasks-fold");if(fold)fold.open=true;});});
   $("panel").querySelectorAll("[data-qwmore]").forEach(function(b){b.addEventListener("click",function(){qwShown+=8;renderPanel();});});
   $("panel").querySelectorAll("[data-qwcase]").forEach(function(b){b.addEventListener("click",function(){qwSelRef=b.getAttribute("data-qwcase");qwNotFound=null;qwScopeNotice=null;qwHoldSelection=false;renderPanel();var pv=$("panel").querySelector(".qw-preview");if(pv){pv.scrollTop=0;if(window.innerWidth<=860)pv.scrollIntoView({block:"start"});}var n=$("panel").querySelector("[data-qwcase='"+qwSelRef+"']");if(n&&window.innerWidth>860)n.focus({preventScroll:true});});});
   $("panel").querySelectorAll("[data-today-filter]").forEach(function(b){b.addEventListener("click",function(){qwPresetFilter=b.getAttribute("data-today-filter");qwQuery="";qwSelRef=null;qwShown=b.getAttribute("data-today-showall")?999:8;qwNotFound=null;qwScopeNotice=null;qwHoldSelection=false;currentScreen=b.getAttribute("data-today-screen")||"triage";saveUserSettings();renderApp();});});
@@ -4718,6 +4831,7 @@ function renderPanel(){
     sec.querySelectorAll("[data-assign-task-pick]").forEach(function(x){x.checked=tpl[3].indexOf(x.getAttribute("data-assign-task-pick"))>-1;});
     var dueEl=sec.querySelector("[data-assign-due]");if(dueEl){var d=new Date();d.setDate(d.getDate()+tpl[4]);dueEl.value=d.toISOString().slice(0,10);}
     sec.querySelectorAll("[data-assign-priority]").forEach(function(x){x.checked=x.getAttribute("data-assign-priority")===tpl[5];});
+    var cnt=sec.querySelector("[data-assign-count]");if(cnt)cnt.textContent=tpl[3].length;
     toast(lang==="ar"?"مُلئ القالب — عدّل المطلوب أو الموعد أو الأولوية ثم اختر المساعد للإرسال.":"Template filled — edit requirements, due date or priority, then choose the assistant to send.");});});
   $("panel").querySelectorAll("[data-qwreturn]").forEach(function(b){b.addEventListener("click",function(){
     var key=b.getAttribute("data-qwreturn")||"";if(!qwVerify(key))return;

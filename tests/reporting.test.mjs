@@ -1446,7 +1446,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   // 5 case 1129 assignment/order/savebar
   T('V82-case1129','one assignment block (escalation+investigator labelled), fixed investigation order, savebar outside grid sticky',
     log.includes('var caseAssignHTML=')&&log.includes('إسناد الحالة')
-    &&log.includes("data-qwescassign=")&&log.includes("data-qwassign=")
+    &&log.includes('qwEmpCard(n,"data-qwescassign"')&&log.includes('qwEmpCard(n,"data-qwassign"')
     &&!log.includes('((isCases&&c.status!=="resolved")?assignHTML:"")')
     &&log.includes('isSentinel&&!qwEscAssigned(c,r)')
     &&log.includes('١ · الإجراء الفوري')&&log.includes('٢ · الخط الزمني')
@@ -2183,7 +2183,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes("class='qw-assign qw-wa-recips'")&&
     login.includes('.qw-preview .qw-assign.qw-wa-recips,.qw-assign.qw-wa-recips{display:flex;flex-wrap:wrap')&&
     login.includes('.qw-wa-recips .chip{white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere')&&
-    login.includes('white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;text-align:start'));
+    login.includes('.assignment-option{display:flex;align-items:center;gap:12px;min-height:48px'));
   T('V102-cat-search-clear-six','clearing category search returns six common cards, full list only via Show all',
     login.includes('var commonCats=[0,1,2,6,7,10]; /* V102: clearing search returns to the six common cards')&&
     login.includes('if(!q.trim())return qCatShowAll||commonCats.indexOf(x.i)>-1;')&&
@@ -2203,7 +2203,56 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes("<select data-capa-field='owner'")&&
     !login.includes("<input data-capa-field='owner'")&&
     !login.includes('esc(nm+" ("+u.user+")")'));
-  T('V102-cache','cache/libs at v102 current version',CUR_VER===102&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V102-cache','cache/libs at v102 or later current version',CUR_VER>=102&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+
+  /* V103 case-screen redesign (live measurements: page 6727px, case
+     file 509px, assignment 453px, employee card 146x234, top bars
+     190px, choice boxes 0-49px four invisible). Structural size
+     assertions: fixed 22px choice boxes, employee card 76-92px,
+     queue 25% / work area rest with expand, sticky case bar + stage
+     tabs, ordered assignment steps with folded tasks. */
+  T('V103-choice-boxes-fixed','checkbox/radio fixed 22px flex 0 0 22px, option >=48px whole tappable, selected colour+border',
+    login.includes('.qw-preview input[type="checkbox"],.qw-preview input[type="radio"]')&&
+    login.includes('width:22px;height:22px;min-width:22px;flex:0 0 22px;accent-color:#087F72')&&
+    login.includes('.assignment-option{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 16px;border-radius:12px;white-space:normal')&&
+    login.includes('label.chip:has(input:checked){background:#e6f4f0;border-color:#087F72')&&
+    login.includes("class='chip assignment-option'><input type='checkbox' data-assign-task-pick=")&&
+    login.includes("class='chip assignment-option'><input type='checkbox' data-assign-done=")&&
+    login.includes('.qw-preview .qw-assign{display:grid;grid-template-columns:repeat(2,minmax(230px,1fr))'));
+  T('V103-workspace-width','queue 25% and work area the rest, expand hides case list, compact top bars',
+    login.includes('.quality-ws{grid-template-columns:minmax(290px,25%) minmax(0,1fr)')&&
+    login.includes('.quality-ws.qw-expanded .qw-queue{display:none}')&&
+    login.includes("data-qw-expand='1'")&&login.includes('توسيع مساحة العمل')&&login.includes('Expand workspace')&&
+    login.includes('#appView .app-head{padding:8px 14px;margin-bottom:8px')&&
+    login.includes('#appView .app-grid{grid-template-columns:210px minmax(0,1fr)}'));
+  T('V103-employee-cards','employee card 76-92px avatar initials name16 role14 workload+match badges reason choose button',
+    login.includes('.qw-emp-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto')&&
+    login.includes('min-height:76px;max-height:92px')&&
+    login.includes('.qw-emp-name{font-size:16px;font-weight:800')&&
+    login.includes('.qw-emp-sub{font-size:14px')&&
+    login.includes('qw-emp-ava')&&login.includes('مطابق للقسم')&&login.includes('Matches department')&&
+    login.includes('مهام مفتوحة: ')&&login.includes("qwEmpCard(n,\"data-qwassign\""));
+  T('V103-sticky-case-stages','sticky compact case bar ref/stage/overdue/dept/harm/investigator + stage tabs auto work stage',
+    login.includes('.qw-case-sticky{position:sticky;top:0;z-index:8')&&
+    login.includes('.qw-stage-tabs{position:sticky;top:56px')&&
+    login.includes("data-qw-stage-tab='")&&login.includes('ملخص البلاغ')&&login.includes('Report summary')&&
+    login.includes("id='qwStageAssign'")&&login.includes("id='qwStageInv'")&&
+    login.includes("id='qwStageCapa'")&&login.includes("id='qwStageEff'")&&login.includes("id='qwStageLog'")&&
+    login.includes('qw-cs-over')&&login.includes('المحقق: '));
+  T('V103-savebar-no-cover','save bar sticky with bottom scroll space so it never covers content',
+    login.includes('padding-bottom:120px!important;scroll-padding-bottom:120px')&&
+    login.includes('.qw-preview details.qw-eff[open]{padding-bottom:84px}'));
+  T('V103-assign-steps','assignment ordered type/priority+due/folded tasks summary/recommended investigator, 2-3 taps',
+    login.includes('١ · نوع المهمة')&&login.includes('٢ · الأولوية والموعد')&&
+    login.includes('٣ · المهام المطلوبة — تم تحديد ')&&login.includes('qw-assign-tasks-fold')&&
+    login.includes("data-assign-custom='1'")&&login.includes('الإسناد المعتاد نقرتان أو ثلاث')&&
+    login.includes('usual assignment is two or three taps'));
+  T('V103-identity','petrol identity tokens, buttons 44-48 radius 10-12, cards 16, glass nav/secondary/indicators only',
+    login.includes('--deep:#073B49;--act:#087F72;--page103:#F4F7F9')&&
+    login.includes('.qw-kpi{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border-radius:16px}')&&
+    login.includes('.qw-emp-card{')&&login.includes('border-radius:16px;background:#fff'));
+  T('V103-cache','cache/libs at v103 current version',CUR_VER===103&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
