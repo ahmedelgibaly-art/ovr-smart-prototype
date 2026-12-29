@@ -1728,6 +1728,12 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V86-no-dup-grid','detail grid keeps only current stage + investigator; classification/department/risk/age not repeated after problem section',
     login.includes("qw-details qw-details-slim")&&login.includes('المرحلة الحالية')&&
     !login.includes('"<div><dt>"+esc(ar?"العمر / الموعد"'));
+  T('V86-specific-assign','assignment is specific: tap-required list (10), default timeline/factors/root, due+note, notification',
+    login.includes('QW_ASSIGN_TASKS=[["visit"')&&login.includes('المطلوب منه — اختر بالنقر')&&
+    login.includes('data-assign-task-pick')&&login.includes('data-assign-due')&&login.includes('notifyQuality("assign"'));
+  T('V86-assign-assistant','assistant My Tasks shows case+problem+required checklist; done items reflect in case file, closure by manager',
+    login.includes('function assistantAssignmentsHTML')&&login.includes('تحقيقات مسندة إليّ — المطلوب مني')&&
+    login.includes('data-assign-done')&&login.includes('الإغلاق النهائي بموافقتها')&&login.includes('assignment:r.assignment||null'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
