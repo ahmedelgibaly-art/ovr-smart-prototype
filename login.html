@@ -1036,7 +1036,18 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 @media(min-width:861px){.app-grid.side-collapsed{grid-template-columns:68px minmax(0,1fr);gap:.8rem}.side.collapsed{padding:.55rem}.side.collapsed .side-group>h3,.side.collapsed .side-foot>h3,.side.collapsed .nav-badge{display:none}.side.collapsed button[data-screen]{font-size:0;justify-content:center;padding:.5rem}.side.collapsed button[data-screen] svg{width:24px;height:24px;flex:none}.side.collapsed .side-toggle{font-size:0}.side.collapsed .side-toggle::before{content:"»";font-size:1.35rem}}
 @media(max-width:860px){.side.collapsed button[data-screen],.side.collapsed .side-group>h3,.side.collapsed .side-foot{display:none}.side.collapsed{flex-wrap:wrap}}
 @media(max-width:760px){.quality-ws{grid-template-columns:minmax(0,1fr)}.qw-case-sticky{top:0}.qw-preview .qw-next{top:54px}}
-</style></head>
+</style><style id="date-ltr-esc-compact-20261229">
+/* Sally: every date/time/datetime renders LTR so native placeholder (يوم/شهر/سنة) never reverses */
+input[type=date],input[type=time],input[type=datetime-local]{direction:ltr;text-align:left;unicode-bidi:isolate}
+input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit,input[type=datetime-local]::-webkit-datetime-edit{direction:ltr}
+/* escalation box: compact empty fields */
+.esc-compact{padding:.7rem .85rem!important}
+.esc-compact p{margin:.3rem 0}
+.esc-compact .field{margin:.45rem 0}
+.esc-compact .field label{display:block;margin:0 0 .25rem;font-weight:700}
+.esc-compact .field input,.esc-compact .field select{min-height:44px;height:44px;padding:.45rem .7rem}
+</style>
+</head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -1154,9 +1165,9 @@ body.ux-compact #resources,body.ux-compact #faq{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=71"></script>
-<script src="lib/incidents/reporting-engine.js?v=71"></script>
-<script src="lib/incidents/demo-records.js?v=71"></script>
+<script src="lib/incidents/moh-dictionary.js?v=72"></script>
+<script src="lib/incidents/reporting-engine.js?v=72"></script>
+<script src="lib/incidents/demo-records.js?v=72"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2191,7 +2202,7 @@ function qualityWorkspaceHTML(s){
         +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary>"+esc((ar?"تنفيذ CAPA":"CAPA implementation")+" — "+c.id)+"</summary><div class='qw-form'>"
         +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
         +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input id='qwCapaOwner' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"
-        +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'></label>"
+        +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'></label>"
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
         +"<button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
       var log=(r.eventLog||[]).slice(-8);
@@ -2204,7 +2215,7 @@ function qualityWorkspaceHTML(s){
       +(e.result?"<p class='sub'>"+esc((ar?"آخر فحص: ":"Last check: ")+({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[e.result]||e.result)+" · "+(e.at||"")+" · "+(e.by||"")+" · "+e.evidence)+"</p>":"")
       +"<label>"+esc(ar?"نتيجة الفحص":"Check result")+"<select id='qwEffResult'><option value=''>"+esc(ar?"حدد نتيجة الفحص":"Select check result")+"</option><option value='effective'>"+esc(ar?"فعال":"Effective")+"</option><option value='ineffective'>"+esc(ar?"غير فعال":"Ineffective")+"</option><option value='followup'>"+esc(ar?"يحتاج متابعة":"Needs follow-up")+"</option></select></label>"
       +"<label>"+esc(ar?"دليل التحقق":"Verification evidence")+"<textarea id='qwEffEvidence' maxlength='300' rows='2' placeholder='"+esc(ar?"ماذا تحققت منه وكيف؟":"What did you verify and how?")+"'></textarea></label>"
-      +"<label>"+esc(ar?"تاريخ التحقق (يُدخل عند الفحص الفعلي)":"Verification date (entered at the actual check)")+"<input id='qwEffDate' type='date'></label>"
+      +"<label>"+esc(ar?"تاريخ التحقق (يُدخل عند الفحص الفعلي)":"Verification date (entered at the actual check)")+"<input dir=ltr id='qwEffDate' type='date'></label>"
       +"<label>"+esc(ar?"المسؤول عن الفحص (يُدخل عند الفحص الفعلي)":"Checked by (entered at the actual check)")+"<input id='qwEffBy' maxlength='80' placeholder='"+esc(ar?"اسم من أجرى الفحص فعليًا":"Name of who actually checked")+"'></label></div></details>";})()
     +"<p><b>"+esc(ar?"إسناد محقق (نقرة واحدة):":"Assign investigator (one tap):")+"</b></p><div class='qw-assign'>"
     +inv.map(function(n){return "<button type='button' data-qwassign='"+esc(n)+"' data-qwcaseid='"+esc(c.id)+"'>"+esc(n)+"</button>";}).join("")
@@ -3019,7 +3030,7 @@ function capaFollowHTML(){
     +"<div class='capa-form'>"
     +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea data-capa-field='description' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
     +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input data-capa-field='owner' data-capa-ref='"+esc(r.ref)+"' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"
-    +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input data-capa-field='due' data-capa-ref='"+esc(r.ref)+"' type='date' value='"+esc(cp.due||"")+"'></label>"
+    +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr data-capa-field='due' data-capa-ref='"+esc(r.ref)+"' type='date' value='"+esc(cp.due||"")+"'></label>"
     +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea data-capa-field='evidence' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
     +"<div class='qw-actions'><button type='button' class='primary' data-capa-save='"+esc(r.ref)+"'>"+esc(ar?"حفظ متابعة CAPA":"Save CAPA follow-up")+"</button>"
     +"<button type='button' data-capa-open='"+esc(r.ref)+"'>"+esc(ar?"فتح الحالة (تحقيق/فعالية/إغلاق)":"Open case (investigation/effectiveness/closure)")+"</button></div>"
@@ -3443,7 +3454,7 @@ function inspectHTML(){
     +"<button type='button' class='insp-mode"+(inspState.mode==="paper"?" on":"")+"' data-insp-mode='paper'>"+(ar?"نموذج ورقي":"Paper form")+"<small>"+(ar?"بدون نت":"No internet")+"</small></button></div>";
   if(inspState.mode==="schedule"){
     h+="<div class='field'><label for='schedDept'>"+(ar?"القسم":"Department")+"</label><select id='schedDept'>"+deptOptions(inspState.schedDept)+"</select></div>"
-      +"<div class='field'><label for='schedWhen'>"+(ar?"التاريخ والوقت":"Date & time")+"</label><input id='schedWhen' type='datetime-local' value='"+esc(inspState.schedWhen)+"'></div>"
+      +"<div class='field'><label for='schedWhen'>"+(ar?"التاريخ والوقت":"Date & time")+"</label><input dir=ltr id='schedWhen' type='datetime-local' value='"+esc(inspState.schedWhen)+"'></div>"
       +"<div class='field'><label for='schedWhy'>"+(ar?"سبب الزيارة":"Visit purpose")+"</label><input id='schedWhy' maxlength='200' value='"+esc(inspState.schedWhy)+"'></div>"
       +"<p class='form-err' id='inspErr' role='alert'></p>"
       +"<button class='btn w-full' type='button' id='schedSend'>"+(ar?"جدولة الزيارة":"Schedule visit")+"</button>"
@@ -3656,7 +3667,7 @@ function deptRequestHTML(mode){
    +"<div class='field'><label for='reqUrgency'>"+esc(ar?"الأولوية":"Priority")+"</label><select id='reqUrgency'>"
    +[["normal",ar?"عادية":"Normal"],["urgent",ar?"عاجلة — تؤثر على العمل/السلامة":"Urgent — affects work/safety"]].map(function(o){return "<option value='"+o[0]+"'"+(reqState.urgency===o[0]?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select></div>"
    +"<div class='field'><label for='reqNote'>"+esc(ar?"ملاحظة قصيرة (اختيارية)":"Short note (optional)")+"</label><textarea id='reqNote' rows='2' maxlength='400'>"+esc(reqState.note)+"</textarea></div>"
-   +"<div class='field'><label for='reqDue'>"+esc(ar?"الموعد المطلوب (اختياري)":"Requested due date (optional)")+"</label><input id='reqDue' type='date' value='"+esc(reqState.due)+"'></div>"
+   +"<div class='field'><label for='reqDue'>"+esc(ar?"الموعد المطلوب (اختياري)":"Requested due date (optional)")+"</label><input dir=ltr id='reqDue' type='date' value='"+esc(reqState.due)+"'></div>"
    +attachHTML("req",ar?"صورة دليل اختيارية (بلا وجه مريض)":"Optional evidence photo (no patient face)")
    +"<p class='form-err' id='reqErr' role='alert'></p>"
    +"<button class='btn w-full' type='button' id='sendDeptReq'>"+esc(ar?"إرسال الطلب إلى الجودة":"Send request to Quality")+"</button>";
@@ -3698,7 +3709,7 @@ function deptRequestHTML(mode){
        +"<h4>"+esc(ar?"٤) كيف سألت القسم؟":"4) How did you ask?")+"</h4><div class='scheme-filters'>"
        +contacts.map(function(x){return chip("contact",x[0],ar?x[0]:x[1]);}).join("")+"</div>"
        +"<div class='field'><label>"+esc(ar?"٥) الموعد الجديد الملزم للتنفيذ":"5) New binding implementation date")
-       +"<input type='date' data-req-follow-due='"+i+"' value='"+esc(f.due||"")+"'></label></div>"
+       +"<input dir=ltr type='date' data-req-follow-due='"+i+"' value='"+esc(f.due||"")+"'></label></div>"
        +"<p class='form-err' id='reqFollowErr"+i+"' role='alert'></p>"
        +"<button class='btn w-full' type='button' data-req-follow-save='"+i+"'>"+esc(ar?"حفظ المتابعة وإشعار الجودة ورئيس القسم":"Save follow-up & notify Quality + department head")+"</button></details>"
        +"<button class='btn ghost small act' type='button' data-req-status='"+i+":doing'>"+esc(ar?"بدأت التنفيذ":"Started")+"</button>"
@@ -3807,7 +3818,7 @@ function qualityInspectHTML(){
     +"<p class='desc'>"+esc(ar?"تذهب تلقائيًا كمهمة متابعة لموظف/مسؤول القسم المعيّن (أو مشرف القسم إن لم يوجد تعيين) مع إشعار وحالة متابعة. لا تصوّري وجه مريض أو بيانات تعريفية؛ الصورة تمر بتغطية الوجه قبل الحفظ.":"Automatically becomes a follow-up task for the assigned department employee/responsible (or department supervisor if none assigned), with notification and tracking status. No patient face/identifying data; photo passes face-cover before saving.")+"</p>"
     +"<div class='field'><label for='roundDept'>"+esc(ar?"قسم الملاحظة":"Observation department")+"</label><select id='roundDept'>"+deptOptions(roundState.dept,true)+"</select></div>"
     +"<div class='field'><label for='roundNote'>"+esc(ar?"الملاحظة المطلوب متابعتها":"Observation to follow up")+"</label><textarea id='roundNote' rows='2' maxlength='400'>"+esc(roundState.note)+"</textarea></div>"
-    +"<div class='field'><label for='roundDue'>"+esc(ar?"موعد الإصلاح/المتابعة (اختياري)":"Fix/follow-up due (optional)")+"</label><input id='roundDue' type='date' value='"+esc(roundState.due)+"'></div>"
+    +"<div class='field'><label for='roundDue'>"+esc(ar?"موعد الإصلاح/المتابعة (اختياري)":"Fix/follow-up due (optional)")+"</label><input dir=ltr id='roundDue' type='date' value='"+esc(roundState.due)+"'></div>"
     +attachHTML("round",ar?"صورة الملاحظة (بلا وجه مريض)":"Observation photo (no patient face)")
     +"<p class='form-err' id='roundErr' role='alert'></p>"
     +"<button class='btn w-full' type='button' id='sendRound'>"+esc(ar?"إرسال كمهمة متابعة لمسؤول القسم":"Send as follow-up task to department responsible")+"</button>"
@@ -3821,7 +3832,7 @@ function qualityInspectHTML(){
     +"<div class='field'><label for='recurDept'>"+esc(ar?"القسم":"Department")+"</label><select id='recurDept'>"+deptOptions(recurState.dept,true)+"</select></div>"
     +"<div class='field'><label for='recurDay'>"+esc(ar?"يوم الزيارة كل أسبوع":"Weekly visit day")+"</label><select id='recurDay'>"
     +dayNames.map(function(d,i){return "<option value='"+i+"'"+(recurState.day===i?" selected":"")+">"+esc(d)+"</option>";}).join("")+"</select></div>"
-    +"<div class='field'><label for='recurTime'>"+esc(ar?"الوقت":"Time")+"</label><input id='recurTime' type='time' value='"+esc(recurState.time)+"'></div>"
+    +"<div class='field'><label for='recurTime'>"+esc(ar?"الوقت":"Time")+"</label><input dir=ltr id='recurTime' type='time' value='"+esc(recurState.time)+"'></div>"
     +"<button class='btn w-full' type='button' id='addRecur'>"+esc(ar?"تفعيل الزيارة الأسبوعية المتكررة":"Activate weekly recurring visit")+"</button>"
     +(recurringVisits.length?"<div class='rows' style='margin-top:.8rem'>"+recurringVisits.map(function(r,i){var prev=previousVisit(r.dept);
       return "<div class='row'><b>"+esc(ar?INSP_DEPTS[r.dept][0]:INSP_DEPTS[r.dept][1])+" — "+esc(employeeName(r.user,ar))+"</b>"
@@ -3851,7 +3862,7 @@ function qualityInspectHTML(){
   h+="<h3 style='margin-bottom:.6rem'>"+(ar?"خطة التحسين ومتابعتها":"Improvement plan & follow-up")+"</h3><div class='rows' style='margin-bottom:1.2rem'>"
     +qualityPlans.map(function(pl){return "<div class='row'><b>"+esc(ar?pl.ar:pl.en)+"</b><span class='chip warn'>"+esc(pl.due)+"</span><p>"+(ar?"المسؤول: ":"Owner: ")+esc(ar?pl.ownerAr:pl.ownerEn)+"</p></div>";}).join("")+"</div>"
     +"<div class='field'><label for='planText'>"+(ar?"خطة تحسين جديدة من نتائج التفتيش":"New improvement plan from inspection results")+"</label><textarea id='planText' rows='2' maxlength='300'></textarea></div>"
-    +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input id='planDue' type='date'></div>"
+    +"<div class='field'><label for='planDue'>"+(ar?"موعد المتابعة":"Follow-up date")+"</label><input dir=ltr id='planDue' type='date'></div>"
     +"<p class='form-err' id='planErr' role='alert'></p>"
     +"<button class='btn w-full' type='button' id='addPlan'>"+(ar?"اعتماد الخطة ومتابعتها":"Approve plan & follow up")+"</button>";
   return h+curveHTML()+defectTasksHTML("quality")+visitLogHTML();
@@ -4288,11 +4299,11 @@ function renderStep(){
   var ar=lang==="ar";
   var urgent="";
   if(qState.danger!==null&&qState.danger!==1){
-    urgent='<div class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef">'
+    urgent='<div class="conf-note esc-compact" role="alert" style="border-color:var(--red);background:#fdf0ef">'
       +'<b style="color:var(--red)">'+esc(ar?"سلامة المريض أولًا":"Patient safety first")+'</b><p>'+esc(ar?"اتبع إجراءات الاستجابة العاجلة المعتمدة بالمستشفى وتواصل فورًا مع الفريق المسؤول. لا تنتظر إرسال البلاغ الإلكتروني.":"Follow approved hospital emergency procedures and contact the responsible team immediately. Do not wait for electronic submission.")+'</p>'
       +'<p class="sub">'+esc(ar?"بيانات الاتصال المؤسسية بانتظار الاعتماد.":"Institutional contact details are pending approval.")+'</p>'
       +'<div class="field"><label for="qEscWho">'+esc(ar?"من تم إبلاغه؟":"Who was notified?")+'</label><input id="qEscWho" value="'+esc(qState.escWho)+'" autocomplete="off"></div>'
-      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"></div>'
+      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"></div>'
       +'<div class="field"><label for="qEscAction">'+esc(ar?"الإجراء الفوري المتخذ":"Immediate action taken")+'</label><input id="qEscAction" value="'+esc(qState.action||qState.escAction)+'" autocomplete="off"></div>'
       +'<div class="field"><label for="qEscStatus">'+esc(ar?"حالة الإبلاغ":"Notification status")+'</label><select id="qEscStatus">'
       +[["NOT_NOTIFIED",ar?"لم يتم الإبلاغ بعد":"Not notified yet"],["NOTIFICATION_ATTEMPTED",ar?"حاولت الإبلاغ":"Notification attempted"],["NOTIFIED",ar?"تم الإبلاغ":"Notified"],["ACKNOWLEDGED",ar?"تم الاستلام والتأكيد":"Acknowledged"],["UNKNOWN",ar?"غير معروف":"Unknown"]].map(function(o){return '<option value="'+o[0]+'"'+(qState.escStatus===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")
@@ -4348,7 +4359,7 @@ function renderStep(){
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
     html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
-     +'<input id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
+     +'<input dir=ltr id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
      +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
      +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
@@ -4404,7 +4415,7 @@ function renderStep(){
       +'<details data-qgroup="time"'+(qOpenGroups.time?' open':'')+'><summary><b>'+esc(ar?"وقت الواقعة والاكتشاف (اختياري)":"Event/discovery time (optional)")+'</b></summary><h2 style="margin-top:1.2rem">'+esc(ar?"متى حدثت الواقعة؟":"When did it occur?")+'</h2>'
       +qChoices(ar?["الآن","خلال الساعة الماضية","خلال المناوبة الحالية","وقت سابق","غير معروف"]:["Now","Within the past hour","Current shift","Earlier time","Unknown"],qState.eventChoice,"eventchoice")
       +(qState.eventChoice===3?'<p class="sub">'+esc(ar?"تاريخ/وقت الحدوث الرسمي في الخطوة الأولى: ":"Official event date/time is in step one: ")+esc(qState.occurredAt?qState.occurredAt.replace("T"," "):"—")+'</p>':"")
-      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"></div>'
+      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input dir=ltr id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"></div>'
       +'</details>'+(qState.cat===0?medDetailsHTML(ar):"")
       +'<h2>'+esc(ar?"هل تم إعلام أي جهة؟ *":"Was anyone notified? *")+'</h2>'+mohChoiceHTML(MOH_NOTIFIED,qState.notifiedYN,"mohnotified",ar)
       +'<div class="field"><label for="qSuggestions">'+esc(ar?"المقترحات (اختيارية)":"Suggestions (optional)")+'</label>'
@@ -4414,7 +4425,7 @@ function renderStep(){
       +(qState.notifySuggest!==null&&qState.notified.indexOf(qState.notifySuggest)<0?'<p class="conf-note">'+esc(ar?"اقتراح من إجراءك: تأكيد إبلاغ المشرف المناوب؟ لن يُسجَّل إخطار لم تؤكده.":"Suggested from your action: confirm the duty supervisor was notified? Nothing is recorded until you confirm.")+' <button type="button" class="btn ghost small" id="qNotifyConfirm">'+esc(ar?"تأكيد":"Confirm")+'</button></p>':"")
       +'<div class="qbig">' 
       +(ar?["الطبيب المعالج","الصيدلي المسؤول","التمريض المسؤول","المشرف المناوب","مسؤول سلامة المرضى","إدارة الجودة","جهة أخرى","لم يتم الإبلاغ بعد","غير معروف"]:["Treating physician","Responsible pharmacist","Responsible nursing","Duty supervisor","Patient safety officer","Quality management","Other party","Not notified yet","Unknown"]).map(function(l,i){var sel=qState.notified.indexOf(i)>-1;return '<button type="button" data-notified="'+i+'" class="'+(sel?"sel":"")+'" aria-pressed="'+sel+'">'+esc(l)+'</button>';}).join("")
-      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"></div>'
+      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"></div>'
       +'<div class="field"><label for="qNotifyMethod">'+esc(ar?"طريقة الإبلاغ":"Notification method")+'</label><input id="qNotifyMethod" value="'+esc(qState.notifyMethod)+'" autocomplete="off"></div>'
       +'</details><details data-qgroup="attach"'+(qOpenGroups.attach?' open':'')+'><summary><b>'+esc(ar?"صور الواقعة — قسم داخلي (مرفقات اختيارية)":"Incident photos — internal section (optional attachments)")+'</b></summary>'+attachHTML("quick")+'</details>'
       +nav;

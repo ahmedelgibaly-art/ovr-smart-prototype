@@ -385,11 +385,11 @@ T('P0-eff-guard','no effectiveness before investigation/CAPA; date/by not prefil
    recs.find(r=>r.ref==='OVR-DEMO-9998').severity==='SEVERE' &&
    recs.find(r=>r.ref==='OVR-DEMO-9997').severity==='DEATH' &&
    recs.find(r=>r.ref==='OVR-DEMO-9998').owner==='reporter');
-  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v71',
+  T('P0-ind-delegate','login delegates to OVRDemo.indicatorRecords merged session; persistShape keeps payload severity; lib network-first + v72',
    login.includes('OVRDemo.indicatorRecords(sess,periodDays)') && login.includes('function persistShape') &&
    login.includes('severity:sev?String(sev).toUpperCase():null') &&
-   login.includes('demo-records.js?v=71') && proto.includes('demo-records.js?v=71') &&
-   sw.includes('ovr-shell-v71') && sw.includes('never a stale indicator engine')); }
+   login.includes('demo-records.js?v=72') && proto.includes('demo-records.js?v=72') &&
+   sw.includes('ovr-shell-v72') && sw.includes('never a stale indicator engine')); }
 
 /* Full cycle + CAPA follow-up + monthly report + weekly scheme + sticky counters */
 { const grab=n=>{const i=login.indexOf('function '+n+'(');let d=0,j=login.indexOf('{',i);
@@ -949,6 +949,16 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('function qClearError')&&login.includes('["input","change"]')&&
     login.includes('var _oa=$("qOccurredAt");if(_oa)qState.occurredAt=_oa.value;')&&
     login.includes('.field input[type=checkbox]{width:22px;height:22px')&&login.includes('class="approx-row"'));
+}
+
+/* Sally 2026-12-29: all dates reversed + tall escalation fields */
+{ const login=readFileSync(new URL('login.html',root),'utf8');
+  const dateInputs=[...login.matchAll(/<input[^>]*type=['"](?:date|time|datetime-local)['"][^>]*>/g)].map(m=>m[0]);
+  const pages=['index.html','modules.html','support.html','account.html','prototype.html','central-test.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
+  T('FORM-date-ltr-esc-compact','every date/time/datetime input dir=ltr + global LTR CSS all pages, escalation fields 44px compact',
+    dateInputs.length===13&&dateInputs.every(x=>x.includes('dir=ltr'))&&
+    login.includes('input[type=datetime-local]{direction:ltr')&&pages.every(x=>x.includes('input[type=datetime-local]{direction:ltr'))&&
+    login.includes('conf-note esc-compact')&&login.includes('.esc-compact .field input,.esc-compact .field select{min-height:44px;height:44px'));
 }
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
