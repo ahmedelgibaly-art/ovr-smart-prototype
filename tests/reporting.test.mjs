@@ -1203,7 +1203,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('لم يُسند بعد — إدارة الجودة')&&
     login.includes('Not assigned yet — Quality management')&&
     !login.includes('return employeeName(r.owner,ar)')&&
-    login.includes('(cp.owner||qwInvestigatorName(r,ar))')&&
+    login.includes('(qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar))')&&
     !login.includes('return qwOwnerLabel(r.owner||"quality",ar)')&&
     readFileSync(new URL('sw.js',root),'utf8').includes(CACHE_CUR)&&login.includes(LIB_CUR));
 }
@@ -2130,6 +2130,49 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     (()=>{const D=require('../lib/incidents/demo-records.js');const r=D.records.filter(x=>x.ref==='OVR-DEMO-1145')[0];
       return r&&r.dept===1&&r.cat===3&&r.ministryCategory===7&&r.reporterDept===15&&r.reporterSpecialty==='4';})());
   T('V100-cache','cache/libs at current version',sw.includes(CACHE_CUR)&&login.includes(LIB_CUR));
+
+
+  /* V101 live-audit fixes: WhatsApp both recipients + due line, CAPA card
+     never undefined/NaN, owner never raw username. Functions are extracted
+     from login.html and executed with stubs (functional, not string-only). */
+  const v101fn=(name,next)=>{const a=login.indexOf('function '+name);const b=login.indexOf('function '+next,a);
+    return a>-1&&b>a?login.slice(a,b):'';};
+  const v101users=[{user:'assistant',employeeName:'منى سامي',employeeNameEn:'Mona Samy',role:'assistant',whatsapp:'01000000001'},
+    {user:'assistant2',employeeName:'كريم عادل',employeeNameEn:'Karim Adel',role:'assistant',whatsapp:''},
+    {user:'supervisor',employeeName:'سامح رضوان',employeeNameEn:'Sameh Radwan',role:'supervisor',deptResponsibility:'head',whatsapp:'01000000002'}];
+  const v101recips=(rec)=>{const f=new Function('qwRecord','allManagedUsers','deptUsersFor',
+    v101fn('qwWhatsRecipients','qwWhatsMessage')+';return qwWhatsRecipients;');
+    return f(()=>rec,()=>v101users,()=>[v101users[2]])({id:rec.ref});};
+  T('V101-wa-both-recipients-unassigned','WhatsApp offers team assistants AND department head when none assigned',
+    (()=>{const r=v101recips({ref:'OVR-DEMO-1009',dept:0});
+      return r.some(x=>x.kind==='assistant-choice')&&r.some(x=>x.kind==='head')&&
+        r.filter(x=>x.kind==='assistant-choice').length===2;})()&&
+    login.includes('مساعد جودة — اختر من الفريق')&&login.includes('Quality assistant — choose from the team'));
+  T('V101-wa-both-recipients-assigned','WhatsApp offers assigned assistant AND department head together',
+    (()=>{const r=v101recips({ref:'OVR-DEMO-1009',dept:0,assignment:{to:'assistant2',tasks:[],due:'2026-12-30'}});
+      return r.length===2&&r[0].kind==='assistant'&&r[0].user==='assistant2'&&r[1].kind==='head'&&
+        r[1].whatsapp==='01000000002';})());
+  T('V101-wa-due-line-always','WhatsApp preview always carries due line from assignment/investigation/CAPA/effectiveness or no-date wording AR/EN',
+    login.includes('r.investigationDue||(r.capa&&r.capa.due)||r.effectivenessDue')&&
+    login.includes('"الموعد: "+(due?fmtDate(due):"دون موعد محدد")')&&
+    login.includes('"Due: "+(due?fmtDate(due):"no due date set")')&&
+    !login.includes('due?("الموعد: "'));
+  const v101card=(rec,ar)=>{const f=new Function('esc','qwClsLabel','qwInvestigatorName','qwCapaDoc','qwCapaStarted','capaStageAction','fmtDate','allManagedUsers',
+    v101fn('qwCapaOwnerLabel','assistantQuickHTML')+';return capaSummaryCardHTML;');
+    return f(x=>String(x),()=>'تصنيف',()=>'لم يُسند بعد — إدارة الجودة',()=>false,()=>true,()=>'أضف الدليل',d=>d,()=>v101users)(rec,ar);};
+  T('V101-capa-card-no-undefined','CAPA summary card never renders undefined/NaN (id-only record 1126 shape, AR+EN)',
+    (()=>{const ar=v101card({id:'OVR-DEMO-1126',capa:{description:'إجراء',owner:'assistant',due:'2026-12-27',evidence:''}},true);
+      const en=v101card({capa:{}},false);
+      return ar.includes('بطاقة CAPA المختصرة — OVR-DEMO-1126')&&!ar.includes('undefined')&&!ar.includes('NaN')&&
+        !en.includes('undefined')&&!en.includes('NaN')&&en.includes('CAPA summary card</h4>');})());
+  T('V101-capa-owner-label','CAPA owner shows employee name + clear role, never raw assistant/quality username (AR+EN)',
+    (()=>{const ar=v101card({ref:'OVR-DEMO-1118',capa:{description:'إجراء',owner:'assistant',due:'2026-12-27'}},true);
+      const en=v101card({ref:'OVR-DEMO-1118',capa:{description:'Action',owner:'assistant2',due:'2026-12-27'}},false);
+      const q=v101card({ref:'OVR-DEMO-1100',capa:{description:'إجراء',owner:'quality',due:'2026-12-27'}},true);
+      return ar.includes('منى سامي — مساعد جودة')&&!ar.includes('>assistant<')&&
+        en.includes('Karim Adel — Quality assistant')&&q.includes('مديرة الجودة')&&!q.includes('>quality<');})()&&
+    login.includes('qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar)'));
+  T('V101-cache','cache/libs at v101 current version',CUR_VER===101&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);

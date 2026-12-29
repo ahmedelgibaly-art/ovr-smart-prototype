@@ -1895,9 +1895,9 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=100"></script>
-<script src="lib/incidents/reporting-engine.js?v=100"></script>
-<script src="lib/incidents/demo-records.js?v=100"></script>
+<script src="lib/incidents/moh-dictionary.js?v=101"></script>
+<script src="lib/incidents/reporting-engine.js?v=101"></script>
+<script src="lib/incidents/demo-records.js?v=101"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3346,17 +3346,30 @@ function capaStageAction(r,ar){var cp=r.capa||{},bucket=(typeof capaBucketOf==="
  if(!cp.evidence)return ar?"أضف الدليل":"Add evidence";
  if(!r.effectivenessResult)return ar?"ارفع للمراجعة / تحقق من الفعالية":"Submit for review / verify effectiveness";
  return ar?"راجع نتيجة الفعالية":"Review effectiveness result";}
-function capaSummaryCardHTML(r,ar){var cp=r.capa||{};
+/* V101: CAPA owner is stored as a username (demo seeds use raw role
+   usernames like "assistant"); always display employee name + clear role,
+   never the raw username. Unknown free-text names pass through. */
+function qwCapaOwnerLabel(owner,ar){if(!owner)return "";
+ var users=(typeof allManagedUsers==="function")?allManagedUsers():[];
+ var u=users.filter(function(x){return x.user===owner;})[0];
+ var roleAr={assistant:"مساعد جودة",supervisor:"مشرف قسم",employee:"موظف قسم",reporter:"موظف قسم",quality:"مديرة الجودة"};
+ var roleEn={assistant:"Quality assistant",supervisor:"Department supervisor",employee:"Department employee",reporter:"Department employee",quality:"Quality Manager"};
+ if(u){var nm=ar?(u.employeeName||u.nameAr||owner):(u.employeeNameEn||u.employeeName||u.nameEn||owner);
+   var rl=(ar?roleAr:roleEn)[u.role]||"";return rl?nm+" — "+rl:nm;}
+ if(owner==="quality"||owner==="quality_demo")return ar?"مديرة الجودة":"Quality Manager";
+ if(roleAr[owner])return ar?roleAr[owner]:roleEn[owner];
+ return owner;}
+function capaSummaryCardHTML(r,ar){var cp=r.capa||{};var ref=r.ref||r.id||"";
  return "<section class='capa-summary-card' aria-label='"+esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+"'><h4>"
- +esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+" — "+esc(r.ref)+"</h4><dl>"
+ +esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+(ref?" — "+esc(ref):"")+"</h4><dl>"
  +"<div><dt>"+esc(ar?"المشكلة المرتبطة":"Linked problem")+"</dt><dd>"+esc((ar?r.desc:r.descEn)||r.desc||qwClsLabel(r.cls,ar))+"</dd></div>"
  +"<div><dt>"+esc(ar?"الإجراء المطلوب":"Required action")+"</dt><dd>"+esc(cp.description||(ar?"لم يُنشأ بعد":"Not created yet"))+"</dd></div>"
- +"<div><dt>"+esc(ar?"المسؤول":"Owner")+"</dt><dd>"+esc(cp.owner||qwInvestigatorName(r,ar))+"</dd></div>"
+ +"<div><dt>"+esc(ar?"المسؤول":"Owner")+"</dt><dd>"+esc(qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar))+"</dd></div>"
  +"<div><dt>"+esc(ar?"الموعد":"Due")+"</dt><dd>"+esc(cp.due?fmtDate(cp.due):(ar?"غير محدد بعد":"Not set yet"))+"</dd></div>"
  +"<div><dt>"+esc(ar?"حالة التنفيذ":"Implementation state")+"</dt><dd>"+esc(qwCapaDoc(r)?(ar?"موثق":"Documented"):qwCapaStarted(r)?(ar?"قيد التنفيذ":"In progress"):(ar?"لم يبدأ":"Not started"))+"</dd></div>"
  +"<div><dt>"+esc(ar?"دليل التنفيذ":"Evidence")+"</dt><dd>"+esc(cp.evidence||(ar?"لا دليل بعد":"No evidence yet"))+"</dd></div>"
- +"<div><dt>"+esc(ar?"نتيجة الفعالية":"Effectiveness")+"</dt><dd>"+esc(r.effectivenessResult||(ar?"لم تُفحص بعد":"Not checked yet"))+"</dd></div></dl>"
- +"<button type='button' class='primary' data-capa-stage-action='"+esc(r.ref)+"' style='min-height:48px'>"+esc(capaStageAction(r,ar))+"</button></section>";}
+ +"<div><dt>"+esc(ar?"نتيجة الفعالية":"Effectiveness")+"</dt><dd>"+esc(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||(ar?"مسجلة":"Recorded")):(ar?"لم تُفحص بعد":"Not checked yet"))+"</dd></div></dl>"
+ +"<button type='button' class='primary' data-capa-stage-action='"+esc(ref)+"' style='min-height:48px'>"+esc(capaStageAction(r,ar))+"</button></section>";}
 function assistantQuickHTML(r,ar){var a=r.assignment||{};
  return "<div class='assistant-quick'>"
  +(a.notes&&a.notes.length?"<p class='sub'>"+esc(ar?"ملاحظات سريعة: ":"Quick notes: ")+esc(a.notes.map(function(n){return n.text;}).join(" · "))+"</p>":"")
@@ -3516,12 +3529,19 @@ function qwDeptCopyHTML(c,ar){var r=qwRecord(c.id)||c,copies=deptCopiesFor(c.id)
    identifying data. */
 function qwWhatsRecipients(c){var r=qwRecord(c.id)||c,out=[],seen={};
  var users=(typeof allManagedUsers==="function")?allManagedUsers():[];
- var add=function(u,kind){if(!u||seen[u.user])return;seen[u.user]=1;
+ var add=function(u,kind){if(!u||seen[u.user+"|"+kind])return;seen[u.user+"|"+kind]=1;
    out.push({user:u.user,kind:kind,
      nameAr:u.employeeName||u.nameAr||u.user,nameEn:u.employeeNameEn||u.employeeName||u.nameEn||u.user,
      whatsapp:u.whatsapp||""});};
- if(r.assignment&&r.assignment.to)add(users.filter(function(u){return u.user===r.assignment.to;})[0],"assistant");
- if(typeof r.dept==="number")deptUsersFor(r.dept).forEach(function(u){add(u,"head");});
+ /* V101: both recipient kinds are always offered — the assigned Quality
+    assistant (or, when none is assigned yet, every Quality assistant on
+    the team to choose from) AND the department supervisor/head. */
+ var assigned=(r.assignment&&r.assignment.to)?users.filter(function(u){return u.user===r.assignment.to;})[0]:null;
+ if(assigned)add(assigned,"assistant");
+ else users.filter(function(u){return u.role==="assistant";}).forEach(function(u){add(u,"assistant-choice");});
+ var heads=(typeof r.dept==="number")?deptUsersFor(r.dept):[];
+ if(!heads.length)heads=users.filter(function(u){return u.role==="supervisor"||u.deptResponsibility==="head";});
+ heads.forEach(function(u){add(u,"head");});
  return out;}
 function qwWhatsMessage(c,ar,recipientName){var r=qwRecord(c.id)||c,snap=deptCopySnapshot(c);
  var ND=ar?"غير موثق في البلاغ":"Not documented in the report";
@@ -3534,7 +3554,7 @@ function qwWhatsMessage(c,ar,recipientName){var r=qwRecord(c.id)||c,snap=deptCop
    if(copies.length&&copies[0].required&&copies[0].required.length)
      req=copies[0].required.map(function(id){return deptActionLabel(id,ar);});}
  if(!req.length)req=[ar?"متابعة المشكلة واتخاذ الإجراء اللازم وإفادة قسم الجودة":"Follow up the problem, take the needed action, and inform the Quality Department"];
- var due=(r.assignment&&r.assignment.due)||(deptCopiesFor(c.id)[0]||{}).replyDue||"";
+ var due=(r.assignment&&r.assignment.due)||r.investigationDue||(r.capa&&r.capa.due)||r.effectivenessDue||(deptCopiesFor(c.id)[0]||{}).replyDue||"";
  var link="";try{link=location.origin+location.pathname+"#go/cases";}catch(e){}
  var lines=ar?[
    "السلام عليكم"+(recipientName?" "+recipientName:"")+"،",
@@ -3545,7 +3565,7 @@ function qwWhatsMessage(c,ar,recipientName){var r=qwRecord(c.id)||c,snap=deptCop
    "القسم الذي به المشكلة: "+(snap.deptAr||ND),
    "الخطورة: "+([snap.harmAr,snap.sevAr].filter(Boolean).join(" · ")||ND),
    "المطلوب من حضرتك: "+req.join("، "),
-   due?("الموعد: "+fmtDate(due)):null,
+   "الموعد: "+(due?fmtDate(due):"دون موعد محدد"),
    link?("رابط المتابعة داخل البرنامج: "+link):null,
    "",
    "شاكرين تعاونكم لسلامة مرضانا.",
@@ -3559,7 +3579,7 @@ function qwWhatsMessage(c,ar,recipientName){var r=qwRecord(c.id)||c,snap=deptCop
    "Department with the problem: "+(snap.deptEn||ND),
    "Severity: "+([snap.harmEn,snap.sevEn].filter(Boolean).join(" · ")||ND),
    "Required from you: "+req.join(", "),
-   due?("Due: "+fmtDate(due)):null,
+   "Due: "+(due?fmtDate(due):"no due date set"),
    link?("Follow-up link in the program: "+link):null,
    "",
    "Thank you for your cooperation for our patients' safety.",
@@ -3574,7 +3594,7 @@ function qwWhatsHTML(c,ar){if(currentRole!=="quality"||c.status==="resolved")ret
   +esc(ar?"مشاركة واتساب (اختياري)":"Share on WhatsApp (optional)")+"</span></summary><div class='qw-form'>";
  if(recips.length)h+="<p class='sub'><b>"+esc(ar?"اختر المستلم بالنقر":"Choose the recipient by tap")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"مستلم واتساب":"WhatsApp recipient")+"'>"
   +recips.map(function(u,i){var nm=ar?u.nameAr:u.nameEn;
-    var role=u.kind==="assistant"?(ar?"مساعد الجودة المسند":"Assigned Quality assistant"):(ar?"مشرف/مسؤول القسم":"Department supervisor/head");
+    var role=u.kind==="assistant"?(ar?"مساعد الجودة المسند":"Assigned Quality assistant"):u.kind==="assistant-choice"?(ar?"مساعد جودة — اختر من الفريق":"Quality assistant — choose from the team"):(ar?"مشرف/مسؤول القسم":"Department supervisor/head");
     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='waRecip-"+esc(c.id)+"' data-wa-recip='"+esc(u.user)+"' data-wa-name='"+esc(nm)+"' data-wa-number='"+esc(u.whatsapp||"")+"'"+(i===0?" checked":"")+">"
      +esc(nm+" — "+role)+(u.whatsapp?"":" "+esc(ar?"(لا رقم واتساب مسجل)":"(no WhatsApp number on record)"))+"</label>";}).join("")+"</div>";
  else h+="<p class='sub'>"+esc(ar?"لا مساعد مسند ولا مشرف قسم معروف بعد — أدخل رقم الواتساب يدويًا.":"No assigned assistant or known department supervisor yet — enter the WhatsApp number manually.")+"</p>";
@@ -5484,7 +5504,7 @@ function capaFollowHTML(){
     +"<div class='capa-prog' role='progressbar' aria-valuenow='"+pct+"' aria-valuemin='0' aria-valuemax='100' aria-label='"+esc(ar?"نسبة إنجاز CAPA":"CAPA progress")+"'><i style='width:"+pct+"%'></i></div>"
     +capaSummaryCardHTML(r,ar)
     +"<p class='sub'>"+esc((ar?"المرحلة: ":"Stage: ")+bLabel[bucket]+" · "+(ar?"النسبة من حقول موثقة فعلًا (تحقيق ٣٠٪ + CAPA ٥٥٪ + فعالية ١٥٪)":"Progress from actually documented fields (investigation 30% + CAPA 55% + effectiveness 15%)"))+"</p>"
-    +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(cp.owner||qwInvestigatorName(r,ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
+    +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
     +"<div class='capa-form'>"
     +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea data-capa-field='description' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
     +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input data-capa-field='owner' data-capa-ref='"+esc(r.ref)+"' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"

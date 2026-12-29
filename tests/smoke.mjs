@@ -16,7 +16,7 @@ const okNest=iLogin>-1&&loginClosed>iLogin&&loginClosed<iQuick&&iQuick<iApp;
 console.log(okNest?'PASS':'FAIL','loginView closed before quickView/appView (not nested)');
 if(!okNest)fail++;
 const sw=readFileSync(new URL('sw.js',root),'utf8');
-const okSw=/ovr-shell-v(1[7-9]|[2-9]\d)/.test(sw);
+const okSw=Number((sw.match(/ovr-shell-v(\d+)/)||[])[1])>16;
 console.log(okSw?'PASS':'FAIL','service worker cache bumped past v16');
 if(!okSw)fail++;
 const okDept=login.includes('مخازن الصيدلية')&&login.includes('صيدلية تحضير IV الداخلي')&&login.includes('qDeptSearch')&&login.includes('subDept');
