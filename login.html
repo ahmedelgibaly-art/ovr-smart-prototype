@@ -1774,6 +1774,11 @@ html,body{overflow-x:hidden}
 @keyframes uxPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .ux-done-today{border:1.5px solid #0b6b45;background:#e8f4ef;border-radius:14px;padding:14px;margin:10px 0}
 .ux-progress{height:10px;border-radius:6px;background:#dcebe2;overflow:hidden}.ux-progress i{display:block;height:100%;background:#12805a}
+</style><style id="v102-live-fixes">/* V102 live fixes: WhatsApp recipient pills wrap fully inside their card at every width (grid 3-col + chip nowrap clipped them). */
+.qw-preview .qw-assign.qw-wa-recips,.qw-assign.qw-wa-recips{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;box-sizing:border-box}
+.qw-wa-recips .chip{white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.45}
+.qw-wa-recips .chip input{flex:0 0 auto}
+@media(max-width:860px){.qw-preview .qw-assign.qw-wa-recips{grid-template-columns:none}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -1895,9 +1900,9 @@ html,body{overflow-x:hidden}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=101"></script>
-<script src="lib/incidents/reporting-engine.js?v=101"></script>
-<script src="lib/incidents/demo-records.js?v=101"></script>
+<script src="lib/incidents/moh-dictionary.js?v=102"></script>
+<script src="lib/incidents/reporting-engine.js?v=102"></script>
+<script src="lib/incidents/demo-records.js?v=102"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -3305,7 +3310,7 @@ function qwAssignPickerHTML(ar){
  return "<div class='qw-assign-tasks'><p class='sub'><b>"+esc(ar?"قالب إسناد جاهز — نقرة تملأ المطلوب والموعد والأولوية، وقابل للتعديل قبل الإرسال. مدد القوالب التلقائية مسودة بانتظار اعتماد الجودة":"Ready assignment template — one tap fills requirements, due date and priority; editable before sending. Automatic template durations are a draft pending Quality approval")+"</b></p><div class='qw-assign'>"
  +QW_ASSIGN_TEMPLATES.map(function(t){return "<button type='button' class='chip' style='min-height:44px;cursor:pointer' data-assign-template='"+t[0]+"' aria-pressed='false'>"+esc(ar?t[1]:t[2])+"</button>";}).join("")
  +"</div><p class='sub'><b>"+esc(ar?"أولوية الإسناد":"Assignment priority")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"أولوية الإسناد":"Assignment priority")+"'>"
- +QW_ASSIGN_PRIORITIES.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='qwAssignPriority' data-assign-priority='"+t[0]+"'"+(t[0]==="normal"?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
+ +QW_ASSIGN_PRIORITIES.map(function(t){return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;text-align:start'><input type='radio' name='qwAssignPriority' data-assign-priority='"+t[0]+"'"+(t[0]==="normal"?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
  +"</div><p class='sub'><b>"+esc(ar?"المطلوب منه — اختر بالنقر":"Required of them — tap to choose")+"</b></p><div class='qw-assign'>"
  +QW_ASSIGN_TASKS.map(function(t){var def=["timeline","factors","root"].indexOf(t[0])>-1;
    return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='checkbox' data-assign-task-pick='"+t[0]+"'"+(def?" checked":"")+">"+esc(ar?t[1]:t[2])+"</label>";}).join("")
@@ -3359,6 +3364,13 @@ function qwCapaOwnerLabel(owner,ar){if(!owner)return "";
  if(owner==="quality"||owner==="quality_demo")return ar?"مديرة الجودة":"Quality Manager";
  if(roleAr[owner])return ar?roleAr[owner]:roleEn[owner];
  return owner;}
+function qwCapaOwnerOptionsHTML(cp,ar){var cur=(cp&&cp.owner)||"";
+ var users=allManagedUsers().concat([{user:"quality",employeeName:ar?"مديرة الجودة":"Quality Manager",nameAr:"مديرة الجودة",nameEn:"Quality Manager",role:"quality"}]);
+ var known=users.some(function(u){return u.user===cur;});
+ var h="<option value=''>"+esc(ar?"— اختر مسؤولًا —":"— Choose owner —")+"</option>";
+ if(cur&&!known)h+="<option value='"+esc(cur)+"' selected>"+esc(qwCapaOwnerLabel(cur,ar)||cur)+"</option>";
+ return h+users.map(function(u){var nm=qwCapaOwnerLabel(u.user,ar)||u.employeeName||(ar?u.nameAr:u.nameEn);
+  return "<option value='"+esc(u.user)+"'"+(cur===u.user?" selected":"")+">"+esc(nm)+"</option>";}).join("");}
 function capaSummaryCardHTML(r,ar){var cp=r.capa||{};var ref=r.ref||r.id||"";
  return "<section class='capa-summary-card' aria-label='"+esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+"'><h4>"
  +esc(ar?"بطاقة CAPA المختصرة":"CAPA summary card")+(ref?" — "+esc(ref):"")+"</h4><dl>"
@@ -3592,7 +3604,7 @@ function qwWhatsHTML(c,ar){if(currentRole!=="quality"||c.status==="resolved")ret
   +esc(ar?"مشاركة واتساب — إرسال بيانات الطلب":"WhatsApp share — send the request details")+"</h4>"
   +"<details class='qw-eff'><summary><span class='qw-sec-title'>"
   +esc(ar?"مشاركة واتساب (اختياري)":"Share on WhatsApp (optional)")+"</span></summary><div class='qw-form'>";
- if(recips.length)h+="<p class='sub'><b>"+esc(ar?"اختر المستلم بالنقر":"Choose the recipient by tap")+"</b></p><div class='qw-assign' role='radiogroup' aria-label='"+esc(ar?"مستلم واتساب":"WhatsApp recipient")+"'>"
+ if(recips.length)h+="<p class='sub'><b>"+esc(ar?"اختر المستلم بالنقر":"Choose the recipient by tap")+"</b></p><div class='qw-assign qw-wa-recips' role='radiogroup' aria-label='"+esc(ar?"مستلم واتساب":"WhatsApp recipient")+"'>"
   +recips.map(function(u,i){var nm=ar?u.nameAr:u.nameEn;
     var role=u.kind==="assistant"?(ar?"مساعد الجودة المسند":"Assigned Quality assistant"):u.kind==="assistant-choice"?(ar?"مساعد جودة — اختر من الفريق":"Quality assistant — choose from the team"):(ar?"مشرف/مسؤول القسم":"Department supervisor/head");
     return "<label class='chip' style='display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer'><input type='radio' name='waRecip-"+esc(c.id)+"' data-wa-recip='"+esc(u.user)+"' data-wa-name='"+esc(nm)+"' data-wa-number='"+esc(u.whatsapp||"")+"'"+(i===0?" checked":"")+">"
@@ -3929,7 +3941,7 @@ function qualityWorkspaceHTML(s){
         +"<details class='qw-eff'"+(openSec==="capa"?" open":"")+"><summary><span class='qw-sec-title'>"+esc(ar?"تنفيذ CAPA":"CAPA implementation")+"</span><span class='qw-sec-status "+(qwCapaDoc(r)?"ok":qwCapaStarted(r)?"warn":"")+"'>"+esc(qwCapaDoc(r)?(ar?"CAPA موثقة":"CAPA documented"):qwCapaStarted(r)?(ar?"CAPA غير مكتملة":"CAPA incomplete"):(ar?"CAPA غير موثقة":"CAPA not documented"))+"</span></summary><div class='qw-form'>"
         +"<div class='field-head'><label for='qwCapaDesc'>"+esc(ar?"وصف الإجراء التصحيحي والوقائي (CAPA)":"Corrective and preventive action (CAPA) description")+"</label>"+qwHelpBtn("capa",ar)+"</div><textarea id='qwCapaDesc' maxlength='1000' rows='2'>"+esc(cp.description||"")+"</textarea>"
         +rcaFieldLibHTML(c,r,ar,"capa")
-        +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'><option value=''>"+esc(ar?"— اختر مسؤولًا —":"— Choose owner —")+"</option>"+allManagedUsers().concat([{user:"quality",employeeName:ar?"مديرة الجودة":"Quality Manager",nameAr:"مديرة الجودة",nameEn:"Quality Manager"}]).map(function(u){var nm=u.employeeName||(ar?u.nameAr:u.nameEn);return "<option value='"+esc(u.user)+"'"+(cp.owner===u.user||cp.owner===nm?" selected":"")+">"+esc(nm+" ("+u.user+")")+"</option>";}).join("")+"</select></label>"
+        +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'>"+qwCapaOwnerOptionsHTML(cp,ar)+"</select></label>"
         +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
         +"</div><div class='qw-savebar'><button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
@@ -5507,7 +5519,7 @@ function capaFollowHTML(){
     +"<p class='sub'>"+esc((ar?"المسؤول: ":"Owner: ")+(qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar))+" · "+(ar?"الموعد النهائي: ":"Due: ")+(cp.due||(ar?"غير محدد بعد":"not set yet"))+(dueOver?(ar?" — تجاوز الموعد":" — past due"):"")+" · "+(ar?"فحص الفعالية: ":"Effectiveness: ")+(r.effectivenessResult?({effective:ar?"فعال":"Effective",ineffective:ar?"غير فعال":"Ineffective",followup:ar?"يحتاج متابعة":"Needs follow-up"}[r.effectivenessResult]||r.effectivenessResult):(ar?"لم يُسجل بعد":"not recorded yet")))+"</p>"
     +"<div class='capa-form'>"
     +"<label>"+esc(ar?"وصف الإجراء التصحيحي":"Corrective action description")+"<textarea data-capa-field='description' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.description||"")+"</textarea></label>"
-    +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<input data-capa-field='owner' data-capa-ref='"+esc(r.ref)+"' maxlength='80' value='"+esc(cp.owner||"")+"'></label>"
+    +"<label>"+esc(ar?"المسؤول عن التنفيذ":"Implementation owner")+"<select data-capa-field='owner' data-capa-ref='"+esc(r.ref)+"'>"+qwCapaOwnerOptionsHTML(cp,ar)+"</select></label>"
     +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr data-capa-field='due' data-capa-ref='"+esc(r.ref)+"' type='date' value='"+esc(cp.due||"")+"'></label>"
     +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea data-capa-field='evidence' data-capa-ref='"+esc(r.ref)+"' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
     +"<div class='qw-actions'><button type='button' class='primary' data-capa-save='"+esc(r.ref)+"'>"+esc(ar?"حفظ متابعة CAPA":"Save CAPA follow-up")+"</button>"
@@ -7495,8 +7507,10 @@ function renderStep(){
   if(search)search.addEventListener("input",function(){
     var q=search.value;
     var QCAT_KEYS=["دواء أدوية دوائي جرعة صيدلية medicine drug dose pharmacy","تعريف مريض سوار ملصق identification wristband","سقوط وقوع إصابة fall injury","إجراء جراحة عملية procedure surgery operation","دم نقل وحدة blood transfusion","عينة تحليل معمل مختبر sample lab laboratory","عدوى تعقيم infection sterilisation","جهاز معدات عطل device equipment","قسطرة أنبوب catheter tube","أكسجين غاز oxygen gas","تواصل تسليم توثيق handover communication","طوارئ إنعاش نداء emergency resuscitation","أمن بيئة حريق security environment fire","شكوى حقوق خصوصية complaint rights privacy","غير متأكد فرز unsure triage"];
+    var commonCats=[0,1,2,6,7,10]; /* V102: clearing search returns to the six common cards (full list only via Show all) */
     var items=t.cats.map(function(c,i){return{c:c,i:i};}).filter(function(x){
-      return !q.trim()||(window.OVRReporting?OVRReporting.matches(q,[T.ar.cats[x.i],T.en.cats[x.i],QCAT_KEYS[x.i]||""]):x.c.toLowerCase().indexOf(q.toLowerCase())>-1);});
+      if(!q.trim())return qCatShowAll||commonCats.indexOf(x.i)>-1;
+      return (window.OVRReporting?OVRReporting.matches(q,[T.ar.cats[x.i],T.en.cats[x.i],QCAT_KEYS[x.i]||""]):x.c.toLowerCase().indexOf(q.toLowerCase())>-1);});
     $("qCatList").innerHTML=items.length?'<div class="qbig">'+items.map(function(x){return '<button type="button" data-cat="'+x.i+'" class="'+(qState.cat===x.i?"sel":"")+'" aria-pressed="'+(qState.cat===x.i)+'">'+esc(x.c)+'</button>';}).join("")+"</div>":'<p class="sub" style="margin-top:.8rem">'+esc(t.noCat)+'</p>';
     $("qCatList").querySelectorAll("[data-cat]").forEach(function(b){b.addEventListener("click",function(){qState.cat=+b.getAttribute("data-cat");qReopen.cat=false;qState.sub=null;applyMohMapping();saveDraft();renderStep();});});
   });

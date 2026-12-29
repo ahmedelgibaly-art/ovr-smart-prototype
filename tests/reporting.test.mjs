@@ -2172,7 +2172,38 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
       return ar.includes('منى سامي — مساعد جودة')&&!ar.includes('>assistant<')&&
         en.includes('Karim Adel — Quality assistant')&&q.includes('مديرة الجودة')&&!q.includes('>quality<');})()&&
     login.includes('qwCapaOwnerLabel(cp.owner,ar)||qwInvestigatorName(r,ar)'));
-  T('V101-cache','cache/libs at v101 current version',CUR_VER===101&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V101-cache','cache/libs at v101 or later current version',CUR_VER>=101&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+
+
+  /* V102 live-audit fixes: WhatsApp pills wrap inside card; clearing
+     category search returns six common cards; editable CAPA owner shows
+     employee name + role, never raw assistant2. */
+  T('V102-wa-pills-wrap','WhatsApp recipient pills wrap fully inside card at every width',
+    login.includes("class='qw-assign qw-wa-recips'")&&
+    login.includes('.qw-preview .qw-assign.qw-wa-recips,.qw-assign.qw-wa-recips{display:flex;flex-wrap:wrap')&&
+    login.includes('.qw-wa-recips .chip{white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere')&&
+    login.includes('white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;text-align:start'));
+  T('V102-cat-search-clear-six','clearing category search returns six common cards, full list only via Show all',
+    login.includes('var commonCats=[0,1,2,6,7,10]; /* V102: clearing search returns to the six common cards')&&
+    login.includes('if(!q.trim())return qCatShowAll||commonCats.indexOf(x.i)>-1;')&&
+    !login.includes('return !q.trim()||(window.OVRReporting?OVRReporting.matches(q,[T.ar.cats'));
+  const v102opts=(cp,ar)=>{const f=new Function('esc','allManagedUsers',
+    v101fn('qwCapaOwnerLabel','capaSummaryCardHTML')+';return qwCapaOwnerOptionsHTML;');
+    return f(x=>String(x),()=>v101users)(cp,ar);};
+  T('V102-capa-owner-editable-label','editable CAPA owner select shows name + role AR/EN, value stays username, no raw assistant2 label',
+    (()=>{const ar=v102opts({owner:'assistant2'},true);
+      const en=v102opts({owner:'assistant2'},false);
+      const free=v102opts({owner:'اسم حر'},true);
+      return ar.includes("value='assistant2' selected>كريم عادل — مساعد جودة<")&&
+        en.includes("value='assistant2' selected>Karim Adel — Quality assistant<")&&
+        !ar.includes('>assistant2<')&&!en.includes('(assistant2)')&&
+        free.includes("value='اسم حر' selected>اسم حر<");})()&&
+    login.includes("qwCapaOwnerOptionsHTML(cp,ar)+\"</select></label>\"")&&
+    login.includes("<select data-capa-field='owner'")&&
+    !login.includes("<input data-capa-field='owner'")&&
+    !login.includes('esc(nm+" ("+u.user+")")'));
+  T('V102-cache','cache/libs at v102 current version',CUR_VER===102&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
