@@ -88,6 +88,24 @@ async function audit(db, actorId, action, target='', detail=''){
   await db.prepare('INSERT INTO audit_log(actor_id,action,target,detail,prev_hash,hash,created_at) VALUES(?,?,?,?,?,?,?)')
     .bind(actorId,action,target,detail,prev,hash,created).run();
 }
+/* In-app central notifications: own rows only, no reporter identity in
+   message text. Best-effort insert so a pre-migration test DB never loses
+   the underlying report; GET declares 503 until migration 0006 is applied. */
+async function notify(env, userIds, kind, report, message, actorId=null){
+  const targets=[...new Set((userIds||[]).filter(id=>id&&id!==actorId))];
+  for(const userId of targets){
+    try{
+      await env.DB.prepare(`INSERT INTO notifications(id,user_id,kind,report_id,report_ref,message,created_at)
+        VALUES(?,?,?,?,?,?,?)`).bind(uid(),userId,kind,report?.id||null,report?.ref||'',message,now()).run();
+    }catch{ /* notifications table not migrated yet */ }
+  }
+}
+async function qualityUserIds(env){
+  try{
+    const {results}=await env.DB.prepare("SELECT id FROM users WHERE role='quality' AND active=1").all();
+    return results.map(r=>r.id);
+  }catch{ return []; }
+}
 async function currentUser(req, env){
   const cookie = req.headers.get('Cookie')||'';
   const m = cookie.match(/(?:^|;\s*)ovr_session=([^;]+)/); if (!m) return null;
@@ -321,6 +339,7 @@ export default {
         await env.DB.prepare('UPDATE reports SET tracking_hash=? WHERE id=?')
           .bind(await sha256(code),r.id).run();
         await audit(env.DB,null,'reports.quick_create',r.ref);
+        await notify(env,await qualityUserIds(env),'report_created',r,`بلاغ مركزي جديد ${r.ref} بانتظار الفرز`);
         return json(req,env,{ok:true,ref:r.ref,trackingCode:code,
           note:'Keep the tracking code; it is shown once.'},201);
       }
@@ -422,6 +441,7 @@ export default {
         const r = await insertReport(env, await body(req), user.id, str(req.headers.get('Idempotency-Key'),120));
         if (r.error) return F(400,r.error);
         await audit(env.DB,user.id,'reports.create',r.ref);
+        if(!r.duplicate) await notify(env,await qualityUserIds(env),'report_created',r,`بلاغ مركزي جديد ${r.ref} بانتظار الفرز`,user.id);
         return json(req,env,{ok:true,ref:r.ref,id:r.id,duplicate:!!r.duplicate},r.duplicate?200:201);
       }
       if (route==='reports' && method==='GET'){
@@ -491,6 +511,8 @@ export default {
         if (upd.meta && upd.meta.changes===0)
           return json(req,env,{ok:false,error:'version conflict',currentVersion:null},409);
         await audit(env.DB,user.id,'reports.update',r.ref,merged.status);
+        if(merged.assignee_id && merged.assignee_id!==r.assignee_id)
+          await notify(env,[merged.assignee_id],'report_assigned',r,`أُسند إليك البلاغ المركزي ${r.ref}`,user.id);
         const fresh = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(r.id).first();
         return json(req,env,{ok:true,report:presentReport(user,fresh)});
       }
@@ -565,6 +587,7 @@ export default {
           VALUES(?,?,?,?,?,?,?)`).bind(id,str(b.title,200),str(b.ownerId,60),user.id,
           str(b.department,120),str(b.dueAt,40)||null,now()).run();
         await audit(env.DB,user.id,'tasks.create',id);
+        await notify(env,[str(b.ownerId,60)],'task_assigned',null,`مهمة مركزية جديدة: ${str(b.title,200)}`,user.id);
         return json(req,env,{ok:true,id},201);
       }
       if (route==='tasks' && method==='GET'){
@@ -631,6 +654,8 @@ export default {
             .bind(id,r.id,kind,key,b.contentType,bytes.length,user.id,now()).run();
         } catch(e){ await env.ATTACHMENTS.delete(key); throw e; }
         await audit(env.DB,user.id,'attachments.create',r.ref,kind);
+        await notify(env,[...(await qualityUserIds(env)),r.assignee_id],'attachment_added',r,
+          `أُضيفت صورة ${kind==='before'?'قبل':'بعد'} إلى البلاغ المركزي ${r.ref}`,user.id);
         const row = await env.DB.prepare('SELECT * FROM attachments WHERE id=?').bind(id).first();
         return json(req,env,{ok:true,attachment:presentAttachment(user,row)},201);
       }
@@ -647,6 +672,8 @@ export default {
           await env.ATTACHMENTS.delete(a.r2_key);
           await env.DB.prepare('DELETE FROM attachments WHERE id=?').bind(a.id).run();
           await audit(env.DB,user.id,'attachments.delete',r.ref,a.kind);
+          await notify(env,[...(await qualityUserIds(env)),r.assignee_id],'attachment_deleted',r,
+            `حُذفت صورة ${a.kind==='before'?'قبل':'بعد'} من البلاغ المركزي ${r.ref}`,user.id);
           return json(req,env,{ok:true,deleted:a.id});
         }
         const obj = await env.ATTACHMENTS.get(a.r2_key);
@@ -657,6 +684,33 @@ export default {
           'Cache-Control':'no-store',
           'Content-Disposition':`attachment; filename="${a.kind}-${a.id}.${ext}"`,
           ...corsHeaders(req,env)}});
+      }
+      if (route==='notifications' && method==='GET'){
+        try{
+          const {results}=await env.DB.prepare(
+            'SELECT id,kind,report_id,report_ref,message,read_at,created_at FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100')
+            .bind(user.id).all();
+          return json(req,env,{ok:true,notifications:results,
+            unread:results.filter(n=>!n.read_at).length});
+        }catch{ return F(503,'notifications are not migrated yet (migration 0006)'); }
+      }
+      if (route==='notifications/read-all' && method==='POST'){
+        try{
+          await env.DB.prepare('UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL')
+            .bind(now(),user.id).run();
+          return json(req,env,{ok:true});
+        }catch{ return F(503,'notifications are not migrated yet (migration 0006)'); }
+      }
+      const notifMatch = route.match(/^notifications\/([0-9a-f-]{36})$/);
+      if (notifMatch && method==='PATCH'){
+        try{
+          const n=await env.DB.prepare('SELECT id FROM notifications WHERE id=? AND user_id=?')
+            .bind(notifMatch[1],user.id).first();
+          if(!n) return F(404,'notification not found');
+          await env.DB.prepare('UPDATE notifications SET read_at=? WHERE id=? AND user_id=?')
+            .bind(now(),n.id,user.id).run();
+          return json(req,env,{ok:true});
+        }catch{ return F(503,'notifications are not migrated yet (migration 0006)'); }
       }
       if (route==='metrics' && method==='GET'){
         if (!['director','quality','admin'].includes(user.role)) return F(403,'forbidden');

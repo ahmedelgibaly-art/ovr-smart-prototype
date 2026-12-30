@@ -236,6 +236,38 @@ r=await call(jars.test_quality,'GET',`/api/reports/${urgentId}/attachments`);
 T('list reflects delete, before side intact',
   r.data.attachments.filter(a=>a.kind==='before').length===4&&!r.data.attachments.some(a=>a.id===afterId));
 
+/* central in-app notifications (migration 0006 schema) */
+r=await call(jars.test_quality,'GET','/api/notifications');
+T('quality notified centrally on report creation', r.status===200&&r.data.notifications.some(n=>n.kind==='report_created'&&n.report_ref===reportRef));
+T('notification carries no reporter identity', !JSON.stringify(r.data).includes('test_reporter'));
+r=await call(jars.test_employee,'GET','/api/notifications');
+T('employee sees only own notifications (task assigned)', r.status===200&&r.data.notifications.every(n=>n.kind==='task_assigned')&&r.data.unread>=1);
+const empNotif=r.data.notifications[0];
+r=await call(jars.test_reporter,'PATCH',`/api/notifications/${empNotif.id}`,{read:true});
+T('cannot mark another user notification read', r.status===404);
+r=await call(jars.test_employee,'PATCH',`/api/notifications/${empNotif.id}`,{read:true});
+T('owner marks notification read', r.status===200);
+r=await call(jars.test_quality,'GET','/api/users');
+const asstId=r.data.users.find(u=>u.username==='test_assistant').id;
+r=await call(jars.test_quality,'PATCH',`/api/reports/${urgentId}`,{assigneeId:asstId});
+T('quality assigns report centrally', r.status===200&&r.data.report.assignee_id===asstId);
+r=await call(jars.test_assistant,'GET','/api/notifications');
+T('assignee notified on assignment + attachment delete in scope',
+  r.data.notifications.some(n=>n.kind==='report_assigned'&&n.report_ref===urgentRef));
+r=await call(jars.test_assistant,'GET',`/api/reports/${urgentId}/attachments`);
+const delAtt=r.data.attachments[0].id;
+r=await call(jars.test_assistant,'DELETE',`/api/attachments/${delAtt}`);
+T('assistant in scope deletes attachment centrally', r.status===200);
+r=await call(jars.test_quality,'GET','/api/notifications');
+T('quality notified on attachment deletion by assistant',
+  r.data.notifications.some(n=>n.kind==='attachment_deleted'&&n.report_ref===urgentRef));
+r=await call(jars.test_assistant,'POST','/api/notifications/read-all',{});
+T('read-all clears own unread', r.status===200);
+r=await call(jars.test_assistant,'GET','/api/notifications');
+T('unread zero after read-all', r.data.unread===0);
+r=await call({},'GET','/api/notifications');
+T('notifications require authentication', r.status===401);
+
 /* CSRF / origin */
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});
 T('mutation without client header blocked (CSRF)', r.status===403);

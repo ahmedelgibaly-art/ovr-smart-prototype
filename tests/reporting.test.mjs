@@ -1013,7 +1013,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('BOOT-workspace-no-login-flash','valid #app/#go session is gated before body paint; login fields hidden until workspace renders',
     gate.length>0&&login.indexOf('id="ovr-boot-gate"')<login.indexOf('</head>')&&
     login.indexOf('id="bootView"')<login.indexOf('id="loginView"')&&
-    login.includes('html.ovr-boot #loginView,html.ovr-boot #quickView,html.ovr-boot #appView,html.ovr-boot #demoNote{display:none!important}')&&
+    login.includes('html.ovr-boot #loginView,html.ovr-boot #quickView,html.ovr-boot #appView,html.ovr-boot #centralView,html.ovr-boot #demoNote{display:none!important}')&&
     app.classes.has('ovr-boot')&&app.classes.has('ovr-boot-workspace')&&app.documentElement.lang==='en'&&
     go.classes.has('ovr-boot-workspace')&&allAccountsOk&&app.title==='Opening your workspace — OVR Smart'&&renderThenFinish&&
     login.includes('id="ovr-boot-failsafe"')&&login.includes('setAttribute("aria-busy","true")')&&login.includes('function readValidDemoSession()'));
@@ -2486,7 +2486,37 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static')
     &&login.includes('function qNavSync()')&&login.includes('renderLiveSummary();qNavSync();')
     &&login.includes('scroll-margin-bottom:140px'));
-  T('V115-cache','cache/libs at v115 current version',CUR_VER===115&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V115-cache','cache/libs at v115 current version',CUR_VER>=115&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V116 central test mode inside main interface (fictitious only). */
+  const centralMode=readFileSync(new URL('../lib/central-mode.js',import.meta.url),'utf8');
+  const worker116=readFileSync(new URL('../cloudflare/worker.js',import.meta.url),'utf8');
+  const schema116=readFileSync(new URL('../cloudflare/schema.sql',import.meta.url),'utf8');
+  T('V116-central-entry','declared central test mode entry + view in main interface, demo untouched',
+    login.includes('id="centralModeBtn"')&&login.includes('الوضع المركزي التجريبي')
+    &&login.includes('id="centralView"')&&login.includes('href="#central"')
+    &&login.includes('lib/central-mode.js?v=116'));
+  T('V116-central-api-only-test','central mode talks only to isolated test Worker, CSP allows only it',
+    centralMode.includes('https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api')
+    &&!centralMode.includes('ovr-smart-api.ahmedelgibaly2024')
+    &&login.includes("connect-src https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev;"));
+  T('V116-central-no-fallback','receipt only after server confirmation, failure never falls back to local demo',
+    centralMode.includes('استلام مركزي مؤكد من الخادم')
+    &&centralMode.includes('لم يُحفظ في العرض التجريبي المحلي')
+    &&centralMode.includes('لا إيصال قبل تأكيد الخادم')
+    &&!centralMode.includes('ovrQuickDemo')&&!centralMode.includes('sessionStorage'));
+  T('V116-central-flows','test_* login, quick+track, role list/open, assign, before/after attachments, notifications UI',
+    centralMode.includes('test_*')&&centralMode.includes('/reports/quick')
+    &&centralMode.includes('/reports/track')&&centralMode.includes('"/reports"')
+    &&centralMode.includes('openReport')&&centralMode.includes('assigneeId')
+    &&centralMode.includes('/attachments')&&centralMode.includes('/notifications')
+    &&login.includes('id="cAttKind"')&&login.includes('id="cNotifList"'));
+  T('V116-notifications-server','notifications table+migration, own-rows endpoints, create/assign/attachment triggers',
+    schema116.includes('CREATE TABLE IF NOT EXISTS notifications')
+    &&worker116.includes("route==='notifications'")
+    &&worker116.includes("'report_created'")&&worker116.includes("'report_assigned'")
+    &&worker116.includes("'attachment_deleted'")&&worker116.includes('WHERE user_id=?'));
+  T('V116-cache','cache/libs at v116 current version',CUR_VER===116&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
