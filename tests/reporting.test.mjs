@@ -2495,7 +2495,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V116-central-entry','declared central test mode entry + view in main interface, demo untouched',
     login.includes('id="centralModeBtn"')&&login.includes('الوضع المركزي التجريبي')
     &&login.includes('id="centralView"')&&login.includes('href="#central"')
-    &&login.includes('lib/central-mode.js?v=116'));
+    &&login.includes('lib/central-mode.js?v='+CUR_VER));
   T('V116-central-api-only-test','central mode talks only to isolated test Worker, CSP allows only it',
     centralMode.includes('https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api')
     &&!centralMode.includes('ovr-smart-api.ahmedelgibaly2024')
@@ -2516,7 +2516,32 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&worker116.includes("route==='notifications'")
     &&worker116.includes("'report_created'")&&worker116.includes("'report_assigned'")
     &&worker116.includes("'attachment_deleted'")&&worker116.includes('WHERE user_id=?'));
-  T('V116-cache','cache/libs at v116 current version',CUR_VER===116&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V116-cache','cache/libs at v116+ current version',CUR_VER>=116&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V117 central role workspaces (fictitious only). */
+  const mig117=readFileSync(new URL('../cloudflare/migrations/0007-notification-kinds.sql',import.meta.url),'utf8');
+  T('V117-central-tabs','simple central tabs report/work/indicators/notifications',
+    login.includes('data-ctab="report"')&&login.includes('data-ctab="work"')
+    &&login.includes('data-ctab="indicators"')&&login.includes('data-ctab="notif"')
+    &&centralMode.includes('function showTab'));
+  T('V117-triage-case-ui','triage decision + investigation/RCA + CAPA + effectiveness + guarded close forms',
+    login.includes('id="cTriageDecision"')&&login.includes('id="cInvRoot"')
+    &&login.includes('id="cCapaDesc"')&&login.includes('id="cEffResult"')
+    &&login.includes('id="cCloseBtn"')&&login.includes('لا إغلاق قبل تحقيق موثق وCAPA موثق'));
+  T('V117-central-patch-version','case saves PATCH with expectedVersion, conflict + missing declared',
+    centralMode.includes('patch.expectedVersion=lastDetail.version')
+    &&centralMode.includes('تعارض إصدار')&&centralMode.includes('r.data.missing'));
+  T('V117-indicators-scope','indicators from server list in role scope, director aggregates, inspection/requests declared local',
+    centralMode.includes('function loadIndicators')&&centralMode.includes('"/metrics"')
+    &&login.includes('التفتيش والطلبات ما زالت محلية تجريبية'));
+  T('V117-server-workflow','server transitions + triage payload + closure requires investigation/CAPA/effectiveness',
+    worker116.includes('const TRANSITIONS')&&worker116.includes('invalid status transition')
+    &&worker116.includes('payload.triage=')&&worker116.includes("missing.push('documented CAPA')")
+    &&!worker116.includes('severePath && !(capa.description'));
+  T('V117-notifications-decision-stage','triage/stage notifications + migration 0007 kinds',
+    worker116.includes("'triage_decision'")&&worker116.includes("'stage_changed'")
+    &&schema116.includes('triage_decision')&&mig117.includes('notifications_v117'));
+  T('V117-cache','cache/libs at v117 current version',CUR_VER===117&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

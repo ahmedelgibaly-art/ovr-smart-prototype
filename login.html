@@ -407,6 +407,10 @@ main{padding-top:1.2rem}
 #centralView .central-actions .btn{min-height:48px}
 #centralView #cDetail{white-space:pre-line;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin-top:.8rem}
 .central-mode-note{margin-top:.6rem;color:var(--mut);font-size:14px}
+#centralView .central-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+#centralView .central-tabs button{min-height:48px;padding:.6rem 1rem;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+#centralView .central-tabs button[aria-selected="true"]{background:var(--deep,#073b49);color:#fff}
+#centralView h3{margin:1.1rem 0 .3rem}
 
 .demo-note{max-width:520px}
 .login-shell{display:block}
@@ -2062,7 +2066,13 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="central-msg" id="cMeMsg" role="status" aria-live="polite"></div>
 </div>
 
-<div class="central-card">
+<nav class="central-tabs" role="tablist" aria-label="central">
+<button type="button" role="tab" data-ctab="report" aria-selected="true" data-car="بلاغ ومتابعة" data-cen="Report & tracking">بلاغ ومتابعة</button>
+<button type="button" role="tab" data-ctab="work" aria-selected="false" data-car="الفرز والحالة" data-cen="Triage & case">الفرز والحالة</button>
+<button type="button" role="tab" data-ctab="indicators" aria-selected="false" data-car="المؤشرات" data-cen="Indicators">المؤشرات</button>
+<button type="button" role="tab" data-ctab="notif" aria-selected="false" data-car="الإشعارات" data-cen="Notifications">الإشعارات</button>
+</nav>
+<div class="central-card" data-cpanel="report">
 <h2 data-car="بلاغ سريع مركزي بدون حساب (وهمي)" data-cen="Central quick report without account (fictitious)">بلاغ سريع مركزي بدون حساب (وهمي)</h2>
 <div class="central-grid">
 <div><label for="cQuickCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cQuickCat"><option value="medication">medication</option><option value="patient_safety">patient_safety</option><option value="infection">infection</option><option value="fall">fall</option><option value="other">other</option></select></div>
@@ -2082,7 +2092,7 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="central-msg" id="cTrackMsg" role="status" aria-live="polite"></div>
 </div>
 
-<div class="central-card">
+<div class="central-card" data-cpanel="report">
 <h2 data-car="بلاغ بالحساب المركزي (وهمي)" data-cen="Report with central account (fictitious)">بلاغ بالحساب المركزي (وهمي)</h2>
 <div class="central-grid">
 <div><label for="cAcctCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cAcctCat"><option value="medication">medication</option><option value="patient_safety">patient_safety</option><option value="infection">infection</option><option value="fall">fall</option><option value="other">other</option></select></div>
@@ -2096,7 +2106,7 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="central-msg" id="cCreateMsg" role="status" aria-live="polite"></div>
 </div>
 
-<div class="central-card">
+<div class="central-card" data-cpanel="notif" hidden>
 <h2 data-car="إشعاراتي المركزية" data-cen="My central notifications">إشعاراتي المركزية</h2>
 <div class="central-actions">
 <button class="btn ghost" id="cNotifBtn" type="button" data-car="استرجاع الإشعارات من الخادم" data-cen="Retrieve notifications from server">استرجاع الإشعارات من الخادم</button>
@@ -2106,8 +2116,8 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div id="cNotifList"></div>
 </div>
 
-<div class="central-card">
-<h2 data-car="بلاغات في نطاق دوري (من الخادم)" data-cen="Reports in my role scope (from server)">بلاغات في نطاق دوري (من الخادم)</h2>
+<div class="central-card" data-cpanel="work" hidden>
+<h2 data-car="الفرز والحالة — بلاغات في نطاق دوري (من الخادم)" data-cen="Reports in my role scope (from server)">بلاغات في نطاق دوري (من الخادم)</h2>
 <div class="central-actions"><button class="btn ghost" id="cListBtn" type="button" data-car="استرجاع القائمة من الخادم" data-cen="Retrieve list from server">استرجاع القائمة من الخادم</button></div>
 <div class="central-msg" id="cListMsg" role="status" aria-live="polite"></div>
 <div id="cList"></div>
@@ -2117,10 +2127,64 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <select id="cAssignee"></select>
 <div class="central-actions"><button class="btn" id="cAssignBtn" type="button" data-car="إسناد مركزيًا" data-cen="Assign centrally">إسناد مركزيًا</button></div>
 <div class="central-msg" id="cAssignMsg" role="status" aria-live="polite"></div>
+<div id="cCaseBox" hidden>
+<h3 data-car="قرار الفرز المركزي" data-cen="Central triage decision">قرار الفرز المركزي</h3>
+<div class="central-grid">
+<div><label for="cTriageDecision" data-car="القرار" data-cen="Decision">القرار</label><select id="cTriageDecision">
+<option value="accept" data-car="قبول وبدء المتابعة" data-cen="Accept and start">قبول وبدء المتابعة</option>
+<option value="request_info" data-car="طلب معلومات إضافية" data-cen="Request more information">طلب معلومات إضافية</option>
+<option value="reclassify" data-car="إعادة تصنيف وقبول" data-cen="Reclassify and accept">إعادة تصنيف وقبول</option>
+<option value="merge" data-car="دمج مع بلاغ آخر" data-cen="Merge with another report">دمج مع بلاغ آخر</option>
+<option value="out_of_scope" data-car="خارج النطاق" data-cen="Out of scope">خارج النطاق</option></select></div>
+<div><label for="cTriagePriority" data-car="الأولوية" data-cen="Priority">الأولوية</label><select id="cTriagePriority">
+<option value="normal" data-car="عادية" data-cen="Normal">عادية</option>
+<option value="high" data-car="عالية" data-cen="High">عالية</option>
+<option value="urgent" data-car="عاجلة" data-cen="Urgent">عاجلة</option></select></div>
+</div>
+<label for="cTriageNote" data-car="ملحوظة القرار / المعلومات المطلوبة" data-cen="Decision note / information requested">ملحوظة القرار / المعلومات المطلوبة</label>
+<textarea id="cTriageNote" rows="2"></textarea>
+<div class="central-actions"><button class="btn" id="cTriageBtn" type="button" data-car="حفظ قرار الفرز مركزيًا" data-cen="Save triage decision centrally">حفظ قرار الفرز مركزيًا</button></div>
+<h3 data-car="التحقيق وRCA المركزي" data-cen="Central investigation & RCA">التحقيق وRCA المركزي</h3>
+<label for="cInvTimeline" data-car="التسلسل الزمني" data-cen="Timeline">التسلسل الزمني</label><textarea id="cInvTimeline" rows="2"></textarea>
+<label for="cInvFactors" data-car="العوامل المساهمة" data-cen="Contributory factors">العوامل المساهمة</label><textarea id="cInvFactors" rows="2"></textarea>
+<label for="cInvRoot" data-car="السبب الجذري" data-cen="Root cause">السبب الجذري</label><textarea id="cInvRoot" rows="2"></textarea>
+<div class="central-actions"><button class="btn" id="cInvBtn" type="button" data-car="حفظ التحقيق مركزيًا" data-cen="Save investigation centrally">حفظ التحقيق مركزيًا</button></div>
+<h3 data-car="CAPA المركزي" data-cen="Central CAPA">CAPA المركزي</h3>
+<label for="cCapaDesc" data-car="وصف الإجراء التصحيحي والوقائي" data-cen="Corrective and preventive action">وصف الإجراء التصحيحي والوقائي</label><textarea id="cCapaDesc" rows="2"></textarea>
+<div class="central-grid">
+<div><label for="cCapaOwner" data-car="المسؤول" data-cen="Owner">المسؤول</label><input id="cCapaOwner"></div>
+<div><label for="cCapaDue" data-car="موعد التنفيذ" data-cen="Due date">موعد التنفيذ</label><input id="cCapaDue" type="date" dir=ltr></div>
+</div>
+<label for="cCapaEvidence" data-car="دليل التنفيذ" data-cen="Implementation evidence">دليل التنفيذ</label><textarea id="cCapaEvidence" rows="2"></textarea>
+<div class="central-actions"><button class="btn" id="cCapaBtn" type="button" data-car="حفظ CAPA مركزيًا" data-cen="Save CAPA centrally">حفظ CAPA مركزيًا</button></div>
+<h3 data-car="فحص الفعالية والإغلاق المركزي" data-cen="Central effectiveness check & closure">فحص الفعالية والإغلاق المركزي</h3>
+<div class="central-grid">
+<div><label for="cEffResult" data-car="نتيجة الفحص" data-cen="Check result">نتيجة الفحص</label><select id="cEffResult">
+<option value="" data-car="حدد نتيجة الفحص" data-cen="Select check result">حدد نتيجة الفحص</option>
+<option value="effective" data-car="فعال" data-cen="Effective">فعال</option>
+<option value="ineffective" data-car="غير فعال" data-cen="Ineffective">غير فعال</option></select></div>
+<div><label for="cEffDate" data-car="تاريخ الفحص" data-cen="Check date">تاريخ الفحص</label><input id="cEffDate" type="date" dir=ltr></div>
+<div><label for="cEffBy" data-car="الفاحص" data-cen="Checked by">الفاحص</label><input id="cEffBy"></div>
+</div>
+<label for="cEffEvidence" data-car="دليل الفعالية" data-cen="Effectiveness evidence">دليل الفعالية</label><textarea id="cEffEvidence" rows="2"></textarea>
+<div class="central-actions">
+<button class="btn" id="cEffBtn" type="button" data-car="حفظ فحص الفعالية مركزيًا" data-cen="Save effectiveness centrally">حفظ فحص الفعالية مركزيًا</button>
+<button class="btn ghost" id="cCloseBtn" type="button" data-car="إغلاق مركزي (الجودة فقط)" data-cen="Close centrally (Quality only)">إغلاق مركزي (الجودة فقط)</button>
+</div>
+<p data-car="الإغلاق محروس خادميًا: لا إغلاق قبل تحقيق موثق وCAPA موثق وفحص فعالية فعال، وتصعيد غير محسوم يمنع الإغلاق." data-cen="Closure is server-guarded: no closure before documented investigation, documented CAPA and an effective check; unresolved escalation blocks closure.">الإغلاق محروس خادميًا: لا إغلاق قبل تحقيق موثق وCAPA موثق وفحص فعالية فعال، وتصعيد غير محسوم يمنع الإغلاق.</p>
+<div class="central-msg" id="cCaseMsg" role="status" aria-live="polite"></div>
+</div>
 </div>
 </div>
 
-<div class="central-card">
+<div class="central-card" data-cpanel="indicators" hidden>
+<h2 data-car="مؤشرات مركزية حسب نطاق الدور" data-cen="Central indicators by role scope">مؤشرات مركزية حسب نطاق الدور</h2>
+<p data-car="تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات ما زالت محلية تجريبية ولم تُربط مركزيًا بعد." data-cen="Computed from the server report list in your role scope only, with no department ranking. The director sees aggregates only. Inspection and requests remain local demo and are not centrally connected yet.">تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات ما زالت محلية تجريبية ولم تُربط مركزيًا بعد.</p>
+<div class="central-actions"><button class="btn ghost" id="cIndBtn" type="button" data-car="حساب المؤشرات من الخادم" data-cen="Compute indicators from server">حساب المؤشرات من الخادم</button></div>
+<div class="central-msg" id="cIndMsg" role="status" aria-live="polite"></div>
+<div id="cIndList"></div>
+</div>
+<div class="central-card" data-cpanel="work" hidden>
 <h2 data-car="مرفقات البلاغ المفتوح — صور قبل / بعد مركزية" data-cen="Opened report attachments — central before / after photos">مرفقات البلاغ المفتوح — صور قبل / بعد مركزية</h2>
 <p data-car="افتح بلاغًا من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB." data-cen="Open a report first. Upload a face-covered copy only — no patient face, identifying data, or real data. Up to 4 photos per side, each up to 5MB.">افتح بلاغًا من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB.</p>
 <div class="central-grid">
@@ -2169,10 +2233,10 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=116"></script>
-<script src="lib/incidents/moh-dictionary.js?v=116"></script>
-<script src="lib/incidents/reporting-engine.js?v=116"></script>
-<script src="lib/incidents/demo-records.js?v=116"></script>
+<script src="lib/central-mode.js?v=117"></script>
+<script src="lib/incidents/moh-dictionary.js?v=117"></script>
+<script src="lib/incidents/reporting-engine.js?v=117"></script>
+<script src="lib/incidents/demo-records.js?v=117"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */

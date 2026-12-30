@@ -109,12 +109,19 @@ T('assistant cannot close', r.status===403);
 r=await call(jars.test_supervisor,'PATCH',`/api/reports/${reportId}`,{status:'investigation'});
 T('supervisor cannot change workflow status', r.status===403);
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{
-  status:'effectiveness_check',
-  investigation:{timeline:'t',factors:'f',rootCause:'r'},
-  effectiveness:{result:'effective',evidence:'e',date:'2026-12-28',by:'test_quality'}});
-T('quality documents investigation+effectiveness', r.status===200);
+  status:'investigation',investigation:{timeline:'t',factors:'f',rootCause:'r'}});
+T('quality documents investigation centrally', r.status===200);
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'closed'});
-T('closure allowed only after documented requirements', r.status===200&&r.data.report.status==='closed');
+T('closure blocked without CAPA even with investigation (v117)', r.status===409&&r.data.missing.includes('documented CAPA'));
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{
+  status:'capa',capa:{description:'c',owner:'test_assistant',dueDate:'2027-01-15',evidence:'done'}});
+T('quality documents CAPA centrally', r.status===200);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{
+  status:'effectiveness_check',
+  effectiveness:{result:'effective',evidence:'e',date:'2026-12-28',by:'test_quality'}});
+T('quality documents effectiveness centrally', r.status===200);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'closed'});
+T('closure allowed only after investigation+CAPA+effectiveness', r.status===200&&r.data.report.status==='closed');
 
 /* anonymous quick report central save + tracking */
 r=await call(deviceC,'POST','/api/reports/quick',{...reportBody,department:'Laboratory'});
@@ -267,6 +274,51 @@ r=await call(jars.test_assistant,'GET','/api/notifications');
 T('unread zero after read-all', r.data.unread===0);
 r=await call({},'GET','/api/notifications');
 T('notifications require authentication', r.status===401);
+
+/* v117 central role workspaces: triage -> investigation/RCA -> CAPA ->
+   effectiveness -> guarded closure, notifications on decision/stage */
+r=await call(jars.test_reporter,'POST','/api/reports',{...reportBody,description:'Fictitious v117 workflow report'});
+T('v117 workflow report created', r.status===201);
+const wfId=r.data.id, wfRef=r.data.ref;
+r=await call(jars.test_quality,'PATCH',`/api/reports/${wfId}`,{status:'capa',expectedVersion:1});
+T('v117 invalid transition new->capa refused server-side', r.status===409);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${wfId}`,
+  {status:'awaiting_info',expectedVersion:1,triage:{decision:'request_info',priority:'high',note:'need batch'}});
+T('v117 triage request-info saved in central payload', r.status===200&&r.data.report.status==='awaiting_info'&&
+  r.data.report.payload.triage.decision==='request_info'&&r.data.report.payload.triage.priority==='high');
+const wfV=r.data.report.version;
+r=await call(jars.test_quality,'PATCH',`/api/reports/${wfId}`,
+  {status:'triage',expectedVersion:wfV,assigneeId:asstId,triage:{decision:'accept',priority:'high',note:'accepted'}});
+T('v117 triage accept + assign with expectedVersion', r.status===200&&r.data.report.status==='triage');
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${wfId}`,
+  {status:'investigation',expectedVersion:wfV,investigation:{timeline:'t',factors:'f',rootCause:'r'}});
+T('v117 stale investigation edit conflicts', r.status===409);
+r=await call(jars.test_quality,'GET',`/api/reports/${wfId}`);
+const wfV2=r.data.report.version;
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${wfId}`,
+  {status:'investigation',expectedVersion:wfV2,investigation:{timeline:'t',factors:'f',rootCause:'r'}});
+T('v117 assistant saves investigation/RCA centrally', r.status===200&&r.data.report.investigation.rootCause==='r');
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${wfId}`,
+  {status:'capa',expectedVersion:r.data.report.version,
+   capa:{description:'c',owner:'test_assistant',dueDate:'2027-01-15',evidence:'photo after'}});
+T('v117 assistant saves CAPA centrally', r.status===200&&r.data.report.capa.description==='c');
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${wfId}`,
+  {status:'effectiveness_check',expectedVersion:r.data.report.version,
+   effectiveness:{result:'effective',evidence:'e',date:'2026-12-30',by:'test_assistant'}});
+T('v117 effectiveness saved centrally', r.status===200);
+r=await call(jars.test_assistant,'PATCH',`/api/reports/${wfId}`,{status:'closed',expectedVersion:r.data.report.version});
+T('v117 assistant still cannot close', r.status===403);
+r=await call(jars.test_quality,'GET',`/api/reports/${wfId}`);
+r=await call(jars.test_quality,'PATCH',`/api/reports/${wfId}`,{status:'closed',expectedVersion:r.data.report.version});
+T('v117 quality closes after full central workflow', r.status===200&&r.data.report.status==='closed');
+r=await call(jars.test_assistant,'GET','/api/notifications');
+T('v117 assignee notified on triage decision', r.data.notifications.some(n=>n.kind==='triage_decision'&&n.report_ref===wfRef));
+r=await call(jars.test_reporter,'GET','/api/notifications');
+T('v117 reporter notified on triage/stage without identity leak',
+  r.data.notifications.some(n=>['triage_decision','stage_changed'].includes(n.kind)&&n.report_ref===wfRef));
+r=await call(jars.test_quality,'GET','/api/reports');
+T('v117 server list carries indicator fields in role scope',
+  r.data.reports.some(x=>x.ref===wfRef&&x.status==='closed'&&'version' in x&&'assignee_id' in x));
 
 /* CSRF / origin */
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});

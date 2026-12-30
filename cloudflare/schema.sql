@@ -124,7 +124,7 @@ CREATE INDEX IF NOT EXISTS idx_attachments_owner ON attachments(owner_kind,owner
 CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('report_created','report_assigned','attachment_added','attachment_deleted','task_assigned')),
+  kind TEXT NOT NULL CHECK (kind IN ('report_created','report_assigned','attachment_added','attachment_deleted','task_assigned','triage_decision','stage_changed')),
   report_id TEXT REFERENCES reports(id) ON DELETE CASCADE,
   report_ref TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL,

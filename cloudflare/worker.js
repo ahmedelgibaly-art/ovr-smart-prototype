@@ -27,6 +27,15 @@ const ROLES = ['admin','director','quality','assistant','employee','reporter','s
 const DEMO_USERNAMES = new Set(['admin','director','quality','quality_demo','assistant','employee','reporter','supervisor']);
 const SESSION_HOURS = 8, IDLE_MINUTES = 20, MAX_FAILS = 5, LOCK_MINUTES = 15;
 const STATUSES = ['new','triage','investigation','capa','effectiveness_check','awaiting_info','merged','out_of_scope','closed'];
+/* Server workflow states (v117): triage decision first, then investigation
+   -> CAPA -> effectiveness -> closure. No skipping into closure. */
+const TRANSITIONS = {new:['triage','investigation','awaiting_info','merged','out_of_scope'],
+  awaiting_info:['triage','investigation','merged','out_of_scope'],
+  triage:['investigation','awaiting_info','merged','out_of_scope'],
+  investigation:['capa','effectiveness_check','awaiting_info'],
+  capa:['effectiveness_check','investigation'],
+  effectiveness_check:['closed','capa','investigation'],
+  merged:[],out_of_scope:[],closed:[]};
 const enc = new TextEncoder();
 const now = () => new Date().toISOString();
 const uid = () => crypto.randomUUID();
@@ -191,11 +200,10 @@ function closureBlockers(r){
   const missing = [];
   const esc = jsonField(r.escalation_json), inv = jsonField(r.investigation_json),
         capa = jsonField(r.capa_json), eff = jsonField(r.effectiveness_json);
-  const capaStarted=!!(capa.description||capa.owner||capa.dueDate||capa.evidence);
-  const severePath = r.severity==='severe'||r.severity==='death'||!!r.sentinel||['severe','death'].includes(r.harm)||capaStarted;
+  const severePath = r.severity==='severe'||r.severity==='death'||!!r.sentinel||['severe','death'].includes(r.harm);
   if ((r.immediate_danger==='yes'||severePath) && !esc.resolved) missing.push('unresolved escalation');
   if (!(inv.timeline&&inv.factors&&inv.rootCause)) missing.push('documented investigation');
-  if (severePath && !(capa.description&&capa.owner&&capa.dueDate&&capa.evidence)) missing.push('documented CAPA');
+  if (!(capa.description&&capa.owner&&capa.dueDate&&capa.evidence)) missing.push('documented CAPA');
   if (!(eff.result==='effective'&&eff.evidence&&eff.date&&eff.by)) missing.push('effective effectiveness check');
   return missing;
 }
@@ -446,7 +454,7 @@ export default {
       }
       if (route==='reports' && method==='GET'){
         if (['admin','director'].includes(user.role)) return F(403,'this role cannot read report content');
-        let sql = 'SELECT id,ref,category,department,status,severity,created_at,updated_at FROM reports';
+        let sql = 'SELECT id,ref,category,subcategory,department,status,severity,harm,sentinel,assignee_id,version,created_at,updated_at FROM reports';
         const binds = [];
         if (user.role==='reporter'||user.role==='employee'){ sql+=' WHERE reporter_id=?'; binds.push(user.id); }
         if (user.role==='supervisor'){ sql+=' WHERE department=?'; binds.push(user.department); }
@@ -482,6 +490,15 @@ export default {
           for (const [k,c] of [['investigation','investigation_json'],['capa','capa_json'],
               ['effectiveness','effectiveness_json'],['escalation','escalation_json']])
             if (!setJson(k,c)) return F(400,'field too large');
+          if (b.triage!==undefined){
+            const decision=oneOf(b.triage&&b.triage.decision,['accept','request_info','reclassify','merge','out_of_scope']);
+            if (!decision) return F(400,'invalid triage decision');
+            const payload=jsonField(r.payload_json);
+            payload.triage={decision,priority:oneOf(b.triage.priority,['normal','high','urgent'])||'normal',
+              note:str(b.triage.note,1000),decidedBy:user.username,decidedAt:now()};
+            const ps=safeJson(payload,16000); if (ps===null) return F(400,'field too large');
+            merged.payload_json=ps;
+          }
         } else if (user.role==='supervisor'){
           if (b.immediateAction!==undefined) merged.immediate_action=str(b.immediateAction,1000);
           if (b.status!==undefined&&b.status!=='awaiting_info') return F(403,'supervisor cannot change workflow status');
@@ -502,17 +519,25 @@ export default {
           const missing = closureBlockers(merged);
           if (missing.length) return json(req,env,{ok:false,error:'closure blocked',missing},409);
         }
+        if ((user.role==='quality'||user.role==='assistant')&&merged.status!==r.status&&
+            !(TRANSITIONS[r.status]||[]).includes(merged.status))
+          return json(req,env,{ok:false,error:'invalid status transition',from:r.status,to:merged.status},409);
         const upd = await env.DB.prepare(`UPDATE reports SET status=?,description=?,immediate_action=?,assignee_id=?,
-          investigation_json=?,capa_json=?,effectiveness_json=?,escalation_json=?,updated_at=?,version=version+1
+          investigation_json=?,capa_json=?,effectiveness_json=?,escalation_json=?,payload_json=?,updated_at=?,version=version+1
           WHERE id=? AND version=?`)
           .bind(merged.status,merged.description,merged.immediate_action,merged.assignee_id||null,
             merged.investigation_json||'{}',merged.capa_json||'{}',merged.effectiveness_json||'{}',
-            merged.escalation_json||'{}',now(),r.id,Number(r.version||1)).run();
+            merged.escalation_json||'{}',merged.payload_json||r.payload_json||'{}',now(),r.id,Number(r.version||1)).run();
         if (upd.meta && upd.meta.changes===0)
           return json(req,env,{ok:false,error:'version conflict',currentVersion:null},409);
         await audit(env.DB,user.id,'reports.update',r.ref,merged.status);
         if(merged.assignee_id && merged.assignee_id!==r.assignee_id)
           await notify(env,[merged.assignee_id],'report_assigned',r,`أُسند إليك البلاغ المركزي ${r.ref}`,user.id);
+        if(b.triage!==undefined||merged.status!==r.status)
+          await notify(env,[...(await qualityUserIds(env)),merged.assignee_id,r.reporter_id],
+            b.triage!==undefined?'triage_decision':'stage_changed',r,
+            b.triage!==undefined?`قرار فرز للبلاغ المركزي ${r.ref}: ${merged.status}`
+              :`تغيرت مرحلة البلاغ المركزي ${r.ref} إلى ${merged.status}`,user.id);
         const fresh = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(r.id).first();
         return json(req,env,{ok:true,report:presentReport(user,fresh)});
       }
