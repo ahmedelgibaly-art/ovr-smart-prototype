@@ -36,7 +36,7 @@ const J = {
   completion: login.includes('يحتاج استكمال الجودة') && login.includes('qwCompletionOf'),
   plainErrors: login.includes('لسه ناقص') && !login.includes('_official.join'),
   suggest: login.includes('qSuggestFromDesc') && login.includes('اقتراح من كلامك'),
-  summarySend: login.includes('هتبعت ده:'),
+  summarySend: login.includes('بلاغك حتى الآن') && !login.includes('هتبعت ده:'),
   receipt: login.includes('رقم بلاغك') && login.includes('لسه ما وصلش قسم الجودة'),
   trackPlain: login.includes('الجودة بتراجع البلاغ') && !login.includes('حالة الوزارة'),
 };
@@ -51,7 +51,7 @@ T(1,'homepage new report route', index.includes('href="login.html#quick"'));
 T(2,'anonymous quick opens (view + hash)', login.includes('id="quickView"') && login.includes('location.hash==="#quick"'));
 T(3,'authenticated session restore', login.includes('location.hash==="#app")restoreWorkspace()') && login.includes('function restoreWorkspace()') && login.includes('ovrSession'));
 T(4,'immediate risk YES escalation panel', login.includes('سلامة المريض أولًا') && E.evaluateUrgentReview(S({immediateRisk:'YES'})).immediate);
-T(5,'immediate risk UNKNOWN urgent', E.evaluateUrgentReview(S({immediateRisk:'UNKNOWN'})).immediate && login.includes('qState.danger!==1'));
+T(5,'immediate risk UNKNOWN urgent in engine, calm in UI [v124]', E.evaluateUrgentReview(S({immediateRisk:'UNKNOWN'})).immediate && login.includes('qState.danger===0&&qStep>0') && login.includes('q-calm-note'));
 T(6,'sentinel derived from severe harm, not asked [v123]', E.evaluateUrgentReview(S({immediateRisk:'NO',actualHarmSeverity:'SEVERE'})).criticalOutcome && login.includes('qState.sentinel=(qState.degree===2||qState.degree===3)') && J.noReporterOfficial);
 T(7,'plain types + unsure [v123]', E.CATEGORIES.length === 15 && J.type && J.unsure);
 T(8,'medication subcategories complete (17)', E.CATEGORIES[0].subsAr.length === 17 && login.includes('اشتباه تفاعل دوائي ضار'));
@@ -647,7 +647,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('ux-step')&&login.includes('.qnav{position:sticky'));
   T('UX-draft','no draft before data + shared-device privacy + visible delete'+' [v123]', login.includes('draftStore()') && login.includes('احذف المسودة نهائيًا'));
   T('UX-error','validation error under its question',
-    login.includes('function qShowError')&&login.includes('q-inline-err')&&login.includes('h.after(p)'));
+    login.includes('function qShowError')&&login.includes('q-field-err')&&login.includes('host.appendChild(p)'));
   T('UX-contrast','AA contrast tokens + focus ring on all pages',
     pages.every(p=>p.includes('--green:#0b6b45')&&p.includes('--mut:#3d545e')&&p.includes(':focus-visible')));
   T('UX-indicators','indicator period/department filters + record links',
@@ -2000,9 +2000,9 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('a.harmResult.length===1')&&login.includes('DEPT_TO_MOH')&&
     login.includes('qState.affectedWho="PATIENT"'));
   T('V98-imminent-danger','imminent danger one-tap escalation, no extra steps'+' [v123]', J.danger && login.includes('سلامة المريض أولًا'));
-  T('V98-grouped-errors','one grouped error message, all items listed, first focused',
-    login.includes('function qShowErrors(errs)')&&login.includes('qShowErrors(errs)')&&
-    login.includes('qShowErrors(_serrs)')&&login.includes('first.focus({preventScroll:true})'));
+  T('V98-grouped-errors','one error message only, first missing focused [v124]',
+    login.includes('function qShowErrors(errs)')&&login.includes('qShowError(errs[0].msg,errs[0].miss)')&&
+    login.includes('qShowErrors(_serrs)')&&login.includes('f.focus({preventScroll:true})'));
   T('V98-autocorrect','Arabic digits/spaces auto-corrected before validation',
     login.includes('function qNormalizeText')&&login.includes('function qAutoCorrect()')&&
     login.includes('saveText();qAutoCorrect();prefillDept();qDerive();'));
@@ -2571,7 +2571,35 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     J.receipt&&J.trackPlain&&!login.includes('CAPA')===false);
   T('V123-central-minimal','central plain affected question, derived severity, completion payload',
     centralModeV123.includes('affectedChoice')&&centralModeV123.includes('derivedProvisional')&&login.includes('حد اتأثر؟'));
-  T('V123-cache','cache/libs v123',CUR_VER===123&&sw.includes('ovr-shell-v123')&&login.includes('?v=123')&&proto.includes('?v=123'));
+  T('V123-cache','cache/libs v123 superseded by v124',CUR_VER>=123&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V124 focused fixes from live reluctant-pharmacist trial */
+  T('V124-single-error-clear','one plain error, clears immediately on valid typing',
+    login.includes('ONE plain error only')&&login.includes('if(descEl.value.trim())qClearError(descEl)')
+    &&!login.includes('id="qDescErr"')&&!login.includes('كمّل الناقص":"Complete'));
+  T('V124-one-send','exactly one send button: fixed summary only, no nav send, no duplicate recap',
+    !login.includes('id="quickSend"')&&!login.includes('هتبعت ده:')&&!login.includes('qSummaryHTML')
+    &&(login.match(/id="qSummarySend"/g)||[]).length===1
+    &&login.includes('the fixed summary is the single recap and holds the'));
+  T('V124-specialty-suggest','specialty suggestion labelled one-tap/reject, one searchable list control',
+    login.includes('function qSuggestSpecialty()')&&login.includes('data-q-suggest-spec')
+    &&login.includes('qSpecSuggestNo')&&login.includes('q-spec-list')
+    &&!login.includes('data-q-select-search="qReporterSpecialty"')
+    &&!login.includes('<select id="qReporterSpecialty">'));
+  T('V124-unsure-calm','unsure danger: calm note + auto-advance, urgent only for clear yes',
+    login.includes('qState.danger===1||qState.danger===2)goStep(1)')
+    &&login.includes('q-calm-note')&&login.includes('qState.danger===0&&qStep>0')
+    &&!login.includes('qState.danger!==1'));
+  T('V124-receipt-title','receipt title updates, never stuck on last question',
+    login.includes('تم استلام البلاغ — OVR Smart')&&login.includes('تم حفظ البلاغ على الجهاز — OVR Smart'));
+  T('V124-track-next','tracking shows honest next step, no invented timeframe',
+    login.includes('الخطوة الجاية: ')&&login.includes('الجودة هتراجع البلاغ وتحدث الحالة هنا')
+    &&!login.includes('الجودة هتراجع البلاغ خلال'));
+  T('V124-residuals','demo line once per screen, summary readable/narrower, desktop Next in flow',
+    login.includes('v124-focused-fixes')&&login.includes('width:min(360px,28vw)')
+    &&login.includes('.q-fixed-summary .qdone,.q-fixed-summary .q-next-item{font-size:.92rem')
+    &&!login.includes('نسخة تجريبية ببيانات وهمية — البلاغ على الجهاز/الجلسة دي بس'));
+  T('V124-cache','cache/libs v124',CUR_VER===124&&sw.includes('ovr-shell-v124')&&login.includes('?v=124')&&proto.includes('?v=124'));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
