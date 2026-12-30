@@ -2599,7 +2599,30 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('v124-focused-fixes')&&login.includes('width:min(360px,28vw)')
     &&login.includes('.q-fixed-summary .qdone,.q-fixed-summary .q-next-item{font-size:.92rem')
     &&!login.includes('نسخة تجريبية ببيانات وهمية — البلاغ على الجهاز/الجلسة دي بس'));
-  T('V124-cache','cache/libs v124',CUR_VER===124&&sw.includes('ovr-shell-v124')&&login.includes('?v=124')&&proto.includes('?v=124'));
+  T('V124-cache','cache/libs v124 superseded by v125',CUR_VER>=124&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V125 specialty for every team member (user: طبيب صيدلي تمريض موظف فني أشعة الخ) */
+  T('V125-spec-chips','plain role chips <=8 incl أخرى, mapped to official 39 indices',
+    login.includes('Q_SPEC_CHIPS')&&login.includes('data-spec-chip')&&login.includes('data-spec-other')
+    &&login.includes('{spec:0,ar:"طبيب"')&&login.includes('{spec:1,ar:"صيدلي"')
+    &&login.includes('{spec:4,ar:"تمريض"')&&login.includes('{spec:6,ar:"فني أشعة"')
+    &&login.includes('{spec:7,ar:"فني معمل"')&&login.includes('{spec:22,ar:"موظف / إداري"')
+    &&login.includes('{spec:21,ar:"عامل / خدمات معاونة"')
+    &&login.includes('أي حد من فريق العمل يقدر يبلّغ'));
+  T('V125-spec-suggest-beside-chips','suggestion labelled guess, never pre-selected, chips always visible, reject one tap',
+    login.includes('اقتراح من كلامك: تخصصك')&&login.includes('qSpecSuggestNo')
+    &&login.includes('rejecting the guess costs one tap')
+    &&!login.includes('sugSpec!==null&&!qState.reporterSpecialty&&!qState.specSuggestDismissed)\n        return'));
+  T('V125-spec-broad-confirm','broad تمريض/إداري/خدمات flag Quality specialtyConfirm, no invented official value',
+    E.qualityCompletion(Object.assign({},_repBase,{specialtyConfirm:true})).includes('specialtyConfirm')
+    &&!E.qualityCompletion(_repBase).includes('specialtyConfirm')
+    &&login.includes('specPlainConfirm')&&login.includes('specialtyConfirm:!!qState.specPlainConfirm')
+    &&login.includes('تأكيد تخصص المُبلِّغ'));
+  T('V125-spec-synonyms','أخرى list synonyms دكتور/ممرض/أشعة/معمل/إداري/عامل, one control',
+    login.includes('Q_SPEC_SYN')&&login.includes('دكتور طبيب بشري')&&login.includes('ممرض ممرضة تمريض')
+    &&login.includes('معمل مختبر تحاليل')&&login.includes('إداري اداري موظف كاتب')
+    &&login.includes('عامل خدمات معاونة مساعد')&&login.includes('q-spec-list'));
+  T('V125-cache','cache/libs v125',CUR_VER===125&&sw.includes('ovr-shell-v125')&&login.includes('?v=125')&&proto.includes('?v=125'));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
