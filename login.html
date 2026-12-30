@@ -1032,7 +1032,7 @@ header .menu-close{display:none}
 .qbig button{min-height:48px;padding:9px 10px}
 #quickSteps h2{font-size:1.08rem;margin:.85rem 0 .45rem}
 .qnav{position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}
-.q-missing{outline:3px solid var(--red)!important;outline-offset:2px}.field input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:var(--green)}.approx-row{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer;font-weight:700}.q-inline-err{color:#b42318;font-weight:800;background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.55rem .75rem;margin:.4rem 0}
+.q-missing{outline:3px solid #d97706!important;outline-offset:2px}.field input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:var(--green)}.approx-row{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer;font-weight:700}.q-inline-err{color:#b42318;font-weight:800;background:#fdf0ef;border:1px solid #f2c7c2;border-radius:10px;padding:.55rem .75rem;margin:.4rem 0}
 @keyframes uxStep{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #quickSteps.ux-step{animation:uxStep .22s ease-out}
 @media(prefers-reduced-motion:reduce){#quickSteps.ux-step{animation:none}}
@@ -1967,7 +1967,7 @@ body.q-kb-open #quickSteps .qnav{position:static}
 #quickSteps .field select{min-height:48px}
 .q-missing-btn{display:inline-flex;align-items:center;min-height:48px;margin:2px;padding:.35rem .7rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:700;color:var(--deep);cursor:pointer;max-width:100%}
 .q-missing-btn:hover,.q-missing-btn:focus-visible{border-color:var(--act,#087f72);outline:3px solid #176B87;outline-offset:2px}
-.q-field-err{color:var(--red,#b42318);font-weight:800;margin:.3rem 0;font-size:.95rem}
+.q-field-err{color:#7a4d00;background:#fff8e6;border:1px solid #f0d9a8;border-radius:10px;padding:.5rem .75rem;font-weight:700;margin:.4rem 0;font-size:.95rem}
 .q-draft-more{margin:.4rem 0}
 .q-draft-more summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 @media(max-width:430px){.quick-grid{grid-template-columns:minmax(0,1fr)!important}#quickSteps .qbig{grid-template-columns:minmax(0,1fr)}#quickSteps .chip-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}}
@@ -2404,10 +2404,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=126"></script>
-<script src="lib/incidents/moh-dictionary.js?v=126"></script>
-<script src="lib/incidents/reporting-engine.js?v=126"></script>
-<script src="lib/incidents/demo-records.js?v=126"></script>
+<script src="lib/central-mode.js?v=127"></script>
+<script src="lib/incidents/moh-dictionary.js?v=127"></script>
+<script src="lib/incidents/reporting-engine.js?v=127"></script>
+<script src="lib/incidents/demo-records.js?v=127"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4201,7 +4201,7 @@ function capaBeforeAfterHTML(r,ar,editable){
     :"Every photo passes face-cover before saving; the original is never stored and re-encoding strips location metadata (EXIF). Saving here is device/session only in this demo — no central upload yet (central R2 attachments are not done).")+"</p>"
   +"<div class='ba-grid'>"+capaPhotoSideHTML(r,"before",ar,editable)+capaPhotoSideHTML(r,"after",ar,editable)+"</div></section>";
 }
-function qwCompletionLabels(list,ar){var m={preventability:["قابلية الوقاية","Preventability"],officialSeverity:["الخطورة الرسمية","Official severity"],classificationApproval:["اعتماد التصنيف والمطابقة (القيم مبدئية)","Classification/mapping approval (values provisional)"],ministryMapping:["المطابقة الرسمية للوزارة","Ministry mapping"],subcategory:["الفئة الفرعية","Subcategory"],subDepartment:["القسم الفرعي","Sub-department"],drugDetails:["تفاصيل الدواء الناقصة","Missing medicine details"],reporterDepartment:["قسم المُبلِّغ","Reporter department"],reporterSpecialty:["تخصص المُبلِّغ","Reporter specialty"],exactTime:["الوقت الدقيق للواقعة","Exact event time"],affectedConfirm:["تأكيد من المتأثر","Confirm who was affected"],specialtyConfirm:["تأكيد تخصص المُبلِّغ (اختيار عام: تمريض/إداري/خدمات)","Confirm reporter specialty (broad choice: nursing/admin/services)"]};
+function qwCompletionLabels(list,ar){var m={preventability:["قابلية الوقاية","Preventability"],officialSeverity:["الخطورة الرسمية","Official severity"],classificationApproval:["اعتماد التصنيف والمطابقة (القيم مبدئية)","Classification/mapping approval (values provisional)"],ministryMapping:["المطابقة الرسمية للوزارة","Ministry mapping"],subcategory:["الفئة الفرعية","Subcategory"],subDepartment:["القسم الفرعي","Sub-department"],drugDetails:["تفاصيل الدواء الناقصة","Missing medicine details"],reporterDepartment:["قسم المُبلِّغ","Reporter department"],reporterSpecialty:["تخصص المُبلِّغ","Reporter specialty"],exactTime:["الوقت الدقيق للواقعة","Exact event time"],affectedConfirm:["تأكيد من المتأثر","Confirm who was affected"],specialtyConfirm:["تأكيد تخصص المُبلِّغ (اختيار عام: تمريض/إداري/خدمات)","Confirm reporter specialty (broad choice: nursing/admin/services)"],reporterDeptConfirm:["تأكيد قسم المُبلِّغ (قسم عام غير مسمى في قائمة الوزارة)","Confirm reporter department (general department not named in Ministry list)"]};
  return (list||[]).map(function(k){return m[k]?(ar?m[k][0]:m[k][1]):k;});}
 function qwCompletionOf(r){if(!r)return[];if(Array.isArray(r.qualityCompletion))return r.qualityCompletion;
  var p=r.payload||{};if(Array.isArray(p.qualityCompletion))return p.qualityCompletion;return [];}
@@ -7594,9 +7594,9 @@ if(!quickReports["OVR-DEMO-1009"]){var seedAt=new Date(Date.now()-48*3600000).to
  quickReports["OVR-DEMO-1009"]={cat:0,sub:2,dept:0,subDept:4,classification:"NEAR_MISS",outcome:"حدث كاد يقع — لم يصل إلى المريض",stage:2,status:"review",owner:"quality",submittedBy:"reporter",severity:null,sentinel:false,immediateRisk:"NO",submittedAt:seedAt,time:seedAt,desc:"جرعة دواء كادت تصل لمريض واكتُشفت قبل الإعطاء (بيانات وهمية).",investigationStarted:true,investigation:{timeline:"اكتُشف اختلاف الجرعة أثناء المراجعة قبل الإعطاء.",factors:"",rootCause:""},notes:[],eventLog:[{at:seedAt,event:"بدأ التحقيق",eventEn:"Investigation started",by:"quality"}]};
  try{var allQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");allQ["OVR-DEMO-1009"]=quickReports["OVR-DEMO-1009"];sessionStorage.setItem("ovrQuickDemo",JSON.stringify(allQ));}catch(e){}}
 
-var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null,affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null,mohMapStatus:null,plainType:null,affectedChoice:null,whenChoice:null,actionChips:[],actionNote:"",contact:"",exactTime:"",suggestDismissed:false,specSuggestDismissed:false,specEditing:false,specOtherOpen:false,specPlainConfirm:false,occMohDept:null,qualityApproved:false};
+var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null,affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null,mohMapStatus:null,plainType:null,affectedChoice:null,whenChoice:null,actionChips:[],actionNote:"",contact:"",exactTime:"",suggestDismissed:false,specSuggestDismissed:false,specEditing:false,specOtherOpen:false,specPlainConfirm:false,occMohDept:null,reporterDeptPlain:"",qualityApproved:false};
 var qDeptPrefilled=false;
-var qOpenGroups={},qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDraftChoice=false,qDeptQuery="",qDeptShowAll=false,qTypeShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null;
+var qOpenGroups={},qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDraftChoice=false,qDeptQuery="",qDeptShowAll=false,qTypeShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null,qAttemptedStep=-1;
 function draftKey(){var sess=readValidDemoSession();return "ovrQuickDraft:"+(sess?sess.user:"anon");}
 /* V122 guest-draft privacy: a guest has no identity to bind a draft to,
    so guest drafts live in sessionStorage (this tab session only) and any
@@ -7737,7 +7737,7 @@ function qEngineState(){
    notifiedYN:qState.notifiedYN,categoryReason:qState.categoryReason,suggestions:qState.suggestions,
    ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
    ministryStatus:"NOT_SENT",ministrySentAt:null,ministryEdits:[],
-   plainType:qState.plainType,occurrenceMohDept:(qState.occMohDept===undefined?null:qState.occMohDept),affectedChoice:qState.affectedChoice,whenChoice:qState.whenChoice,actionChips:qState.actionChips||[],contact:qState.contact||"",approximateTime:!!qState.approx,derivedProvisional:true,qualityApproved:false,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm}):[]),
+   plainType:qState.plainType,occurrenceMohDept:(qState.occMohDept===undefined?null:qState.occMohDept),affectedChoice:qState.affectedChoice,whenChoice:qState.whenChoice,actionChips:qState.actionChips||[],contact:qState.contact||"",approximateTime:!!qState.approx,derivedProvisional:true,qualityApproved:false,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm,reporterDeptConfirm:!!qState.reporterDeptPlain}):[]),
    ministryForm:{facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true,facilityGroup:null,facilityType:null,governorate:null,administration:null,sector:null,metadataStatus:"غير موثق من حساب المركز الرسمي"},
     occurredAt:qState.occurredAt||null,shift:qState.shift,
     reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,
@@ -7749,7 +7749,7 @@ eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
     severity:qState.officialSeverity,immediateAction:qState.action,
     notifiedYN:qState.notifiedYN,notified:qState.notified,suggestions:qState.suggestions,
     ministryStatus:"NOT_SENT",ministrySentAt:null,
-    qualityApproved:false,derivedProvisional:true,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm}):[]),dictionary:{departments:46,specialties:39,categories:15,subcategories:200,received:true,literalMatch:true,source:"docs/MOH-DICTIONARY-EXTRACTED.md"}},
+    qualityApproved:false,derivedProvisional:true,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm,reporterDeptConfirm:!!qState.reporterDeptPlain}):[]),dictionary:{departments:46,specialties:39,categories:15,subcategories:200,received:true,literalMatch:true,source:"docs/MOH-DICTIONARY-EXTRACTED.md"}},
    internal:{immediateRisk:(qState.danger===0?"YES":qState.danger===1?"NO":qState.danger===2?"UNKNOWN":null),
     sentinelSuspected:!!qState.sentinel,escalationStatus:qState.escStatus,
     medication:qState.med,adrReference:qState.adrRef,photoCount:(typeof quickPhotos!=="undefined"?quickPhotos.length:0)},
@@ -7796,6 +7796,9 @@ function qShowErrors(errs){ /* V124 ONE plain error only: the first
  qShowError(errs[0].msg,errs[0].miss);
 }
 function qShowError(err,miss){
+  /* V127: an error appears only after the reporter tried to advance
+     or send on THIS question — never red on arrival. */
+  if(qAttemptedStep!==qStep)return;
   document.querySelectorAll(".q-inline-err,.q-field-err").forEach(function(e){e.remove();});
   document.querySelectorAll(".q-missing").forEach(function(e){e.classList.remove("q-missing");e.removeAttribute("aria-invalid");});
   var f=miss?document.querySelector(miss):null;if(f)qOpenAncestors(f);
@@ -7815,7 +7818,11 @@ function qOutcome(t){
      qState.harm===0?"HARM_INCIDENT":qState.harm===1?"NO_HARM_INCIDENT":"PENDING_CLASSIFICATION");
   return {UNSAFE_CONDITION:t.outUnsafe,NEAR_MISS:t.outNear,NO_HARM_INCIDENT:t.outNoHarm,HARM_INCIDENT:t.outHarm,NON_PATIENT_INCIDENT:t.outNonPatient||t.outPending,PENDING_CLASSIFICATION:t.outPending}[code];
 }
-function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])return "";var d=t.depts[r.dept];if(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept]&&t.subDepts[r.dept][r.subDept])d+=" — "+t.subDepts[r.dept][r.subDept];return d;}
+function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])return "";var d=t.depts[r.dept];
+ /* V127: summary never degrades to «أخرى — أخرى». */
+ if(d==="أخرى"||d==="Other")return lang==="ar"?"غير محدد — الجودة تحدد":"Not specified — Quality will determine";
+ var sd=(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept])?t.subDepts[r.dept][r.subDept]:null;
+ if(sd&&sd!=="أخرى"&&sd!=="Other")d+=" — "+sd;return d;}
 
 function qSuggestedDept(cat){var map={0:[0,4],1:[1,2],2:[1,2],3:[3,0],4:[5,1],5:[2,1],6:[7,0],7:[7,0],8:[1,2],9:[7,0],10:[1,2],11:[3,0],12:[7,0],13:[10,0]};return map[cat]||null;}
 function qSuggestDeptHTML(t,ar){if(qState.cat===null||qState.dept!==null)return "";var p=qSuggestedDept(qState.cat);if(!p||!t.depts[p[0]])return "";
@@ -7826,7 +7833,7 @@ function qAdvanceToNextQuestion(){setTimeout(function(){var heads=Array.prototyp
  var next=heads.filter(function(h){var n=h.nextElementSibling;return n&&!n.classList.contains("qdone");})[1]||heads[heads.length-1];
  if(next){next.scrollIntoView({block:"start",behavior:"smooth"});next.setAttribute("tabindex","-1");next.focus({preventScroll:true});}},60);}
 function deptPickerHTML(t){
-  var freq=[[1,0],[7,1],[7,0],[0,4],[2,0],[3,0],[8,0],[6,0]]; /* V126 balanced frequent places */
+  var freq=[[1,0,"القسم الداخلي","Inpatient ward"],[7,0,"الطوارئ","Emergency"],[7,1,"العناية المركزة","Intensive care"],[8,0,"العيادات الخارجية","Outpatient clinics"],[2,0,"الأشعة","Radiology"],[3,0,"المعمل","Laboratory"],[6,0,"العمليات","Operating theatres"],[11,5,"الممر / مكان عام","Corridor / public place"],[0,0,"الصيدلية","Pharmacy"]]; /* V127 balanced frequent places, plain labels, pharmacy not first */
   var h='<div class="dept-picker">';
   if(qState.dept!==null&&qState.subDept!==null)h+='<p class="dept-selected" aria-live="polite">✓ '+esc(t.depts[qState.dept])+' — '+esc(t.subDepts[qState.dept][qState.subDept])+'</p>';
   h+='<input class="qsearch" id="qDeptSearch" type="search" value="'+esc(qDeptQuery)+'" placeholder="'+esc(t.searchDept)+'" aria-label="'+esc(t.searchDept)+'">';
@@ -7844,7 +7851,7 @@ function deptPickerHTML(t){
       +'<button type="button" class="btn ghost small" id="qDeptAll">'+esc(lang==='ar'?'تغيير القسم':'Change department')+'</button>';
   }else{
     h+='<p class="qstep-label">'+esc(lang==='ar'?'الأكثر استخدامًا':'Most used')+'</p><div class="chip-grid">'
-      +freq.map(function(p){var sel=qState.dept===p[0]&&qState.subDept===p[1];return '<button type="button" data-deptpair="'+p[0]+':'+p[1]+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(t.subDepts[p[0]][p[1]])+'</button>';}).join('')+'</div>';
+      +freq.map(function(p){var sel=qState.dept===p[0]&&qState.subDept===p[1];return '<button type="button" data-deptpair="'+p[0]+':'+p[1]+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(lang==='ar'?p[2]:p[3])+'</button>';}).join('')+'</div>';
     if(qDeptShowAll){
       h+='<div class="chip-grid dept-all">'+t.depts.map(function(d,di){var sel=qState.dept===di;return '<button type="button" data-dept="'+di+'" class="'+(sel?'sel':'')+'" aria-pressed="'+sel+'">'+esc(d)+'</button>';}).join('')+'</div>';
     }else h+='<button type="button" class="btn ghost small" id="qDeptAll">'+esc(lang==='ar'?'كل الأقسام ▾':'All departments ▾')+'</button>';
@@ -7877,7 +7884,7 @@ var Q_PLAIN_TYPES=[
  {ar:"جرعة دواء غلط",en:"Wrong medicine dose",cat:0,sub:2,keys:"جرعة غلط زيادة نقص dose wrong"},
  {ar:"دواء غلط أو لمريض غلط",en:"Wrong medicine or wrong patient",cat:0,sub:0,keys:"دواء غلط مريض غلط wrong drug patient"},
  {ar:"دواء منتهي الصلاحية",en:"Expired medicine",cat:0,sub:14,keys:"منتهي صلاحية expired"},
- {ar:"مريض وقع أو اتصاب",en:"Patient fell or was injured",cat:2,sub:null,keys:"وقع سقوط يسقط يقع انزلق انزلاق ارضية مبلولة مبلول اصابة fall fell slip wet floor injury"},
+ {ar:"سقوط أو خطر سقوط أو إصابة",en:"Fall, fall risk or injury",cat:2,sub:null,keys:"وقع سقوط يسقط يقع انزلق انزلاق ارضية مبلولة مبلول اصابة fall fell slip wet floor injury"},
  {ar:"عدوى أو مشكلة تعقيم",en:"Infection or sterilisation problem",cat:6,sub:null,keys:"عدوى تعقيم infection sterilisation"},
  {ar:"جهاز أو سرير أو معدات عطلانة",en:"Device broken or not working",cat:7,sub:0,keys:"جهاز عطل عطلان مضخة سرير حاجز مكسور كسر لمبة اضاءة device broken bed rail light"},
  {ar:"دم أو نقل دم",en:"Blood or transfusion",cat:4,sub:null,keys:"دم نقل blood transfusion"},
@@ -7961,37 +7968,75 @@ function qSuggestFromDesc(){
  /* V126: a tie is honest no-suggestion, never first-listed wins. */
  return bestScore>=2&&!tied?best:null; /* one stray word never suggests a type */
 }
+var Q_PLACE_PHRASES=[
+ /* V127 explicit PLACE words only (قسم داخلي عنبر / ممر كوريدور مخرج):
+    the stated place phrase wins; role words (تمريض/ممرضة/صيدلي/موظف)
+    are never place evidence. Two different places = ambiguous =
+    tie = no suggestion. */
+ {keys:["القسم الداخلي","قسم داخلي","عنبر","اقامة","إقامة"],dept:1,sub:0,ar:"القسم الداخلي",en:"Inpatient ward"},
+ {keys:["عناية مركزة","العناية"],dept:7,sub:1,ar:"العناية المركزة",en:"Intensive care"},
+ {keys:["طوارئ"],dept:7,sub:0,ar:"الطوارئ",en:"Emergency"},
+ {keys:["عمليات","افاقة","إفاقة"],dept:6,sub:0,ar:"العمليات",en:"Operating theatres"},
+ {keys:["عيادات","عيادة"],dept:8,sub:0,ar:"العيادات الخارجية",en:"Outpatient clinics"},
+ {keys:["اشعة","أشعة","رنين","مقطعية"],dept:2,sub:null,ar:"الأشعة",en:"Radiology"},
+ {keys:["معمل","مختبر"],dept:3,sub:null,ar:"المعمل",en:"Laboratory"},
+ {keys:["بنك دم"],dept:9,sub:null,ar:"بنك الدم",en:"Blood bank"},
+ {keys:["صيدلية"],dept:0,sub:null,ar:"الصيدلية",en:"Pharmacy"},
+ {keys:["ممر","كوريدور"],dept:11,sub:5,ar:"الممر",en:"Corridor"},
+ {keys:["مخرج"],dept:11,sub:5,ar:"المخرج",en:"Exit"},
+ {keys:["حمام"],dept:11,sub:5,ar:"الحمام",en:"Bathroom"},
+ {keys:["مصعد","اسانسير","أسانسير"],dept:11,sub:5,ar:"المصعد",en:"Lift"},
+ {keys:["سلم"],dept:11,sub:5,ar:"السلم",en:"Stairs"}];
+function qPlaceHits(){
+ var text=(qState.desc||"").trim();if(!text)return [];
+ /* Whole-word matching: «ممر» inside «ممرضة» is a role, not a place. */
+ var tokens=text.split(/\s+/).map(function(w){return w.replace(/[.,،؛:!?؟()"]/g,"");});
+ return Q_PLACE_PHRASES.filter(function(p){return p.keys.some(function(k){
+   if(k.indexOf(" ")>-1)return text.indexOf(k)>-1;
+   return tokens.some(function(w){return w===k||w==="ال"+k;});});});
+}
 function qSuggestDeptFromDesc(){
- /* V126: explicit PLACE words only, scored, tie = no suggestion.
-    A medicine or a job title alone never anchors to pharmacy/nursing:
-    a nurse can report a ward fall, an employee a corridor leak. */
- var text=(qState.desc||"").trim();if(!text)return null;
- var map=[["صيدلية",0],["قسم داخلي عنبر اقامة إقامة",1],
-  ["اشعة أشعة رنين مقطعية",2],["معمل مختبر",3],
-  ["عمليات جراحة افاقة إفاقة",6],["طوارئ عناية مركزة",7],
-  ["عيادة عيادات",8],["بنك دم",9],
-  ["ممر كوريدور مخرج سلم مصعد حمام",11]];
- var best=null,bestScore=0,tied=false;
- map.forEach(function(m){var sc=0;
-   m[0].split(" ").forEach(function(k){if(window.OVRReporting?OVRReporting.matches(k,[text]):text.indexOf(k)>-1)sc++;});
-   if(sc>bestScore){bestScore=sc;best=m[1];tied=false;}else if(sc&&sc===bestScore)tied=true;});
- return bestScore&&!tied?best:null;
+ var hits=qPlaceHits();
+ if(hits.length!==1)return null; /* ambiguous: honest no suggestion */
+ return hits[0];
+}
+function qPlaceWordsFromDesc(){
+ var hits=qPlaceHits();return hits.length?hits[0]:null;
+}
+function qWhereLabel(ar){
+ var t=T[lang];
+ if(qState.occMohDept!==null&&qState.occMohDept!==undefined&&window.OVRMOH)
+   return ar?OVRMOH.departments[qState.occMohDept].ar:OVRMOH.departments[qState.occMohDept].en;
+ var pw=qPlaceWordsFromDesc();
+ if(qState.dept===12)
+   return (pw?(ar?pw.ar:pw.en)+" — ":"")+(ar?"القسم غير محدد، الجودة تحدد":"department not specified, Quality will determine");
+ if(qState.dept===1&&qState.subDept===0)return ar?"القسم الداخلي":"Inpatient ward";
+ if(qState.dept===11&&pw)return ar?pw.ar:pw.en;
+ return deptLabel(t,qState)||t.depts[qState.dept];
 }
 function qAnsweredLines(ar){
  var t=T[lang],lines=[];
  function line(step,label,val){if(val)lines.push({step:step,label:label,val:val});}
  if(qState.danger!==null)line(0,ar?"لسه فيه خطر؟":"Danger now?",[ar?"نعم":"Yes",ar?"لا":"No",ar?"مش متأكد":"Not sure"][qState.danger]);
  if((qState.desc||"").trim())line(1,ar?"إيه اللي حصل؟":"What happened?",qState.desc.trim());
- if(qState.dept!==null)line(2,ar?"حصل فين؟":"Where?",(qState.occMohDept!==null&&qState.occMohDept!==undefined&&window.OVRMOH)?OVRMOH.departments[qState.occMohDept].ar:(deptLabel(t,qState)||t.depts[qState.dept]));
+ if(qState.dept!==null)line(2,ar?"حصل فين؟":"Where?",qWhereLabel(ar));
  if(qState.plainType!==null&&qState.plainType!==undefined)line(3,ar?"نوع المشكلة":"Problem type",qPlainTypeLabel(ar));
  if(qState.affectedChoice)line(4,ar?"حد اتأثر؟":"Anyone affected?",qAffectedLabel(ar)+(qState.affectedChoice==="affected"&&qState.degree!==null?" — "+t.degrees[qState.degree]:""));
  if(qState.whenChoice)line(5,ar?"حصلت إمتى؟":"When?",qWhenLabel(ar));
  if((qState.actionChips||[]).length)line(6,ar?"عملت إيه؟":"What did you do?",qActionLabel(ar));
- if(qState.reporterDept!==null&&qState.reporterDept!==undefined)line(7,ar?"بتشتغل فين؟":"Where do you work?",mohDeptLabel(qState.reporterDept,ar));
- if(qState.reporterSpecialty)line(7,ar?"تخصصك":"Your specialty",qSpecialtyLabel(ar,qState.reporterSpecialty));
+ if(qState.reporterDept!==null&&qState.reporterDept!==undefined)line(7,ar?"بتشتغل فين؟":"Where do you work?",qState.reporterDeptPlain||mohDeptLabel(qState.reporterDept,ar));
+ if(qState.reporterSpecialty)line(7,ar?"تخصصك":"Your specialty",qSpecSummaryLabel(ar));
  return lines;
 }
 function qSpecialtyLabel(ar,v){var sp=window.OVRMOH&&OVRMOH.specialties[+v];return sp?(ar?sp.ar:sp.en):"";}
+function qSpecSummaryLabel(ar){
+ /* V127: summary speaks the reporter's words («موظف / إداري»),
+    never the official behind-scenes value («كاتب»). */
+ if(qState.specPlainConfirm){
+   var chip=Q_SPEC_CHIPS.filter(function(c){return String(c.spec)===String(qState.reporterSpecialty);})[0];
+   if(chip)return ar?chip.ar:chip.en;}
+ return qSpecialtyLabel(ar,qState.reporterSpecialty);
+}
 /* V125: every team member one tap. Plain role chips mapped to the
    official 39-specialty dictionary (index verified 2026-12-30):
    طبيب->0 طبيب بشري, صيدلي->1, تمريض->4 أخصائي تمريض (broad:
@@ -8052,7 +8097,7 @@ function renderLiveSummary(){
    qStep=+b.getAttribute("data-q-goto-step");saveDraft();renderStep();window.scrollTo(0,0);});});
  var ss=$("qSummarySend");if(ss)ss.addEventListener("click",function(){
    saveText();qDerive();var e=qAllErrors(ar);
-   if(e.length){qStep=e[0].step;renderStep();qShowErrors([e[0]]);return;}
+   if(e.length){qStep=e[0].step;qAttemptedStep=qStep;renderStep();qShowErrors([e[0]]);return;}
    submitQuick();});
  var ex=$("qSummaryExpand");if(ex)ex.addEventListener("click",function(){
    var card=el.closest(".live-summary");if(card){var on=card.classList.toggle("expanded");
@@ -8094,7 +8139,7 @@ function renderStep(){
   +'</div><p class="err" id="qStepErr" role="alert"></p>';
  if(qStep===0){
    html+=qQuestionHead(ar,0,ar?"لسه فيه خطر دلوقتي؟":"Is there still a danger right now?",
-     ar?"مثال: أرضية مبلولة الناس بتعدي عليها، أو دواء في مكان غلط، أو مخرج مسدود.":"Example: a risky medicine is still in the wrong place, or a faulty device is still in use.")
+     ar?"مثال: أرضية مبلولة الناس بتعدي عليها، أو دواء في مكان غلط، أو مخرج مسدود.":"Example: a wet floor people are walking on, a blocked exit, or a faulty device still in use.")
     +qChoices(ar?["نعم، لسه فيه خطر","لا، الخطر خلص","مش متأكد"]:["Yes, danger is still there","No, it is over","Not sure"],qState.danger,"danger")
     +(qState.danger===0?'<div class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef"><b style="color:var(--red)">'
       +esc(ar?"سلامة المريض أولًا":"Patient safety first")+'</b><p>'
@@ -8102,7 +8147,7 @@ function renderStep(){
  }else if(qStep===1){
    html+=(qState.danger===2?'<p class="q-calm-note" role="note">'+esc(ar?"تمام، «مش متأكد» إجابة صحيحة — الجودة هتتابع موضوع الخطر. لو الخطر واضح قدامك، اتبع إجراءات المستشفى المعتمدة وما تستناش البلاغ.":"Fine — “Not sure” is a valid answer; Quality will follow up on the danger. If danger is clear in front of you, follow approved hospital procedures and do not wait for the report.")+'</p>':"")
    +qQuestionHead(ar,1,ar?"إيه اللي حصل؟":"What happened?",
-     ar?"اكتب بكلماتك البسيطة، مثال: شفت أرضية مبلولة في القسم الداخلي ومحدش وقع، أو تسريب مياه في الممر.":"Example: I found a medicine box on the pharmacy floor; it reached no patient.")
+     ar?"اكتب بكلماتك البسيطة، مثال: شفت أرضية مبلولة في القسم الداخلي ومحدش وقع، أو تسريب مياه في الممر.":"Example: I saw a wet floor in the inpatient ward and nobody fell, or a water leak in the corridor.")
     +'<div class="qsummary" id="qPhraseChips">'+t.phrases.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
     +'<div class="field" id="qDescField"><textarea id="qDesc" rows="3" maxlength="2000" autocomplete="off" aria-label="'+esc(ar?"إيه اللي حصل؟":"What happened?")+'">'+esc(qState.desc)+'</textarea></div>'
     +'<details data-qgroup="photo"'+(qOpenGroups.photo?' open':'')+'><summary><b>'+esc(ar?"صورة (اختيارية)":"Photo (optional)")+'</b></summary>'
@@ -8111,9 +8156,9 @@ function renderStep(){
  }else if(qStep===2){
    var sugDept=qSuggestDeptFromDesc();
    html+=qQuestionHead(ar,2,ar?"حصل فين؟":"Where did it happen?",
-     ar?"مثال: قسم داخلي، أو الصيدلية، أو الممر، أو الأشعة. لو مش عارف اختر «مش عارف القسم».":"Example: Pharmacy, an inpatient ward, or Emergency.")
-    +(sugDept!==null&&qState.dept===null&&!qState.suggestDismissed?'<p class="conf-note">'+esc(ar?"اقتراح من كلامك: ":"Suggested from your words: ")+'<b>'+esc(t.depts[sugDept])+'</b> '
-      +'<button type="button" class="btn ghost small" data-q-suggest-dept2="'+sugDept+'">'+esc(ar?"أيوه، هو ده":"Yes, that is it")+'</button> '
+     ar?"مثال: قسم داخلي، أو الصيدلية، أو الممر، أو الأشعة. لو مش عارف اختر «مش عارف القسم».":"Example: an inpatient ward, the corridor, radiology, or the pharmacy.")
+    +(sugDept!==null&&qState.dept===null&&!qState.suggestDismissed?'<p class="conf-note">'+esc(ar?"اقتراح من كلامك: ":"Suggested from your words: ")+'<b>'+esc(ar?sugDept.ar:sugDept.en)+'</b> '
+      +'<button type="button" class="btn ghost small" data-q-suggest-dept2="'+sugDept.dept+':'+(sugDept.sub===null?"":sugDept.sub)+'">'+esc(ar?"أيوه، هو ده":"Yes, that is it")+'</button> '
       +'<button type="button" class="btn ghost small" id="qSuggestNo">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
     +deptPickerHTML(t)
     +'<details data-qgroup="mohplaces"><summary><b>'+esc(ar?"كل أماكن الوزارة الرسمية (46)":"All official Ministry places (46)")+'</b></summary>'
@@ -8129,14 +8174,20 @@ function renderStep(){
       +'<button type="button" class="btn ghost small" data-q-suggest-type="'+sug+'">'+esc(ar?"أيوه، هو ده":"Yes, that is it")+'</button> '
       +'<button type="button" class="btn ghost small" id="qSuggestNo">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
     +'<input class="qsearch" id="qTypeSearch" type="search" placeholder="'+esc(ar?"ابحث: سقوط، تسريب، سرير، دواء…":"Search: medicine, fall, device…")+'" aria-label="'+esc(ar?"ابحث في أنواع المشاكل":"Search problem types")+'">'
-    +'<div class="qbig" id="qTypeList">'+Q_PLAIN_TYPES.map(function(pt,i){
-      var freq=[4,0,12,6,14,18,11,19].indexOf(i)>-1;
+    +'<div class="qbig" id="qTypeList">'+Q_PLAIN_TYPES.map(function(pt,i){return i;})
+      .sort(function(a,b){var rank=[4,12,6,0,14,18,11,19];
+        var ra=rank.indexOf(a),rb=rank.indexOf(b);
+        return (ra===-1?99:ra)-(rb===-1?99:rb)||a-b;})
+      .map(function(i){var pt=Q_PLAIN_TYPES[i];
+      var freq=[4,12,6,0,14,18,11,19].indexOf(i)>-1;
       return '<button type="button" data-plain-type="'+i+'" data-freq="'+(freq?1:0)+'" class="'+(qState.plainType===i?"sel":"")+'" aria-pressed="'+(qState.plainType===i)+'"'+(!freq&&!qTypeShowAll?' style="display:none"':"")+'>'+esc(ar?pt.ar:pt.en)+'</button>';}).join("")+'</div>'
     +(!qTypeShowAll?'<button type="button" class="btn ghost small" id="qTypeAll">'+esc(ar?"عرض كل الأنواع ▾":"Show all types ▾")+'</button>':"")
     +(qState.cat===0?medDetailsHTML(ar):"");
  }else if(qStep===4){
    html+=qQuestionHead(ar,4,ar?"حد اتأثر؟":"Was anyone affected?",
-     ar?"مثال: الدواء ما وصلش لحد = «لا حد». اتلحق قبل ما يوصل للمريض = «كانت هتحصل واتلحقت».":"Example: it reached nobody = “Nobody”. Caught before reaching the patient = “Nearly happened, was caught”.")
+     qState.plainType===4?(ar?"مثال: الأرضية كانت مبلولة ومحدش وقع = «لا حد». حد اتزحلق واتسند قبل ما يقع = «كانت هتحصل واتلحقت».":"Example: the floor was wet and nobody fell = “Nobody”. Someone slipped and was caught = “Nearly happened, was caught”.")
+     :(qState.plainType!==null&&qState.plainType<=3)?(ar?"مثال: الدواء ما وصلش لحد = «لا حد». اتلحق قبل ما يوصل للمريض = «كانت هتحصل واتلحقت».":"Example: it reached nobody = “Nobody”. Caught before reaching the patient = “Nearly happened, was caught”.")
+     :(ar?"مثال: شفت المشكلة ومحدش اتضرر = «لا حد». كانت هتحصل واتلحقت في آخر لحظة = «كانت هتحصل واتلحقت».":"Example: you saw the problem and nobody was harmed = “Nobody”. It nearly happened and was caught = “Nearly happened, was caught”."))
     +'<div class="qbig" role="radiogroup">'
     +[["none",ar?"لا حد اتأثر":"Nobody was affected"],["caught",ar?"كانت هتحصل واتلحقت":"It nearly happened and was caught"],
       ["affected",ar?"مريض أو حد اتأثر":"A patient or someone was affected"],["unsure",ar?"مش متأكد":"Not sure"]]
@@ -8178,15 +8229,32 @@ function renderStep(){
    /* Visitor only: mandatory reporting dept + specialty, pre-suggested,
       then plain-words summary + send on the same screen. */
    var sugMoh=(qState.occMohDept!==null&&qState.occMohDept!==undefined)?qState.occMohDept:((qState.dept!==null&&typeof DEPT_TO_MOH!=="undefined")?DEPT_TO_MOH[qState.dept]:null);
+   /* V127: reporter departments the official 46 do not name
+      (inpatient/nursing/admin/maintenance/security) are plain
+      options mapped behind scenes to official «أخرى» (40) with a
+      Quality-confirm flag — employee/nurse never forced to hunt
+      «أخرى» in a 46 list. No official value invented. */
+   var sugPlain=qState.dept===1?(ar?"القسم الداخلي":"Inpatient ward")
+     :qState.dept===11?(ar?"الإدارة والخدمات المساندة":"Administration & support services"):null;
    html+=qQuestionHead(ar,7,ar?"بتشتغل فين وتخصصك إيه؟":"Where do you work, and what is your specialty?",
      ar?"دول مطلوبين قبل الإرسال عشان الجودة تعرف البلاغ جاي من أي قسم. اسمك مش مطلوب.":"These are required before sending so Quality knows which department the report comes from. Your name is not required.")
-    +(sugMoh!==null&&sugMoh!==undefined&&qState.reporterDept===null
-      ?'<p class="conf-note">'+esc(ar?"بتشتغل في نفس قسم الحدوث؟ ":"Do you work in the same department? ")+'<b>'+esc(mohDeptLabel(sugMoh,ar))+'</b> '
+    +(((sugMoh!==null&&sugMoh!==undefined)||sugPlain)&&qState.reporterDept===null
+      ?'<p class="conf-note">'+esc(ar?"بتشتغل في نفس قسم الحدوث؟ ":"Do you work in the same department? ")+'<b>'+esc(sugPlain||mohDeptLabel(sugMoh,ar))+'</b> '
        +'<button type="button" class="btn ghost small" id="qSameDept">'+esc(ar?"أيوه، بشتغل هناك":"Yes, I work there")+'</button></p>':"")
     +'<div class="field"><label for="qReporterDept">'+esc(ar?"بتشتغل فين؟ *":"Where do you work? *")+'</label>'
-    +'<input class="qsearch" type="search" data-q-select-search="qReporterDept" placeholder="'+esc(ar?"ابحث: صيدلية، تمريض، معمل…":"Search: pharmacy, nursing, lab…")+'" aria-label="'+esc(ar?"ابحث في الأقسام":"Search departments")+'">'
+    +'<input class="qsearch" type="search" data-q-select-search="qReporterDept" placeholder="'+esc(ar?"ابحث: قسم داخلي، إدارة، صيانة، أشعة…":"Search: inpatient, admin, maintenance, radiology…")+'" aria-label="'+esc(ar?"ابحث في الأقسام":"Search departments")+'">'
     +'<select id="qReporterDept"><option value="">'+esc(ar?"— اختر قسمك —":"— Choose your department —")+'</option>'
-    +(window.OVRMOH?OVRMOH.departments:[]).map(function(d,i){return '<option value="'+i+'"'+(qState.reporterDept===i?" selected":"")+'>'+esc(ar?d.ar:d.en)+'</option>';}).join("")+'</select></div>'
+    +'<optgroup label="'+esc(ar?"أقسام عامة":"General departments")+'">'
+    +[["plain:القسم الداخلي|Inpatient ward",ar?"القسم الداخلي":"Inpatient ward"],
+      ["plain:التمريض|Nursing",ar?"التمريض":"Nursing"],
+      ["plain:الإدارة والخدمات المساندة|Administration & support services",ar?"الإدارة والخدمات المساندة":"Administration & support services"],
+      ["plain:الصيانة والهندسة الطبية|Maintenance & medical engineering",ar?"الصيانة والهندسة الطبية":"Maintenance & medical engineering"],
+      ["plain:الأمن|Security",ar?"الأمن":"Security"],
+      ["plain:النظافة|Housekeeping",ar?"النظافة":"Housekeeping"],
+      ["plain:المخازن العامة|General stores",ar?"المخازن العامة":"General stores"]]
+      .map(function(o){return '<option value="'+esc(o[0])+'"'+(qState.reporterDeptPlain===o[1]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")
+    +'</optgroup><optgroup label="'+esc(ar?"أقسام الوزارة الرسمية (46)":"Official Ministry departments (46)")+'">'
+    +(window.OVRMOH?OVRMOH.departments:[]).map(function(d,i){return '<option value="'+i+'"'+(!qState.reporterDeptPlain&&qState.reporterDept===i?" selected":"")+'>'+esc(ar?d.ar:d.en)+'</option>';}).join("")+'</optgroup></select></div>'
     +(function(){
       /* V125: any team member, one tap. Plain role chips always
          visible; the smart suggestion is only a labelled guess beside
@@ -8196,7 +8264,7 @@ function renderStep(){
       var head='<div class="field"><span id="qSpecLabel"><b>'+esc(ar?"تخصصك إيه؟ *":"What is your specialty? *")+'</b></span>'
         +'<p class="sub">'+esc(ar?"أي حد من فريق العمل يقدر يبلّغ: اختر شغلتك بضغطة واحدة.":"Anyone on the team can report: choose your job with one tap.")+'</p>';
       if(qState.reporterSpecialty&&!qState.specEditing)
-        return head+'<p class="qdone" id="qReporterSpecialty" tabindex="-1"><span>'+esc(qSpecialtyLabel(ar,qState.reporterSpecialty))+'</span>'
+        return head+'<p class="qdone" id="qReporterSpecialty" tabindex="-1"><span>'+esc(qSpecSummaryLabel(ar))+'</span>'
           +'<button type="button" id="qSpecChange">'+esc(ar?"تغيير":"Change")+'</button></p></div>';
       var html=head;
       if(sugSpec!==null&&!qState.specSuggestDismissed)
@@ -8237,7 +8305,7 @@ function renderStep(){
  html+=nav;
  box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");
  renderLiveSummary();qNavSync();
- function goStep(n){saveText();qStep=Math.max(0,Math.min(total-1,n));saveDraft();renderStep();
+ function goStep(n){saveText();qAttemptedStep=-1;qStep=Math.max(0,Math.min(total-1,n));saveDraft();renderStep();
    var h=box.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}window.scrollTo(0,0);}
  box.querySelectorAll("[data-q-goto-step]").forEach(function(b){b.addEventListener("click",function(){goStep(+b.getAttribute("data-q-goto-step"));});});
  box.querySelectorAll("[data-danger]").forEach(function(b){b.addEventListener("click",function(){
@@ -8255,7 +8323,8 @@ function renderStep(){
    if(descEl.value.trim())qClearError(descEl);
    saveDraft();renderLiveSummary();});
  box.querySelectorAll("[data-q-suggest-dept2]").forEach(function(b){b.addEventListener("click",function(){
-   qState.dept=+b.getAttribute("data-q-suggest-dept2");qState.subDept=null;saveDraft();goStep(3);});});
+   var p=b.getAttribute("data-q-suggest-dept2").split(":");
+   qState.dept=+p[0];qState.subDept=p[1]===""?null:+p[1];saveDraft();goStep(3);});});
  box.querySelectorAll("[data-q-suggest-type]").forEach(function(b){b.addEventListener("click",function(){
    qState.plainType=+b.getAttribute("data-q-suggest-type");qDerive();saveDraft();goStep(4);});});
  var sno=$("qSuggestNo");if(sno)sno.addEventListener("click",function(){qState.suggestDismissed=true;saveDraft();renderStep();});
@@ -8263,7 +8332,7 @@ function renderStep(){
    var p=b.getAttribute("data-deptpair").split(":");qState.dept=+p[0];qState.subDept=+p[1];
    qDeptPrefilled=false;qDeptQuery="";qDeptShowAll=false;saveDraft();goStep(3);});});
  box.querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){
-   qState.dept=+b.getAttribute("data-dept");qState.subDept=null;qDeptShowAll=false;saveDraft();renderStep();});});
+   qState.dept=+b.getAttribute("data-dept");qState.subDept=null;qDeptShowAll=false;saveDraft();goStep(3);});});
  box.querySelectorAll("[data-subdept]").forEach(function(b){b.addEventListener("click",function(){
    qState.subDept=+b.getAttribute("data-subdept");qDeptPrefilled=false;saveDraft();goStep(3);});});
  var allBtn=$("qDeptAll");if(allBtn)allBtn.addEventListener("click",function(){qDeptShowAll=true;renderStep();});
@@ -8318,10 +8387,21 @@ function renderStep(){
  [["qEscWho","escWho"],["qActionNote","actionNote"],["qContact","contact"]].forEach(function(p){
    var el=$(p[0]);if(el)el.addEventListener("input",function(){qState[p[1]]=el.value;qDerive();saveDraft();});});
  var sd=$("qSameDept");if(sd)sd.addEventListener("click",function(){
-   qState.reporterDept=(qState.occMohDept!==null&&qState.occMohDept!==undefined)?qState.occMohDept:DEPT_TO_MOH[qState.dept];saveDraft();renderStep();
+   if(qState.dept===1||qState.dept===11){
+     qState.reporterDept=40; /* official «أخرى» behind scenes */
+     qState.reporterDeptPlain=qState.dept===1?(ar?"القسم الداخلي":"Inpatient ward"):(ar?"الإدارة والخدمات المساندة":"Administration & support services");
+   }else{
+     qState.reporterDept=(qState.occMohDept!==null&&qState.occMohDept!==undefined)?qState.occMohDept:DEPT_TO_MOH[qState.dept];
+     qState.reporterDeptPlain="";}
+   saveDraft();renderStep();
    var rs=$("qReporterSpecialty");if(rs)rs.focus();});
  var rd=$("qReporterDept");if(rd)rd.addEventListener("change",function(){
-   qState.reporterDept=rd.value===""?null:+rd.value;saveDraft();renderLiveSummary();});
+   if(rd.value.indexOf("plain:")===0){
+     qState.reporterDept=40;
+     qState.reporterDeptPlain=rd.value.slice(6).split("|")[ar?0:1];
+   }else{
+     qState.reporterDept=rd.value===""?null:+rd.value;qState.reporterDeptPlain="";}
+   saveDraft();renderLiveSummary();});
  function qPickSpec(v,confirm){qState.reporterSpecialty=String(v);qState.specPlainConfirm=!!confirm;
    qState.specEditing=false;qState.specOtherOpen=false;saveDraft();renderStep();
    var sb=$("qSummarySend");if(sb)sb.focus();}
@@ -8365,7 +8445,7 @@ function renderStep(){
    toast(ar?"حُذفت المسودة نهائيًا — ابدأ بلاغًا جديدًا.":"Draft deleted permanently — start a new report.");});
  var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){goStep(qStep-1);});
  var nx=$("qNextBtn");if(nx)nx.addEventListener("click",function(){
-   saveText();qDerive();
+   saveText();qDerive();qAttemptedStep=qStep;
    var err=qStepError(qStep,ar);
    if(err){renderStep();qShowErrors([err]);return;}
    goStep(qStep+1);});
@@ -8420,7 +8500,7 @@ function submitQuick(){
   if(qSubmitting)return; /* double-tap guard */
   saveText();qAutoCorrect();prefillDept();qDerive();var t=T[lang],ar=lang==="ar";
   var _serrs=qAllErrors(ar);
-  if(_serrs.length){qStep=_serrs[0].step;renderStep();qShowErrors(_serrs);return;}
+  if(_serrs.length){qStep=_serrs[0].step;qAttemptedStep=qStep;renderStep();qShowErrors(_serrs);return;}
   if(!qState.submissionId)qState.submissionId=window.OVRReporting?OVRReporting.newSubmissionId():"sub-"+Date.now(); /* V122: id from first save, shared across tabs via the draft */
   qState.submissionState="SUBMITTING";qSubmitting=true;
   var sendBtn=$("qSummarySend");if(sendBtn)sendBtn.disabled=true;

@@ -2641,7 +2641,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('شفت…')&&login.includes('المكان فيه…')
     &&login.includes('تسريب مياه في الممر')&&login.includes('مش عارف القسم')
     &&login.includes('أي حد من فريق العمل يقدر يبلّغ'));
-  T('V126-cache','cache/libs v126',CUR_VER===126&&sw.includes('ovr-shell-v126')&&login.includes('?v=126')&&proto.includes('?v=126'));
+  T('V126-cache','cache/libs v126 superseded by v127',CUR_VER>=126&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
   /* V126 scenario matrix: all expected scenarios, available data only */
   const _types=[...login.matchAll(/\{ar:"([^"]+)",en:"[^"]+",cat:(\d+),sub:(\d+|null),keys:"([^"]*)"\}/g)]
@@ -2662,6 +2662,34 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V126-options-smart','frequent types first + عرض الكل + search; broad action chips incl maintenance',
     login.includes('عرض كل الأنواع')&&login.includes('data-freq')
     &&login.includes('اتصلت بالصيانة أو الأمن')&&login.includes('شلت الخطر أو عزلته'));
+
+  /* V127 live-trial defects: nurse wet floor + employee corridor leak */
+  T('V127-place-phrase-wins','explicit place phrase wins, role words never suggest place, ambiguous=no suggestion',
+    login.includes('Q_PLACE_PHRASES')&&login.includes('role words (تمريض/ممرضة/صيدلي/موظف)')
+    &&login.includes('hits.length!==1')&&login.includes('ar:"القسم الداخلي"')
+    &&login.includes('qWhereLabel')&&!login.includes('t.depts[sugDept]'));
+  T('V127-error-after-attempt','error only after attempted advance/send, calm style, clears on answer',
+    login.includes('qAttemptedStep!==qStep')&&login.includes('never red on arrival')
+    &&login.includes('#fff8e6')&&login.includes('qAttemptedStep=qStep'));
+  T('V127-spec-summary-plain','summary shows reporter plain label موظف / إداري, official كاتب behind scenes',
+    login.includes('qSpecSummaryLabel')&&login.includes('never the official behind-scenes value')
+    &&login.includes('esc(qSpecSummaryLabel(ar))'));
+  T('V127-reporter-dept-plain','Q8 plain admin/maintenance/support + all 46 official, Quality confirm, no invented value',
+    login.includes('الإدارة والخدمات المساندة')&&login.includes('الصيانة والهندسة الطبية')
+    &&login.includes('أقسام الوزارة الرسمية (46)')&&login.includes('reporterDeptPlain')
+    &&login.includes('reporterDeptConfirm'));
+  T('V127-unknown-place-words','مش عارف القسم keeps plain place words, never أخرى — أخرى',
+    login.includes('القسم غير محدد، الجودة تحدد')&&login.includes('qPlaceWordsFromDesc')
+    &&login.includes('never degrades to «أخرى — أخرى»'));
+  T('V127-no-pharmacy-bias','balanced frequent places pharmacy last, neutral placeholder, type order, contextual Q5 example',
+    login.includes('pharmacy not first')&&login.includes('ابحث: قسم داخلي، إدارة، صيانة، أشعة…')
+    &&!login.includes('ابحث: صيدلية، تمريض، معمل…')
+    &&login.includes('rank=[4,12,6,0,14,18,11,19]')
+    &&login.includes('الأرضية كانت مبلولة ومحدش وقع'));
+  T('V127-clicks','suggestion accept + dept tap auto-advance, same-dept plain one tap',
+    login.includes('data-q-suggest-dept2')&&login.includes('qState.reporterDeptPlain=qState.dept===1')
+    &&login.includes('goStep(3);});});'));
+  T('V127-cache','cache/libs v127',CUR_VER===127&&sw.includes('ovr-shell-v127')&&login.includes('?v=127')&&proto.includes('?v=127'));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
