@@ -731,7 +731,10 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){display:flex;align-items:center;gap:10px;min-height:44px}
 label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0}
 </style>
-</head><body>
+<style id="v122-a11y">/* V122 touch targets >=44px + visible focus */
+header nav a,header .util-links a,footer a,.card a,.mod a,.handbook a,[class*="handbook"] a{min-height:44px;display:inline-flex;align-items:center;padding-top:.35rem;padding-bottom:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal,#0b6e63);outline-offset:2px}
+</style></head><body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
 <header><div class="nav">
@@ -945,11 +948,11 @@ document.getElementById("logout").addEventListener("click",function(){
   {h:t('الجودة والامتثال','Quality & Compliance'),items:[
    [t('الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'),t('مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'),'modules.html#quality'],
    [t('مؤشرات الجودة','Quality Indicators'),t('ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'),'modules.html#quality'],
-   [t('منسقو جودة','Quality Coordinators'),t('منسق معروف لكل قسم.','A known coordinator for every department.'),'modules.html#quality'],
+   [t('دعم الجودة','Quality support'),t('مساعدة قسم الجودة عند الحاجة؛ لا منسق موثق لكل قسم بعد.','Quality Department help when needed; no documented coordinator for every department yet.'),'modules.html#quality'],
    [t('جاهزية وتجربة','Readiness & Pilot'),t('بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'),'modules.html#quality']]},
   {h:t('التعلم','Learning'),items:[
    [t('نماذج ومراجع','Templates & References'),t('تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'),'modules.html#learn'],
-   [t('تدريب إلزامي','Mandatory Training'),t('وحدات قصيرة لكل دور.','Short units for every role.'),'modules.html#learn']]}
+   [t('تدريب إلزامي','Mandatory Training'),t('دليل لكل دور؛ التدريب قيد الاعتماد.','Guide for every role; training pending approval.'),'modules.html#learn']]}
  ];
  var panel=document.createElement('div');panel.className='mega-panel';panel.setAttribute('role','menu');
  panel.setAttribute('aria-label',t('وحدات النظام','System Modules'));
@@ -975,7 +978,7 @@ document.getElementById("logout").addEventListener("click",function(){
  document.addEventListener('click',function(e){if(!wrap.contains(e.target))close();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){close();link.focus();}});
 
- var pairs=[['السلامة والمخاطر','Safety & Risk'],['بلاغات الحوادث','Event Reporting'],['بلاغ قصير موجّه ومتابعة حالة.','Short guided report and case tracking.'],['تحقيق الأسباب الجذرية RCA','Root Cause Analysis'],['خط زمني وعوامل مساهمة وسبب جذري.','Timeline, contributory factors, root cause.'],['أمان وصلاحيات','Security & Permissions'],['أدوار مفروضة وسجل تدقيق.','Enforced roles and audit log.'],['الجودة والامتثال','Quality & Compliance'],['الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'],['مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'],['مؤشرات الجودة','Quality Indicators'],['ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'],['منسقو جودة','Quality Coordinators'],['منسق معروف لكل قسم.','A known coordinator for every department.'],['جاهزية وتجربة','Readiness & Pilot'],['بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'],['التعلم','Learning'],['نماذج ومراجع','Templates & References'],['تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'],['تدريب إلزامي','Mandatory Training'],['وحدات قصيرة لكل دور.','Short units for every role.'],['كل الوحدات في مكان واحد، بأقل عدد من النقرات.','Every module in one place, in the fewest clicks.'],['عرض كل الوحدات ←','View all modules →']];
+ var pairs=[['السلامة والمخاطر','Safety & Risk'],['بلاغات الحوادث','Event Reporting'],['بلاغ قصير موجّه ومتابعة حالة.','Short guided report and case tracking.'],['تحقيق الأسباب الجذرية RCA','Root Cause Analysis'],['خط زمني وعوامل مساهمة وسبب جذري.','Timeline, contributory factors, root cause.'],['أمان وصلاحيات','Security & Permissions'],['أدوار مفروضة وسجل تدقيق.','Enforced roles and audit log.'],['الجودة والامتثال','Quality & Compliance'],['الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'],['مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'],['مؤشرات الجودة','Quality Indicators'],['ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'],['دعم الجودة','Quality support'],['مساعدة قسم الجودة عند الحاجة؛ لا منسق موثق لكل قسم بعد.','Quality Department help when needed; no documented coordinator for every department yet.'],['جاهزية وتجربة','Readiness & Pilot'],['بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'],['التعلم','Learning'],['نماذج ومراجع','Templates & References'],['تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'],['تدريب إلزامي','Mandatory Training'],['وحدات قصيرة لكل دور.','Short units for every role.'],['كل الوحدات في مكان واحد، بأقل عدد من النقرات.','Every module in one place, in the fewest clicks.'],['عرض كل الوحدات ←','View all modules →']];
  var lb=document.getElementById('langBtn');
  if(lb)lb.addEventListener('click',function(){setTimeout(function(){
    var toEn=document.documentElement.lang==='en';

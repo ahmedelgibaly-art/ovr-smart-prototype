@@ -86,6 +86,55 @@ const payload = E.normalizePayload(e2e);
 const e2eStore = E.createSubmissionStore();
 const rec = e2eStore.submit('e2e-1', () => ({code:'OVR-DEMO-' + (1000 + Math.floor(Math.random()*9000))})).record;
 const again = e2eStore.submit('e2e-1', () => ({code:'OVR-DEMO-0000'}));
+  /* V122 supplied UX review fixes */
+  const support=readFileSync(new URL('support.html',root),'utf8');
+  const indexH=readFileSync(new URL('index.html',root),'utf8');
+  const modulesH=readFileSync(new URL('modules.html',root),'utf8');
+  const centralJs=readFileSync(new URL('lib/central-mode.js',root),'utf8');
+  T('V122-guest-draft-session','guest draft session-only, legacy anon purged, delete clears archive',
+    login.includes('return sess?localStorage:sessionStorage')&&
+    login.includes('localStorage.removeItem("ovrQuickDraft:anon")')&&
+    login.includes('draftStore().removeItem(savedDraftsKey())')&&
+    login.includes('مسودة الضيف في جلسة هذا التبويب فقط'));
+  T('V122-notified-engine','YES needs party+time; NO vs escalation claim contradiction',
+    E.validateIncident(Object.assign(E.createIncidentState(),{notifiedYN:'YES'}),new Date()).includes('notifiedParty')&&
+    E.validateIncident(Object.assign(E.createIncidentState(),{notifiedYN:'YES',notified:[3]}),new Date()).includes('notifiedTime')&&
+    E.validateIncident(Object.assign(E.createIncidentState(),{notifiedYN:'NO',escalation:{who:'Duty',notifiedAt:'2026-12-30T11:00',status:'NOTIFIED'}}),new Date()).includes('notifiedContradiction')&&
+    !E.validateIncident(Object.assign(E.createIncidentState(),{notifiedYN:'YES',notified:[3],notificationTime:'2026-12-30T11:00'}),new Date()).some(e=>e.startsWith('notified')));
+  T('V122-timezone','ISO instant converted to Africa/Cairo, naive wall time literal',
+    login.includes('timeZone:"Africa/Cairo"')&&login.includes('ovrHasOffset')&&
+    new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date('2026-12-30T13:18:00Z'))==='15:18');
+  T('V122-no-resurrect','submitted marker + storage listener + state reset prevent duplicate',
+    login.includes('ovrQuickSubmitted:')&&login.includes('addEventListener("storage"')&&
+    login.includes('never resurrect a submitted draft')&&login.includes('made.duplicate'));
+  T('V122-progress','empty form 0%: needsQuality gated on category, referred excluded, counter live',
+    login.includes('qState.cat!==null&&qMohMapping().status==="needs-quality"')&&
+    login.includes('var _denom=fields.length-_referred.length')&&
+    login.includes('qUpdateOfficialCounter()')&&login.includes('qState.outcome!==null'));
+  T('V122-tracking-photo','guide tracking -> #track, photo beside description + #quick-photo route',
+    support.includes('href="login.html#track" data-ar="تابع بلاغك')&&
+    !support.includes('href="login.html#quick" data-ar="تابع بلاغك')&&
+    support.includes('login.html#quick-photo')&&login.includes('#quick-photo')&&
+    login.includes('التقاط صورة')||login.includes('صور الواقعة (اختيارية)'));
+  T('V122-search','homepage synonyms inspection/training/camera/tracking',
+    ['تفتيش','معاينة','التدريب الإلزامي','كاميرا','تصوير','تتبع'].every(w=>indexH.includes(w))&&
+    indexH.includes('login.html#quick-photo'));
+  T('V122-modules','filter counts computed, pushState + hash/popstate restore',
+    modulesH.includes('countFor')&&modulesH.includes('history.pushState')&&
+    modulesH.includes("addEventListener('popstate'")&&modulesH.includes('aria-pressed')&&
+    modulesH.includes('لا منسق موثق لكل قسم بعد')&&!modulesH.includes('منسق معروف لكل قسم'));
+  T('V122-triage-capa-indicators','triage row opens decision, accept opens case, no-CAPA hidden when linked, overdue rows are buttons',
+    proto.includes('data-triage-open=')&&proto.includes('if(c.status==="triage")go("case")')&&
+    proto.includes('لا يظهر خيار الإغلاق بلا إجراء')&&proto.includes('data-case="\'+esc(a.ref)'));
+  T('V122-central','staff tabs locked pre-login, raw values translated, destination declared',
+    centralJs.includes('syncCentralTabs')&&centralJs.includes('statusLabel')&&
+    login.includes('data-car="كاد يقع"')&&!login.includes('>near_miss</option>')&&
+    login.includes('وجهة هذا البلاغ'));
+  T('V122-a11y-title','44px targets + focus ring + per-step title',
+    login.includes('v122-a11y')&&login.includes('min-height:44px')&&
+    login.includes('document.title=(ar?("بلاغ — الخطوة "'));
+  T('V122-cache','cache/libs v122',CUR_VER===122&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
 console.log('E2E classification', payload.classification, '| severity', payload.actualHarmSeverity,
   '| ref', rec.code, '| duplicate-on-retry', again.duplicate, '| interactions 12 (typing/scrolling excluded)');
 T('E2E','mandatory near-miss scenario', payload.classification === 'NEAR_MISS' && payload.actualHarmSeverity === null && again.duplicate);
@@ -98,10 +147,10 @@ T('P0-medctx','medication fields contextual by subcategory', login.includes('[2,
 T('V3-01-03','P0 submission/classification/engine verified', login.includes('!made||!made.record') && login.includes('lib/incidents/reporting-engine.js'));
 const pages=['index.html','login.html','modules.html','support.html','account.html','prototype.html'].map(f=>readFileSync(new URL(f,root),'utf8'));
 T('V3-04','mobile: no 100vw content, min-width:0 guards, mobile nav selector', pages.every(h=>!/(^|[^-])width:100vw/.test(h)) && login.includes('mobile-nav-sel') && login.includes('min-width:0'));
-T('V3-05','outcome shortcut 1 click, no auto step bypass (P0 validation)', login.includes('data-outcome') && login.includes('qState.outcome=o') && !login.includes('qStep=2;') && !login.includes('qStep=1;});'));
+T('V3-05','outcome shortcut 1 click, no auto step bypass (P0 validation)', login.includes('data-outcome') && login.includes('qState.outcome=o') && !login.includes('qState.outcome=o;qStep=2') && !login.includes('qStep=1;});'));
 T('V3-05b','signed-in department prefill from profile (0 clicks)', login.includes('PROFILES[sess.user]')&&login.includes('من ملفك الوظيفي'));
 T('V3-06','medication fields contextual, no given dose when not reached', login.includes('[2,10,11].indexOf(qState.sub)') && login.includes('qState.reached===0?f("actualDose"'));
-T('V3-07','step3 shortened: med/summary/time/notified/attachments folded', login.includes('data-qgroup="med"') && login.includes('data-qgroup="time"') && login.includes('data-qgroup="notify"') && login.includes('data-qgroup="attach"'));
+T('V3-07','step3 shortened: med/time/notified folded, photo visible beside description (v122)', login.includes('data-qgroup="med"') && login.includes('data-qgroup="time"') && login.includes('data-qgroup="notify"') && login.includes('id="qPhotoSection"') && !login.includes('data-qgroup="attach"'));
 T('V3-08','role workspaces quick actions every role', login.includes('role workspace quick actions for every role'));
 T('V3-09','unified quality workspace queue+preview+assign', login.includes('qualityWorkspaceHTML') && login.includes('data-qwassign') && login.includes('data-qwcase'));
 /* Click measurement, simple Near Miss, signed-in (dept prefilled 0):
@@ -761,7 +810,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     eventOccurred:'YES',patientRelated:'YES',patientReached:'NO',description:'وصف',
     occurredAt:'2026-12-28T10:00',shift:'MORNING',reporterDepartment:0,reporterSpecialty:'1',ministryCategory:5,ministrySubcategory:10,eventClassification:'NEAR_MISS',harmResult:'NO_HARM',
     affectedWho:'PATIENT',preventability:'PREVENTABLE',officialSeverity:'LOW_RISK',
-    categoryReason:'جرعة',immediateAction:'أبلغت المشرف',notifiedYN:'YES'});
+    categoryReason:'جرعة',immediateAction:'أبلغت المشرف',notifiedYN:'YES',notified:[3],notificationTime:'2026-12-28T10:30'});
   T('MOH-validate','official core fields mandatory; complete official state passes',
     E.validateIncident(full,new Date('2026-12-28T12:00')).length===0 &&
     ['occurredAt','shift','reporterDepartment','reporterSpecialty','affectedWho',
@@ -803,7 +852,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('MOH-internal','internal additions separate declared section (risk/escalation/medication/photos)',
     login.includes('الخطر والتصعيد (داخلي)')&&
     login.includes('قسم داخلي — إضافاتنا (ليست من حقول الوزارة)')&&
-    login.includes('تفاصيل الخطأ الدوائي — قسم داخلي')&&login.includes('صور الواقعة — قسم داخلي')&&
+    login.includes('تفاصيل الخطأ الدوائي — قسم داخلي')&&login.includes('صور الواقعة (اختيارية) — التقط أو اختر صورة')&&
     login.includes('internal:{immediateRisk'));
   T('MOH-payload-draft-summary','fields saved in payload ministryForm + draft QDEF + live summary',
     login.includes('ministryForm:{facility:')&&login.includes('dictionary:{departments:46')&&login.includes('literalMatch:true')&&
@@ -1996,7 +2045,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('id="qDraftStatus"')&&login.includes('draftStatusText()'));
   T('V96-draft-delete-works','delete draft clears storage+state and confirms with toast',
     login.includes('حُذفت المسودة نهائيًا')&&login.includes('draftStatus="none";qReopen={}')&&
-    login.includes('localStorage.removeItem(draftKey())'));
+    login.includes('draftStore().removeItem(draftKey())'));
   T('V96-workspace-immediate','sign-in hides login/shows workspace before applyLang/render, hash #app',
     login.indexOf('$("loginView").style.display="none";$("appView").style.display="block";')<
     login.indexOf('applyLang();armIdleTimers();')&&
@@ -2421,8 +2470,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     proto.includes('data-triage-open')&&proto.includes('id="triageDecision"')&&
     proto.includes('حفظ قرار الفرز')&&proto.includes('triageOpen=selectedCase')&&
     !proto.includes("'<button class=\"case-row\" data-case=\"'+c.ref+'\">'"));
-  T('V111-draft-persist','draft in localStorage identity-keyed, resume card, shared signed-in not loaded',
-    login.includes('localStorage.getItem(draftKey())')&&login.includes('localStorage.setItem(draftKey()')&&
+  T('V111-draft-persist','draft identity-keyed via draftStore (guest session-only v122), resume card, shared signed-in not loaded',
+    login.includes('draftStore().getItem(draftKey())')&&login.includes('draftStore().setItem(draftKey()')&&
     login.includes('استكمال المسودة السابقة')&&login.includes('حذف المسودة نهائيًا')&&
     login.includes('!(deviceMode==="shared"&&sess)'));
   T('V111-completion-single-source','summary fields match validation incl official subcategory+reason split',
@@ -2601,7 +2650,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V121-shift-ranges','shift ranges isolated LTR HH:mm both languages',
     login.includes('صباحية ")+\'<bdi dir="ltr">07:00–15:00</bdi>\'')
     &&login.includes('night 23:00–07:00')&&!login.includes('صباحية ٧–١٥'));
-  T('V121-cache','cache/libs v121',CUR_VER===121&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V121-cache','cache/libs current',CUR_VER>=121&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

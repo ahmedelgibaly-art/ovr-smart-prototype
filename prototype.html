@@ -518,7 +518,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){display:flex;align-items:center;gap:10px;min-height:44px}
 label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0}
 </style>
-</head>
+<style id="v122-a11y">/* V122 touch targets >=44px + visible focus */
+header nav a,header .util-links a,footer a,.card a,.mod a,.handbook a,[class*="handbook"] a{min-height:44px;display:inline-flex;align-items:center;padding-top:.35rem;padding-bottom:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal,#0b6e63);outline-offset:2px}
+</style></head>
 <body>
 <div class="demo-banner" id="demoBanner"></div>
 <header class="top">
@@ -539,9 +542,9 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=121"></script>
-<script src="lib/incidents/reporting-engine.js?v=121"></script>
-<script src="lib/incidents/demo-records.js?v=121"></script>
+<script src="lib/incidents/moh-dictionary.js?v=122"></script>
+<script src="lib/incidents/reporting-engine.js?v=122"></script>
+<script src="lib/incidents/demo-records.js?v=122"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
@@ -959,7 +962,7 @@ function viewTriage(){
  h+='<div class="row" style="margin-bottom:14px"><span class="badge b-danger">'+list.filter(function(c){return c.prio==="urgent"}).length+" "+esc(L("عاجل بانتظار قرار","urgent awaiting decision"))+"</span>"+
   '<span class="badge b-info">'+list.length+" "+esc(L("بانتظار قرار الفرز","awaiting triage decision"))+"</span></div><h2>"+esc(L("بانتظار قرار الفرز","Awaiting triage decision"))+"</h2>";
  list.forEach(function(c){
-  h+='<button class="case-row" data-case="'+c.ref+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+"</span>"+
+  h+='<button class="case-row" data-triage-open="'+c.ref+'" aria-label="'+esc(L("ابدأ فرز ","Start triage ")+c.ref)+'"><span class="ref">'+c.ref+'</span><span class="grow"><span class="b">'+esc(catName(c.cat))+"</span>"+
    (c.sentinel?' <span class="badge b-danger">'+esc(L("اشتباه حدث جسيم","Suspected sentinel"))+"</span>":"")+
    '<br><span class="small muted">'+esc(L(c.desc[0],c.desc[1]))+"</span><br><span class='small muted'>"+
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
@@ -1070,7 +1073,9 @@ function viewCapa(){
   h+="</div>";
  });
  if(selCase&&!capas.some(function(a){return a.ref===selCase.ref;}))h+='<div class="card"><p>'+esc(L("لا CAPA مرتبط بهذه الحالة بعد.","No CAPA is linked to this case yet."))+'</p></div>';
- h+='<div class="card"><h2>'+esc(L("إغلاق بلاغ بلا CAPA","Close a report without CAPA"))+"</h2>"+
+ var _hasCapa=selCase&&capas.some(function(a){return a.ref===selCase.ref;});
+ if(_hasCapa)h+='<div class="card"><p>'+esc(L("يوجد إجراء CAPA مرتبط بهذه الحالة، فلا يظهر خيار الإغلاق بلا إجراء.","A CAPA action is linked to this case, so the close-without-action option is hidden."))+'</p></div>';
+ else h+='<div class="card"><h2>'+esc(L("إغلاق بلاغ بلا CAPA","Close a report without CAPA"))+"</h2>"+
   '<p class="hint">'+esc(L("جائز فقط بعد مراجعة جودة وسبب مكتوب واعتماد مسؤول، ويُراقب معدل الإغلاق بلا إجراء حتى لا يصبح مخرجًا سهلًا.",
    "Allowed only after quality review with a written reason and accountable approval; the no-action closure rate is monitored so it never becomes an easy exit."))+"</p>"+
   '<div class="field"><label for="noCapaReason">'+esc(L("سبب الإغلاق بلا إجراء","Reason for closing without action"))+
@@ -1129,9 +1134,10 @@ function viewIndicators(){
  h+='<div class="alert alert-info"><p>'+esc(L("زيادة البلاغات قد تعني ثقافة إبلاغ أفضل، لا سلامة أسوأ. ممنوع هدف «تقليل إجمالي البلاغات» لأنه يخلق حافزًا للإخفاء، ولا محور مزدوج يوحي بعلاقة سببية.",
   "More reports can mean a better reporting culture, not worse safety. A “reduce total reports” target is forbidden because it rewards hiding, and no dual axis implies causation."))+"</p></div>";
  h+='<div class="card"><h2>'+esc(L("قائمة عمل مرتبة بالأولوية","Prioritised work list"))+"</h2>"+
-  overdue.map(function(a){return '<div class="case-row"><span class="grow"><span class="b num">'+esc(a.ref)+
+  overdue.map(function(a){return '<button type="button" class="case-row" data-case="'+esc(a.ref)+'" aria-label="'+esc(L("فتح الحالة ","Open case ")+a.ref)+'"><span class="grow"><span class="b num">'+esc(a.ref)+
    '</span><br><span class="small muted">'+esc(L("CAPA متأخرة من مصدر السجلات المشترك","Overdue CAPA from the shared record source"))+'</span></span>'+
-   '<span class="badge b-danger">'+esc(L("متأخر","Overdue"))+"</span></div>"}).join("")+
+   '<span class="badge b-danger">'+esc(L("متأخر","Overdue"))+"</span></button>"}).join("")+
+  '<h3>'+esc(L("أولويات أخرى (ليست ضمن عدد CAPA المتأخرة أعلاه)","Other priorities (not part of the overdue CAPA count above)"))+'</h3>'+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("تحقيق سقوط متجاوز مهلة المراجعة","Fall investigation past review window"))+
    '</span><br><span class="small muted num">OVR-DEMO-1002</span></span><span class="badge b-warn">▲ '+esc(L("أولوية عالية","High priority"))+"</span></div>"+
   '<div class="case-row"><span class="grow"><span class="b">'+esc(L("حدث متكرر بعد CAPA سابقة يحتاج مراجعة فعالية","Recurrence after a previous CAPA needs effectiveness review"))+
@@ -1309,11 +1315,13 @@ function bind(){
   el.onchange=function(){triageFields[{tfPotential:"potential",tfRecurrence:"recurrence",tfSentinel:"sentinelConfirm",tfValidation:"validation"}[id]]=el.value}});
  var st=q("#saveTriage"); if(st)st.onclick=function(){
   var c=getCase();
+  if(!triageFields.validation){toast(L("اختر قرار البدء أولًا قبل حفظ الفرز.","Choose the start decision before saving triage."));var _v=q("#tfValidation");if(_v)_v.focus();return}
   if(triageFields.validation==="waiting")c.status="waiting";
   else if(triageFields.validation==="merged")c.status="merged";
   else if(c.status==="new")c.status="triage";
   if(c.shared){var all=sharedStore();if(all[c.ref]){all[c.ref].stage=c.status==="closed"?4:c.status==="capa"?3:c.status==="invest"?2:1;all[c.ref].status=c.status==="closed"?"resolved":c.status==="new"?"new":"triage";try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(all));}catch(e){}}}
-  toast(L("حُفظ فرز الحالة التجريبية ","Demo triage saved for ")+c.ref); triageOpen=null; render()};
+  toast(L("حُفظ فرز الحالة التجريبية ","Demo triage saved for ")+c.ref); triageOpen=null;
+  if(c.status==="triage")go("case");else render()}; /* V122 accept opens case directly */
  var tr=q("#toRca"); if(tr)tr.onclick=function(){go("rca")};
  var tc=q("#toCapa"); if(tc)tc.onclick=function(){go("capa")};
  var sr=q("#saveRca"); if(sr)sr.onclick=function(){
@@ -1331,6 +1339,7 @@ function bind(){
  var cn=q("#closeNoCapa"); if(cn)cn.onclick=function(){
   var c=acceptedCase(),r=q("#noCapaReason").value.trim();
   if(!c){toast(L("اختر حالة مقبولة أولًا — لا إغلاق لمرجع غير محدد.","Pick an accepted case first — no closure for an unspecified reference."));return}
+  if(capas.some(function(a){return a.ref===c.ref&&a.status!=="closed"})){toast(L("يوجد CAPA مفتوح مرتبط بهذه الحالة — لا إغلاق بلا إجراء.","An open CAPA is linked to this case — no close-without-action."));return}
   if(!r){toast(L("الإغلاق بلا CAPA يحتاج سببًا مكتوبًا.","Closing without CAPA requires a written reason."));q("#noCapaReason").focus();return}
   c.status="closed";c.noCapaReason=r;
   toast(L("أُغلقت الحالة التجريبية ","Demo case closed ")+c.ref+L(" بلا CAPA بسبب موثق، وسيُراقب معدل الإغلاق بلا إجراء."," without CAPA with a documented reason; the no-action closure rate will be monitored."));render()};

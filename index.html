@@ -971,7 +971,10 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){display:flex;align-items:center;gap:10px;min-height:44px}
 label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0}
 </style>
-</head>
+<style id="v122-a11y">/* V122 touch targets >=44px + visible focus */
+header nav a,header .util-links a,footer a,.card a,.mod a,.handbook a,[class*="handbook"] a{min-height:44px;display:inline-flex;align-items:center;padding-top:.35rem;padding-bottom:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal,#0b6e63);outline-offset:2px}
+</style></head>
 <body class="ux-compact" id="top">
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
@@ -1344,7 +1347,7 @@ texts();
    [t('جاهزية وتجربة','Readiness & Pilot'),t('بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'),'modules.html#quality']]},
   {h:t('التعلم','Learning'),items:[
    [t('نماذج ومراجع','Templates & References'),t('تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'),'modules.html#learn'],
-   [t('تدريب إلزامي','Mandatory Training'),t('وحدات قصيرة لكل دور.','Short units for every role.'),'modules.html#learn']]}
+   [t('تدريب إلزامي','Mandatory Training'),t('دليل لكل دور؛ التدريب قيد الاعتماد.','Guide for every role; training pending approval.'),'modules.html#learn']]}
  ];
  var panel=document.createElement('div');panel.className='mega-panel';panel.setAttribute('role','menu');
  panel.setAttribute('aria-label',t('وحدات النظام','System Modules'));
@@ -1444,11 +1447,29 @@ el.innerHTML=(en?n[1]:n[0])+' — <a href="login.html#app">'+(en?"Open my worksp
 </script>
 <button type="button" class="btn ghost ux-more" id="uxMoreInfo" aria-expanded="false">المزيد عن النظام</button>
 <script>
-(function(){var items=[["بلاغ جديد","new report","login.html#quick"],["مساحة عملي","my workspace","login.html#app"],["متابعة بلاغ","track report","login.html#track"],["مركز المساعدة","help","support.html"],["كل الوحدات","modules","modules.html"],["بيئة الاختبار المركزية","central test","central-test.html"]];
+(function(){var items=[
+["بلاغ جديد — إبلاغ واقعة خطر","new report incident hazard","login.html#quick"],
+["بلاغ مع صورة — تصوير كاميرا مرفق","report with photo camera attachment","login.html#quick-photo"],
+["متابعة بلاغ — تتبع رقم البلاغ حالة","track report tracking status reference","login.html#track"],
+["مساحة عملي — مهامي","my workspace tasks","login.html#app"],
+["التفتيش — معاينة زيارة قسم","inspection rounding department visit","login.html#app"],
+["طلبات الأقسام","department requests","login.html#app"],
+["التحقيق — تحليل السبب الجذري RCA","investigation root cause analysis rca","modules.html#safety"],
+["الإجراءات التصحيحية CAPA","corrective actions capa","modules.html#quality"],
+["المؤشرات — قياس الجودة","indicators quality measures","modules.html#quality"],
+["التدريب الإلزامي — دليل الاستخدام (حالة التدريب قيد الاعتماد)","mandatory training user guide training status pending","support.html"],
+["مركز المساعدة — الدليل الدعم","help guide support","support.html"],
+["كل الوحدات","all modules","modules.html"],
+["بيئة الاختبار المركزية","central test","central-test.html"],
+["الإشعارات","notifications","login.html#app"],
+["الجاهزية والتشغيل التجريبي","readiness pilot","modules.html#quality"],
+["الأمن والصلاحيات","security permissions","modules.html#safety"],
+["النماذج والمراجع","templates references","modules.html#learn"]];
 var inp=document.getElementById("homeSearch"),box=document.getElementById("homeSearchResults");
 function norm(v){return String(v||"").toLowerCase().replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-0x660);}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-0x6F0);}).replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[ً-ٰٟ]/g,"").replace(/ال(?=[\u0600-\u06FF]{3,})/g,"");}
 function render(){var q=norm(inp.value).trim(),en=document.documentElement.lang==="en";box.innerHTML="";if(!q)return;
- items.filter(function(x){return norm(x[0]+" "+x[1]).indexOf(q)>-1;}).forEach(function(x){
+ var q2=q.replace(/^ال/,"");
+ items.filter(function(x){var h=norm(x[0]+" "+x[1]);return h.indexOf(q)>-1||h.indexOf(q2)>-1;}).forEach(function(x){
   var a=document.createElement("a");a.href=x[2];a.textContent=en?x[1]:x[0];box.appendChild(a);});
  if(!box.children.length)box.textContent=en?"No results — try another word":"لا نتائج — جرّب كلمة أخرى";}
 inp.addEventListener("input",render);

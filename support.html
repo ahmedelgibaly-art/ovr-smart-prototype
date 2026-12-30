@@ -768,7 +768,10 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
  header .nav>.lang{font-size:12px;padding-inline:4px}
 }
 </style>
-</head>
+<style id="v122-a11y">/* V122 touch targets >=44px + visible focus */
+header nav a,header .util-links a,footer a,.card a,.mod a,.handbook a,[class*="handbook"] a{min-height:44px;display:inline-flex;align-items:center;padding-top:.35rem;padding-bottom:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal,#0b6e63);outline-offset:2px}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
@@ -896,10 +899,10 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 
 <article class="card"><h3 data-ar="أتابع حالة بلاغي" data-en="Track my report">أتابع حالة بلاغي</h3>
 <ol>
-<li data-ar="افتح «بلاغ سريع بدون حساب»." data-en="Open “Quick report — no account”.">افتح «بلاغ سريع بدون حساب».</li>
+<li data-ar="افتح «تابع بلاغك» — أول خانة هي رقم المتابعة." data-en="Open “Track your report” — the first field is the tracking number.">افتح «تابع بلاغك» — أول خانة هي رقم المتابعة.</li>
 <li data-ar="في خانة المتابعة اكتب رقم المتابعة الذي أخذته عند الإرسال." data-en="In the tracking box, type the tracking number you received on submission.">في خانة المتابعة اكتب رقم المتابعة الذي أخذته عند الإرسال.</li>
 <li data-ar="اضغط زر المتابعة وستظهر حالة البلاغ." data-en="Tap the track button and your report status appears.">اضغط زر المتابعة وستظهر حالة البلاغ.</li>
-</ol><a href="login.html#quick" data-ar="تابع بلاغك ←" data-en="Track your report →">تابع بلاغك ←</a></article>
+</ol><a href="login.html#track" data-ar="تابع بلاغك ←" data-en="Track your report →">تابع بلاغك ←</a></article>
 
 <article class="card"><h3 data-ar="أدخل بحسابي" data-en="Sign in with my account">أدخل بحسابي</h3>
 <ol>
@@ -911,10 +914,10 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 
 <article class="card"><h3 data-ar="أصوّر عيبًا وأرفقه" data-en="Photograph a defect and attach it">أصوّر عيبًا وأرفقه</h3>
 <ol>
-<li data-ar="من البلاغ أو المعاينة اضغط إضافة صورة واختر الكاميرا أو صور الجهاز." data-en="From the report or inspection, tap add photo and choose camera or device photos.">من البلاغ أو المعاينة اضغط إضافة صورة واختر الكاميرا أو صور الجهاز.</li>
+<li data-ar="في خطوة الوصف اضغط «التقاط صورة» أو «اختيار صورة» بجانب الوصف مباشرة." data-en="In the description step, tap “Capture photo” or “Choose photo” right beside the description.">في خطوة الوصف اضغط «التقاط صورة» أو «اختيار صورة» بجانب الوصف مباشرة.</li>
 <li data-ar="لو ظهر وجه مريض، غطّه في محرر التغطية قبل الحفظ." data-en="If a patient face appears, cover it in the cover editor before saving.">لو ظهر وجه مريض، غطّه في محرر التغطية قبل الحفظ.</li>
 <li data-ar="راجع الصورة بنفسك ثم اعتمدها؛ النسخة غير المغطاة لا تُحفظ." data-en="Review the photo yourself, then approve it; the uncovered version is not saved.">راجع الصورة بنفسك ثم اعتمدها؛ النسخة غير المغطاة لا تُحفظ.</li>
-</ol><a href="login.html#quick" data-ar="بلاغ مع صورة ←" data-en="Report with photo →">بلاغ مع صورة ←</a></article>
+</ol><a href="login.html#quick-photo" data-ar="بلاغ مع صورة ←" data-en="Report with photo →">بلاغ مع صورة ←</a></article>
 
 <article class="card"><h3 data-ar="أعمل معاينة قسم (للجودة)" data-en="Inspect a department (Quality)">أعمل معاينة قسم (للجودة)</h3>
 <ol>
@@ -1156,7 +1159,7 @@ if(util){util.replaceWith(chip);}else{var lang=document.getElementById("langBtn"
    [t('جاهزية وتجربة','Readiness & Pilot'),t('بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'),'modules.html#quality']]},
   {h:t('التعلم','Learning'),items:[
    [t('نماذج ومراجع','Templates & References'),t('تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'),'modules.html#learn'],
-   [t('تدريب إلزامي','Mandatory Training'),t('وحدات قصيرة لكل دور.','Short units for every role.'),'modules.html#learn']]}
+   [t('تدريب إلزامي','Mandatory Training'),t('دليل لكل دور؛ التدريب قيد الاعتماد.','Guide for every role; training pending approval.'),'modules.html#learn']]}
  ];
  var panel=document.createElement('div');panel.className='mega-panel';panel.setAttribute('role','menu');
  panel.setAttribute('aria-label',t('وحدات النظام','System Modules'));

@@ -2047,7 +2047,10 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
  #quickView:not([hidden]) #quickSteps .qnav{left:0;width:100%}
 }
 </style>
-</head>
+<style id="v122-a11y">/* V122 touch targets >=44px + visible focus */
+header nav a,header .util-links a,footer a,.card a,.mod a,.handbook a,[class*="handbook"] a{min-height:44px;display:inline-flex;align-items:center;padding-top:.35rem;padding-bottom:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal,#0b6e63);outline-offset:2px}
+</style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -2167,10 +2170,10 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <div class="central-card" data-cpanel="report">
 <h2 data-car="بلاغ سريع مركزي بدون حساب (وهمي)" data-cen="Central quick report without account (fictitious)">بلاغ سريع مركزي بدون حساب (وهمي)</h2>
 <div class="central-grid">
-<div><label for="cQuickCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cQuickCat"><option value="medication">medication</option><option value="patient_safety">patient_safety</option><option value="infection">infection</option><option value="fall">fall</option><option value="other">other</option></select></div>
-<div><label for="cQuickDept" data-car="القسم" data-cen="Department">القسم</label><select id="cQuickDept"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option></select></div>
+<div><label for="cQuickCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cQuickCat"><option value="medication" data-car="أدوية" data-cen="Medication">أدوية</option><option value="patient_safety" data-car="سلامة المريض" data-cen="Patient safety">سلامة المريض</option><option value="infection" data-car="مكافحة العدوى" data-cen="Infection control">مكافحة العدوى</option><option value="fall" data-car="سقوط" data-cen="Fall">سقوط</option><option value="other" data-car="أخرى" data-cen="Other">أخرى</option></select></div>
+<div><label for="cQuickDept" data-car="القسم" data-cen="Department">القسم</label><select id="cQuickDept"><option value="Pharmacy" data-car="الصيدلية" data-cen="Pharmacy">الصيدلية</option><option value="Nursing" data-car="التمريض" data-cen="Nursing">التمريض</option><option value="Laboratory" data-car="المختبر" data-cen="Laboratory">المختبر</option><option value="Radiology" data-car="الأشعة" data-cen="Radiology">الأشعة</option></select></div>
 <div><label for="cQuickDanger" data-car="خطر قائم؟" data-cen="Immediate danger?">خطر قائم؟</label><select id="cQuickDanger"><option value="no" data-car="لا" data-cen="No">لا</option><option value="yes" data-car="نعم" data-cen="Yes">نعم</option><option value="unsure" data-car="غير متأكد" data-cen="Unsure">غير متأكد</option></select></div>
-<div><label for="cQuickSeverity" data-car="الخطورة" data-cen="Severity">الخطورة</label><select id="cQuickSeverity"><option value="near_miss">near_miss</option><option value="no_harm">no_harm</option><option value="mild">mild</option><option value="moderate">moderate</option><option value="severe">severe</option></select></div>
+<div><label for="cQuickSeverity" data-car="الخطورة" data-cen="Severity">الخطورة</label><select id="cQuickSeverity"><option value="near_miss" data-car="كاد يقع" data-cen="Near miss">كاد يقع</option><option value="no_harm" data-car="دون ضرر" data-cen="No harm">دون ضرر</option><option value="mild" data-car="ضرر بسيط" data-cen="Mild harm">ضرر بسيط</option><option value="moderate" data-car="ضرر متوسط" data-cen="Moderate harm">ضرر متوسط</option><option value="severe" data-car="ضرر جسيم" data-cen="Severe harm">ضرر جسيم</option></select></div>
 </div>
 <label for="cQuickDesc" data-car="الوصف الوهمي" data-cen="Fictitious description">الوصف الوهمي</label>
 <textarea id="cQuickDesc" rows="3">بلاغ اختبار مركزي وهمي من الواجهة الرئيسية</textarea>
@@ -2187,10 +2190,10 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <div class="central-card" data-cpanel="report">
 <h2 data-car="بلاغ بالحساب المركزي (وهمي)" data-cen="Report with central account (fictitious)">بلاغ بالحساب المركزي (وهمي)</h2>
 <div class="central-grid">
-<div><label for="cAcctCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cAcctCat"><option value="medication">medication</option><option value="patient_safety">patient_safety</option><option value="infection">infection</option><option value="fall">fall</option><option value="other">other</option></select></div>
-<div><label for="cAcctDept" data-car="القسم" data-cen="Department">القسم</label><select id="cAcctDept"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option></select></div>
+<div><label for="cAcctCat" data-car="التصنيف" data-cen="Category">التصنيف</label><select id="cAcctCat"><option value="medication" data-car="أدوية" data-cen="Medication">أدوية</option><option value="patient_safety" data-car="سلامة المريض" data-cen="Patient safety">سلامة المريض</option><option value="infection" data-car="مكافحة العدوى" data-cen="Infection control">مكافحة العدوى</option><option value="fall" data-car="سقوط" data-cen="Fall">سقوط</option><option value="other" data-car="أخرى" data-cen="Other">أخرى</option></select></div>
+<div><label for="cAcctDept" data-car="القسم" data-cen="Department">القسم</label><select id="cAcctDept"><option value="Pharmacy" data-car="الصيدلية" data-cen="Pharmacy">الصيدلية</option><option value="Nursing" data-car="التمريض" data-cen="Nursing">التمريض</option><option value="Laboratory" data-car="المختبر" data-cen="Laboratory">المختبر</option><option value="Radiology" data-car="الأشعة" data-cen="Radiology">الأشعة</option></select></div>
 <div><label for="cAcctDanger" data-car="خطر قائم؟" data-cen="Immediate danger?">خطر قائم؟</label><select id="cAcctDanger"><option value="no" data-car="لا" data-cen="No">لا</option><option value="yes" data-car="نعم" data-cen="Yes">نعم</option><option value="unsure" data-car="غير متأكد" data-cen="Unsure">غير متأكد</option></select></div>
-<div><label for="cAcctSeverity" data-car="الخطورة" data-cen="Severity">الخطورة</label><select id="cAcctSeverity"><option value="near_miss">near_miss</option><option value="no_harm">no_harm</option><option value="mild">mild</option><option value="moderate">moderate</option><option value="severe">severe</option></select></div>
+<div><label for="cAcctSeverity" data-car="الخطورة" data-cen="Severity">الخطورة</label><select id="cAcctSeverity"><option value="near_miss" data-car="كاد يقع" data-cen="Near miss">كاد يقع</option><option value="no_harm" data-car="دون ضرر" data-cen="No harm">دون ضرر</option><option value="mild" data-car="ضرر بسيط" data-cen="Mild harm">ضرر بسيط</option><option value="moderate" data-car="ضرر متوسط" data-cen="Moderate harm">ضرر متوسط</option><option value="severe" data-car="ضرر جسيم" data-cen="Severe harm">ضرر جسيم</option></select></div>
 </div>
 <label for="cAcctDesc" data-car="الوصف الوهمي" data-cen="Fictitious description">الوصف الوهمي</label>
 <textarea id="cAcctDesc" rows="3">بلاغ حساب مركزي وهمي من الواجهة الرئيسية</textarea>
@@ -2273,7 +2276,7 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <h2 data-car="تفتيش مركزي (وهمي)" data-cen="Central inspection (fictitious)">تفتيش مركزي (وهمي)</h2>
 <p data-car="الجودة أو المساعد في أقسامه المسندة يسجل نتيجة تفتيش بنسبة مطابقة من الخادم، ومسؤول القسم يرى تفتيش قسمه. المدير مجمعات فقط." data-cen="Quality or an assistant in assigned departments records an inspection with a server compliance percentage; the department supervisor sees own-department inspections. Director aggregates only.">الجودة أو المساعد في أقسامه المسندة يسجل نتيجة تفتيش بنسبة مطابقة من الخادم، ومسؤول القسم يرى تفتيش قسمه. المدير مجمعات فقط.</p>
 <div class="central-grid">
-<div><label for="cInspDept" data-car="قسم التفتيش" data-cen="Inspection department">قسم التفتيش</label><select id="cInspDept"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option></select></div>
+<div><label for="cInspDept" data-car="قسم التفتيش" data-cen="Inspection department">قسم التفتيش</label><select id="cInspDept"><option value="Pharmacy" data-car="الصيدلية" data-cen="Pharmacy">الصيدلية</option><option value="Nursing" data-car="التمريض" data-cen="Nursing">التمريض</option><option value="Laboratory" data-car="المختبر" data-cen="Laboratory">المختبر</option><option value="Radiology" data-car="الأشعة" data-cen="Radiology">الأشعة</option></select></div>
 <div><label for="cInspFridge" data-car="حرارة الثلاجة (1-10)" data-cen="Refrigerator temperature (1-10)">حرارة الثلاجة (1-10)</label><input id="cInspFridge" type="number" min="1" max="10" value="8" dir="ltr"></div>
 <div><label for="cInspShelf" data-car="تنظيم الأرفف وFEFO (1-10)" data-cen="Shelf organization & FEFO (1-10)">تنظيم الأرفف وFEFO (1-10)</label><input id="cInspShelf" type="number" min="1" max="10" value="7" dir="ltr"></div>
 <div><label for="cInspDoc" data-car="التوثيق (1-10)" data-cen="Documentation (1-10)">التوثيق (1-10)</label><input id="cInspDoc" type="number" min="1" max="10" value="9" dir="ltr"></div>
@@ -2292,7 +2295,7 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <option value="equipment" data-car="جهاز" data-cen="Equipment">جهاز</option>
 <option value="supply" data-car="مستلزمات" data-cen="Supply">مستلزمات</option>
 <option value="other" data-car="أخرى" data-cen="Other">أخرى</option></select></div>
-<div><label for="cReqTo" data-car="إلى قسم" data-cen="To department">إلى قسم</label><select id="cReqTo"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option><option>Maintenance</option></select></div>
+<div><label for="cReqTo" data-car="إلى قسم" data-cen="To department">إلى قسم</label><select id="cReqTo"><option value="Pharmacy" data-car="الصيدلية" data-cen="Pharmacy">الصيدلية</option><option value="Nursing" data-car="التمريض" data-cen="Nursing">التمريض</option><option value="Laboratory" data-car="المختبر" data-cen="Laboratory">المختبر</option><option value="Radiology" data-car="الأشعة" data-cen="Radiology">الأشعة</option><option>Maintenance</option></select></div>
 <div><label for="cReqPriority" data-car="الأولوية" data-cen="Priority">الأولوية</label><select id="cReqPriority">
 <option value="normal" data-car="عادية" data-cen="Normal">عادية</option>
 <option value="high" data-car="عالية" data-cen="High">عالية</option>
@@ -2363,10 +2366,10 @@ label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;mi
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=121"></script>
-<script src="lib/incidents/moh-dictionary.js?v=121"></script>
-<script src="lib/incidents/reporting-engine.js?v=121"></script>
-<script src="lib/incidents/demo-records.js?v=121"></script>
+<script src="lib/central-mode.js?v=122"></script>
+<script src="lib/incidents/moh-dictionary.js?v=122"></script>
+<script src="lib/incidents/reporting-engine.js?v=122"></script>
+<script src="lib/incidents/demo-records.js?v=122"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4595,15 +4598,25 @@ function currentRecordDeptIds(){
 /* V82: one displayed date format everywhere: dd/mm/yyyy (time HH:mm),
    isolated LTR in HTML; storage stays ISO. */
 function ovrPad2(n){return (n<10?"0":"")+n;}
-function fmtDate(v){if(!v)return "—";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+/* V122 timezone: values carrying Z/offset are instants and display in
+   Africa/Cairo; naive datetime-local values are Cairo wall time as entered. */
+function ovrCairoParts(d){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d),o={};p.forEach(function(x){o[x.type]=x.value;});return o;}catch(e){return null;}}
+function ovrHasOffset(v){return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(String(v).trim());}
+function fmtDate(v){if(!v)return "—";var str=String(v);
+ if(ovrHasOffset(str)){var d0=new Date(str);if(isNaN(d0))return "—";var p0=ovrCairoParts(d0);if(p0)return p0.day+"/"+p0.month+"/"+p0.year;}
+ var m=str.match(/^(\d{4})-(\d{2})-(\d{2})/);
  if(m)return m[3]+"/"+m[2]+"/"+m[1];
- var d=new Date(v);if(isNaN(d))return "—";
- return ovrPad2(d.getDate())+"/"+ovrPad2(d.getMonth()+1)+"/"+d.getFullYear();}
+ var d=new Date(v);if(isNaN(d))return "—";var p=ovrCairoParts(d);
+ return p?p.day+"/"+p.month+"/"+p.year:ovrPad2(d.getDate())+"/"+ovrPad2(d.getMonth()+1)+"/"+d.getFullYear();}
 function fmtMonth(v){var d=(v instanceof Date)?v:new Date(v);if(isNaN(d))return "—";
  return ovrPad2(d.getMonth()+1)+"/"+d.getFullYear();}
 function ovrDateHTML(v){return "<bdi class='ovr-date' dir='ltr'>"+esc(fmtDate(v))+"</bdi>";}
 function ovrDateTimeHTML(v){return "<bdi class='ovr-date' dir='ltr'>"+esc(fmtDateTime(v,true))+"</bdi>";}
-function fmtDateTime(v,ar){if(!v)return "—";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(m)return "\u2066"+m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5]+"\u2069";var d=new Date(v);return isNaN(d)?"—":"\u2066"+fmtDate(d)+" · "+ovrPad2(d.getHours())+":"+ovrPad2(d.getMinutes())+"\u2069";}
+function fmtDateTime(v,ar){if(!v)return "—";var str=String(v);
+ if(ovrHasOffset(str)||v instanceof Date){var d0=v instanceof Date?v:new Date(str);if(isNaN(d0))return "—";var p0=ovrCairoParts(d0);if(p0)return "\u2066"+p0.day+"/"+p0.month+"/"+p0.year+" · "+p0.hour+":"+p0.minute+"\u2069";}
+ var m=str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(m)return "\u2066"+m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5]+"\u2069";
+ var d=new Date(v);if(isNaN(d))return "—";var p=ovrCairoParts(d);
+ return "\u2066"+(p?p.day+"/"+p.month+"/"+p.year+" · "+p.hour+":"+p.minute:fmtDate(d)+" · "+ovrPad2(d.getHours())+":"+ovrPad2(d.getMinutes()))+"\u2069";}
 function notificationsForCurrent(){
  return qualityNotifications.filter(function(n){
   if(currentRole==="quality")return n.to==="quality"||n.to==="quality_demo"||n.to===currentUser;
@@ -7538,15 +7551,21 @@ var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,report
 var qDeptPrefilled=false;
 var qOpenGroups={},qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDraftChoice=false,qDeptQuery="",qDeptShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null;
 function draftKey(){var sess=readValidDemoSession();return "ovrQuickDraft:"+(sess?sess.user:"anon");}
+/* V122 guest-draft privacy: a guest has no identity to bind a draft to,
+   so guest drafts live in sessionStorage (this tab session only) and any
+   legacy persistent anon draft is purged on load. Signed-in private
+   device keeps localStorage; shared signed-in stays memory-only. */
+function draftStore(){var sess=readValidDemoSession();return sess?localStorage:sessionStorage;}
+try{localStorage.removeItem("ovrQuickDraft:anon");localStorage.removeItem("ovrQuickDraft:anon:saved");}catch(e){}
 var qDraftSavedAt=null,qSkipDraftChoice=false;
-try{var draft=JSON.parse(localStorage.getItem(draftKey())||"null");
+try{var draft=JSON.parse(draftStore().getItem(draftKey())||"null");
  if(draft&&draft.q){qState=draft.q;qStep=Math.min(2,draft.step||0);qDraftSavedAt=draft.savedAt||null;var hadSubDept=("subDept" in qState);qState=Object.assign(JSON.parse(JSON.stringify(QDEF)),qState);if(!hadSubDept&&qState.dept===5)qState.dept=12;}}catch(e){}
 var draftStatus="saved";
 /* V4 P0: starting a new report NEVER loses the previous draft — it is kept
    in «مسوداتي» (same identity-isolated session store) and can be resumed. */
 function savedDraftsKey(){return draftKey()+":saved";}
-function loadSavedDrafts(){try{var a=JSON.parse(localStorage.getItem(savedDraftsKey())||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
-function storeSavedDrafts(a){try{localStorage.setItem(savedDraftsKey(),JSON.stringify(a.slice(0,10)));}catch(e){}}
+function loadSavedDrafts(){try{var a=JSON.parse(draftStore().getItem(savedDraftsKey())||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function storeSavedDrafts(a){try{draftStore().setItem(savedDraftsKey(),JSON.stringify(a.slice(0,10)));}catch(e){}}
 function archiveCurrentDraft(){if(!qDraftHasContent())return false;
  var a=loadSavedDrafts();a.unshift({q:JSON.parse(JSON.stringify(qState)),step:qStep,savedAt:qDraftSavedAt||new Date().toISOString()});
  storeSavedDrafts(a);return true;}
@@ -7561,23 +7580,29 @@ function resetDraftForIdentity(){
  if(qDraftIdentity===id)return;
  qDraftIdentity=id;qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qDraftChoice=false;
  qDraftSavedAt=null;qReopen={};quickPhotos=[];qSuccess=null;draftStatus="none";
- if(!(deviceMode==="shared"&&sess)){try{var d=JSON.parse(localStorage.getItem(draftKey())||"null");
+  if(!(deviceMode==="shared"&&sess)){try{var d=JSON.parse(draftStore().getItem(draftKey())||"null");
    if(d&&d.q){qState=Object.assign(JSON.parse(JSON.stringify(QDEF)),d.q);
     qStep=Math.min(2,d.step||0);qDraftSavedAt=d.savedAt||null;draftStatus="saved";}}catch(e){}}
 }
+function qSubmittedMarker(id){try{return id?localStorage.getItem("ovrQuickSubmitted:"+id):null;}catch(e){return null;}}
 function saveDraft(){resetDraftForIdentity();
+ if(qState.submissionState==="SUBMITTED"||qSubmittedMarker(qState.submissionId))return; /* V122: never resurrect a submitted draft */
  if(deviceMode==="shared"&&currentUser){draftStatus="none";
    var els=document.getElementById("qDraftStatus");if(els)els.textContent=draftPrivacyText(lang==="ar");return;}
- if(!qDraftHasContent()){draftStatus="none";try{localStorage.removeItem(draftKey());}catch(e){}
+ if(!qDraftHasContent()){draftStatus="none";try{draftStore().removeItem(draftKey());}catch(e){}
    var el0=document.getElementById("qDraftStatus");if(el0)el0.textContent=draftStatusText();return;}
-  draftStatus="saving";qDraftSavedAt=new Date().toISOString();try{localStorage.setItem(draftKey(),JSON.stringify({q:qState,step:qStep,savedAt:qDraftSavedAt}));draftStatus="saved";}catch(e){draftStatus="failed";}
+  if(!qState.submissionId)qState.submissionId=window.OVRReporting?OVRReporting.newSubmissionId():"sub-"+Date.now(); /* V122: id from first save, shared across tabs via the draft */
+  draftStatus="saving";qDraftSavedAt=new Date().toISOString();try{draftStore().setItem(draftKey(),JSON.stringify({q:qState,step:qStep,savedAt:qDraftSavedAt}));draftStatus="saved";}catch(e){draftStatus="failed";}
  var el=document.getElementById("qDraftStatus");if(el)el.textContent=draftStatusText();}
 /* V95 ONE draft-storage message everywhere, matching actual storage:
    shared device + signed in = memory only; otherwise session storage
    on this device, keyed per account (hidden from other accounts). */
-function draftPrivacyText(ar){return (typeof deviceMode!=="undefined"&&deviceMode==="shared"&&typeof currentUser!=="undefined"&&currentUser)
- ?(ar?"جهاز مشترك: المسودة في الذاكرة فقط ولا تُحفظ على الجهاز، ولا تظهر لحساب آخر.":"Shared device: the draft stays in memory only, is not saved on the device, and is hidden from other accounts.")
- :(ar?"المسودة محفوظة على هذا الجهاز فقط لحسابك حتى تحذفها أو ترسلها، وتظهر لك بطاقة استكمال عند إعادة الفتح ولا تظهر لحساب آخر؛ احذفها قبل ترك جهاز مشترك.":"The draft is saved on this device only for your account until you delete or submit it; a resume card appears when you reopen, and it is hidden from other accounts; delete it before leaving a shared device.");}
+function draftPrivacyText(ar){
+ if(typeof currentUser!=="undefined"&&currentUser&&typeof deviceMode!=="undefined"&&deviceMode==="shared")
+  return ar?"جهاز مشترك: المسودة في الذاكرة فقط ولا تُحفظ على الجهاز، ولا تظهر لحساب آخر.":"Shared device: the draft stays in memory only, is not saved on the device, and is hidden from other accounts.";
+ if(!(typeof currentUser!=="undefined"&&currentUser))
+  return ar?"مسودة الضيف في جلسة هذا التبويب فقط ولا تُحفظ على الجهاز بعد إغلاقه؛ الصور لا تُحفظ في المسودة. احذفها قبل ترك جهاز مشترك.":"Guest draft stays in this tab session only and is not kept on the device after closing it; photos are not saved in the draft. Delete it before leaving a shared device.";
+ return ar?"المسودة محفوظة على هذا الجهاز فقط لحسابك حتى تحذفها أو ترسلها، وتظهر لك بطاقة استكمال عند إعادة الفتح ولا تظهر لحساب آخر؛ احذفها قبل ترك جهاز مشترك.":"The draft is saved on this device only for your account until you delete or submit it; a resume card appears when you reopen, and it is hidden from other accounts; delete it before leaving a shared device.";}
 function draftStatusText(){var ar=lang==="ar";return draftStatus==="none"?(ar?"لا مسودة بعد — تُحفظ تلقائيًا بعد أول إجابة":"No draft yet — saved automatically after your first answer"):draftStatus==="saving"?(ar?"جارٍ حفظ المسودة":"Saving draft"):draftStatus==="failed"?(ar?"تعذر حفظ المسودة":"Could not save draft"):(ar?"تم حفظ المسودة. ":"Draft saved. ")+draftPrivacyText(ar);}
 function qCleanup(){
   if(qState.occurred!==0){qState.reached=null;qState.harm=null;qState.degree=null;qState.intercept=null;}
@@ -7658,7 +7683,7 @@ function qEngineState(){
    sentinelReviewStatus:qState.sentinel?"SUSPECTED_PENDING_QUALITY":"NOT_SUSPECTED",
    affected:qState.affected,interception:qState.intercept,description:qState.desc,immediateAction:qState.action,
    escalation:{who:qState.escWho,notifiedAt:qState.escTime,action:(qState.action||qState.escAction),status:qState.escStatus,history:qState.escHistory},
-   notified:qState.notified,occurredAt:qState.occurredAt,discoveredAt:qState.discoveredAt,
+   notified:qState.notified,notificationTime:qState.notifyTime||qState.escTime||"",notificationMethod:qState.notifyMethod||"",occurredAt:qState.occurredAt,discoveredAt:qState.discoveredAt,
    facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true,facilityGroup:null,facilityType:null,governorate:null,administration:null,sector:null,metadataStatus:"غير موثق من حساب المركز الرسمي"},
    shift:qState.shift,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,
    affectedWho:qState.affectedWho,preventability:qState.preventability,officialSeverity:qState.officialSeverity,
@@ -7720,7 +7745,7 @@ function qAutoFill(){
  if(!qState.shift&&qState.occurredAt){var hh=new Date(qState.occurredAt).getHours();
   if(!isNaN(hh))qState.shift=hh>=7&&hh<15?"MORNING":hh>=15&&hh<23?"EVENING":"NIGHT";}
  if(!qState.affectedWho&&qState.related===0)qState.affectedWho="PATIENT";
- if(window.OVRReporting){var a=OVRReporting.allowedOutcomeValues(qEngineState());
+ if(window.OVRReporting&&qState.outcome!==null){var a=OVRReporting.allowedOutcomeValues(qEngineState()); /* V122: no autofill before any answer */
   if(!qState.mohClassification&&a.classification.length===1)qState.mohClassification=a.classification[0];
   if(!qState.mohHarm&&a.harmResult.length===1)qState.mohHarm=a.harmResult[0];}
  if(qState.mohCategory===null)applyMohMapping();}
@@ -7816,11 +7841,14 @@ function medDetailsHTML(ar){
   return h+'</details>';
 }
 function qCritical(){return qState.degree===2||qState.degree===3;}
+function qUpdateOfficialCounter(){var el=document.getElementById("qOfficialMiss");if(!el)return;var ar=lang==="ar";
+ var n=[qState.reporterDept===null,!qState.reporterSpecialty,qState.mohCategory===null,qState.mohSubcategory===null,!String(qState.categoryReason||"").trim()].filter(Boolean).length;
+ el.textContent=n?(ar?("— متبقي "+n+" حقل رسمي إلزامي"):("— "+n+" mandatory official field(s) remaining")):(ar?"— مكتملة، راجعها عند الحاجة":"— complete, review if needed");}
 function renderLiveSummary(){
   var el=$("liveSummary");if(!el)return;var t=T[lang],ar=lang==="ar";
   var lt=$("liveTitle");if(lt)lt.textContent=ar?"ملخص حي":"Live summary";
   var tt=$("trackToggle");if(tt)tt.textContent=ar?"متابعة بلاغ سابق":"Track a previous report";
-  var needsQuality=qMohMapping().status==="needs-quality";
+  var needsQuality=qState.cat!==null&&qMohMapping().status==="needs-quality"; /* V122: empty form is 0%, not 19% */
   var fields=[
     [ar?"الخطر الآن":"Immediate risk",qState.danger===null?"":[ar?"نعم":"Yes",ar?"لا":"No",ar?"غير متأكد":"Unsure"][qState.danger]],
     [ar?"الفئة":"Category",qState.cat===null?"":t.cats[qState.cat]],
@@ -7847,13 +7875,15 @@ function renderLiveSummary(){
   var fieldSteps=[1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3];
   var fieldTargets=["[data-danger]","#qCatSearch","[data-sub]","#qDeptSearch","#qDeptSearch","#qOccurredAt","[data-mohshift]","#qReporterDept","#qReporterSpecialty","#qMohCategory","#qMohSubcategory","#qCategoryReason","[data-outcome]","[data-mohaffected]","[data-mohprevent]","[data-mohseverity]","[data-mohclassification]","[data-mohharm]","#qDesc","#qAction","[data-mohnotified]"];
   fields.forEach(function(r,i){r[2]=fieldSteps[i];r[3]=fieldTargets[i];});
-  var done=fields.filter(function(r){return r[1];}),missing=fields.filter(function(r){return !r[1];});
+  var _referred=needsQuality?[9,10,11]:[];
+  var done=fields.filter(function(r,i){return r[1]&&_referred.indexOf(i)<0;}),missing=fields.filter(function(r,i){return !r[1]||_referred.indexOf(i)>-1;});
+  var _denom=fields.length-_referred.length;
   var missingByStep=[1,2,3].map(function(st){return missing.filter(function(r){return r[2]===st;}).length;});
-  var pct=Math.round(done.length/fields.length*100);
+  var pct=_denom?Math.round(done.length/_denom*100):0;
   var contra=window.OVRReporting?OVRReporting.consistencyErrors(qEngineState()):[];
   var h='<p role="status" aria-live="polite"><b>'+esc(ar?"اكتمال البلاغ":"Report completeness")+': '+pct+'% · '+esc(ar?("المتبقي "+missing.length):("Remaining "+missing.length))+'</b></p><div class="qprog"><i style="width:'+pct+'%"></i></div>';
-  if(contra.length)h+='<p class="conf-note" role="alert" style="border-color:var(--red);color:var(--red)"><b>'+esc(ar?"تناقض يجب تصحيحه: ":"Contradiction to fix: ")+'</b>'+esc(contra.indexOf("notifiedContradiction")>-1?(ar?"ذكرت أنك أبلغت المشرف، بينما اخترت عدم إعلام أي جهة — صحّح إحدى الإجابتين قبل الإرسال.":"You said the supervisor was notified but chose that nobody was notified — correct one answer before submitting."):(ar?"النتيجة لا تتفق مع تصنيف الحدث أو الضرر الناتج.":"Outcome does not agree with event classification or resulting harm."))+'</p>';
-  if(qState.qualityReviewRequired)h+='<p class="conf-note">'+esc(ar?"غير متأكد — تُحال للجودة لتأكيد التصنيف والضرر.":"Uncertain — referred to Quality to confirm classification and harm.")+'</p>';
+  if(contra.length)h+='<p class="conf-note" role="alert" style="border-color:var(--red);color:var(--red)"><b>'+esc(ar?"تناقض يجب تصحيحه: ":"Contradiction to fix: ")+'</b>'+esc(contra.indexOf("notifiedContradiction")>-1?(ar?"إجابات الإخطار متناقضة بين التصعيد العاجل والخطوة الأخيرة — وحّد الجهة والوقت أو صحّح «هل تم إعلام؟» قبل الإرسال.":"Notification answers conflict between the urgent escalation box and the final step — align party/time or correct “Was anyone notified?” before submitting."):(ar?"النتيجة لا تتفق مع تصنيف الحدث أو الضرر الناتج.":"Outcome does not agree with event classification or resulting harm."))+'</p>';
+  if(qState.qualityReviewRequired&&qState.outcome!==null)h+='<p class="conf-note">'+esc(ar?"غير متأكد — تُحال للجودة لتأكيد التصنيف والضرر.":"Uncertain — referred to Quality to confirm classification and harm.")+'</p>';
   if(done.length)h+='<h3>'+esc(ar?"المكتمل":"Completed")+'</h3><ul>'+done.map(function(r){return "<li><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></li>";}).join("")+"</ul>";
   if(missing.length)h+='<details class="q-missing-details"'+(window.matchMedia&&window.matchMedia("(min-width:761px)").matches?" open":"")+'><summary>'+esc(ar?("المتبقي: "+missing.length+" حقل — عرض"):("Remaining: "+missing.length+" fields — show"))+'</summary><p class="q-missing-steps">'+[1,2,3].filter(function(st){return missingByStep[st-1];}).map(function(st){return esc(ar?("الخطوة "+st+": "+missingByStep[st-1]):("Step "+st+": "+missingByStep[st-1]));}).join(" · ")+'</p><p>'+missing.map(function(r){return '<button type="button" class="q-missing-btn" data-q-goto="'+r[2]+'|'+esc(r[3])+'" aria-label="'+esc((ar?"الانتقال إلى حقل: ":"Go to field: ")+r[0])+'">'+esc(r[0])+'</button>';}).join("")+'</p></details>';
   el.innerHTML=h;
@@ -7885,7 +7915,7 @@ function renderStep(){
     var lvD=$("liveSummary");if(lvD)lvD.innerHTML='<p class="sub">'+esc(arD?"تفاصيل المسودة تظهر بعد اختيار الاستكمال.":"Draft details appear after you choose to resume.")+'</p>';
     $("qDraftResume").addEventListener("click",function(){qDraftChoice=false;renderStep();});
     $("qDraftDelete").addEventListener("click",function(){if(!confirm(arD?"حذف المسودة نهائيًا؟":"Delete draft permanently?"))return;
-      try{localStorage.removeItem(draftKey());}catch(e){}qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qDraftChoice=false;quickPhotos=[];renderStep();});
+      try{draftStore().removeItem(draftKey());draftStore().removeItem(savedDraftsKey());}catch(e){}qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qDraftChoice=false;quickPhotos=[];renderStep();});
     $("qDraftFresh").addEventListener("click",function(){qDraftChoice=false;archiveCurrentDraft();qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qReopen={};quickPhotos=[];qSuccess=null;prefillDept();saveDraft();renderStep();window.scrollTo(0,0);toast(arD?"حُفظت المسودة السابقة في «مسوداتي» — ابدأ بلاغك الجديد.":"Previous draft kept in My Drafts — start your new report.");});
     return;}
   qDraftChoice=false;
@@ -7919,7 +7949,9 @@ function renderStep(){
   var crit=qCritical()?'<div class="crit-banner" role="alert">'+esc(ar?("تصعيد ظاهر ودائم: نتيجة جسيمة/وفاة محتملة — مراجعة عاجلة ومسار حدث جسيم مشتبه به، دون تأكيد آلي. "+(qStep<2?"لا تقدّم تلقائي؛ راجع ثم اضغط التالي بنفسك.":"أنت في مرحلة الإرسال: نفّذ إجراءات الحماية العاجلة أولًا ثم أرسل البلاغ بنفسك.")):("Persistent escalation: severe/death outcome — urgent review, suspected-critical path, no automatic confirmation. "+(qStep<2?"No auto-advance; review, then press Next yourself.":"You are at submission: take urgent protective action first, then submit yourself.")))+'</div>':"";
   /* P1-13: danger question is the FIRST control on step 1; the sentinel
      path stays visible right after it (other steps keep it on top). */
-  var html=head+mohNoteHTML(ar)+crit+urgent+(qStep===0?"":sentinel);
+  document.title=(ar?("بلاغ — الخطوة "+(qStep+1)+" من ٣ · OVR Smart"):("Report — step "+(qStep+1)+" of 3 · OVR Smart"));
+  var destBanner='<p class="conf-note" role="note"><b>'+esc(ar?"وجهة هذا البلاغ: ":"Where this report goes: ")+'</b>'+esc(ar?"يُحفظ على هذا الجهاز/هذه الجلسة للتجربة فقط ولا يصل إلى قسم الجودة. للإرسال إلى خادم الاختبار المركزي (بيانات وهمية) استخدم وضع الاختبار المركزي.":"Saved on this device/session for the demo only — it does not reach the Quality Department. To send to the central test server (fictitious data) use central test mode.")+' <a href="login.html#central">'+esc(ar?"وضع الاختبار المركزي":"Central test mode")+'</a></p>';
+  var html=head+destBanner+mohNoteHTML(ar)+crit+urgent+(qStep===0?"":sentinel);
   if(qStep===0){
     var common=[0,1,2,6,7,10]; /* V99 six most-used category cards */
     var catIdx=qCatShowAll?t.cats.map(function(c,i){return i;}):common;
@@ -7954,7 +7986,7 @@ function renderStep(){
     if(qState.dept!==null&&qState.subDept!==null&&!qReopen.dept)html+=qDoneRow(t.qDept,deptLabel(t,qState)+(qDeptPrefilled?(ar?" (من ملفك الوظيفي — قابل للتعديل)":" (from your employee profile — editable)"):""),"dept",ar);
     else html+='<h2>'+esc(t.qDept)+'</h2>'+qSuggestDeptHTML(t,ar)+deptPickerHTML(t);
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
-    html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
+    html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2><p class="sub">'+esc(ar?"قسم حدوث الواقعة أعلاه هو مكان الحدث؛ قسم المُبلِّغ وتخصصه في «بيانات رسمية إضافية» هما مكان عملك — قد يختلفان.":"The occurrence department above is where it happened; reporter department/specialty in “Additional official data” are where you work — they may differ.")+'</p>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
      +'<input dir=ltr lang="en-GB" id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
      +'<button type="button" class="btn ghost small" id="qNowBtn" style="min-height:44px">'+esc(ar?"حدث الآن — املأ الوقت الحالي":"Happening now — fill current time")+'</button>'
@@ -7963,9 +7995,10 @@ function renderStep(){
      +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2><p class="sub">'+(ar?esc("تُستنتج من وقت الواقعة وفق جدول مسودة معلن: صباحية ")+'<bdi dir="ltr">07:00–15:00</bdi>'+esc("، مسائية ")+'<bdi dir="ltr">15:00–23:00</bdi>'+esc("، ليلية ")+'<bdi dir="ltr">23:00–07:00</bdi>'+esc(" — بانتظار اعتماد الجودة، قابلة للتعديل."):esc("Inferred from event time by a declared draft schedule: morning 07:00–15:00, evening 15:00–23:00, night 23:00–07:00 — pending Quality approval, editable."))+'</p>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      /* V114: official extra data folded by default (opens on need/error/click); validation unchanged */
      +(function(){var _offMiss=[qState.reporterDept===null,!qState.reporterSpecialty,qState.mohCategory===null,qState.mohSubcategory===null,!qState.categoryReason].filter(Boolean).length;
-       return '<details data-qgroup="official" id="qOfficialGroup"'+((qOpenGroups.official||qMohConflict())?' open':'')+'><summary><b>'+esc(ar?"بيانات رسمية إضافية":"Additional official data")+'</b> <span>'+esc(_offMiss?(ar?("— متبقي "+_offMiss+" حقل رسمي إلزامي"):("— "+_offMiss+" mandatory official field(s) remaining")):(ar?"— مكتملة، راجعها عند الحاجة":"— complete, review if needed"))+'</span></summary>';})()
+       return '<details data-qgroup="official" id="qOfficialGroup"'+((qOpenGroups.official||qMohConflict())?' open':'')+'><summary><b>'+esc(ar?"بيانات رسمية إضافية":"Additional official data")+'</b> <span id="qOfficialMiss" aria-live="polite">'+esc(_offMiss?(ar?("— متبقي "+_offMiss+" حقل رسمي إلزامي"):("— "+_offMiss+" mandatory official field(s) remaining")):(ar?"— مكتملة، راجعها عند الحاجة":"— complete, review if needed"))+'</span></summary>';})()
      +(qMohConflict()?'<p class="conf-note" role="alert">'+esc(ar?"تعارض تصنيف: الفئة الرسمية لا تطابق التصنيف الداخلي — صحّحها قبل التقدم.":"Classification conflict: the official category does not match the internal classification — correct it before continuing.")+'</p>':"")
      +(qMohMapping().status==="needs-quality"&&qState.cat!==null?'<p class="conf-note">'+esc(ar?"يحتاج مطابقة الجودة: لا مطابقة رسمية مؤكدة لهذا التصنيف؛ يُحال للجودة مع الاحتفاظ بالتصنيف الأصلي.":"Needs Quality matching: no confirmed official match; referred to Quality keeping the original classification.")+'</p>':"")
+     +(qState.dept!==null&&DEPT_TO_MOH[qState.dept]!==null&&DEPT_TO_MOH[qState.dept]!==undefined?'<p class="sub"><b>'+esc(ar?"هل تعمل في نفس قسم حدوث الواقعة؟":"Do you work in the same department where it happened?")+'</b> <button type="button" class="btn ghost small" id="qSameDept" style="min-height:44px">'+esc(ar?"نعم — املأ قسم المُبلِّغ منه":"Yes — fill reporter department from it")+'</button></p>':"")
      +'<div class="field"><label for="qReporterDept">'+esc(ar?"قسم المُبلِّغ *":"Reporter department *")+'</label>'
      +'<input class="qsearch" type="search" data-q-select-search="qReporterDept" placeholder="'+esc(ar?"ابحث في أقسام المُبلِّغ…":"Search reporter departments…")+'" aria-label="'+esc(ar?"ابحث في أقسام المُبلِّغ…":"Search reporter departments…")+'"><select id="qReporterDept"><option value="">'+esc(ar?"— اختر قسم المُبلِّغ —":"— Choose reporter department —")+'</option>'
      +(window.OVRMOH?OVRMOH.departments:[]).map(function(d,i){return '<option value="'+i+'"'+(qState.reporterDept===i?" selected":"")+'>'+esc(ar?d.ar:d.en)+'</option>';}).join("")+'</select></div>'
@@ -8013,6 +8046,7 @@ function renderStep(){
       +'<div class="qsummary" id="qPhraseChips">'+t.phrases.map(function(c){return '<button type="button" data-phrase="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
       +'<div class="field" id="qDescField"><textarea id="qDesc" rows="2" maxlength="2000" autocomplete="off" aria-label="'+esc(t.newDesc)+'">'+esc(qState.desc)+'</textarea><p class="err" id="qDescErr"></p></div>'
       +'<div id="qSuggest"></div>'
+      +'<div id="qPhotoSection">'+attachHTML("quick",ar?"صور الواقعة (اختيارية) — التقط أو اختر صورة":"Incident photos (optional) — capture or choose")+'<p class="sub">'+esc(ar?"الصور لا تُحفظ في المسودة؛ تبقى مع البلاغ بعد الإرسال في هذه الجلسة.":"Photos are not saved in the draft; they stay with the report after submission in this session.")+'</p></div>'
       +'<div class="field"><label for="qAction">'+esc(t.newAction)+'</label>'
       +'<div class="qsummary">'+t.actionChips.map(function(c){return '<button type="button" data-actionchip="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>'
       +'<textarea id="qAction" rows="1" maxlength="1000" autocomplete="off">'+esc(qState.action)+'</textarea></div>'
@@ -8031,7 +8065,7 @@ function renderStep(){
       +(ar?["الطبيب المعالج","الصيدلي المسؤول","التمريض المسؤول","المشرف المناوب","مسؤول سلامة المرضى","إدارة الجودة","جهة أخرى","لم يتم الإبلاغ بعد","غير معروف"]:["Treating physician","Responsible pharmacist","Responsible nursing","Duty supervisor","Patient safety officer","Quality management","Other party","Not notified yet","Unknown"]).map(function(l,i){var sel=qState.notified.indexOf(i)>-1;return '<button type="button" data-notified="'+i+'" class="'+(sel?"sel":"")+'" aria-pressed="'+sel+'">'+esc(l)+'</button>';}).join("")
       +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr lang="en-GB" id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'<div class="field"><label for="qNotifyMethod">'+esc(ar?"طريقة الإبلاغ":"Notification method")+'</label><input id="qNotifyMethod" value="'+esc(qState.notifyMethod)+'" autocomplete="off"></div>'
-      +'</details><details data-qgroup="attach"'+(qOpenGroups.attach?' open':'')+'><summary><b>'+esc(ar?"صور الواقعة — قسم داخلي (مرفقات اختيارية)":"Incident photos — internal section (optional attachments)")+'</b></summary>'+attachHTML("quick")+'</details>'
+      +'</details>'
       +nav;
   }
   box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");renderLiveSummary();qNavSync();
@@ -8079,15 +8113,16 @@ function renderStep(){
   [["mohshift","shift"],["mohaffected","affectedWho"],["mohprevent","preventability"],["mohseverity","officialSeverity"],["mohclassification","mohClassification"],["mohharm","mohHarm"],["mohnotified","notifiedYN"]].forEach(function(pr){
     box.querySelectorAll("[data-"+pr[0]+"]").forEach(function(b){b.addEventListener("click",function(){
       qState[pr[1]]=b.getAttribute("data-"+pr[0]);
-      if(pr[1]==="notifiedYN"&&qState.notifiedYN==="NO")qState.notified=[7];
+      if(pr[1]==="notifiedYN"&&qState.notifiedYN==="NO"){qState.notified=[7];qState.escStatus="NOT_NOTIFIED";qState.escWho="";qState.escTime="";qState.notifyTime="";}
       if(pr[1]==="notifiedYN"&&qState.notifiedYN==="YES")qState.notified=qState.notified.filter(function(x){return x!==7;});
       saveDraft();renderStep();});});});
-  var rd=$("qReporterDept");if(rd)rd.addEventListener("change",function(){qState.reporterDept=rd.value===""?null:+rd.value;saveDraft();renderLiveSummary();});
-  var rs=$("qReporterSpecialty");if(rs)rs.addEventListener("change",function(){qState.reporterSpecialty=rs.value;saveDraft();renderLiveSummary();});
+  var sd=$("qSameDept");if(sd)sd.addEventListener("click",function(){qState.reporterDept=DEPT_TO_MOH[qState.dept];saveDraft();renderStep();});
+  var rd=$("qReporterDept");if(rd)rd.addEventListener("change",function(){qState.reporterDept=rd.value===""?null:+rd.value;saveDraft();renderLiveSummary();qUpdateOfficialCounter();});
+  var rs=$("qReporterSpecialty");if(rs)rs.addEventListener("change",function(){qState.reporterSpecialty=rs.value;saveDraft();renderLiveSummary();qUpdateOfficialCounter();});
   var mc=$("qMohCategory");if(mc)mc.addEventListener("change",function(){qState.mohCategory=mc.value===""?null:+mc.value;qState.mohSubcategory=null;saveDraft();renderStep();});
-  var ms=$("qMohSubcategory");if(ms)ms.addEventListener("change",function(){qState.mohSubcategory=ms.value===""?null:+ms.value;saveDraft();renderLiveSummary();});
+  var ms=$("qMohSubcategory");if(ms)ms.addEventListener("change",function(){qState.mohSubcategory=ms.value===""?null:+ms.value;saveDraft();renderLiveSummary();qUpdateOfficialCounter();});
   [["qCategoryReason","categoryReason"],["qSuggestions","suggestions"]].forEach(function(pr){
-    var el=$(pr[0]);if(el)el.addEventListener("input",function(){qState[pr[1]]=el.value;saveDraft();});});
+    var el=$(pr[0]);if(el)el.addEventListener("input",function(){qState[pr[1]]=el.value;saveDraft();renderLiveSummary();qUpdateOfficialCounter();});});
   box.querySelectorAll("[data-notified]").forEach(function(b){b.addEventListener("click",function(){
     var i=+b.getAttribute("data-notified"),ix=qState.notified.indexOf(i);
     if(ix>-1)qState.notified.splice(ix,1);
@@ -8108,7 +8143,7 @@ function renderStep(){
   var allBtn=$("qDeptAll");if(allBtn)allBtn.addEventListener("click",function(){qDeptShowAll=true;if(qState.dept!==null&&qState.subDept===null)qState.dept=null;renderStep();});
   var disc=$("qDiscard");if(disc)disc.addEventListener("click",function(){
     if(!confirm(lang==="ar"?"حذف هذه المسودة نهائيًا؟":"Delete this draft permanently?"))return;
-    try{localStorage.removeItem(draftKey());}catch(e){}
+    try{draftStore().removeItem(draftKey());draftStore().removeItem(savedDraftsKey());}catch(e){}
     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];qDraftSavedAt=null;draftStatus="none";qReopen={};qDraftChoice=false;prefillDept();
     renderStep();window.scrollTo(0,0);
     toast(lang==="ar"?"حُذفت المسودة نهائيًا — ابدأ بلاغًا جديدًا.":"Draft deleted permanently — start a new report.");});
@@ -8196,6 +8231,16 @@ function saveText(){var d=$("qDesc"),a=$("qAction"),e=$("qEscAction");if(d)qStat
 function persistQuick(){try{var persist={};Object.keys(quickReports).forEach(function(k){persist[k]=persistShape(quickReports[k]);});
  sessionStorage.setItem("ovrQuickDemo",JSON.stringify(persist));}catch(e){}}
 var qStore=window.OVRReporting?OVRReporting.createSubmissionStore():(function(){var by={};return{submit:function(id,make){if(by[id])return{record:by[id],duplicate:true};var r=make();by[id]=r;return{record:r,duplicate:false};}};})();
+/* V122 cross-tab: another tab submitted this draft — clear it here. */
+window.addEventListener("storage",function(ev){
+  if(!ev.key||ev.key.indexOf("ovrQuickSubmitted:")!==0)return;
+  if(qState.submissionId&&ev.key==="ovrQuickSubmitted:"+qState.submissionId){
+    qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];qDraftChoice=false;
+    try{draftStore().removeItem(draftKey());}catch(e){}
+    var ar=lang==="ar";
+    toast(ar?("أُرسل هذا البلاغ من تبويب آخر برقم "+(ev.newValue||"")+" — أُغلقت المسودة هنا حتى لا تتكرر."):("This report was submitted from another tab as "+(ev.newValue||"")+" — the draft here was closed to prevent duplication."));
+    if(document.getElementById("quickSteps"))renderStep();
+  }});
 function submitQuick(){
   if(qSubmitting)return; /* double-click guard */
   saveText();qAutoCorrect();qAutoFill();var t=T[lang],ar=lang==="ar";
@@ -8207,7 +8252,18 @@ function submitQuick(){
     _serrs.push({msg:ar?"تناقض: ذكرت أنك أبلغت المشرف، بينما اخترت عدم إعلام أي جهة. صحّح إحدى الإجابتين.":"Contradiction: you said the supervisor was notified but chose that nobody was notified. Correct one answer.",miss:"[data-mohnotified]"});
   if(qState.occurredAt&&new Date(qState.occurredAt)>new Date())
     _serrs.push({msg:ar?"وقت الواقعة لا يمكن أن يكون في المستقبل.":"Incident time cannot be in the future.",miss:"#qOccurredAt"});
+  /* V122 one notification truth: final-step party/time confirms the
+     escalation box; escalation who/time confirms the final step. */
+  var _party=qState.notified.filter(function(n){return n!==7&&n!==8;});
+  if(qState.notifiedYN==="YES"&&(_party.length||qState.escWho)&&(qState.notifyTime||qState.escTime)){
+    if(!qState.notifyTime)qState.notifyTime=qState.escTime;
+    if(!qState.escTime)qState.escTime=qState.notifyTime;
+    if(qState.escStatus==="NOT_NOTIFIED"||qState.escStatus==="UNKNOWN")qState.escStatus="NOTIFIED";}
   if(window.OVRReporting){var _errs=OVRReporting.validateIncident(qEngineState(),new Date());
+    if(_errs.indexOf("notifiedParty")>-1)_serrs.push({msg:ar?"ذكرت أن جهة تم إعلامها — حدّد من تم إبلاغه في «من تم إبلاغه؟» أو صندوق التصعيد.":"You said someone was notified — specify who in “Who was notified?” or the escalation box.",miss:"[data-notified]"});
+    if(_errs.indexOf("notifiedTime")>-1)_serrs.push({msg:ar?"ذكرت أن جهة تم إعلامها — سجّل وقت الإبلاغ.":"You said someone was notified — record the notification time.",miss:"#qNotifyTime"});
+    if(_errs.indexOf("notifiedContradiction")>-1&&!_serrs.some(function(e){return /تناقض|Contradiction/.test(e.msg);}))
+      _serrs.push({msg:ar?"تناقض إخطار: إجابات التصعيد العاجل لا تتفق مع «هل تم إعلام أي جهة؟» — صحّح إحداها.":"Notification contradiction: urgent escalation answers do not agree with “Was anyone notified?” — correct one.",miss:"[data-mohnotified]"});
     var _official=_errs.filter(function(e){return ["subcategory","occurredAt","shift","reporterDepartment","reporterSpecialty","affectedWho","preventability","officialSeverity","categoryReason","immediateAction","notifiedYN","category","ministryCategory","ministrySubcategory","eventClassification","harmResult","classificationContradiction","harmContradiction","harmDegreeContradiction","classificationConflict"].indexOf(e)>-1;});
     if(_official.length)_serrs.push({msg:(ar?"حقول رسمية إلزامية ناقصة في الخطوات السابقة: ":"Missing mandatory official fields in earlier steps: ")+_official.join(", ")+(ar?" — ارجع وأكملها.":" — go back and complete them."),miss:null});}
   if(_serrs.length){qShowErrors(_serrs);return;}
@@ -8250,9 +8306,16 @@ function submitQuick(){
   var rec=made.record,code=rec.code;
   quickReports[code]=rec;
   persistQuick();
-  qState.submissionState="SUBMITTED";qSubmitting=false;qSuccess=rec;
-  try{localStorage.removeItem(draftKey());}catch(e){}
+  qSubmitting=false;qSuccess=rec;
+  /* V122: submitted marker stops other tabs resurrecting/resending this
+     draft; archive entry for the same submission is removed; the form
+     state is cleared so reopening never shows the sent report as draft. */
+  try{localStorage.setItem("ovrQuickSubmitted:"+qState.submissionId,code);}catch(e){}
+  try{draftStore().removeItem(draftKey());
+    storeSavedDrafts(loadSavedDrafts().filter(function(d){return !(d&&d.q&&d.q.submissionId===qState.submissionId);}));}catch(e){}
+  qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];qDraftChoice=false;draftStatus="none";
   renderSuccess(rec);
+  if(made.duplicate)toast(ar?"هذا البلاغ أُرسل من قبل — لم يُنشأ رقم جديد.":"This report was already submitted — no new reference was created.");
 }
 /* V98 receipt states: local on device / awaiting sync / central
    receipt confirmed. A local demo report has NOT reached Quality;
@@ -8324,7 +8387,7 @@ document.addEventListener("keydown",function(e){
  else if(k==="z"){var u=uxUndoStack.pop();if(u){e.preventDefault();var el=document.getElementById(u.id);
    if(el){el.value=u.value;el.focus();toast(lang==="ar"?"تم التراجع عن آخر تعديل.":"Last edit undone.");}}}});
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="trackDemoCode")openTrack("OVR-DEMO-1001");});
-function openTrack(code){showQuick(false);$("quickView").classList.add("track-mode");var tp=$("trackPanel");if(tp)tp.hidden=false;var sc=$("quickSuccess");if(sc){sc.classList.remove("on");sc.innerHTML="";} /* V3.3: tracking fully separate from success screen */
+function openTrack(code){document.title=lang==="ar"?"متابعة بلاغ — OVR Smart":"Track a report — OVR Smart";showQuick(false);$("quickView").classList.add("track-mode");var tp=$("trackPanel");if(tp)tp.hidden=false;var sc=$("quickSuccess");if(sc){sc.classList.remove("on");sc.innerHTML="";} /* V3.3: tracking fully separate from success screen */
   /* V3.2: tracking is its own view — hide report form + live summary */
   var qs=$("quickSteps");if(qs)qs.style.display="none";var qt=$("quickTitle");if(qt)qt.style.display="none";
   var qsub=$("quickSub");if(qsub)qsub.style.display="none";var qb=$("quickBack");if(qb)qb.style.display="none";
@@ -8428,7 +8491,8 @@ function restoreWorkspace(){
  applyLang();deviceTexts();armIdleTimers();
  $("loginView").style.display="none";$("quickView").style.display="none";$("appView").style.display="block";
  renderApp();finishBoot();focusWorkspaceTitle();window.scrollTo(0,0);return true;}
-function routeHash(){if(location.hash==="#quick")showQuick();
+function routeHash(){if(location.hash==="#quick-photo"){showQuick();qStep=2;renderStep();setTimeout(function(){var p=document.getElementById("qPhotoSection");if(p)p.scrollIntoView({block:"start"});},80);return;}
+ if(location.hash==="#quick")showQuick();
  else if(location.hash==="#track")openTrack();
  else if(location.hash==="#app")restoreWorkspace();
  else if(location.hash.indexOf("#go/")===0)openIntent(location.hash.slice(4));}
@@ -8540,11 +8604,11 @@ if(document.documentElement.classList.contains("ovr-boot")){
   {h:t('الجودة والامتثال','Quality & Compliance'),items:[
    [t('الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'),t('مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'),'modules.html#quality'],
    [t('مؤشرات الجودة','Quality Indicators'),t('ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'),'modules.html#quality'],
-   [t('منسقو جودة','Quality Coordinators'),t('منسق معروف لكل قسم.','A known coordinator for every department.'),'modules.html#quality'],
+   [t('دعم الجودة','Quality support'),t('مساعدة قسم الجودة عند الحاجة؛ لا منسق موثق لكل قسم بعد.','Quality Department help when needed; no documented coordinator for every department yet.'),'modules.html#quality'],
    [t('جاهزية وتجربة','Readiness & Pilot'),t('بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'),'modules.html#quality']]},
   {h:t('التعلم','Learning'),items:[
    [t('نماذج ومراجع','Templates & References'),t('تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'),'modules.html#learn'],
-   [t('تدريب إلزامي','Mandatory Training'),t('وحدات قصيرة لكل دور.','Short units for every role.'),'modules.html#learn']]}
+   [t('تدريب إلزامي','Mandatory Training'),t('دليل لكل دور؛ التدريب قيد الاعتماد.','Guide for every role; training pending approval.'),'modules.html#learn']]}
  ];
  var panel=document.createElement('div');panel.className='mega-panel';panel.setAttribute('role','menu');
  panel.setAttribute('aria-label',t('وحدات النظام','System Modules'));
@@ -8571,7 +8635,7 @@ if(document.documentElement.classList.contains("ovr-boot")){
  var escSuppress=false;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&wrap.classList.contains('open')){e.preventDefault();e.stopPropagation();close();escSuppress=true;link.focus();setTimeout(function(){escSuppress=false;},0);}});
 
- var pairs=[['السلامة والمخاطر','Safety & Risk'],['بلاغات الحوادث','Event Reporting'],['بلاغ قصير موجّه ومتابعة حالة.','Short guided report and case tracking.'],['تحقيق الأسباب الجذرية RCA','Root Cause Analysis'],['خط زمني وعوامل مساهمة وسبب جذري.','Timeline, contributory factors, root cause.'],['أمان وصلاحيات','Security & Permissions'],['أدوار مفروضة وسجل تدقيق.','Enforced roles and audit log.'],['الجودة والامتثال','Quality & Compliance'],['الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'],['مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'],['مؤشرات الجودة','Quality Indicators'],['ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'],['منسقو جودة','Quality Coordinators'],['منسق معروف لكل قسم.','A known coordinator for every department.'],['جاهزية وتجربة','Readiness & Pilot'],['بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'],['التعلم','Learning'],['نماذج ومراجع','Templates & References'],['تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'],['تدريب إلزامي','Mandatory Training'],['وحدات قصيرة لكل دور.','Short units for every role.'],['كل الوحدات في مكان واحد، بأقل عدد من النقرات.','Every module in one place, in the fewest clicks.'],['عرض كل الوحدات ←','View all modules →']];
+ var pairs=[['السلامة والمخاطر','Safety & Risk'],['بلاغات الحوادث','Event Reporting'],['بلاغ قصير موجّه ومتابعة حالة.','Short guided report and case tracking.'],['تحقيق الأسباب الجذرية RCA','Root Cause Analysis'],['خط زمني وعوامل مساهمة وسبب جذري.','Timeline, contributory factors, root cause.'],['أمان وصلاحيات','Security & Permissions'],['أدوار مفروضة وسجل تدقيق.','Enforced roles and audit log.'],['الجودة والامتثال','Quality & Compliance'],['الإجراءات التصحيحية والوقائية CAPA','CAPA Actions'],['مالك وموعد وفحص فعالية.','Owner, due date, effectiveness check.'],['مؤشرات الجودة','Quality Indicators'],['ضرر وإبلاغ وتعلّم بمقامات معلنة.','Harm, reporting, learning with denominators.'],['دعم الجودة','Quality support'],['مساعدة قسم الجودة عند الحاجة؛ لا منسق موثق لكل قسم بعد.','Quality Department help when needed; no documented coordinator for every department yet.'],['جاهزية وتجربة','Readiness & Pilot'],['بوابة قرارات وتجربة قسم واحد.','Decision gates and one-department pilot.'],['التعلم','Learning'],['نماذج ومراجع','Templates & References'],['تصنيف وخطة عمل وإطار RCA.','Taxonomy, action plan, RCA framework.'],['تدريب إلزامي','Mandatory Training'],['وحدات قصيرة لكل دور.','Short units for every role.'],['كل الوحدات في مكان واحد، بأقل عدد من النقرات.','Every module in one place, in the fewest clicks.'],['عرض كل الوحدات ←','View all modules →']];
  var lb=document.getElementById('langBtn');
  if(lb)lb.addEventListener('click',function(){setTimeout(function(){
    var toEn=document.documentElement.lang==='en';
