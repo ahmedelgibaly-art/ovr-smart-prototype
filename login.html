@@ -1658,6 +1658,29 @@ body.qw-frame .qw-more,body.qw-frame .today-list{overflow:visible;max-height:non
 .qw-problem dd{margin:.15rem 0 0;line-height:1.6}
 .qw-case-desc{display:block;font-size:.92rem;line-height:1.55;color:#33545f;margin:.15rem 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qw-case.sel .qw-case-desc{color:#e8f4ef}
+/* V110 before/after CAPA photos (Sally: اين تصوير الحدث بعد وقبل) */
+.qw-beforeafter{border:2px solid #176B87;background:#f2faf6;border-radius:14px;padding:12px 14px;margin:10px 0}
+.qw-beforeafter h4{margin:0 0 .4rem;color:#07303d;font-size:1.08rem}
+.qw-beforeafter .ba-warn{color:var(--red,#b3261e);font-weight:800;margin:.2rem 0}
+.qw-beforeafter .ba-hint{color:#33545f;margin:.2rem 0 .8rem;line-height:1.7}
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ba-side{background:#fff;border:1.5px solid var(--line,#d7e5de);border-radius:12px;padding:10px}
+.ba-side h5{margin:0 0 .3rem;color:#07303d;font-size:1rem}
+.ba-count{font-weight:800;color:#33545f;margin:.1rem 0 .6rem}
+.ba-empty{color:#33545f;margin:.4rem 0}
+.ba-thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin:.6rem 0}
+.ba-thumb{position:relative;border:1.5px solid var(--line,#d7e5de);border-radius:12px;overflow:hidden;background:#fff;margin:0}
+.ba-thumb img{display:block;width:100%;height:110px;object-fit:cover}
+.ba-thumb figcaption{font-size:.78rem;color:#33545f;padding:.3rem .45rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba-thumb button{position:absolute;top:.3rem;inset-inline-end:.3rem;width:44px;height:44px;border:0;border-radius:50%;background:rgba(7,48,61,.88);color:#fff;font-size:1.15rem;font-weight:800;line-height:1;cursor:pointer}
+.ba-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.ba-actions label{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;padding:.55rem 1rem;border-radius:999px;font-weight:800;cursor:pointer;border:2px solid var(--deep,#07303d)}
+.ba-actions .cam{background:var(--deep,#07303d);color:#fff}
+.ba-actions .gal{background:#fff;color:var(--deep,#07303d)}
+.ba-actions label:focus-within{outline:3px solid rgba(22,104,160,.45);outline-offset:2px}
+.ba-actions svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ba-actions input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media(max-width:700px){.ba-grid{grid-template-columns:1fr}.ba-actions label{flex:1}}
 </style>
 <style id="v86-dark-faq">/* V86 (Sally screenshot 21:16): dark-card titles unreadable, blue focus frame on section heading, tall empty FAQ cards. */
 .band h2,.band h3,.band .cell h3,footer h3,.foot h3,.demo-banner h2,.demo-banner h3,.toast h3,#appView .app-head h1,#appView .app-head h2,#appView .app-head h3,.insp-score h3{color:#fff!important}
@@ -2008,9 +2031,9 @@ header .nav{min-height:56px}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=109"></script>
-<script src="lib/incidents/reporting-engine.js?v=109"></script>
-<script src="lib/incidents/demo-records.js?v=109"></script>
+<script src="lib/incidents/moh-dictionary.js?v=110"></script>
+<script src="lib/incidents/reporting-engine.js?v=110"></script>
+<script src="lib/incidents/demo-records.js?v=110"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2324,7 +2347,7 @@ function persistShape(r){ /* one session-store shape for every interface;
  severity:sev?String(sev).toUpperCase():null,sentinel:!!(r.sentinel||p.sentinelSuspected),escalation:r.escalation||p.escalation||null,occurredAt:r.occurredAt||p.occurredAt||null,
  immediateRisk:r.immediateRisk||p.immediateRisk||null,effectivenessChecked:!!r.effectivenessChecked,
  effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,
- responded:!!r.responded,external:!!r.external,overdue:!!r.overdue,investigation:r.investigation||null,capa:r.capa||null,eventLog:r.eventLog||[],escalationResolved:r.escalationResolved||null,
+ responded:!!r.responded,external:!!r.external,overdue:!!r.overdue,investigation:r.investigation||null,capa:r.capa||null,capaPhotos:r.capaPhotos||null,eventLog:r.eventLog||[],escalationResolved:r.escalationResolved||null,
  payload:r.payload||null,sub:(r.sub===undefined?null:r.sub),
  reporterDept:(r.reporterDept!==undefined&&r.reporterDept!==null)?r.reporterDept:(p.ministryForm?p.ministryForm.reporterDepartment:null),
  reporterSpecialty:r.reporterSpecialty||(p.ministryForm?p.ministryForm.reporterSpecialty:null),
@@ -3769,6 +3792,41 @@ function assistantDeptCopiesHTML(ar){if(currentRole!=="assistant")return "";
 /* V85 (Sally): «المشكلة المُبلَّغ عنها» — the reported problem itself,
    prominent at the top of triage/case/sentinel detail before assignment
    and investigation. Missing data reads «غير موثق في البلاغ», never invented. */
+/* V110 before/after CAPA photos: before = event/problem, after = fix.
+   Covered copy only (face-cover editor, re-encoded, EXIF stripped);
+   original never stored. Demo save is device/session only — central
+   attachments (R2) are NOT done, no upload is claimed. */
+var CAPA_PHOTO_MAX=4;
+function capaPhotosOf(r){var v=(r&&r.capaPhotos)||{};return {before:Array.isArray(v.before)?v.before:[],after:Array.isArray(v.after)?v.after:[]};}
+function capaPhotoSideHTML(r,side,ar,editable){
+ var photos=capaPhotosOf(r)[side],t=T[lang];
+ var title=side==="before"?(ar?"قبل الإجراء — صورة الحدث / المشكلة":"Before — event / problem photo"):(ar?"بعد التنفيذ — صورة الإصلاح":"After — fix photo");
+ var h="<div class='ba-side'><h5>"+esc(title)+"</h5>"
+  +"<p class='ba-count'>"+esc((ar?"الصور: ":"Photos: ")+photos.length+"/"+CAPA_PHOTO_MAX)+"</p>";
+ if(photos.length)h+="<div class='ba-thumbs'>"+photos.map(function(ph,i){
+   return "<figure class='ba-thumb'><img src='"+esc(ph.data||"")+"' alt='"+esc((side==="before"?(ar?"صورة قبل الإجراء بعد تغطية الوجه":"Before photo after face cover"):(ar?"صورة بعد التنفيذ بعد تغطية الوجه":"After photo after face cover"))+" "+(i+1))+"'>"
+    +(editable?"<button type='button' data-capa-photo-del='"+side+":"+i+"' aria-label='"+esc(t.attRemove+" "+(i+1))+"'>×</button>":"")
+    +"<figcaption>"+esc(ph.name||"")+"</figcaption></figure>";}).join("")+"</div>";
+ else h+="<p class='ba-empty'>"+esc(side==="before"?(ar?"لا صورة قبل بعد.":"No before photo yet."):(ar?"لا صورة بعد بعد.":"No after photo yet."))+"</p>";
+ if(editable){
+  var full=photos.length>=CAPA_PHOTO_MAX;
+  h+="<div class='ba-actions'>"
+   +"<label class='cam'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>"+esc(t.attCam)
+   +"<input type='file' data-capa-photo-input='"+side+"' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' capture='environment'"+(full?" disabled":"")+"></label>"
+   +"<label class='gal'><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='m5 18 5-5 3 3 3-3 3 3'/></svg>"+esc(t.attGal)
+   +"<input type='file' data-capa-photo-input='"+side+"' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' multiple"+(full?" disabled":"")+"></label></div>"
+   +(full?"<p class='ba-empty'>"+esc(ar?"بلغت الحد الأقصى ٤ صور لهذا الجانب — احذف صورة لإضافة أخرى.":"Maximum 4 photos on this side — delete one to add another.")+"</p>":"");
+ }
+ return h+"</div>";
+}
+function capaBeforeAfterHTML(r,ar,editable){
+ return "<section class='qw-beforeafter' aria-label='"+esc(ar?"صور قبل وبعد":"Before and after photos")+"'><h4>"
+  +esc(ar?"صور قبل / بعد":"Before / after photos")+"</h4>"
+  +"<p class='ba-warn'>"+esc(ar?"لا تصوّر وجه مريض ولا بيانات تعريفية.":"Do not photograph a patient face or identifying data.")+"</p>"
+  +"<p class='ba-hint'>"+esc(ar?"كل صورة تمر بتغطية الوجه قبل الحفظ، والأصل لا يُحفظ، وتُعاد كتابتها لحذف بيانات الموقع (EXIF). الحفظ هنا على الجهاز/الجلسة في النموذج التجريبي فقط — لا رفع مركزي بعد (المرفقات المركزية R2 لم تتم)."
+    :"Every photo passes face-cover before saving; the original is never stored and re-encoding strips location metadata (EXIF). Saving here is device/session only in this demo — no central upload yet (central R2 attachments are not done).")+"</p>"
+  +"<div class='ba-grid'>"+capaPhotoSideHTML(r,"before",ar,editable)+capaPhotoSideHTML(r,"after",ar,editable)+"</div></section>";
+}
 function qwProblemHTML(c,ar){
  var r=qwRecord(c.id)||c,p=r.payload||{},mf=p.ministryForm||{};
  var ND=ar?"غير موثق في البلاغ":"Not documented in the report";
@@ -3832,7 +3890,7 @@ function qwProblemHTML(c,ar){
   +row(ar?"الإجراء الفوري المتخذ":"Immediate action taken",action)
   +row(ar?"هل أُبلغ أحد؟ ومن ومتى؟":"Was anyone notified? Who & when?",notified)
   +row(ar?"تخصص المُبلِّغ":"Reporter specialty",spec)
-  +"</dl></section>";}
+  +"</dl>"+capaBeforeAfterHTML(r,ar,false)+"</section>";}
 function qualityWorkspaceHTML(s){
   var ar=lang==="ar",screen=s.id;
   var isTriage=screen==="triage",isCases=screen==="cases",isSentinel=screen==="sentinel";
@@ -4088,6 +4146,7 @@ function qualityWorkspaceHTML(s){
         +"<label>"+esc(ar?"المسؤول عن التنفيذ (حساب نشط)":"Implementation owner (active account)")+"<select id='qwCapaOwner'>"+qwCapaOwnerOptionsHTML(cp,ar)+"</select></label>"
         +"<label>"+esc(ar?"الموعد النهائي":"Due date")+"<input dir=ltr id='qwCapaDue' type='date' value='"+esc(cp.due||"")+"'>"+"<span class='date-hint'>"+esc(ar?"الصيغة: يوم/شهر/سنة":"Format: day/month/year")+" <bdi dir='ltr'>dd/mm/yyyy</bdi></span>"+"</label>"
         +"<label>"+esc(ar?"دليل التنفيذ":"Implementation evidence")+"<textarea id='qwCapaEvidence' maxlength='400' rows='2'>"+esc(cp.evidence||"")+"</textarea></label>"
+        +capaBeforeAfterHTML(r,ar,true)
         +"</div><div class='qw-savebar'><button type='button' data-qwcapa='"+esc(c.id)+"'>"+esc(ar?"تسجيل تنفيذ CAPA الموثق":"Record documented CAPA")+"</button></div></details>";
       var log=(r.eventLog||[]).slice(-8);
       h2+="<details class='qw-eff' id='qwStageLog'><summary><span class='qw-sec-title'>"+esc(ar?"سجل الأحداث والتغييرات":"Event & change log")+"</span><span class='qw-sec-status'>"+esc(log.length+(ar?" أحداث":" events"))+"</span></summary><div class='qw-form'>"+(log.length?"<ul>"+log.map(function(x){return "<li>"+esc(fmtDateTime(x.at,true))+" — "+esc(ar?x.event:(x.eventEn||x.event))+" · "+esc(x.by||"")+"</li>";}).join("")+"</ul>":"<p class='sub' role='status'>"+esc(ar?"لا أحداث مسجلة بعد في سجل هذه الحالة.":"No events recorded yet in this case log.")+"</p>")+"</div></details>";
@@ -4975,6 +5034,54 @@ function renderPanel(){
     qwAdvance(id,{stage:3,status:"review",responded:true,capaDone:true,capaDoneAt:new Date().toISOString(),capa:{description:d,owner:o,due:due,evidence:ev,at:new Date().toISOString(),by:(typeof currentUser!=="undefined"&&currentUser)||"quality"}});
     qwLog(id,"سُجّل تنفيذ CAPA موثق","Documented CAPA recorded");
     toast(lang==="ar"?"سُجّل تنفيذ CAPA الموثق (تجريبي).":"Documented CAPA recorded (demo).");renderPanel();});});
+  /* V110 before/after CAPA photos: face-cover first, covered copy only. */
+  function capaReopen(){var d=$("qwStageCapa");if(d){d.open=true;d.scrollIntoView({block:"start"});}}
+  function capaPhotoDataUrl(blob){return decodePhoto(blob).then(function(cv){
+    var scale=Math.min(1,1024/Math.max(cv.width,cv.height));
+    if(scale<1){var c2=document.createElement("canvas");c2.width=Math.max(1,Math.round(cv.width*scale));c2.height=Math.max(1,Math.round(cv.height*scale));c2.getContext("2d").drawImage(cv,0,0,c2.width,c2.height);cv=c2;}
+    return cv.toDataURL("image/jpeg",0.78);});}
+  function capaSigOk(file){return file.slice(0,12).arrayBuffer().then(function(buf){
+    var b=new Uint8Array(buf);
+    return (b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)||(b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45)||(b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70);
+  }).catch(function(){return false;});}
+  $("panel").querySelectorAll("[data-capa-photo-input]").forEach(function(input){
+   input.addEventListener("change",function(){
+    var side=input.getAttribute("data-capa-photo-input"),files=Array.prototype.slice.call(input.files||[]);input.value="";
+    var id=qwCurrentRef;if(!id||!qwVerify(id)||!files.length)return;
+    var rec=qwRecord(id),cur=capaPhotosOf(rec);
+    if(cur[side].length+files.length>CAPA_PHOTO_MAX){toast(lang==="ar"?"الحد الأقصى ٤ صور لهذا الجانب.":"Maximum 4 photos on this side.");return;}
+    for(var i=0;i<files.length;i++){
+      if(PHOTO_TYPES.indexOf(files[i].type)<0){toast(T[lang].attErrType);return;}
+      if(files[i].size>PHOTO_MAX_BYTES){toast(T[lang].attErrSize);return;}}
+    var chain=Promise.resolve(),added=0;
+    files.forEach(function(file){
+      chain=chain.then(function(){return capaSigOk(file);}).then(function(ok){
+        if(!ok){toast(T[lang].attErrType);return null;}
+        return coverFaces(file);}).then(function(ph){
+        if(!ph)return null;
+        return capaPhotoDataUrl(ph.blob).then(function(data){
+          var r2=qwRecord(id),all=capaPhotosOf(r2);
+          if(all[side].length>=CAPA_PHOTO_MAX)return;
+          all[side].push({name:ph.name,data:data,at:new Date().toISOString(),by:(typeof currentUser!=="undefined"&&currentUser)||"quality"});
+          qwAdvance(id,{capaPhotos:all});added++;});});
+    });
+    chain.then(function(){
+      if(added){qwLog(id,(side==="before"?"أُضيفت صورة قبل الإجراء (بعد تغطية الوجه) ×":"أُضيفت صورة بعد التنفيذ (بعد تغطية الوجه) ×")+added,
+        (side==="before"?"Before photo added (face-covered) x":"After photo added (face-covered) x")+added);
+        toast(lang==="ar"?"حُفظت الصورة المغطاة على سجل الحالة (على الجهاز/الجلسة في التجريبي، بلا رفع مركزي).":"Covered photo saved on the case record (device/session in demo, no central upload).");}
+      renderPanel();capaReopen();
+    }).catch(function(){toast(T[lang].attErrDecode);renderPanel();capaReopen();});
+   });});
+  $("panel").querySelectorAll("[data-capa-photo-del]").forEach(function(b){
+   b.addEventListener("click",function(){
+    var id=qwCurrentRef;if(!id||!qwVerify(id))return;
+    var parts=b.getAttribute("data-capa-photo-del").split(":"),side=parts[0],i=+parts[1];
+    var rec=qwRecord(id),all=capaPhotosOf(rec);
+    if(!all[side][i])return;
+    all[side].splice(i,1);qwAdvance(id,{capaPhotos:all});
+    qwLog(id,side==="before"?"حُذفت صورة قبل الإجراء":"حُذفت صورة بعد التنفيذ",side==="before"?"Before photo deleted":"After photo deleted");
+    toast(lang==="ar"?"حُذفت الصورة من سجل الحالة.":"Photo deleted from the case record.");
+    renderPanel();capaReopen();});});
   $("panel").querySelectorAll("[data-qweff]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-qweff");if(!qwVerify(id))return;
     var res=($("qwEffResult")||{}).value||"",ev=(($("qwEffEvidence")||{}).value||"").trim(),dt=($("qwEffDate")||{}).value||"",by=(($("qwEffBy")||{}).value||"").trim();
     if(!res||!ev||!dt||!by){toast(lang==="ar"?"حدد نتيجة الفحص وأكمل دليله وتاريخه والمسؤول عنه أولًا.":"Select the check result and complete evidence, date, and owner first.");var f=res?$("qwEffEvidence"):$("qwEffResult");if(f)f.focus();return;}

@@ -2392,7 +2392,29 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     central.includes('$("list").innerHTML=""')&&central.includes('lastDetail=null;$("conflictBtn").disabled=true')&&
     central.includes('if(r.status===200)clearAccountView();')&&
     central.includes('api("/auth/logout","POST",{});clearAccountView();'));
-  T('V109-cache','cache/libs at v109 current version',CUR_VER===109&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V109-cache','cache/libs at v109 or later current version',CUR_VER>=109&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V110 before/after CAPA photos (Sally screenshot OVR-DEMO-1117). */
+  T('V110-before-after-ui','CAPA section صور قبل / بعد two sides, camera+gallery, max 4 each, phone one column',
+    login.includes('صور قبل / بعد')&&login.includes('قبل الإجراء — صورة الحدث / المشكلة')&&
+    login.includes('بعد التنفيذ — صورة الإصلاح')&&login.includes('var CAPA_PHOTO_MAX=4')&&
+    login.includes("data-capa-photo-input")&&login.includes("capture='environment'")&&
+    login.includes('.ba-grid{display:grid;grid-template-columns:1fr 1fr')&&
+    login.includes('@media(max-width:700px){.ba-grid{grid-template-columns:1fr}')&&
+    login.includes('capaBeforeAfterHTML(r,ar,true)'));
+  T('V110-before-after-summary','before/after also shown read-only in report summary problem section',
+    login.includes('capaBeforeAfterHTML(r,ar,false)')&&login.includes('Before / after photos'));
+  T('V110-before-after-privacy','face-cover reuse, original never stored, EXIF stripped, no patient face warning, no central upload claim',
+    login.includes('return coverFaces(file);')&&login.includes('لا تصوّر وجه مريض ولا بيانات تعريفية')&&
+    login.includes('الأصل لا يُحفظ')&&login.includes('EXIF')&&
+    login.includes('لا رفع مركزي بعد (المرفقات المركزية R2 لم تتم)')&&
+    login.includes('device/session only in this demo'));
+  T('V110-before-after-save','covered copy saved on case record capaPhotos + persistShape + event log + delete',
+    login.includes('capaPhotos:r.capaPhotos||null')&&login.includes('qwAdvance(id,{capaPhotos:all})')&&
+    login.includes('أُضيفت صورة قبل الإجراء (بعد تغطية الوجه)')&&
+    login.includes('أُضيفت صورة بعد التنفيذ (بعد تغطية الوجه)')&&
+    login.includes('data-capa-photo-del')&&login.includes('حُذفت صورة قبل الإجراء'));
+  T('V110-cache','cache/libs at v110 current version',CUR_VER===110&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
