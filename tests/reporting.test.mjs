@@ -2410,8 +2410,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V114-touch-overflow','48px targets + no h-overflow guard 320-430',
     login.includes('#quickSteps .qbig button,#quickSteps .chip-grid button,#quickSteps .qoutcome button{min-height:48px}')
     &&login.includes('@media(max-width:430px)'));
-  T('V114-draft-secondary','draft delete inside secondary actions, away from Next',
-    login.includes('q-draft-more')&&login.includes('إجراءات إضافية للمسودة'));
+  T('V114-draft-secondary','draft delete direct small button, no empty heading [v128]',
+    login.includes('id="qDiscard"')&&!login.includes('إجراءات إضافية للمسودة'));
   T('V114-a11y','per-field error beside field + aria-live summary status',
     login.includes('q-field-err')&&login.includes('role="status" aria-live="polite"')
     &&login.includes('aria-invalid'));
@@ -2575,7 +2575,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 
   /* V124 focused fixes from live reluctant-pharmacist trial */
   T('V124-single-error-clear','one plain error, clears immediately on valid typing',
-    login.includes('ONE plain error only')&&login.includes('if(descEl.value.trim())qClearError(descEl)')
+    login.includes('ONE plain error only')&&login.includes('if(qDescMeaningful(descEl.value))qClearError(descEl)')
     &&!login.includes('id="qDescErr"')&&!login.includes('كمّل الناقص":"Complete'));
   T('V124-one-send','exactly one send button: fixed summary only, no nav send, no duplicate recap',
     !login.includes('id="quickSend"')&&!login.includes('هتبعت ده:')&&!login.includes('qSummaryHTML')
@@ -2689,8 +2689,31 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V127-clicks','suggestion accept + dept tap auto-advance, same-dept plain one tap',
     login.includes('data-q-suggest-dept2')&&login.includes('qState.reporterDeptPlain=qState.dept===1')
     &&login.includes('goStep(3);});});'));
-  T('V127-cache','cache/libs v127',CUR_VER===127&&sw.includes('ovr-shell-v127')&&login.includes('?v=127')&&proto.includes('?v=127'));
+  T('V127-cache','cache/libs v127 superseded by v128',CUR_VER>=127&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
+  /* V128 final-screen summary (signed-in Q7/7 screenshot) */
+  T('V128-desc-summary','summary shows reporter sentence excerpt 60 chars, starter chip alone is not a description',
+    login.includes('qDescSummary')&&login.includes('x.slice(0,60)')
+    &&login.includes('qDescMeaningful')&&login.includes('starter chip alone is not a description')
+    &&login.includes('if(step===1&&!qDescMeaningful(qState.desc))'));
+  T('V128-place-one-label','one plain place label, never الطوارئ والعناية المركزة — عناية مركزة',
+    login.includes('one plain place label')&&login.includes('if(sd&&sd!=="أخرى"&&sd!=="Other")return sd;')
+    &&!login.includes('d+=" — "+sd'));
+  T('V128-type-short','summary type short plain label, no mid-parenthesis truncation, full in edit view',
+    login.includes('qPlainTypeShort')&&login.includes('"مكان فيه خطر (مياه/كهرباء/ممر)":"مكان فيه خطر"')
+    &&login.includes('qPlainTypeShort(ar))')&&login.includes('esc(ar?pt.ar:pt.en)'));
+  T('V128-draft-context','draft notice matches session: signed-in account text, guest session-only',
+    login.includes('signed-in truth is the session')&&login.includes('readValidDemoSession()')
+    &&login.includes('المسودة محفوظة على هذا الجهاز فقط لحسابك')
+    &&login.includes('مسودة الضيف في جلسة هذا التبويب فقط'));
+  T('V128-draft-actions-back','no empty draft heading, direct delete, back normal size, send primary in summary',
+    !login.includes('إجراءات إضافية للمسودة')&&login.includes('id="qDiscard"')
+    &&login.includes('.qnav #qNextBtn{flex:1}')&&login.includes('id="qSummarySend"'));
+  T('V128-nav-active','support link not underlined during report flow, only current/hover',
+    login.includes('border-bottom:3px solid transparent')
+    &&login.includes('.util-links a[aria-current="page"]')
+    &&!login.includes('.util-links a{color:var(--deep);padding:.35rem 0;border-bottom:3px solid #12b5a5'));
+  T('V128-cache','cache/libs v128',CUR_VER===128&&sw.includes('ovr-shell-v128')&&login.includes('?v=128')&&proto.includes('?v=128'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

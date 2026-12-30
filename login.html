@@ -241,8 +241,8 @@ footer{background:var(--deep);color:#cfe6da;margin-top:2rem}
 .qsearch{width:100%;font:inherit;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;min-height:52px;margin-top:.8rem}
 .qsummary{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
 .qsummary button{border:1.5px solid var(--line);background:var(--mint);border-radius:999px;padding:.45rem 1rem;font-weight:700;min-height:44px;color:var(--deep)}
-.qnav{display:flex;gap:.7rem;margin-top:1rem}
-.qnav .btn{flex:1}
+.qnav{display:flex;gap:.7rem;margin-top:.7rem;justify-content:flex-start}#quickSteps .conf-note{margin:.45rem 0}
+.qnav .btn{flex:0 1 auto}.qnav #qNextBtn{flex:1}
 
 /* Shared secondary surfaces (prototype/support/account/central test) */
 .seg{background:var(--mint)!important;border:1px solid var(--line);border-radius:999px!important;padding:4px}
@@ -284,8 +284,8 @@ nav.links{display:flex;gap:1.1rem;font-weight:600;font-size:.95rem;flex-wrap:wra
 nav.links a{padding:.4rem 0;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center}
 nav.links a:hover{border-color:var(--green)}
 .util-links{display:flex;gap:1.2rem;align-items:center;font-weight:600;font-size:.95rem;white-space:nowrap}
-.util-links a{color:var(--deep);padding:.35rem 0;border-bottom:3px solid #12b5a5;line-height:1.4;min-height:44px;display:inline-flex;align-items:center}
-.util-links a:hover,.util-links a[aria-current]{color:var(--act)}
+.util-links a{color:var(--deep);padding:.35rem 0;border-bottom:3px solid transparent;line-height:1.4;min-height:44px;display:inline-flex;align-items:center}
+.util-links a:hover{color:var(--act);border-bottom-color:#12b5a5}.util-links a[aria-current="page"]{color:var(--act);border-bottom-color:#12b5a5}
 @media(max-width:640px){.util-links{gap:.9rem;font-size:.9rem}.nav{gap:.6rem}}
 @media(max-width:820px){nav.links{display:none}}
 footer{margin-top:3rem}
@@ -694,8 +694,8 @@ button.qw-kpi{font:inherit;cursor:pointer;min-height:64px}button.qw-kpi[aria-pre
 .live-summary ul{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:6px}
 .live-summary li{display:flex;justify-content:space-between;gap:.8rem;border-bottom:1px solid var(--line);padding:.35rem 0;font-size:.94rem}
 .live-summary li b{color:var(--deep);text-align:end}
-.qdone{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:var(--mint);border:1px solid var(--line);border-radius:10px;padding:.45rem .8rem;margin:.45rem 0;font-weight:700;color:var(--deep)}
-.qdone button{border:0;background:none;color:var(--act);font:inherit;font-weight:800;cursor:pointer;min-height:40px}
+.qdone{display:flex;justify-content:space-between;align-items:flex-start;overflow-wrap:anywhere;gap:.7rem;background:var(--mint);border:1px solid var(--line);border-radius:10px;padding:.45rem .8rem;margin:.45rem 0;font-weight:700;color:var(--deep)}
+.qdone button{border:0;background:none;color:var(--act);font:inherit;font-weight:800;cursor:pointer;min-height:40px;white-space:nowrap;flex:none}
 /* V3.3 compact form heights */
 #quickView .card{padding:.75rem .9rem}#quickView h1{font-size:1.35rem;margin:.2rem 0}#quickView h2{font-size:1.02rem;margin:.5rem 0 .25rem}
 .qdone{padding:.3rem .7rem;margin:.3rem 0}.qdone button{min-height:36px}.qprog{margin:.3rem 0}.qstep-label{margin:.2rem 0}
@@ -2404,10 +2404,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=127"></script>
-<script src="lib/incidents/moh-dictionary.js?v=127"></script>
-<script src="lib/incidents/reporting-engine.js?v=127"></script>
-<script src="lib/incidents/demo-records.js?v=127"></script>
+<script src="lib/central-mode.js?v=128"></script>
+<script src="lib/incidents/moh-dictionary.js?v=128"></script>
+<script src="lib/incidents/reporting-engine.js?v=128"></script>
+<script src="lib/incidents/demo-records.js?v=128"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -7645,9 +7645,13 @@ function saveDraft(){resetDraftForIdentity();
    shared device + signed in = memory only; otherwise session storage
    on this device, keyed per account (hidden from other accounts). */
 function draftPrivacyText(ar){
- if(typeof currentUser!=="undefined"&&currentUser&&typeof deviceMode!=="undefined"&&deviceMode==="shared")
+ /* V128: signed-in truth is the session; currentUser is unset in
+    the quick flow and made signed-in users see the guest text. */
+ var _sess=(typeof readValidDemoSession==="function")?readValidDemoSession():null;
+ var _signed=!!_sess||(typeof currentUser!=="undefined"&&!!currentUser);
+ if(_signed&&typeof deviceMode!=="undefined"&&deviceMode==="shared")
   return ar?"جهاز مشترك: المسودة في الذاكرة فقط ولا تُحفظ على الجهاز، ولا تظهر لحساب آخر.":"Shared device: the draft stays in memory only, is not saved on the device, and is hidden from other accounts.";
- if(!(typeof currentUser!=="undefined"&&currentUser))
+ if(!_signed)
   return ar?"مسودة الضيف في جلسة هذا التبويب فقط ولا تُحفظ على الجهاز بعد إغلاقه؛ الصور لا تُحفظ في المسودة. احذفها قبل ترك جهاز مشترك.":"Guest draft stays in this tab session only and is not kept on the device after closing it; photos are not saved in the draft. Delete it before leaving a shared device.";
  return ar?"المسودة محفوظة على هذا الجهاز فقط لحسابك حتى تحذفها أو ترسلها، وتظهر لك بطاقة استكمال عند إعادة الفتح ولا تظهر لحساب آخر؛ احذفها قبل ترك جهاز مشترك.":"The draft is saved on this device only for your account until you delete or submit it; a resume card appears when you reopen, and it is hidden from other accounts; delete it before leaving a shared device.";}
 function draftStatusText(){var ar=lang==="ar";return draftStatus==="none"?(ar?"لا مسودة بعد — تُحفظ تلقائيًا بعد أول إجابة":"No draft yet — saved automatically after your first answer"):draftStatus==="saving"?(ar?"جارٍ حفظ المسودة":"Saving draft"):draftStatus==="failed"?(ar?"تعذر حفظ المسودة":"Could not save draft"):(ar?"تم حفظ المسودة. ":"Draft saved. ")+draftPrivacyText(ar);}
@@ -7822,7 +7826,9 @@ function deptLabel(t,r){if(r.dept===null||r.dept===undefined||!t.depts[r.dept])r
  /* V127: summary never degrades to «أخرى — أخرى». */
  if(d==="أخرى"||d==="Other")return lang==="ar"?"غير محدد — الجودة تحدد":"Not specified — Quality will determine";
  var sd=(r.subDept!==null&&r.subDept!==undefined&&t.subDepts[r.dept])?t.subDepts[r.dept][r.subDept]:null;
- if(sd&&sd!=="أخرى"&&sd!=="Other")d+=" — "+sd;return d;}
+ /* V128 one plain place label: sub-place alone (العناية المركزة),
+    never duplicated «الطوارئ والعناية المركزة — عناية مركزة». */
+ if(sd&&sd!=="أخرى"&&sd!=="Other")return sd;return d;}
 
 function qSuggestedDept(cat){var map={0:[0,4],1:[1,2],2:[1,2],3:[3,0],4:[5,1],5:[2,1],6:[7,0],7:[7,0],8:[1,2],9:[7,0],10:[1,2],11:[3,0],12:[7,0],13:[10,0]};return map[cat]||null;}
 function qSuggestDeptHTML(t,ar){if(qState.cat===null||qState.dept!==null)return "";var p=qSuggestedDept(qState.cat);if(!p||!t.depts[p[0]])return "";
@@ -8005,22 +8011,42 @@ function qPlaceWordsFromDesc(){
 }
 function qWhereLabel(ar){
  var t=T[lang];
- if(qState.occMohDept!==null&&qState.occMohDept!==undefined&&window.OVRMOH)
-   return ar?OVRMOH.departments[qState.occMohDept].ar:OVRMOH.departments[qState.occMohDept].en;
  var pw=qPlaceWordsFromDesc();
  if(qState.dept===12)
    return (pw?(ar?pw.ar:pw.en)+" — ":"")+(ar?"القسم غير محدد، الجودة تحدد":"department not specified, Quality will determine");
  if(qState.dept===1&&qState.subDept===0)return ar?"القسم الداخلي":"Inpatient ward";
  if(qState.dept===11&&pw)return ar?pw.ar:pw.en;
- return deptLabel(t,qState)||t.depts[qState.dept];
+ /* plain internal place first; official 46 label behind scenes */
+ if(qState.dept!==null&&qState.dept!==undefined)return deptLabel(t,qState)||t.depts[qState.dept];
+ if(qState.occMohDept!==null&&qState.occMohDept!==undefined&&window.OVRMOH)
+   return ar?OVRMOH.departments[qState.occMohDept].ar:OVRMOH.departments[qState.occMohDept].en;
+ return "";
 }
+function qDescMeaningful(v){var x=(v||"").trim();
+ /* V128 starter chip alone is not a description. */
+ var starters=["شفت","لاحظت أن","المكان فيه","تكرر أكثر من مرة","اتلحق قبل ما يوصل لحد",
+  "I saw","I noticed that","The place has","It happened more than once","Caught before reaching anyone"];
+ starters.forEach(function(p){if(x===p||x===p+"…")x="";});
+ return x;}
+function qDescSummary(ar){var x=(qState.desc||"").trim();
+ if(!qDescMeaningful(x))return "";
+ return x.length>60?x.slice(0,60).trim()+"…":x;}
+function qPlainTypeShort(ar){var x=Q_PLAIN_TYPES[qState.plainType];if(!x)return "";
+ /* V128 short summary label, never truncated mid-parenthesis;
+    full label stays in the edit view. */
+ var shortAr={"مكان فيه خطر (مياه/كهرباء/ممر)":"مكان فيه خطر",
+  "دواء في مكان غلط / على الأرض":"دواء في مكان غلط",
+  "سقوط أو خطر سقوط أو إصابة":"سقوط أو خطر سقوط",
+  "جهاز أو سرير أو معدات عطلانة":"جهاز أو سرير عطلان",
+  "تأخير في خدمة أو فحص أو علاج":"تأخير في خدمة أو علاج"};
+ return ar?(shortAr[x.ar]||x.ar.replace(/\s*\([^)]*\)\s*$/,"")):x.en;}
 function qAnsweredLines(ar){
  var t=T[lang],lines=[];
  function line(step,label,val){if(val)lines.push({step:step,label:label,val:val});}
  if(qState.danger!==null)line(0,ar?"لسه فيه خطر؟":"Danger now?",[ar?"نعم":"Yes",ar?"لا":"No",ar?"مش متأكد":"Not sure"][qState.danger]);
- if((qState.desc||"").trim())line(1,ar?"إيه اللي حصل؟":"What happened?",qState.desc.trim());
+ if(qDescSummary(ar))line(1,ar?"إيه اللي حصل؟":"What happened?",qDescSummary(ar));
  if(qState.dept!==null)line(2,ar?"حصل فين؟":"Where?",qWhereLabel(ar));
- if(qState.plainType!==null&&qState.plainType!==undefined)line(3,ar?"نوع المشكلة":"Problem type",qPlainTypeLabel(ar));
+ if(qState.plainType!==null&&qState.plainType!==undefined)line(3,ar?"نوع المشكلة":"Problem type",qPlainTypeShort(ar));
  if(qState.affectedChoice)line(4,ar?"حد اتأثر؟":"Anyone affected?",qAffectedLabel(ar)+(qState.affectedChoice==="affected"&&qState.degree!==null?" — "+t.degrees[qState.degree]:""));
  if(qState.whenChoice)line(5,ar?"حصلت إمتى؟":"When?",qWhenLabel(ar));
  if((qState.actionChips||[]).length)line(6,ar?"عملت إيه؟":"What did you do?",qActionLabel(ar));
@@ -8132,7 +8158,7 @@ function renderStep(){
    +esc(ar?"سلامة المريض أولًا: ":"Patient safety first: ")
    +esc(ar?"اتبع إجراءات الاستجابة العاجلة المعتمدة بالمستشفى وتواصل فورًا مع الفريق المسؤول. ما تستناش إرسال البلاغ.":"Follow approved hospital emergency procedures and contact the responsible team immediately. Do not wait to submit.")+'</div>';
  var nav='<p class="sub" id="qDraftStatus" aria-live="polite">'+esc(draftStatusText())+'</p>'
-  +(qDraftHasContent()?'<details class="q-draft-more"><summary>'+esc(ar?"إجراءات إضافية للمسودة":"More draft actions")+'</summary><button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة الآن":"Delete draft now")+'</button></details>':"")
+  +(qDraftHasContent()?'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة":"Delete draft")+'</button>':"")
   +'<div class="qnav">'
   +(qStep>0?'<button class="btn ghost" id="qBackBtn" type="button">'+esc(ar?"رجوع":"Back")+'</button>':"")
   +(qStep<total-1?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(ar?"التالي":"Next")+'</button>':"")
@@ -8316,11 +8342,11 @@ function renderStep(){
    if(qState.danger===1||qState.danger===2)goStep(1);else renderStep();});});
  box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
    var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");
-   qState.desc=d.value;if(d.value.trim())qClearError(d);saveDraft();renderLiveSummary();d.focus();});});
+   qState.desc=d.value;if(qDescMeaningful(d.value))qClearError(d);saveDraft();renderLiveSummary();d.focus();});});
  var descEl=$("qDesc");
  if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;qState.suggestDismissed=false;
    /* V124: the error disappears the moment valid text is typed. */
-   if(descEl.value.trim())qClearError(descEl);
+   if(qDescMeaningful(descEl.value))qClearError(descEl);
    saveDraft();renderLiveSummary();});
  box.querySelectorAll("[data-q-suggest-dept2]").forEach(function(b){b.addEventListener("click",function(){
    var p=b.getAttribute("data-q-suggest-dept2").split(":");
@@ -8455,7 +8481,7 @@ function renderStep(){
 function qStepError(step,ar){
  /* Plain «لسه ناقص» wording, exact visible control, never blame. */
  if(step===0&&qState.danger===null)return{msg:ar?"لسه ناقص: لسه فيه خطر دلوقتي؟":"Still needed: is there still a danger?","[data-danger]":1,miss:"[data-danger]"};
- if(step===1&&!(qState.desc||"").trim())return{msg:ar?"لسه ناقص: اكتب اللي حصل في جملة واحدة.":"Still needed: write what happened in one sentence.",miss:"#qDesc"};
+ if(step===1&&!qDescMeaningful(qState.desc))return{msg:ar?"لسه ناقص: اكتب اللي حصل في جملة واحدة.":"Still needed: write what happened in one sentence.",miss:"#qDesc"};
  if(step===2&&qState.dept===null)return{msg:ar?"لسه ناقص: حصل فين؟ اختر القسم أو «مش عارف القسم».":"Still needed: where did it happen? Choose a department or “I do not know”.",miss:"#qDeptSearch"};
  if(step===3&&(qState.plainType===null||qState.plainType===undefined))return{msg:ar?"لسه ناقص: نوع المشكلة إيه؟ أو اختر «مش متأكد».":"Still needed: what kind of problem? Or choose “Not sure”.",miss:"#qTypeSearch"};
  if(step===4&&!qState.affectedChoice)return{msg:ar?"لسه ناقص: حد اتأثر؟":"Still needed: was anyone affected?",miss:"[data-affected-choice]"};
