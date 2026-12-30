@@ -10,7 +10,9 @@
  *   ALLOW_PRODUCTION_SETUP=1 + SETUP_TOKEN; it is disabled in test.
  * - Fictitious test users are seeded only in test via POST /api/test/seed
  *   guarded by the TEST_SEED_TOKEN secret; passwords come from the caller,
- *   never from code, and are never returned.
+ *   never from code, and are never returned. Re-seeding existing test_*
+ *   users updates their password_hash to the supplied password (test only)
+ *   so live proof can be repeated without recovering an old password.
  * - No real patient data before signed institutional approval.
  *
  * RBAC is enforced here, server-side, for every operation and record scope:
@@ -281,21 +283,32 @@ export default {
           ['test_quality','quality','Quality'],['test_assistant','assistant','Quality'],
           ['test_employee','employee','Pharmacy'],['test_reporter','reporter','Pharmacy'],
           ['test_supervisor','supervisor','Pharmacy'],['test_other_supervisor','supervisor','Laboratory']];
-        const created = [];
+        const created = [], updated = [];
+        const passwordHash = await hashPassword(b.password);
         for (const [username,role,department] of seed){
           const exists = await env.DB.prepare('SELECT id FROM users WHERE username=?').bind(username).first();
-          if (exists) continue;
+          if (exists){
+            /* Test-only re-seed: rotate fictitious test_* password so live
+               proof can repeat; also clear lockout from earlier attempts. */
+            await env.DB.prepare('UPDATE users SET password_hash=?,failed_logins=0,locked_until=NULL WHERE id=?')
+              .bind(passwordHash,exists.id).run();
+            if (role==='assistant')
+              await env.DB.prepare('INSERT OR IGNORE INTO assistant_departments(user_id,department) VALUES(?,?)')
+                .bind(exists.id,'Pharmacy').run();
+            updated.push(username);
+            continue;
+          }
           const id = uid();
           await env.DB.prepare(`INSERT INTO users(id,username,display_name,department,role,password_hash,created_at)
             VALUES(?,?,?,?,?,?,?)`).bind(id,username,`Fictitious ${role}`,department,role,
-            await hashPassword(b.password),now()).run();
+            passwordHash,now()).run();
           if (role==='assistant')
             await env.DB.prepare('INSERT OR IGNORE INTO assistant_departments(user_id,department) VALUES(?,?)')
               .bind(id,'Pharmacy').run();
           created.push(username);
         }
-        await audit(env.DB,null,'test.seed',created.join(','));
-        return json(req,env,{ok:true,environment:'test',created,usernames:seed.map(s=>s[0])},201);
+        await audit(env.DB,null,'test.seed',`created:${created.join(',')} updated:${updated.join(',')}`);
+        return json(req,env,{ok:true,environment:'test',created,updated,usernames:seed.map(s=>s[0])},201);
       }
 
       /* Anonymous quick report + tracking (central, no identity stored). */

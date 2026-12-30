@@ -48,7 +48,18 @@ T('test seed requires secret token', r.status===403);
 r=await call({},'POST','/api/test/seed',{password:PW},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
 T('test seed creates fictitious role users', r.status===201&&r.data.usernames.length===8);
 r=await call({},'POST','/api/test/seed',{password:PW},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
-T('test seed idempotent', r.status===201&&r.data.created.length===0);
+T('test seed idempotent', r.status===201&&r.data.created.length===0&&r.data.updated.length===8);
+const PW2='Fictitious-Test-2027';
+r=await call({},'POST','/api/test/seed',{password:PW2});
+T('test seed password rotation still requires secret token', r.status===403);
+r=await call({},'POST','/api/test/seed',{password:PW2},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
+T('test re-seed updates existing test users', r.status===201&&r.data.created.length===0&&r.data.updated.length===8);
+r=await call({},'POST','/api/auth/login',{username:'test_quality',password:PW});
+T('old seed password no longer works after re-seed', r.status===401);
+r=await call({},'POST','/api/auth/login',{username:'test_quality',password:PW2});
+T('new seed password works after re-seed', r.status===200);
+r=await call({},'POST','/api/test/seed',{password:PW},{'X-Test-Seed-Token':'test-seed-secret-for-local-test'});
+T('test seed restored for following checks', r.status===201&&r.data.updated.length===8);
 
 /* multi-device central save/retrieve */
 const jars={};

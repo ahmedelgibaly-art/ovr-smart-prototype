@@ -2454,7 +2454,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V112-attach-ui','central-test before/after upload/list/download/delete Arabic',
     central112.includes('مرفقات البلاغ المفتوح — صور قبل / بعد')&&central112.includes('attUploadBtn')
     &&central112.includes('/attachments')&&central112.includes('رُفعت مركزيًا'));
-  T('V112-cache','cache/libs at v112 current version',CUR_VER===112&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V113-cache','cache/libs at v113 current version',CUR_VER===113&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
