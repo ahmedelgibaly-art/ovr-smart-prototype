@@ -2783,7 +2783,18 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V131-water-type','water words without fall/injury suggest unsafe place, not fall',
     login.includes('V131: water words without fall/injury')
     &&login.includes('مكان فيه خطر")===0'));
-  T('V131-cache','cache/libs v131',CUR_VER===131&&sw.includes('ovr-shell-v131')&&login.includes('?v=131')&&proto.includes('?v=131'));
+  T('V131-cache','cache/libs v131 superseded by v132',CUR_VER>=131&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V132 one disclosure per workspace screen + selected contrast. */
+  T('V132-one-disclosure','today merged to one qw-how; 5 qwHowHTML call sites total',
+    (login.match(/qwHowHTML\(ar/g)||[]).length===5
+    &&login.includes('كل عدّاد يفتح قائمته بنقرة واحدة')
+    &&login.includes('الترتيب: تصعيد غير محسوم'));
+  T('V132-selected-contrast','queue card head static transparent; selected card dark, white ref/title',
+    login.includes('v132-selected-contrast')
+    &&login.includes('button.qw-case .qw-case-head{position:static;background:transparent')
+    &&login.includes('#appView .qw-case.sel .qw-case-ref,#appView .qw-case.sel .qw-case-title{color:#fff!important}'));
+  T('V132-cache','cache/libs v132',CUR_VER===132&&sw.includes('ovr-shell-v132')&&login.includes('?v=132')&&proto.includes('?v=132'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
