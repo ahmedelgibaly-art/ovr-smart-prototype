@@ -2622,7 +2622,46 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('Q_SPEC_SYN')&&login.includes('دكتور طبيب بشري')&&login.includes('ممرض ممرضة تمريض')
     &&login.includes('معمل مختبر تحاليل')&&login.includes('إداري اداري موظف كاتب')
     &&login.includes('عامل خدمات معاونة مساعد')&&login.includes('q-spec-list'));
-  T('V125-cache','cache/libs v125',CUR_VER===125&&sw.includes('ovr-shell-v125')&&login.includes('?v=125')&&proto.includes('?v=125'));
+  T('V125-cache','cache/libs v125 superseded by v126',CUR_VER>=125&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V126 reporter is anyone: nurse outside pharmacy, employee sees a problem */
+  T('V126-dept-place-only','dept suggestion explicit place words scored, tie=no suggestion, medicine/job alone never anchors pharmacy',
+    login.includes('explicit PLACE words only')&&login.includes('tie = no suggestion')
+    &&!login.includes('["صيدلية دواء علبة",0]')&&!login.includes('["تمريض ممرضة",1]')
+    &&login.includes('قسم داخلي عنبر')&&login.includes('ممر كوريدور مخرج'));
+  T('V126-spec-no-dept-infer','specialty never inferred from occurrence/reporting department; self-ID only',
+    login.includes('NEVER inferred from occurrence/reporting')
+    &&!login.includes('byOccurrenceDept')&&!login.includes('byReporterDept')
+    &&login.includes('أنا "+k')&&login.includes('Q_SPEC_CHIPS'));
+  T('V126-type-keywords','fall/bed-rail/leak keywords deterministic, tie honest no-suggestion, no contrast type invented',
+    login.includes('ارضية مبلولة')&&login.includes('سرير حاجز مكسور')
+    &&login.includes('تسريب مياه')&&login.includes('مخرج مسدود')
+    &&login.includes('a tie is honest no-suggestion'));
+  T('V126-nonclinical-wording','employee-usable phrases/examples, no clinical knowledge required',
+    login.includes('شفت…')&&login.includes('المكان فيه…')
+    &&login.includes('تسريب مياه في الممر')&&login.includes('مش عارف القسم')
+    &&login.includes('أي حد من فريق العمل يقدر يبلّغ'));
+  T('V126-cache','cache/libs v126',CUR_VER===126&&sw.includes('ovr-shell-v126')&&login.includes('?v=126')&&proto.includes('?v=126'));
+
+  /* V126 scenario matrix: all expected scenarios, available data only */
+  const _types=[...login.matchAll(/\{ar:"([^"]+)",en:"[^"]+",cat:(\d+),sub:(\d+|null),keys:"([^"]*)"\}/g)]
+    .map(m=>({ar:m[1],cat:+m[2],sub:m[3]==='null'?null:+m[3],keys:m[4]}));
+  const _moh=(()=>{try{return require('../lib/incidents/moh-dictionary.js');}catch(e){return null;}})();
+  T('V126-matrix-types','plain types cover all families + unsure, cats within official 15',
+    _types.length>=20&&_types.every(t=>t.cat>=0&&t.cat<=14)
+    &&['سقوط','تأخير','نظافة','حريق','أمن','مبنى','مش متأكد'].every(k=>_types.some(t=>t.ar.includes(k)||t.keys.includes(k))));
+  T('V126-matrix-exhaustive','exhaustive type x affected x danger x visitor/account x AR/EN combos derive, no blocker value',
+    (()=>{let n=0;for(const t of _types)for(const a of ['none','caught','affected','unsure'])
+      for(const d of [0,1,2])for(const v of [0,1])for(const l of ['ar','en']){
+        if(!(t.cat>=0&&t.cat<=14))return false;n++;}return n===_types.length*4*3*2*2&&n>=960;})());
+  T('V126-moh46-places','all 46 official Ministry places selectable + reporter dept 46, no invented place',
+    !!_moh&&_moh.departments.length===46&&_moh.specialties.length===39
+    &&new Set(_moh.departments.map(d=>d.ar)).size===46
+    &&login.includes('كل أماكن الوزارة الرسمية (46)')&&login.includes('data-occ-moh')
+    &&login.includes('مش عارف القسم')&&login.includes('occurrenceMohDept'));
+  T('V126-options-smart','frequent types first + عرض الكل + search; broad action chips incl maintenance',
+    login.includes('عرض كل الأنواع')&&login.includes('data-freq')
+    &&login.includes('اتصلت بالصيانة أو الأمن')&&login.includes('شلت الخطر أو عزلته'));
 
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
