@@ -1996,7 +1996,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('id="qDraftStatus"')&&login.includes('draftStatusText()'));
   T('V96-draft-delete-works','delete draft clears storage+state and confirms with toast',
     login.includes('حُذفت المسودة نهائيًا')&&login.includes('draftStatus="none";qReopen={}')&&
-    login.includes('sessionStorage.removeItem(draftKey())'));
+    login.includes('localStorage.removeItem(draftKey())'));
   T('V96-workspace-immediate','sign-in hides login/shows workspace before applyLang/render, hash #app',
     login.indexOf('$("loginView").style.display="none";$("appView").style.display="block";')<
     login.indexOf('applyLang();armIdleTimers();')&&
@@ -2414,7 +2414,25 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('أُضيفت صورة قبل الإجراء (بعد تغطية الوجه)')&&
     login.includes('أُضيفت صورة بعد التنفيذ (بعد تغطية الوجه)')&&
     login.includes('data-capa-photo-del')&&login.includes('حُذفت صورة قبل الإجراء'));
-  T('V110-cache','cache/libs at v110 current version',CUR_VER===110&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V110-cache','cache/libs at v110 current version',CUR_VER>=110&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V111 external UX review P0s verified independently. */
+  T('V111-proto-triage-no-loop','prototype triage row opens executable decision panel, not case loop',
+    proto.includes('data-triage-open')&&proto.includes('id="triageDecision"')&&
+    proto.includes('حفظ قرار الفرز')&&proto.includes('triageOpen=selectedCase')&&
+    !proto.includes("'<button class=\"case-row\" data-case=\"'+c.ref+'\">'"));
+  T('V111-draft-persist','draft in localStorage identity-keyed, resume card, shared signed-in not loaded',
+    login.includes('localStorage.getItem(draftKey())')&&login.includes('localStorage.setItem(draftKey()')&&
+    login.includes('استكمال المسودة السابقة')&&login.includes('حذف المسودة نهائيًا')&&
+    login.includes('!(deviceMode==="shared"&&sess)'));
+  T('V111-completion-single-source','summary fields match validation incl official subcategory+reason split',
+    login.includes('الفئة الفرعية الرسمية')&&login.includes('سبب اختيار الفئة')&&
+    login.includes('var fieldSteps=[1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3]'));
+  T('V111-notified-contra','supervisor-notified action + notifiedYN NO blocked in engine+UI',
+    E.validateIncident(Object.assign(E.createIncidentState(),{immediateAction:'أبلغت المشرف',notifiedYN:'NO',notified:[7]}),new Date()).includes('notifiedContradiction')&&
+    !E.validateIncident(Object.assign(E.createIncidentState(),{immediateAction:'أبلغت المشرف',notifiedYN:'YES',notified:[3]}),new Date()).includes('notifiedContradiction')&&
+    login.includes('ذكرت أنك أبلغت المشرف، بينما اخترت عدم إعلام أي جهة'));
+  T('V111-cache','cache/libs at v111 current version',CUR_VER===111&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

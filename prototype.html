@@ -535,13 +535,13 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lib/incidents/moh-dictionary.js?v=110"></script>
-<script src="lib/incidents/reporting-engine.js?v=110"></script>
-<script src="lib/incidents/demo-records.js?v=110"></script>
+<script src="lib/incidents/moh-dictionary.js?v=111"></script>
+<script src="lib/incidents/reporting-engine.js?v=111"></script>
+<script src="lib/incidents/demo-records.js?v=111"></script>
 <script>
 "use strict";
 var lang="ar", role="reporter", screen="home", testMode=false, clicks=0, scrolls=0;
-var scrollPos={}, selectedCase="OVR-DEMO-1003", offline=false, queued=false, confirmRef=null;
+var scrollPos={}, triageOpen=null, selectedCase="OVR-DEMO-1003", offline=false, queued=false, confirmRef=null;
 function L(a,e){return lang==="ar"?a:e}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
@@ -961,6 +961,14 @@ function viewTriage(){
    esc(L(OUTCOME[c.outcome][0],OUTCOME[c.outcome][1]))+" · "+esc(L(c.dept[0],c.dept[1]))+" · "+TAXV+"</span></span>"+
    prioBadge(c)+slaBadge(c)+badge(c.status)+"</button>";
  });
+ var tc=triageOpen?cases.filter(function(x){return x.ref===triageOpen&&x.status==="new"})[0]:null;
+ if(tc){function tsel(id,label,opts,val){return '<div class="field"><label for="'+id+'">'+esc(label)+'</label><select id="'+id+'"><option value="">'+esc(L("— لم يُقيَّم بعد —","— Not assessed yet —"))+"</option>"+opts.map(function(o){return '<option value="'+o[0]+'"'+(val===o[0]?" selected":"")+">"+esc(L(o[1],o[2]))+"</option>"}).join("")+"</select></div>";}
+  h+='<div class="card" id="triageDecision"><div class="row spread"><span class="b num" style="font-size:19px">'+tc.ref+"</span><span class='row'>"+prioBadge(tc)+badge(tc.status)+'</span></div><p>'+esc(L(tc.desc[0],tc.desc[1]))+'</p><p class="small muted">'+esc(catName(tc.cat))+" · "+esc(L(tc.dept[0],tc.dept[1]))+" · "+esc(L(OUTCOME[tc.outcome][0],OUTCOME[tc.outcome][1]))+'</p><h2>'+esc(L("قرار الفرز","Triage decision"))+'</h2><div class="grid g2">'
+  +tsel("tfPotential",L("شدة الضرر المحتمل","Potential severity"),SEV.concat([["none","لا ضرر محتمل","No potential harm"]]),triageFields.potential)
+  +tsel("tfRecurrence",L("احتمال التكرار","Recurrence likelihood"),[["rare","نادر","Rare"],["possible","ممكن","Possible"],["likely","مرجح","Likely"],["almost","شبه مؤكد","Almost certain"]],triageFields.recurrence)
+  +tsel("tfSentinel",L("تأكيد الحدث الجسيم","Sentinel confirmation"),[["suspected","مشتبه — قيد المراجعة العاجلة","Suspected — urgent review"],["confirmed","مؤكد من الجودة","Confirmed by quality"],["ruledout","مستبعد من الجودة","Ruled out by quality"]],triageFields.sentinelConfirm)
+  +tsel("tfValidation",L("قرار البدء","Start decision"),[["accepted","قبول وبدء المتابعة","Accept and start"],["waiting","طلب معلومات إضافية","Request more information"],["reclassified","أعيد تصنيفه وقبول","Reclassified and accept"],["merged","مدمج مع بلاغ آخر","Merged"],["outscope","خارج النطاق مع سبب","Out of scope with reason"]],triageFields.validation)
+  +'</div><div class="row"><button class="btn btn-primary" id="saveTriage">'+esc(L("حفظ قرار الفرز","Save triage decision"))+'</button><button class="btn" data-triage-back="1">'+esc(L("عودة للقائمة","Back to list"))+'</button></div></div>';}
  h+='<p class="small muted">'+esc(L("الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى، والبلاغ السريع بدون اسم وبدون حساب. رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.",
   "Accounts also sit inside each department for reporting an occurrence or a complaint, and the quick report needs no name and no account. Reporter-identity visibility follows a signed institutional policy that is not yet approved."))+"</p>";
  return h;
@@ -1287,7 +1295,9 @@ function bind(){
   var w=q("#escWho").value;
   if(!w){toast(L("اختر من أُبلغ أولًا.","Choose who was notified first."));return}
   toast(L("سُجل التصعيد التجريبي: أُبلغ ","Demo escalation recorded: notified ")+w)};
- qa("[data-go-triage]").forEach(function(b){b.onclick=function(){go("triage")}});
+ qa("[data-go-triage]").forEach(function(b){b.onclick=function(){triageOpen=selectedCase;go("triage")}});
+ qa("[data-triage-open]").forEach(function(b){b.onclick=function(){selectedCase=b.getAttribute("data-triage-open");triageOpen=selectedCase;render();var d=document.getElementById("triageDecision");if(d)d.scrollIntoView({block:"start"})}});
+ qa("[data-triage-back]").forEach(function(b){b.onclick=function(){triageOpen=null;render()}});
  qa("[data-case]").forEach(function(b){b.onclick=function(){selectedCase=b.getAttribute("data-case");go("case")}});
  var cp=q("#casePick"); if(cp)cp.onchange=function(){selectedCase=cp.value;render()};
  ["tfPotential","tfRecurrence","tfSentinel","tfValidation"].forEach(function(id){
@@ -1299,7 +1309,7 @@ function bind(){
   else if(triageFields.validation==="merged")c.status="merged";
   else if(c.status==="new")c.status="triage";
   if(c.shared){var all=sharedStore();if(all[c.ref]){all[c.ref].stage=c.status==="closed"?4:c.status==="capa"?3:c.status==="invest"?2:1;all[c.ref].status=c.status==="closed"?"resolved":c.status==="new"?"new":"triage";try{sessionStorage.setItem("ovrQuickDemo",JSON.stringify(all));}catch(e){}}}
-  toast(L("حُفظ فرز الحالة التجريبية ","Demo triage saved for ")+c.ref); render()};
+  toast(L("حُفظ فرز الحالة التجريبية ","Demo triage saved for ")+c.ref); triageOpen=null; render()};
  var tr=q("#toRca"); if(tr)tr.onclick=function(){go("rca")};
  var tc=q("#toCapa"); if(tc)tc.onclick=function(){go("capa")};
  var sr=q("#saveRca"); if(sr)sr.onclick=function(){
