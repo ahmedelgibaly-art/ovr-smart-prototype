@@ -1969,7 +1969,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     !login.includes('qwWl[nm]'));
   T('V95-quick-stages','three stages what happened/result/what did you do, official folded auto-completed',
     login.includes('step1:"ماذا حدث؟",step2:"ما النتيجة؟",step3:"ماذا فعلت؟"')&&
-    login.includes('What happened?')&&login.includes('بيانات رسمية تُستكمل تلقائيًا')&&
+    login.includes('What happened?')&&login.includes('بيانات رسمية إضافية')&&
     login.includes('applyMohMapping();});pick("sub"'));
   T('V95-draft-one-message','one draft privacy message matching actual storage, identity-keyed',
     (login.match(/function draftPrivacyText/g)||[]).length===1&&
@@ -2454,7 +2454,31 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V112-attach-ui','central-test before/after upload/list/download/delete Arabic',
     central112.includes('مرفقات البلاغ المفتوح — صور قبل / بعد')&&central112.includes('attUploadBtn')
     &&central112.includes('/attachments')&&central112.includes('رُفعت مركزيًا'));
-  T('V113-cache','cache/libs at v113 current version',CUR_VER===113&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V113-cache','cache/libs at v113 current version',CUR_VER>=113&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V114 P1/P2 safe UX items (Sally «أكمل الباقي»). */
+  T('V114-official-folded','official extra data folded by default, missing count shown, opens on conflict/error',
+    login.includes('بيانات رسمية إضافية')&&login.includes('qOfficialGroup')
+    &&login.includes('(qOpenGroups.official||qMohConflict())')
+    &&login.includes('حقل رسمي إلزامي')&&login.includes('qOpenAncestors'));
+  T('V114-sticky-nav','prev/next sticky with reserved bottom padding, static when keyboard open',
+    login.includes('#quickSteps{padding-bottom:96px')&&login.includes('body.q-kb-open #quickSteps .qnav{position:static}')
+    &&login.includes('visualViewport'));
+  T('V114-summary-goto','missing summary fields are buttons navigating to step+field and focusing',
+    login.includes('data-q-goto')&&login.includes('fieldTargets')&&login.includes('q-missing-btn'));
+  T('V114-smart-search','Arabic-normalized search for dept picker + long official selects',
+    login.includes('data-q-select-search="qReporterDept"')&&login.includes('data-q-select-search="qReporterSpecialty"')
+    &&login.includes('data-q-select-search="qMohCategory"')&&login.includes('data-q-select-search="qMohSubcategory"')
+    &&login.includes('OVRReporting.matches(qDeptQuery'));
+  T('V114-touch-overflow','48px targets + no h-overflow guard 320-430',
+    login.includes('#quickSteps .qbig button,#quickSteps .chip-grid button,#quickSteps .qoutcome button{min-height:48px}')
+    &&login.includes('@media(max-width:430px)'));
+  T('V114-draft-secondary','draft delete inside secondary actions, away from Next',
+    login.includes('q-draft-more')&&login.includes('إجراءات إضافية للمسودة'));
+  T('V114-a11y','per-field error beside field + aria-live summary status',
+    login.includes('q-field-err')&&login.includes('role="status" aria-live="polite"')
+    &&login.includes('aria-invalid'));
+  T('V114-cache','cache/libs at v114 current version',CUR_VER===114&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
