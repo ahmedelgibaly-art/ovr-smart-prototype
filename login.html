@@ -1968,6 +1968,13 @@ body.q-kb-open #quickSteps .qnav{position:static}
 .q-missing-btn{display:inline-flex;align-items:center;min-height:48px;margin:2px;padding:.35rem .7rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:700;color:var(--deep);cursor:pointer;max-width:100%}
 .q-missing-btn:hover,.q-missing-btn:focus-visible{border-color:var(--act,#087f72);outline:3px solid #176B87;outline-offset:2px}
 .q-field-err{color:#7a4d00;background:#fff8e6;border:1px solid #f0d9a8;border-radius:10px;padding:.5rem .75rem;font-weight:700;margin:.4rem 0;font-size:.95rem}
+/* V129 neutral arrival: heading/helper are never error-coloured;
+   invalid styling exists only after an attempted advance/send on
+   that exact question and clears the moment it is answered. */
+#quickSteps h2{color:var(--deep,#07303d)}
+#quickSteps h2:focus,#quickSteps h2:focus-visible{outline:none!important;box-shadow:none!important}
+#quickSteps .qstep-label,#quickSteps .sub{color:var(--mut,#3d545e)}
+#quickSteps .q-missing{outline-color:#d97706}
 .q-draft-more{margin:.4rem 0}
 .q-draft-more summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 @media(max-width:430px){.quick-grid{grid-template-columns:minmax(0,1fr)!important}#quickSteps .qbig{grid-template-columns:minmax(0,1fr)}#quickSteps .chip-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}}
@@ -2404,10 +2411,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=128"></script>
-<script src="lib/incidents/moh-dictionary.js?v=128"></script>
-<script src="lib/incidents/reporting-engine.js?v=128"></script>
-<script src="lib/incidents/demo-records.js?v=128"></script>
+<script src="lib/central-mode.js?v=129"></script>
+<script src="lib/incidents/moh-dictionary.js?v=129"></script>
+<script src="lib/incidents/reporting-engine.js?v=129"></script>
+<script src="lib/incidents/demo-records.js?v=129"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -7760,6 +7767,7 @@ eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
    classificationVersion:"draft-2026-12-27",severityVersion:"draft-2026-12-27",taxonomyVersion:"draft-2026-12-27"};
 }
 function renderQuickTexts(){
+  qAttemptedStep=-1; /* V129 language switch arrives neutral */
   var t=T[lang];
   var _ss=null;try{_ss=JSON.parse(sessionStorage.getItem("ovrSession")||"null");}catch(e){}
   if(_ss&&_ss.user){$("quickTitle").textContent=lang==="ar"?"تسجيل بلاغ جديد":"New report";$("quickSub").textContent=lang==="ar"?"حسابك مرتبط بقسمك — يمكنك الإبلاغ عن واقعة أو شكوى. لا تكتب بيانات مريض حقيقية.":"Your account is linked to your department — report an occurrence or a complaint. Do not enter real patient data.";}
@@ -7813,7 +7821,10 @@ function qShowError(err,miss){
     f.scrollIntoView({block:"center",behavior:"smooth"});f.focus({preventScroll:true});}
   else{var e=document.getElementById("qStepErr");if(e)e.textContent=err;}
 }
-function qClearError(el){if(el){el.classList.remove('q-missing');el.removeAttribute('aria-invalid');}document.querySelectorAll('.q-inline-err,.q-field-err').forEach(function(e){e.remove();});var e=document.getElementById('qStepErr');if(e)e.textContent='';}
+function qClearError(el){document.querySelectorAll('.q-missing,[aria-invalid="true"]').forEach(function(e){e.classList.remove('q-missing');e.removeAttribute('aria-invalid');});document.querySelectorAll('.q-inline-err,.q-field-err').forEach(function(e){e.remove();});var e=document.getElementById('qStepErr');if(e)e.textContent='';}
+/* V129: answering any question clears its attempted/error state
+   immediately; navigation never carries attempted into arrival. */
+function qAnswered(){qAttemptedStep=-1;qClearError(null);}
 function qOutcome(t){
   var code=window.OVRReporting?OVRReporting.deriveClassification(qEngineState()):
     (qState.occurred===1?"UNSAFE_CONDITION":qState.occurred!==0?"PENDING_CLASSIFICATION":
@@ -8120,7 +8131,7 @@ function renderLiveSummary(){
      +'<button type="button" class="btn w-full" id="qSummarySend">'+esc(ar?"ابعت البلاغ":"Send report")+'</button>')
   +'<button type="button" class="btn ghost small w-full" id="qSummaryExpand" aria-expanded="false">'+esc(ar?"عرض الملخص كامل":"Show full summary")+'</button></div>';
  el.querySelectorAll("[data-q-goto-step]").forEach(function(b){b.addEventListener("click",function(){
-   qStep=+b.getAttribute("data-q-goto-step");saveDraft();renderStep();window.scrollTo(0,0);});});
+   qStep=+b.getAttribute("data-q-goto-step");qAttemptedStep=-1;saveDraft();renderStep();window.scrollTo(0,0);});});
  var ss=$("qSummarySend");if(ss)ss.addEventListener("click",function(){
    saveText();qDerive();var e=qAllErrors(ar);
    if(e.length){qStep=e[0].step;qAttemptedStep=qStep;renderStep();qShowErrors([e[0]]);return;}
@@ -8140,12 +8151,12 @@ function renderStep(){
    +'<button type="button" class="fresh" id="qDraftFresh">'+esc(ar?"أبدأ بلاغ جديد":"Start a new report")+'</button>'
    +'<button type="button" class="fresh" id="qDraftDelete">'+esc(ar?"احذف المسودة نهائيًا":"Delete the draft permanently")+'</button></div></div>';
    var lvD=$("liveSummary");if(lvD)lvD.innerHTML='<p class="sub">'+esc(ar?"تفاصيل المسودة تظهر بعد اختيار الاستكمال.":"Draft details appear after you choose to continue.")+'</p>';
-   $("qDraftResume").addEventListener("click",function(){qDraftChoice=false;renderStep();});
+   $("qDraftResume").addEventListener("click",function(){qDraftChoice=false;qAttemptedStep=-1;renderStep();});
    $("qDraftDelete").addEventListener("click",function(){if(!confirm(ar?"حذف المسودة نهائيًا؟":"Delete draft permanently?"))return;
      try{draftStore().removeItem(draftKey());draftStore().removeItem(savedDraftsKey());}catch(e){}
-     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qDraftChoice=false;quickPhotos=[];prefillDept();renderStep();});
+     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qDraftChoice=false;qAttemptedStep=-1;quickPhotos=[];prefillDept();renderStep();});
    $("qDraftFresh").addEventListener("click",function(){qDraftChoice=false;archiveCurrentDraft();
-     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qReopen={};quickPhotos=[];qSuccess=null;prefillDept();saveDraft();renderStep();window.scrollTo(0,0);
+     qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qReopen={};qAttemptedStep=-1;quickPhotos=[];qSuccess=null;prefillDept();saveDraft();renderStep();window.scrollTo(0,0);
      toast(ar?"المسودة القديمة محفوظة في «مسوداتي» — ابدأ بلاغك الجديد.":"Old draft kept in My Drafts — start your new report.");});
    return;}
  qDraftChoice=false;
@@ -8161,7 +8172,13 @@ function renderStep(){
   +(qDraftHasContent()?'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة":"Delete draft")+'</button>':"")
   +'<div class="qnav">'
   +(qStep>0?'<button class="btn ghost" id="qBackBtn" type="button">'+esc(ar?"رجوع":"Back")+'</button>':"")
-  +(qStep<total-1?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(ar?"التالي":"Next")+'</button>':"")
+  /* V129: no «التالي» on single-choice questions — answering
+     auto-advances, so a Next button only invites a repeated click
+     that marks the NEXT question attempted/invalid on arrival.
+     Next stays only where advance is manual: description (Q2),
+     multi-choice action (Q7), danger=yes guidance screen. It is
+     never disabled before answering. */
+  +((qStep===1||(qStep===6&&total>7)||(qStep===0&&qState.danger===0))?'<button class="btn" id="qNextBtn" type="button" style="flex:1">'+esc(ar?"التالي":"Next")+'</button>':"")
   +'</div><p class="err" id="qStepErr" role="alert"></p>';
  if(qStep===0){
    html+=qQuestionHead(ar,0,ar?"لسه فيه خطر دلوقتي؟":"Is there still a danger right now?",
@@ -8333,40 +8350,46 @@ function renderStep(){
  renderLiveSummary();qNavSync();
  function goStep(n){saveText();qAttemptedStep=-1;qStep=Math.max(0,Math.min(total-1,n));saveDraft();renderStep();
    var h=box.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}window.scrollTo(0,0);}
+ /* V129 edit path: after answering, jump to the first still-
+    unanswered question (or the final screen), so editing from the
+    summary never forces re-answering every later question. */
+ function qAdvanceAfter(step){qAnswered();saveText();qDerive();
+   for(var s2=step+1;s2<total;s2++){if(s2===total-1||qStepError(s2,ar)){goStep(s2);return;}}
+   goStep(total-1);}
  box.querySelectorAll("[data-q-goto-step]").forEach(function(b){b.addEventListener("click",function(){goStep(+b.getAttribute("data-q-goto-step"));});});
  box.querySelectorAll("[data-danger]").forEach(function(b){b.addEventListener("click",function(){
    qState.danger=+b.getAttribute("data-danger");saveDraft();
    /* V124: «مش متأكد» is honest, not an alarm — calm note on the
       next question and auto-advance like every other option.
       Only a clear yes stays here with urgent guidance. */
-   if(qState.danger===1||qState.danger===2)goStep(1);else renderStep();});});
+   qAnswered();if(qState.danger===1||qState.danger===2)qAdvanceAfter(0);else renderStep();});});
  box.querySelectorAll("[data-phrase]").forEach(function(b){b.addEventListener("click",function(){
    var d=$("qDesc");d.value=(d.value?d.value.replace(/\s+$/,"")+" ":"")+b.getAttribute("data-phrase").replace("…","");
-   qState.desc=d.value;if(qDescMeaningful(d.value))qClearError(d);saveDraft();renderLiveSummary();d.focus();});});
+   qState.desc=d.value;if(qDescMeaningful(d.value))qAnswered();saveDraft();renderLiveSummary();d.focus();});});
  var descEl=$("qDesc");
  if(descEl)descEl.addEventListener("input",function(){qState.desc=descEl.value;qState.suggestDismissed=false;
    /* V124: the error disappears the moment valid text is typed. */
-   if(qDescMeaningful(descEl.value))qClearError(descEl);
+   if(qDescMeaningful(descEl.value))qAnswered();
    saveDraft();renderLiveSummary();});
  box.querySelectorAll("[data-q-suggest-dept2]").forEach(function(b){b.addEventListener("click",function(){
    var p=b.getAttribute("data-q-suggest-dept2").split(":");
-   qState.dept=+p[0];qState.subDept=p[1]===""?null:+p[1];saveDraft();goStep(3);});});
+   qState.dept=+p[0];qState.subDept=p[1]===""?null:+p[1];saveDraft();qAdvanceAfter(2);});});
  box.querySelectorAll("[data-q-suggest-type]").forEach(function(b){b.addEventListener("click",function(){
-   qState.plainType=+b.getAttribute("data-q-suggest-type");qDerive();saveDraft();goStep(4);});});
+   qState.plainType=+b.getAttribute("data-q-suggest-type");qDerive();saveDraft();qAdvanceAfter(3);});});
  var sno=$("qSuggestNo");if(sno)sno.addEventListener("click",function(){qState.suggestDismissed=true;saveDraft();renderStep();});
  box.querySelectorAll("[data-deptpair]").forEach(function(b){b.addEventListener("click",function(){
    var p=b.getAttribute("data-deptpair").split(":");qState.dept=+p[0];qState.subDept=+p[1];
-   qDeptPrefilled=false;qDeptQuery="";qDeptShowAll=false;saveDraft();goStep(3);});});
+   qDeptPrefilled=false;qDeptQuery="";qDeptShowAll=false;saveDraft();qAdvanceAfter(2);});});
  box.querySelectorAll("[data-dept]").forEach(function(b){b.addEventListener("click",function(){
-   qState.dept=+b.getAttribute("data-dept");qState.subDept=null;qDeptShowAll=false;saveDraft();goStep(3);});});
+   qState.dept=+b.getAttribute("data-dept");qState.subDept=null;qDeptShowAll=false;saveDraft();qAdvanceAfter(2);});});
  box.querySelectorAll("[data-subdept]").forEach(function(b){b.addEventListener("click",function(){
-   qState.subDept=+b.getAttribute("data-subdept");qDeptPrefilled=false;saveDraft();goStep(3);});});
+   qState.subDept=+b.getAttribute("data-subdept");qDeptPrefilled=false;saveDraft();qAdvanceAfter(2);});});
  var allBtn=$("qDeptAll");if(allBtn)allBtn.addEventListener("click",function(){qDeptShowAll=true;renderStep();});
- var deptNext=$("qDeptNext");if(deptNext)deptNext.addEventListener("click",function(){goStep(3);});
+ var deptNext=$("qDeptNext");if(deptNext)deptNext.addEventListener("click",function(){qAdvanceAfter(2);});
  box.querySelectorAll("[data-q-dept-unknown]").forEach(function(b){b.addEventListener("click",function(){
-   qState.dept=12;qState.subDept=0;saveDraft();goStep(3);});});
+   qState.dept=12;qState.subDept=0;saveDraft();qAdvanceAfter(2);});});
  box.querySelectorAll("[data-occ-moh]").forEach(function(b){b.addEventListener("click",function(){
-   qState.occMohDept=+b.getAttribute("data-occ-moh");qState.dept=12;qState.subDept=0;saveDraft();goStep(3);});});
+   qState.occMohDept=+b.getAttribute("data-occ-moh");qState.dept=12;qState.subDept=0;saveDraft();qAdvanceAfter(2);});});
  var msearch=$("qMohPlaceSearch");
  if(msearch)msearch.addEventListener("input",function(){var q=msearch.value;
    box.querySelectorAll("[data-occ-moh]").forEach(function(b){
@@ -8385,20 +8408,20 @@ function renderStep(){
      b.style.display=hit?"":"none";});});
  var tall=$("qTypeAll");if(tall)tall.addEventListener("click",function(){qTypeShowAll=true;renderStep();});
  box.querySelectorAll("[data-plain-type]").forEach(function(b){b.addEventListener("click",function(){
-   qState.plainType=+b.getAttribute("data-plain-type");qDerive();saveDraft();goStep(4);});});
+   qState.plainType=+b.getAttribute("data-plain-type");qDerive();saveDraft();qAdvanceAfter(3);});});
  box.querySelectorAll("[data-med]").forEach(function(el){el.addEventListener("input",function(){
    qState.med[el.getAttribute("data-med")]=el.value;saveDraft();});});
  box.querySelectorAll("[data-affected-choice]").forEach(function(b){b.addEventListener("click",function(){
    qState.affectedChoice=b.getAttribute("data-affected-choice");
    if(qState.affectedChoice!=="affected")qState.degree=null;
    qDerive();saveDraft();
-   if(qState.affectedChoice==="affected")renderStep();else goStep(5);});});
+   qAnswered();if(qState.affectedChoice==="affected")renderStep();else qAdvanceAfter(4);});});
  box.querySelectorAll("[data-degree]").forEach(function(b){b.addEventListener("click",function(){
-   qState.degree=+b.getAttribute("data-degree");qDerive();saveDraft();goStep(5);});});
+   qState.degree=+b.getAttribute("data-degree");qDerive();saveDraft();qAdvanceAfter(4);});});
  box.querySelectorAll("[data-intercept]").forEach(function(b){b.addEventListener("click",function(){
-   qState.intercept=+b.getAttribute("data-intercept");saveDraft();renderStep();});});
+   qState.intercept=+b.getAttribute("data-intercept");qAnswered();saveDraft();renderStep();});});
  box.querySelectorAll("[data-when-choice]").forEach(function(b){b.addEventListener("click",function(){
-   qState.whenChoice=b.getAttribute("data-when-choice");qDerive();saveDraft();goStep(6);});});
+   qState.whenChoice=b.getAttribute("data-when-choice");qDerive();saveDraft();qAdvanceAfter(5);});});
  var exact=$("qExactTime");
  if(exact)exact.addEventListener("change",function(){qState.exactTime=exact.value;
    if(exact.value&&new Date(exact.value)>new Date())qShowError(ar?"الوقت ده في المستقبل — صحّحه أو امسحه.":"That time is in the future — fix or clear it.","#qExactTime");
@@ -8409,7 +8432,7 @@ function renderStep(){
    if(ids.indexOf(id)>-1)ids=ids.filter(function(x){return x!==id;});
    else if(id==="none"||id==="unsure")ids=[id];
    else ids=ids.filter(function(x){return x!=="none"&&x!=="unsure";}).concat([id]);
-   qState.actionChips=ids;qDerive();saveDraft();renderStep();});});
+   qState.actionChips=ids;qAnswered();qDerive();saveDraft();renderStep();});});
  [["qEscWho","escWho"],["qActionNote","actionNote"],["qContact","contact"]].forEach(function(p){
    var el=$(p[0]);if(el)el.addEventListener("input",function(){qState[p[1]]=el.value;qDerive();saveDraft();});});
  var sd=$("qSameDept");if(sd)sd.addEventListener("click",function(){
@@ -8419,7 +8442,7 @@ function renderStep(){
    }else{
      qState.reporterDept=(qState.occMohDept!==null&&qState.occMohDept!==undefined)?qState.occMohDept:DEPT_TO_MOH[qState.dept];
      qState.reporterDeptPlain="";}
-   saveDraft();renderStep();
+   qAnswered();saveDraft();renderStep();
    var rs=$("qReporterSpecialty");if(rs)rs.focus();});
  var rd=$("qReporterDept");if(rd)rd.addEventListener("change",function(){
    if(rd.value.indexOf("plain:")===0){
@@ -8427,8 +8450,8 @@ function renderStep(){
      qState.reporterDeptPlain=rd.value.slice(6).split("|")[ar?0:1];
    }else{
      qState.reporterDept=rd.value===""?null:+rd.value;qState.reporterDeptPlain="";}
-   saveDraft();renderLiveSummary();});
- function qPickSpec(v,confirm){qState.reporterSpecialty=String(v);qState.specPlainConfirm=!!confirm;
+   qAnswered();saveDraft();renderLiveSummary();});
+ function qPickSpec(v,confirm){qAnswered();qState.reporterSpecialty=String(v);qState.specPlainConfirm=!!confirm;
    qState.specEditing=false;qState.specOtherOpen=false;saveDraft();renderStep();
    var sb=$("qSummarySend");if(sb)sb.focus();}
  box.querySelectorAll("[data-q-suggest-spec]").forEach(function(b){b.addEventListener("click",function(){
@@ -8466,7 +8489,7 @@ function renderStep(){
  var disc=$("qDiscard");if(disc)disc.addEventListener("click",function(){
    if(!confirm(ar?"حذف هذه المسودة نهائيًا؟":"Delete this draft permanently?"))return;
    try{draftStore().removeItem(draftKey());draftStore().removeItem(savedDraftsKey());}catch(e){}
-   qState=JSON.parse(JSON.stringify(QDEF));qStep=0;quickPhotos=[];qDraftSavedAt=null;draftStatus="none";qReopen={};qDraftChoice=false;prefillDept();
+   qState=JSON.parse(JSON.stringify(QDEF));qStep=0;qAttemptedStep=-1;quickPhotos=[];qDraftSavedAt=null;draftStatus="none";qReopen={};qDraftChoice=false;prefillDept();
    renderStep();window.scrollTo(0,0);
    toast(ar?"حُذفت المسودة نهائيًا — ابدأ بلاغًا جديدًا.":"Draft deleted permanently — start a new report.");});
  var bk=$("qBackBtn");if(bk)bk.addEventListener("click",function(){goStep(qStep-1);});
@@ -8474,7 +8497,7 @@ function renderStep(){
    saveText();qDerive();qAttemptedStep=qStep;
    var err=qStepError(qStep,ar);
    if(err){renderStep();qShowErrors([err]);return;}
-   goStep(qStep+1);});
+   qAdvanceAfter(qStep);});
  saveDraft();
  if($("quickCam"))bindAttach("quick",box);
 }

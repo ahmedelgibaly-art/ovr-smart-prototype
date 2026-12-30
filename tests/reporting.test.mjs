@@ -2021,7 +2021,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   /* V99 UX optimization (Sally UX evaluation) */
   T('V99-six-category-cards','six most-used category cards + instant search, subcategories immediately'+' [v123]', J.type && login.includes('Q_PLAIN_TYPES'));
   T('V99-suggested-dept-specialty-shift','suggested department editable, specialty from account, draft shift schedule declared'+' [v123]', J.suggest && login.includes('profileSpecialty') && login.includes('qState.shift='));
-  T('V99-auto-advance-question','clear choice auto-advances to next question, reversible via edit rows'+' [v123]', login.includes('goStep(3)') && login.includes('data-q-goto-step'));
+  T('V99-auto-advance-question','clear choice auto-advances to next question, reversible via edit rows'+' [v123]', login.includes('qAdvanceAfter(2)') && login.includes('data-q-goto-step'));
   T('V99-click-count-simple-report','simple report measured at 12 taps excluding typing (target 8-12)'+' [v123]', J.danger && J.visitor && login.includes('qTotalSteps()'));
   T('V99-manager-save-next','manager save-and-next-case + action opens required field, fewer explanatory texts kept folded',
     login.includes('حفظ والانتقال للحالة التالية')&&login.includes('data-qw-save-next')&&
@@ -2575,7 +2575,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 
   /* V124 focused fixes from live reluctant-pharmacist trial */
   T('V124-single-error-clear','one plain error, clears immediately on valid typing',
-    login.includes('ONE plain error only')&&login.includes('if(qDescMeaningful(descEl.value))qClearError(descEl)')
+    login.includes('ONE plain error only')&&login.includes('if(qDescMeaningful(descEl.value))qAnswered()')
     &&!login.includes('id="qDescErr"')&&!login.includes('كمّل الناقص":"Complete'));
   T('V124-one-send','exactly one send button: fixed summary only, no nav send, no duplicate recap',
     !login.includes('id="quickSend"')&&!login.includes('هتبعت ده:')&&!login.includes('qSummaryHTML')
@@ -2587,7 +2587,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&!login.includes('data-q-select-search="qReporterSpecialty"')
     &&!login.includes('<select id="qReporterSpecialty">'));
   T('V124-unsure-calm','unsure danger: calm note + auto-advance, urgent only for clear yes',
-    login.includes('qState.danger===1||qState.danger===2)goStep(1)')
+    login.includes('qState.danger===1||qState.danger===2)qAdvanceAfter(0)')
     &&login.includes('q-calm-note')&&login.includes('qState.danger===0&&qStep>0')
     &&!login.includes('qState.danger!==1'));
   T('V124-receipt-title','receipt title updates, never stuck on last question',
@@ -2688,7 +2688,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('الأرضية كانت مبلولة ومحدش وقع'));
   T('V127-clicks','suggestion accept + dept tap auto-advance, same-dept plain one tap',
     login.includes('data-q-suggest-dept2')&&login.includes('qState.reporterDeptPlain=qState.dept===1')
-    &&login.includes('goStep(3);});});'));
+    &&login.includes('qAdvanceAfter(2);});});'));
   T('V127-cache','cache/libs v127 superseded by v128',CUR_VER>=127&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
   /* V128 final-screen summary (signed-in Q7/7 screenshot) */
@@ -2713,7 +2713,31 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('border-bottom:3px solid transparent')
     &&login.includes('.util-links a[aria-current="page"]')
     &&!login.includes('.util-links a{color:var(--deep);padding:.35rem 0;border-bottom:3px solid #12b5a5'));
-  T('V128-cache','cache/libs v128',CUR_VER===128&&sw.includes('ovr-shell-v128')&&login.includes('?v=128')&&proto.includes('?v=128'));
+  T('V128-cache','cache/libs v128 superseded by v129',CUR_VER>=128&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V129 neutral arrival: error/invalid only after attempted
+     advance/send on that exact question; answering clears it;
+     navigation/edit never carries attempted into arrival. */
+  T('V129-neutral-css','heading/helper never error-coloured, no heading focus ring',
+    login.includes('#quickSteps h2{color:var(--deep,#07303d)}')
+    &&login.includes('#quickSteps .qstep-label,#quickSteps .sub{color:var(--mut,#3d545e)}')
+    &&login.includes('#quickSteps h2:focus,#quickSteps h2:focus-visible{outline:none!important'));
+  T('V129-attempted-scoped','error only when attempted step equals current step',
+    login.includes('if(qAttemptedStep!==qStep)return;')
+    &&login.includes('function qAnswered(){qAttemptedStep=-1;qClearError(null);}'));
+  T('V129-clear-all-invalid','answering strips every q-missing/aria-invalid, not only passed element',
+    login.includes("document.querySelectorAll('.q-missing,[aria-invalid=\"true\"]')"));
+  T('V129-nav-resets','summary-edit/draft/language navigation resets attempted',
+    login.includes('qStep=+b.getAttribute("data-q-goto-step");qAttemptedStep=-1;')
+    &&login.includes('qDraftChoice=false;qAttemptedStep=-1;renderStep();')
+    &&login.includes('qAttemptedStep=-1; /* V129 language switch arrives neutral */'));
+  T('V129-no-next-auto','no Next on single-choice auto-advance questions; manual Next never disabled',
+    login.includes('(qStep===1||(qStep===6&&total>7)||(qStep===0&&qState.danger===0))')
+    &&!login.includes('id="qNextBtn" type="button" disabled')
+    &&login.includes('qAdvanceAfter(5)')&&login.includes('qAdvanceAfter(4)'));
+  T('V129-edit-jump','edit re-answer jumps to first unanswered or final, no re-answering all',
+    login.includes('function qAdvanceAfter(step)')&&login.includes('if(s2===total-1||qStepError(s2,ar))'));
+  T('V129-cache','cache/libs v129',CUR_VER===129&&sw.includes('ovr-shell-v129')&&login.includes('?v=129')&&proto.includes('?v=129'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
