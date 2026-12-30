@@ -2478,7 +2478,15 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V114-a11y','per-field error beside field + aria-live summary status',
     login.includes('q-field-err')&&login.includes('role="status" aria-live="polite"')
     &&login.includes('aria-invalid'));
-  T('V114-cache','cache/libs at v114 current version',CUR_VER===114&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V114-cache','cache/libs at v114 current version',CUR_VER>=114&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  T('V115-qnav-fixed','prev/next fixed to viewport bottom aligned to form column, reserved padding, static on keyboard/print',
+    login.includes('#quickView:not([hidden]) #quickSteps .qnav{position:fixed;bottom:0;left:var(--qnav-x,16px);width:var(--qnav-w')
+    &&login.includes('#quickSteps{padding-bottom:124px;scroll-padding-bottom:140px}')
+    &&login.includes('body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static')
+    &&login.includes('function qNavSync()')&&login.includes('renderLiveSummary();qNavSync();')
+    &&login.includes('scroll-margin-bottom:140px'));
+  T('V115-cache','cache/libs at v115 current version',CUR_VER===115&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

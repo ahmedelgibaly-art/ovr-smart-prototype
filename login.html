@@ -1927,6 +1927,17 @@ body.q-kb-open #quickSteps .qnav{position:static}
 .q-draft-more{margin:.4rem 0}
 .q-draft-more summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 @media(max-width:430px){.quick-grid{grid-template-columns:minmax(0,1fr)!important}#quickSteps .qbig{grid-template-columns:minmax(0,1fr)}#quickSteps .chip-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}}
+</style><style id="v115-qnav-fixed">
+/* V115: live check found sticky bottom inside the grid column did not stay
+   pinned to the viewport on desktop. The prev/next bar is now fixed to the
+   viewport bottom, aligned to the form column width (--qnav-x/--qnav-w set
+   by qNavSync), with reserved bottom padding so it never covers fields.
+   Keyboard open -> static in flow. Print -> static. */
+#quickSteps{padding-bottom:124px;scroll-padding-bottom:140px}
+#quickView:not([hidden]) #quickSteps .qnav{position:fixed;bottom:0;left:var(--qnav-x,16px);width:var(--qnav-w,calc(100vw - 32px));z-index:60;background:var(--card,#fff);border-top:1.5px solid var(--line);box-shadow:0 -6px 18px rgba(7,48,61,.10);padding:10px 12px calc(10px + env(safe-area-inset-bottom));margin:0;box-sizing:border-box}
+body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:auto;box-shadow:none}
+#quickSteps input,#quickSteps select,#quickSteps textarea{scroll-margin-bottom:140px}
+@media print{#quickView:not([hidden]) #quickSteps .qnav{position:static;width:auto;box-shadow:none}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -2048,9 +2059,9 @@ body.q-kb-open #quickSteps .qnav{position:static}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/incidents/moh-dictionary.js?v=114"></script>
-<script src="lib/incidents/reporting-engine.js?v=114"></script>
-<script src="lib/incidents/demo-records.js?v=114"></script>
+<script src="lib/incidents/moh-dictionary.js?v=115"></script>
+<script src="lib/incidents/reporting-engine.js?v=115"></script>
+<script src="lib/incidents/demo-records.js?v=115"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4603,6 +4614,13 @@ function ovrRestoreScreenScroll(){
 if(window.visualViewport&&!window.__qKbBound){window.__qKbBound=true;var __qBaseH=window.visualViewport.height;
  window.visualViewport.addEventListener("resize",function(){
   document.body.classList.toggle("q-kb-open",window.visualViewport.height<__qBaseH*0.75);});}
+/* V115: align the fixed prev/next bar to the form column. */
+function qNavSync(){var q=document.getElementById("quickSteps");if(!q)return;
+ var r=q.getBoundingClientRect();
+ q.style.setProperty("--qnav-x",Math.max(0,r.left)+"px");
+ q.style.setProperty("--qnav-w",r.width+"px");}
+window.addEventListener("resize",qNavSync);
+document.addEventListener("DOMContentLoaded",qNavSync);
 /* Keyboard: keep the focused field above the on-screen keyboard. */
 document.addEventListener("focusin",function(e){
  var el=e.target;
@@ -7711,7 +7729,7 @@ function renderStep(){
       +'</details><details data-qgroup="attach"'+(qOpenGroups.attach?' open':'')+'><summary><b>'+esc(ar?"صور الواقعة — قسم داخلي (مرفقات اختيارية)":"Incident photos — internal section (optional attachments)")+'</b></summary>'+attachHTML("quick")+'</details>'
       +nav;
   }
-  box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");renderLiveSummary();
+  box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");renderLiveSummary();qNavSync();
   function pick(attr,key,after){box.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.addEventListener("click",function(){qState[key]=+b.getAttribute("data-"+attr);if(after)after();saveDraft();renderStep();qAdvanceToNextQuestion();});});}
   box.querySelectorAll("[data-q-suggest-dept]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-q-suggest-dept").split(":");qState.dept=+p[0];qState.subDept=+p[1];qReopen.dept=false;saveDraft();renderStep();qAdvanceToNextQuestion();});});
   pick("danger","danger",function(){qReopen.danger=false;});pick("cat","cat",function(){qReopen.cat=false;qReopen.sub=false;qState.sub=null;qState.med={};qState.adrRef="";qSubShowAll=false;qSubQuery="";applyMohMapping();});pick("sub","sub",function(){qReopen.sub=false;applyMohMapping();});
