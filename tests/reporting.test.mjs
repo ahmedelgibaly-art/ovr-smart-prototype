@@ -2369,7 +2369,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     central.includes('$("seedToken").value="";$("seedPassword").value="";')&&
     central.includes('بيانات وهمية فقط')&&!central.includes('show("seedMsg",token'));
   T('V108-conflict-ui','version-conflict test stores last detail id/version and PATCHes expectedVersion 0 expecting 409',
-    central.includes('id="conflictBtn"')&&central.includes('lastDetail={id:q.data.report.id,version:q.data.report.version}')&&
+    central.includes('id="conflictBtn"')&&central.includes('lastDetail={id:q.data.report.id,version:q.data.report.version,ref:q.data.report.ref}')&&
     central.includes('api("/reports/"+lastDetail.id,"PATCH",{expectedVersion:0})')&&central.includes('r.status===409'));
   T('V108-cors-seed-header','worker CORS allows X-Test-Seed-Token for central-test origin',
     worker108.includes("'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token'"));
@@ -2432,7 +2432,29 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     E.validateIncident(Object.assign(E.createIncidentState(),{immediateAction:'أبلغت المشرف',notifiedYN:'NO',notified:[7]}),new Date()).includes('notifiedContradiction')&&
     !E.validateIncident(Object.assign(E.createIncidentState(),{immediateAction:'أبلغت المشرف',notifiedYN:'YES',notified:[3]}),new Date()).includes('notifiedContradiction')&&
     login.includes('ذكرت أنك أبلغت المشرف، بينما اخترت عدم إعلام أي جهة'));
-  T('V111-cache','cache/libs at v111 current version',CUR_VER===111&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V111-cache','cache/libs at v111 current version',CUR_VER>=111&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V112 central before/after attachments (test env, R2+D1). */
+  const worker112=readFileSync(new URL('../cloudflare/worker.js',import.meta.url),'utf8');
+  const central112=readFileSync(new URL('../central-test.html',import.meta.url),'utf8');
+  const wrangler112=readFileSync(new URL('../cloudflare/wrangler.test.toml',import.meta.url),'utf8');
+  const schema112=readFileSync(new URL('../cloudflare/schema.sql',import.meta.url),'utf8');
+  T('V112-attach-routes','report attachments POST/GET + download/delete scoped by canReadReport',
+    worker112.includes('attListMatch')&&worker112.includes('attMatch')
+    &&worker112.includes('canReadReport(user,r)')&&worker112.includes('env.ATTACHMENTS.put')
+    &&worker112.includes('env.ATTACHMENTS.delete')&&worker112.includes('attachments.create'));
+  T('V112-attach-validation','magic bytes + 5MB + 4 per kind + kind before/after',
+    worker112.includes('sniffImage')&&worker112.includes('ATTACH_MAX_BYTES = 5*1024*1024')
+    &&worker112.includes('ATTACH_MAX_PER_KIND = 4')&&worker112.includes("oneOf(b.kind,['before','after'])"));
+  T('V112-attach-privacy','no R2 key exposed, uploader identity quality/assistant only',
+    worker112.includes('presentAttachment')&&worker112.includes("user.role==='quality'||user.role==='assistant') out.uploadedBy"));
+  T('V112-attach-config','test wrangler R2 binding + schema kind + migration 0005',
+    wrangler112.includes('binding = "ATTACHMENTS"')&&wrangler112.includes('bucket_name = "ovr-smart-test-attachments"')
+    &&schema112.includes("kind TEXT NOT NULL DEFAULT 'before'"));
+  T('V112-attach-ui','central-test before/after upload/list/download/delete Arabic',
+    central112.includes('مرفقات البلاغ المفتوح — صور قبل / بعد')&&central112.includes('attUploadBtn')
+    &&central112.includes('/attachments')&&central112.includes('رُفعت مركزيًا'));
+  T('V112-cache','cache/libs at v112 current version',CUR_VER===112&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -353,6 +353,13 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{ou
 <button id="listBtn" data-ar="استرجاع من الخادم" data-en="Retrieve from server">استرجاع من الخادم</button><div id="list"></div><div class="msg" id="detailMsg"></div>
 <button id="conflictBtn" class="ghost" disabled data-ar="اختبار تعارض النسخة (بعد فتح تفاصيل بلاغ)" data-en="Version-conflict test (after opening a report)">اختبار تعارض النسخة (بعد فتح تفاصيل بلاغ)</button><div class="msg" id="conflictMsg"></div></section>
 
+<section class="card"><h2 data-ar="مرفقات البلاغ المفتوح — صور قبل / بعد (مركزي، وهمي)" data-en="Opened report attachments — before / after photos (central, fictitious)">مرفقات البلاغ المفتوح — صور قبل / بعد (مركزي، وهمي)</h2>
+<p data-ar="افتح تفاصيل بلاغ من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية، ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB (JPG/PNG/WebP). الحفظ مركزي في بيئة الاختبار عند توفر مخزن المرفقات." data-en="Open a report from the list first. Upload a face-covered copy only — no patient face or identifying data, no real data. Up to 4 photos per side, each up to 5MB (JPG/PNG/WebP). Stored centrally in the test environment when attachment storage is configured.">افتح تفاصيل بلاغ من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية، ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB (JPG/PNG/WebP). الحفظ مركزي في بيئة الاختبار عند توفر مخزن المرفقات.</p>
+<div class="row"><div><label for="attKind" data-ar="الجانب" data-en="Side">الجانب</label><select id="attKind"><option value="before" data-ar="قبل الإجراء — صورة الحدث" data-en="Before — event photo">قبل الإجراء — صورة الحدث</option><option value="after" data-ar="بعد التنفيذ — صورة الإصلاح" data-en="After — fix photo">بعد التنفيذ — صورة الإصلاح</option></select></div>
+<div><label for="attFile" data-ar="اختيار صورة" data-en="Choose photo">اختيار صورة</label><input id="attFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+<button id="attUploadBtn" data-ar="رفع مركزيًا" data-en="Upload centrally">رفع مركزيًا</button><button class="ghost" id="attListBtn" data-ar="عرض المرفقات" data-en="List attachments">عرض المرفقات</button>
+<div id="attList"></div><div class="msg" id="attMsg"></div></section>
+
 <section class="card"><h2 data-ar="بلاغ سريع بدون حساب + متابعة" data-en="Quick report without account + tracking">بلاغ سريع بدون حساب + متابعة</h2>
 <button id="quickBtn" data-ar="إرسال سريع وهمي" data-en="Send fictitious quick report">إرسال سريع وهمي</button><div class="msg" id="quickMsg"></div>
 <div class="row"><div><label for="trackRef" data-ar="الرقم المرجعي" data-en="Reference">الرقم المرجعي</label><input id="trackRef"></div>
@@ -367,7 +374,7 @@ var busy={},idem={},lastDetail=null;
 function newKey(scope){return scope+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2))}
 function keyFor(scope){if(!idem[scope])idem[scope]=newKey(scope);return idem[scope]}
 async function api(path,method,body,opts){
-  opts=opts||{};var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},15000);
+  opts=opts||{};var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},opts.timeout||15000);
   try{
     var headers={"Content-Type":"application/json","X-OVR-Client":"1"};
     if(opts.idempotencyKey)headers["Idempotency-Key"]=opts.idempotencyKey;
@@ -414,7 +421,7 @@ $("seedBtn").onclick=function(){if(!requireFields(["seedToken","seedPassword"],"
   if(r.status===201)show("seedMsg",(lang==="en"?"Seeded fictitious test users: ":"بُذر مستخدمو الاختبار الوهميون: ")+(r.data.usernames||[]).join(", ")+"\n"+(lang==="en"?"Newly created: ":"أُنشئ حديثًا: ")+((r.data.created||[]).length));
   else show("seedMsg","رمز "+r.status+" — "+(r.data.error||"رفض الخادم البذر"),true);
 })};
-function clearAccountView(){$("list").innerHTML="";$("detailMsg").textContent="";$("detailMsg").className="msg";$("conflictMsg").textContent="";$("conflictMsg").className="msg";lastDetail=null;$("conflictBtn").disabled=true}
+function clearAccountView(){$("list").innerHTML="";$("attList").innerHTML="";$("attMsg").textContent="";$("attMsg").className="msg";$("detailMsg").textContent="";$("detailMsg").className="msg";$("conflictMsg").textContent="";$("conflictMsg").className="msg";lastDetail=null;$("conflictBtn").disabled=true}
 $("loginBtn").onclick=function(){if(!requireFields(["u","p"],"meMsg"))return;run("loginBtn","meMsg",async function(){
   var pw=$("p").value;$("p").value="";
   var r=await api("/auth/login","POST",{username:$("u").value.trim(),password:pw});
@@ -440,7 +447,7 @@ $("listBtn").onclick=function(){run("listBtn","detailMsg",async function(){
   if(!r.data.reports.length)box.textContent="لا بلاغات في نطاقك";
   r.data.reports.forEach(function(x){var d=document.createElement("button");d.type="button";d.className="item";
     d.textContent=x.ref+" — "+x.category+" — "+x.department+" — "+x.status;
-    d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200);if(q.status===200&&q.data.report){lastDetail={id:q.data.report.id,version:q.data.report.version};$("conflictBtn").disabled=false;show("conflictMsg",(lang==="en"?"Ready: ":"جاهز: ")+q.data.report.ref+" — version "+q.data.report.version);}else{lastDetail=null;$("conflictBtn").disabled=true}};
+    d.onclick=async function(){var q=await api("/reports/"+x.id);show("detailMsg",q.data,q.status!==200);if(q.status===200&&q.data.report){lastDetail={id:q.data.report.id,version:q.data.report.version,ref:q.data.report.ref};$("conflictBtn").disabled=false;show("conflictMsg",(lang==="en"?"Ready: ":"جاهز: ")+q.data.report.ref+" — version "+q.data.report.version);}else{lastDetail=null;$("conflictBtn").disabled=true}};
     box.appendChild(d);});
 })};
 $("conflictBtn").onclick=function(){if(!lastDetail){show("conflictMsg",lang==="en"?"Open a report from the list first.":"افتح تفاصيل بلاغ من القائمة أولًا.",true);return}
@@ -449,6 +456,31 @@ $("conflictBtn").onclick=function(){if(!lastDetail){show("conflictMsg",lang==="e
   if(r.status===409)show("conflictMsg",(lang==="en"?"Expected 409 version conflict — stale edit rejected, nothing overwritten. Current version: ":"المتوقع: تعارض نسخة 409 — رُفض التعديل القديم ولم يُكتب فوق شيء. النسخة الحالية: ")+(r.data.currentVersion==null?"—":r.data.currentVersion));
   else show("conflictMsg","رمز "+r.status+" — "+(r.data.error||JSON.stringify(r.data)),true);
  })};
+function attNeedReport(){if(lastDetail)return true;show("attMsg",lang==="en"?"Open a report from the list first.":"افتح تفاصيل بلاغ من القائمة أولًا.",true);return false}
+function fileBase64(file){return file.arrayBuffer().then(function(buf){var b=new Uint8Array(buf),out="";for(var i=0;i<b.length;i+=32768)out+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(out)})}
+async function attRender(){var r=await api("/reports/"+lastDetail.id+"/attachments");var box=$("attList");box.innerHTML="";
+ if(r.status!==200){show("attMsg",r.data,true);return}
+ if(!r.data.attachments.length){box.textContent=lang==="en"?"No attachments yet":"لا مرفقات بعد";return}
+ r.data.attachments.forEach(function(a){var row=document.createElement("div");row.className="item";
+  var label=document.createElement("span");label.textContent=(a.kind==="before"?(lang==="en"?"Before":"قبل"):(lang==="en"?"After":"بعد"))+" — "+a.contentType+" — "+Math.max(1,Math.round(a.sizeBytes/1024))+"KB — "+String(a.createdAt||"").slice(0,10);
+  var dl=document.createElement("button");dl.type="button";dl.className="ghost";dl.textContent=lang==="en"?"Download":"تنزيل";
+  dl.onclick=async function(){try{var res=await fetch(API+"/attachments/"+a.id,{credentials:"include",headers:{"X-OVR-Client":"1"}});
+    if(!res.ok){show("attMsg",(lang==="en"?"Download refused (":"رُفض التنزيل (")+res.status+")",true);return}
+    var url=URL.createObjectURL(await res.blob());var link=document.createElement("a");link.href=url;link.download=a.kind+"-"+a.id;document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    show("attMsg",lang==="en"?"Downloaded from central storage.":"نُزّلت من المخزن المركزي.");}catch(e){show("attMsg",lang==="en"?"Download failed — check connection.":"فشل التنزيل — تحقق من الاتصال.",true)}};
+  var del=document.createElement("button");del.type="button";del.className="ghost";del.textContent=lang==="en"?"Delete":"حذف";
+  del.onclick=function(){run("attListBtn","attMsg",async function(){var q=await api("/attachments/"+a.id,"DELETE",{});
+    if(q.status===200){show("attMsg",lang==="en"?"Deleted centrally.":"حُذفت مركزيًا.");await attRender()}else show("attMsg",q.data,true)})};
+  row.appendChild(label);row.appendChild(dl);row.appendChild(del);box.appendChild(row)});}
+$("attListBtn").onclick=function(){if(!attNeedReport())return;run("attListBtn","attMsg",async function(){await attRender()})};
+$("attUploadBtn").onclick=function(){if(!attNeedReport())return;var file=$("attFile").files[0];
+ if(!file){show("attMsg",lang==="en"?"Choose a photo first.":"اختر صورة أولًا.",true);$("attFile").focus();return}
+ if(file.size>5*1024*1024){show("attMsg",lang==="en"?"Photo larger than 5MB.":"الصورة أكبر من 5MB.",true);return}
+ run("attUploadBtn","attMsg",async function(){var data=await fileBase64(file);
+  var r=await api("/reports/"+lastDetail.id+"/attachments","POST",{kind:$("attKind").value,contentType:file.type,dataBase64:data},{timeout:60000});
+  if(r.status===201){$("attFile").value="";show("attMsg",(lang==="en"?"Uploaded centrally: ":"رُفعت مركزيًا: ")+(r.data.attachment.kind==="before"?(lang==="en"?"before":"قبل"):(lang==="en"?"after":"بعد")));await attRender()}
+  else if(r.status===503)show("attMsg",lang==="en"?"Attachment storage is not configured yet — nothing was uploaded.":"مخزن المرفقات غير مهيأ بعد — لم يُرفع شيء.",true);
+  else show("attMsg",r.data,true)})};
 $("quickBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"quickMsg"))return;run("quickBtn","quickMsg",async function(){
   var r=await api("/reports/quick","POST",reportBody(),{idempotencyKey:keyFor("quick")});
   if(r.status===201){/* keep idem.quick until fields change */$("trackRef").value=r.data.ref;$("trackCode").value=r.data.trackingCode;

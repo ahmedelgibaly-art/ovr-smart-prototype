@@ -150,7 +150,8 @@ r=await call(jars.test_admin,'GET','/api/audit');
 T('admin reads audit log', r.status===200&&r.data.audit.length>0);
 r=await call(jars.test_employee,'GET','/api/audit');
 T('employee cannot read audit log', r.status===403);
-r=await call(jars.test_quality,'POST','/api/attachments',{});
+r=await call(jars.test_quality,'POST',`/api/reports/${reportId}/attachments`,
+  {kind:'before',contentType:'image/jpeg',dataBase64:'/9j/AA=='});
 T('attachments honestly 503 without R2 (nothing faked)', r.status===503);
 
 /* FORM-01/02 + CASE-02 (plan 2026-12-29) */
@@ -172,6 +173,57 @@ r=await call(jars.test_quality,'PATCH',`/api/reports/${urgentId}`,{status:'triag
 T('CASE-02 first edit saves and increments version', r.status===200&&r.data.report.version===v0+1);
 r=await call(jars.test_assistant,'PATCH',`/api/reports/${urgentId}`,{status:'investigation',expectedVersion:v0});
 T('CASE-02 stale second edit conflicts, no silent overwrite', r.status===409&&r.data.currentVersion===v0+1);
+
+/* central before/after attachments with simulated R2 (fictitious only) */
+const r2store=new Map();
+env.ATTACHMENTS={ async put(k,v){r2store.set(k,new Uint8Array(v));},
+  async get(k){ const v=r2store.get(k); return v?{body:v,size:v.length}:null; },
+  async delete(k){r2store.delete(k);} };
+const jpegB64=Buffer.from([0xFF,0xD8,0xFF,0xE0,1,2,3,4]).toString('base64');
+const pngB64=Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,1]).toString('base64');
+r=await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'before',contentType:'image/jpeg',dataBase64:jpegB64});
+T('quality uploads before photo centrally (R2+D1)', r.status===201&&r.data.attachment.kind==='before'&&r2store.size===1);
+const attId=r.data.attachment.id;
+T('attachment response never exposes R2 key', !('r2_key' in r.data.attachment)&&!JSON.stringify(r.data).includes('reports/'+urgentId));
+r=await call(jars.test_supervisor,'GET',`/api/reports/${urgentId}/attachments`);
+T('supervisor lists attachments without uploader identity',
+  r.status===200&&r.data.attachments.length===1&&!('uploadedBy' in r.data.attachments[0]));
+r=await call(jars.test_other_supervisor,'GET',`/api/reports/${urgentId}/attachments`);
+T('other-department supervisor cannot list attachments', r.status===403);
+r=await call(jars.test_admin,'GET',`/api/attachments/${attId}`);
+T('admin cannot download attachment content', r.status===403);
+r=await call(jars.test_director,'DELETE',`/api/attachments/${attId}`);
+T('director cannot delete attachment', r.status===403);
+r=await call(jars.test_employee,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'after',contentType:'image/jpeg',dataBase64:jpegB64});
+T('employee outside report scope cannot upload', r.status===403);
+r=await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'middle',contentType:'image/jpeg',dataBase64:jpegB64});
+T('invalid attachment kind rejected', r.status===400);
+r=await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'after',contentType:'image/png',dataBase64:jpegB64});
+T('magic bytes must match declared contentType', r.status===400);
+r=await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'after',contentType:'image/png',dataBase64:pngB64});
+T('quality uploads after photo (png)', r.status===201&&r.data.attachment.kind==='after');
+const afterId=r.data.attachment.id;
+const dlReq=new Request('https://api.test/api/attachments/'+attId,
+  {headers:{Origin:'https://ovr-smart.pages.dev',Cookie:jars.test_assistant.cookie}});
+const dlRes=await worker.fetch(dlReq,env);
+const dlBytes=new Uint8Array(await dlRes.arrayBuffer());
+T('assistant in scope downloads exact bytes', dlRes.status===200&&dlBytes[0]===0xFF&&dlBytes.length===8
+  &&dlRes.headers.get('Content-Type')==='image/jpeg');
+for(let i=0;i<3;i++) await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'before',contentType:'image/jpeg',dataBase64:jpegB64});
+r=await call(jars.test_quality,'POST',`/api/reports/${urgentId}/attachments`,
+  {kind:'before',contentType:'image/jpeg',dataBase64:jpegB64});
+T('fifth before photo exceeds 4-per-side limit', r.status===409);
+r=await call(jars.test_quality,'DELETE',`/api/attachments/${afterId}`);
+T('quality deletes attachment (R2 object removed)', r.status===200&&r2store.size===4);
+r=await call(jars.test_quality,'GET',`/api/reports/${urgentId}/attachments`);
+T('list reflects delete, before side intact',
+  r.data.attachments.filter(a=>a.kind==='before').length===4&&!r.data.attachments.some(a=>a.id===afterId));
 
 /* CSRF / origin */
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});

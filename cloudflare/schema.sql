@@ -111,12 +111,15 @@ CREATE TABLE IF NOT EXISTS attachments (
   id TEXT PRIMARY KEY,
   owner_kind TEXT NOT NULL CHECK (owner_kind IN ('report','inspection','defect')),
   owner_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'before' CHECK (kind IN ('before','after')),
   r2_key TEXT NOT NULL,                 -- object in R2 bucket, face-covered copy only
   content_type TEXT NOT NULL CHECK (content_type IN ('image/jpeg','image/png','image/webp')),
   size_bytes INTEGER NOT NULL CHECK (size_bytes > 0 AND size_bytes <= 5242880),
   uploaded_by TEXT REFERENCES users(id),
   created_at TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_attachments_owner ON attachments(owner_kind,owner_id,kind);
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

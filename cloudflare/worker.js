@@ -67,7 +67,7 @@ function corsHeaders(req, env){
   const origin = req.headers.get('Origin')||'';
   if (!allowedOrigins(env).includes(origin)) return {};
   return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true',
-    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Headers':'Content-Type,X-OVR-Client,Idempotency-Key,X-Test-Seed-Token','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS',
     'Vary':'Origin'};
 }
 function json(req, env, data, status=200, headers={}){
@@ -106,9 +106,9 @@ async function currentUser(req, env){
   return {id:row.user_id, username:row.username, displayName:row.display_name,
           department:row.department, role:row.role, departments:depts};
 }
-async function body(req){
+async function body(req, maxBytes=262144){
   const len = Number(req.headers.get('Content-Length')||0);
-  if (len > 262144) throw new Error('too-large');
+  if (len > maxBytes) throw new Error('too-large');
   try { return await req.json(); } catch { return {}; }
 }
 const publicUser = u => ({id:u.id, username:u.username, displayName:u.display_name||u.displayName,
@@ -144,6 +144,28 @@ function presentReport(user, r){
     base.escalation=jsonField(r.escalation_json);
   }
   return base;
+}
+/* ---- central attachments (R2 + D1 metadata), fictitious test env first ---- */
+const ATTACH_MAX_BYTES = 5*1024*1024, ATTACH_MAX_PER_KIND = 4;
+function sniffImage(bytes){
+  if (bytes.length>=3 && bytes[0]===0xFF && bytes[1]===0xD8 && bytes[2]===0xFF) return 'image/jpeg';
+  if (bytes.length>=8 && [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A].every((v,i)=>bytes[i]===v)) return 'image/png';
+  if (bytes.length>=12 && String.fromCharCode(...bytes.slice(0,4))==='RIFF'
+      && String.fromCharCode(...bytes.slice(8,12))==='WEBP') return 'image/webp';
+  return null;
+}
+function decodeBase64(s){
+  if (typeof s!=='string') return null;
+  const raw = s.startsWith('data:') ? s.slice(s.indexOf(',')+1) : s;
+  if (!raw || raw.length%4!==0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) return null;
+  try { return unb64(raw); } catch { return null; }
+}
+function presentAttachment(user, a){
+  /* Never expose the R2 key; uploaded_by can identify the reporter, so it
+     is quality/assistant-in-scope only (supervisor sees no identity). */
+  const out = {id:a.id,kind:a.kind,contentType:a.content_type,sizeBytes:a.size_bytes,createdAt:a.created_at};
+  if (user.role==='quality'||user.role==='assistant') out.uploadedBy=a.uploaded_by;
+  return out;
 }
 function closureBlockers(r){
   const missing = [];
@@ -215,13 +237,13 @@ export default {
          custom header and an allow-listed Origin when one is present. */
       const origin = req.headers.get('Origin');
       if (origin && !allowedOrigins(env).includes(origin)) return F(403,'origin not allowed');
-      if (['POST','PATCH'].includes(method) && origin && req.headers.get('X-OVR-Client')!=='1'
+      if (['POST','PATCH','DELETE'].includes(method) && origin && req.headers.get('X-OVR-Client')!=='1'
           && !['auth/login','reports/quick','reports/track','setup','test/seed'].includes(route))
         return F(403,'missing client header');
 
       if (route==='health' && method==='GET')
         return json(req,env,{ok:true,service:'ovr-smart',environment:environment(env),
-          demoCredentialsAccepted:false,time:now()});
+          demoCredentialsAccepted:false,attachmentsConfigured:!!env.ATTACHMENTS,time:now()});
 
       if (route==='setup/status' && method==='GET'){
         const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
@@ -557,10 +579,71 @@ export default {
         return json(req,env,{ok:true});
       }
 
-      if (route==='attachments' && method==='POST'){
-        if (!['quality','assistant','employee','reporter','supervisor'].includes(user.role)) return F(403,'forbidden');
+      /* Report attachments: same record scope as reading the report itself.
+         Bytes live in R2 (env.ATTACHMENTS), metadata in D1 attachments.
+         Face-covered copies only; no real patient data before approval. */
+      const attListMatch = route.match(/^reports\/([0-9a-f-]{36})\/attachments$/);
+      if (attListMatch && (method==='GET'||method==='POST')){
+        const r = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(attListMatch[1]).first();
+        if (!r) return F(404,'report not found');
+        if (!canReadReport(user,r)) return F(403,'forbidden for this role or scope');
+        if (method==='GET'){
+          const {results} = await env.DB.prepare(
+            "SELECT * FROM attachments WHERE owner_kind='report' AND owner_id=? ORDER BY kind,created_at")
+            .bind(r.id).all();
+          return json(req,env,{ok:true,attachments:results.map(a=>presentAttachment(user,a)),
+            attachmentsConfigured:!!env.ATTACHMENTS});
+        }
         if (!env.ATTACHMENTS) return F(503,'attachment storage is not configured; nothing was uploaded');
-        return F(501,'attachment upload requires the approved R2 flow');
+        if (r.status==='closed') return F(409,'closed report is read-only');
+        const b = await body(req, 7600000); /* 5MB image as base64 + JSON */
+        const kind = oneOf(b.kind,['before','after']);
+        if (!kind) return F(400,'kind must be before or after');
+        if (!oneOf(b.contentType,['image/jpeg','image/png','image/webp']))
+          return F(400,'contentType must be image/jpeg, image/png or image/webp');
+        const bytes = decodeBase64(b.dataBase64);
+        if (!bytes || !bytes.length) return F(400,'dataBase64 is not valid base64');
+        if (bytes.length > ATTACH_MAX_BYTES) return F(413,'image larger than 5MB');
+        if (sniffImage(bytes) !== b.contentType)
+          return F(400,'image bytes do not match declared contentType');
+        const cnt = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM attachments WHERE owner_kind='report' AND owner_id=? AND kind=?")
+          .bind(r.id,kind).first();
+        if (cnt.n >= ATTACH_MAX_PER_KIND) return F(409,'maximum 4 photos per side (before/after)');
+        const id = uid(), key = `reports/${r.id}/${kind}/${id}`;
+        await env.ATTACHMENTS.put(key, bytes, {httpMetadata:{contentType:b.contentType}});
+        try {
+          await env.DB.prepare(`INSERT INTO attachments(id,owner_kind,owner_id,kind,r2_key,content_type,size_bytes,uploaded_by,created_at)
+            VALUES(?,'report',?,?,?,?,?,?,?)`)
+            .bind(id,r.id,kind,key,b.contentType,bytes.length,user.id,now()).run();
+        } catch(e){ await env.ATTACHMENTS.delete(key); throw e; }
+        await audit(env.DB,user.id,'attachments.create',r.ref,kind);
+        const row = await env.DB.prepare('SELECT * FROM attachments WHERE id=?').bind(id).first();
+        return json(req,env,{ok:true,attachment:presentAttachment(user,row)},201);
+      }
+      const attMatch = route.match(/^attachments\/([0-9a-f-]{36})$/);
+      if (attMatch && (method==='GET'||method==='DELETE')){
+        const a = await env.DB.prepare('SELECT * FROM attachments WHERE id=?').bind(attMatch[1]).first();
+        if (!a || a.owner_kind!=='report') return F(404,'attachment not found');
+        const r = await env.DB.prepare('SELECT * FROM reports WHERE id=?').bind(a.owner_id).first();
+        if (!r) return F(404,'report not found');
+        if (!canReadReport(user,r)) return F(403,'forbidden for this role or scope');
+        if (!env.ATTACHMENTS) return F(503,'attachment storage is not configured');
+        if (method==='DELETE'){
+          if (r.status==='closed') return F(409,'closed report is read-only');
+          await env.ATTACHMENTS.delete(a.r2_key);
+          await env.DB.prepare('DELETE FROM attachments WHERE id=?').bind(a.id).run();
+          await audit(env.DB,user.id,'attachments.delete',r.ref,a.kind);
+          return json(req,env,{ok:true,deleted:a.id});
+        }
+        const obj = await env.ATTACHMENTS.get(a.r2_key);
+        if (!obj) return F(404,'attachment object not found');
+        const ext = a.content_type==='image/png'?'png':a.content_type==='image/webp'?'webp':'jpg';
+        return new Response(obj.body, {status:200, headers:{
+          'Content-Type':a.content_type,'X-Content-Type-Options':'nosniff',
+          'Cache-Control':'no-store',
+          'Content-Disposition':`attachment; filename="${a.kind}-${a.id}.${ext}"`,
+          ...corsHeaders(req,env)}});
       }
       if (route==='metrics' && method==='GET'){
         if (!['director','quality','admin'].includes(user.role)) return F(403,'forbidden');
