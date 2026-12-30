@@ -2758,7 +2758,32 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V130-menu-close','nav menu closes on scroll/outside pointer; summary z above menus',
     login.includes('closeNav')&&login.includes("window.addEventListener('scroll',closeNav")
     &&login.includes('#quickView .live-summary{z-index:90!important}'));
-  T('V130-cache','cache/libs v130',CUR_VER===130&&sw.includes('ovr-shell-v130')&&login.includes('?v=130')&&proto.includes('?v=130'));
+  T('V130-cache','cache/libs v130 superseded by v131',CUR_VER>=130&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V131 Quality workspace header: no boxed heading, plain short
+     helper, definitions behind disclosure, consistent search label;
+     residual Q1 summary + water type suggestion. */
+  T('V131-heading-no-box','programmatic heading focus draws no full-width box',
+    login.includes('v131-workspace-header')
+    &&login.includes('#panel>h2:focus,#panel>h2:focus-visible')
+    &&login.includes('outline:none!important'));
+  T('V131-today-plain','مهامي اليوم one short plain sentence, details behind إزاي الترتيب',
+    login.includes('دي الحالات المفتوحة مرتبة بالأهم')
+    &&login.includes('إزاي الترتيب والعدّادات؟')
+    &&!login.includes('قائمة أولويات مفتوحة مرتبة: تصعيد غير محسوم، ثم عاجل، ثم تجاوز موعد معلن، ثم الأقدم. ليست'));
+  T('V131-search-label','search labelled ابحث في مساحة الجودة like other workspace searches',
+    login.includes('ابحث في مساحة الجودة')&&!login.includes('بحث موحد في مساحة الجودة')
+    &&login.includes("label for='capaSearch'"));
+  T('V131-defs-disclosure','long counter definitions behind disclosure on today/triage/cases/CAPA/RCA',
+    (login.match(/qwHowHTML\(ar/g)||[]).length>=5
+    &&login.includes('إجراءات CAPA المفتوحة ومرحلة كل إجراء')
+    &&login.includes('التحقيقات المقبولة في نطاقك، والمتأخر منها أولًا'));
+  T('V131-q1-summary-calm','Q1 summary calm إجاباتك هتظهر هنا, no لسه ما جاوبتش',
+    login.includes('إجاباتك هتظهر هنا')&&!login.includes('لسه ما جاوبتش'));
+  T('V131-water-type','water words without fall/injury suggest unsafe place, not fall',
+    login.includes('V131: water words without fall/injury')
+    &&login.includes('مكان فيه خطر")===0'));
+  T('V131-cache','cache/libs v131',CUR_VER===131&&sw.includes('ovr-shell-v131')&&login.includes('?v=131')&&proto.includes('?v=131'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

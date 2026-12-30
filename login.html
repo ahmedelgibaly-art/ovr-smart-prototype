@@ -2113,6 +2113,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 header nav.links.open,header nav.links.mobile-open{z-index:70}
 header .acct-menu{z-index:70!important}
 </style>
+<style id="v131-workspace-header">
+/* V131: programmatic heading focus must not draw a full-width box
+   (:focus-visible !important outranked #panel>h2:focus{outline:none});
+   plain short helper + details disclosure; search label consistent. */
+#panel>h2:focus,#panel>h2:focus-visible,#loginTitle:focus,#loginTitle:focus-visible,#centralTitle:focus,#centralTitle:focus-visible{outline:none!important}
+#appView .panel>h2{overflow-wrap:break-word;max-width:100%}
+.qw-how{margin:0 0 14px}
+.qw-how>summary{cursor:pointer;font-weight:800;color:var(--deep,#07303d);min-height:44px;display:flex;align-items:center}
+.qw-how .qw-defs,.qw-how .desc{margin:6px 0 0}
+.uni-search .field label{font-weight:800;color:var(--deep,#07303d)}
+.uni-search input[type=search]{width:100%;min-height:48px}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -2429,10 +2441,10 @@ header .acct-menu{z-index:70!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=130"></script>
-<script src="lib/incidents/moh-dictionary.js?v=130"></script>
-<script src="lib/incidents/reporting-engine.js?v=130"></script>
-<script src="lib/incidents/demo-records.js?v=130"></script>
+<script src="lib/central-mode.js?v=131"></script>
+<script src="lib/incidents/moh-dictionary.js?v=131"></script>
+<script src="lib/incidents/reporting-engine.js?v=131"></script>
+<script src="lib/incidents/demo-records.js?v=131"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -4428,7 +4440,7 @@ function qualityWorkspaceHTML(s){
     +"</div>";
   h+="<div class='qw-kpis' role='group' aria-label='"+esc(ar?"عدّادات هذه الشاشة — اضغط للفلترة (بيانات وهمية)":"This screen's counters — tap to filter (dummy data)")+"'>"
     +counterDefs.map(function(d){return "<button type='button' class='qw-kpi "+d[2]+"' data-qwfilter='"+d[0]+"' aria-pressed='"+(qwFilter===d[0])+"'><b>"+countFor(d[0])+"</b><span>"+esc(d[1])+"</span></button>";}).join("")
-    +"</div><p class='qw-defs sub'>"+esc(isTriage
+    +"</div>"+qwHowHTML(ar,"<p class='qw-defs sub'>"+esc(isTriage
       ?(ar?"الترتيب: تصعيد غير محسوم، ثم عاجل، ثم تجاوز موعد معلن، ثم الأقدم — وسبب الأولوية مكتوب على كل بطاقة. عدّاد «تجاوز موعدًا معلنًا» هنا لتأخير قرار الفرز فقط: لا مهلة فرز معتمدة بعد، فهو صفر و«دون موعد محدد» حتى اعتماد مهلة؛ تأخير حسم التصعيد عدّاده في الأحداث الجسيمة، ومهلته ٢٤ ساعة مسودة بانتظار اعتماد الجودة. العدّادات متداخلة (الحالة قد تكون عاجلة وتصعيدها غير محسوم معًا) فلا تُجمع."
           :"Order: unresolved escalation, then urgent, then past a declared deadline, then oldest — the reason is written on each card. The overdue counter here is triage-decision lateness only: no approved triage deadline exists yet, so it stays zero with “no due date set” until one is approved; escalation lateness has its counter under Sentinel Events, and its 24h deadline is a draft pending Quality approval. Counters overlap (a case can be urgent with unresolved escalation at once), so never sum them.")
       :isSentinel
@@ -4436,7 +4448,7 @@ function qualityWorkspaceHTML(s){
           :"“Past a declared deadline” here means escalation-resolution lateness only: unresolved sentinel past the draft 24h deadline (pending Quality approval). Investigation, CAPA and effectiveness lateness have their own counters and badges on their screens. Unresolved sentinel cases are also inside “Accepted, open” in the Case Workspace — counters overlap and are never summed.")
       :(ar?"«كل المقبولة المفتوحة» تشمل بانتظار بدء التنفيذ — لا تعني أن التنفيذ بدأ للكل. «تجاوز موعدًا معلنًا» = أي مرحلة تجاوزت موعدها المستقل (حسم تصعيد/تحقيق/CAPA/فحص فعالية)؛ كل مرحلة متأخرة لها شارتها، والحالة الجسيمة غير المحسومة داخلة في هذا العدّاد أيضًا، فقد تظهر الحالة في أكثر من عدّاد — لا تُجمع العدّادات."
           :"“All accepted, open” includes cases awaiting execution start — it does not claim execution began for all. “Past a declared deadline” means any stage passed its own due date (escalation/investigation/CAPA/effectiveness); each overdue stage has its own badge, and unresolved sentinel cases are inside this counter too, so a case may appear in several counters — never sum the counters."))
-    +"</p><div class='qw-searchrow'><div class='field'><label for='qwSearch'>"+esc(ar?("ابحث في "+scopeName):("Search "+scopeName))+"</label>"
+    +"</p>")+"<div class='qw-searchrow'><div class='field'><label for='qwSearch'>"+esc(ar?("ابحث في "+scopeName):("Search "+scopeName))+"</label>"
     +"<input id='qwSearch' type='search' aria-label='"+esc(ar?("ابحث في "+scopeName):("Search "+scopeName))+"' value='"+esc(qwQuery)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو التصنيف…":"Search by reference, department, or classification…")+"'></div>"
     +"<p class='sub' role='status'>"+esc(ar?("عرض "+cases.length+" من "+qwTotal+" في "+scopeName):("Showing "+cases.length+" of "+qwTotal+" in "+scopeName))+"</p></div>";
   h+="<div class='quality-ws' aria-label='"+esc(ar?"مساحة عمل الجودة":"Quality workspace")+"'><div class='qw-queue' role='group' aria-label='"+esc(ar?("قائمة "+scopeName):("List of "+scopeName))+"'>";
@@ -4601,6 +4613,8 @@ function openMyReport(code){ /* demo record -> tracking-compatible record, same 
   if(r){quickReports[code]={cat:(r.cat===undefined?14:r.cat),dept:r.dept,subDept:r.subDept,outcome:qwClsLabel(r.cls,lang==="ar"),classification:r.cls,notes:[],stage:r.stage||0,status:r.status,owner:r.owner,submittedBy:r.submittedBy||null,severity:r.severity,sentinel:!!r.sentinel,immediateRisk:null,submittedAt:new Date(Date.now()-qwAgeHours(r,r)*3600000).toISOString(),time:new Date(Date.now()-qwAgeHours(r,r)*3600000).toISOString(),photoCount:0,eventLog:r.eventLog||[]};
    if(typeof persistQuick==="function")persistQuick();}}
  openTrack(code);renderTrack(code);}
+function qwHowHTML(ar,inner){ /* V131 long definitions behind one plain disclosure */
+ return "<details class='qw-how'><summary>"+esc(ar?"إزاي الترتيب والعدّادات؟":"How are order and counters defined?")+"</summary>"+inner+"</details>";}
 function todayHTML(){ /* مهامي اليوم: priority list, one direct action per case */
  var ar=lang==="ar";
  var all=indicatorRecords(180).filter(function(r){return r.status!=="resolved";});
@@ -4609,10 +4623,11 @@ function todayHTML(){ /* مهامي اليوم: priority list, one direct action
  all.sort(function(a,b){return (score(a)-score(b))||(b.daysAgo-a.daysAgo);});
  var cnt={sentinel:all.filter(function(r){return qwScreenMatch(r,"sentinel","unresolved");}).length,urgent:all.filter(function(r){return qwScreenMatch(r,"triage","urgent");}).length,overdue:all.filter(function(r){return qwScreenMatch(r,"cases","overdue");}).length,fresh:all.filter(function(r){return qwScreenMatch(r,"triage","awaiting");}).length,open:all.filter(function(r){return qwScreenMatch(r,"cases","processing");}).length,capaOver:all.filter(function(r){return capaIsOverdue(r);}).length};
    var waitingN=all.filter(function(r){return qwScreenMatch(r,"cases","waiting");}).length;
-  var h="<p class='desc'>"+esc(ar?"قائمة أولويات مفتوحة مرتبة: تصعيد غير محسوم، ثم عاجل، ثم تجاوز موعد معلن، ثم الأقدم. ليست كلها مستحقة اليوم — العمر والمرحلة على كل بطاقة، وزر واحد يفتح الحالة على حقلها الناقص.":"Open priority list ordered: unresolved escalation, then urgent, then past a declared deadline, then oldest. Not all are due today — age and stage are on each card, and one button opens the case at its missing field.")+"</p>"
-  +"<div class='qw-searchrow uni-search'><div class='field'><label for='uniSearch'>"+esc(ar?"بحث موحد في مساحة الجودة":"Unified Quality workspace search")+"</label>"
+  var h="<p class='desc'>"+esc(ar?"دي الحالات المفتوحة مرتبة بالأهم: الجسيم والعاجل الأول، وبعده اللي فات موعده، وبعده الأقدم.":"Your open cases, most important first: severe and urgent, then past their due date, then oldest.")+"</p>"
+  +qwHowHTML(ar,"<p class='qw-defs sub'>"+esc(ar?"الترتيب: تصعيد غير محسوم، ثم عاجل، ثم تجاوز موعد معلن، ثم الأقدم. ليست كلها مستحقة اليوم — العمر والمرحلة على كل بطاقة، وزر واحد يفتح الحالة على حقلها الناقص.":"Order: unresolved escalation, then urgent, then past a declared deadline, then oldest. Not all are due today — age and stage are on each card, and one button opens the case at its missing field.")+"</p>")
+  +"<div class='qw-searchrow uni-search'><div class='field'><label for='uniSearch'>"+esc(ar?"ابحث في مساحة الجودة":"Search the Quality workspace")+"</label>"
   +"<input id='uniSearch' type='search' autocomplete='off' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو التصنيف أو اسم الموظف…":"Search by reference, department, classification, or employee name…")+"'></div>"
-  +"<div id='uniResults' role='listbox' aria-label='"+esc(ar?"نتائج البحث الموحد":"Unified search results")+"'></div></div>"
+  +"<div id='uniResults' role='listbox' aria-label='"+esc(ar?"نتائج البحث":"Search results")+"'></div></div>"
   +"<p class='desc uni-headline' role='status'><b>"+esc(ar?("لديك "+cnt.sentinel+" حدث جسيم غير محسوم يحتاج قرارًا عاجلًا."):("You have "+cnt.sentinel+" unresolved sentinel events needing an urgent decision."))+"</b></p>"
   +"<div class='qw-kpis' role='group' aria-label='"+esc(ar?"عدادات اليوم":"Today counters")+"'>"
   +"<button type='button' class='qw-kpi urgent' data-today-filter='unresolved' data-today-screen='sentinel'><b>"+cnt.sentinel+"</b><span>"+esc(ar?"جسيمة غير محسومة":"Unresolved sentinel")+"</span></button>"
@@ -4622,8 +4637,8 @@ function todayHTML(){ /* مهامي اليوم: priority list, one direct action
      +"<button type='button' class='qw-kpi overdue' data-today-capa-overdue='1'><b>"+cnt.capaOver+"</b><span>"+esc(ar?"CAPA/فعالية متأخرة":"Overdue CAPA/effectiveness")+"</span></button></div>"
    +(!all.length?"<div class='ux-done-today' role='status'><b>"+esc(ar?"أحسنت، أنجزت مهامك المستحقة اليوم. شكرًا لمساهمتك في تحسين سلامة المرضى.":"Well done — you finished today's due tasks. Thank you for improving patient safety.")+"</b></div>":"")
   +uxShortcutsHTML(ar)
-  +"<p class='qw-defs sub'>"+esc(ar?("كل عدّاد يفتح قائمته بنقرة واحدة وبنفس تعريفه وشاراته. قد تنتمي الحالة الواحدة لأكثر من عدّاد (مثال: جسيمة غير محسومة ومتأخرة ومقبولة مفتوحة معًا) فلا تُجمع العدّادات. مواعيد المراحل منفصلة: قرار الفرز دون موعد محدد حتى اعتماد مهلة، وحسم التصعيد بمهلة مسودة ٢٤ ساعة، والتحقيق وCAPA والفعالية كلٌّ بموعدها المعلن. «مقبولة مفتوحة» منها "+waitingN+" بانتظار بدء التنفيذ. الحالات المفتوحة الفريدة "+all.length+" حالة؛ مجموع العدّادات "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+" أكبر منها لأن الجسيمة غير المحسومة والمتأخرة داخل «مقبولة مفتوحة» أيضًا — عدّاد فريد واحد بلا تكرار هو "+all.length+"، ولا تُجمع العدّادات.")
-      :("Each counter opens its list in one click with the same definition and badges. One case may belong to several counters (e.g. unresolved sentinel, overdue, and accepted-open at once), so counters are never summed. Stage deadlines are separate: triage has no due date set until a deadline is approved, escalation uses the draft 24h deadline, and investigation/CAPA/effectiveness each use their declared due date. Of “Accepted, open”, "+waitingN+" await execution start. Unique open cases: "+all.length+"; the counters sum to "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+", more than that, because unresolved sentinel and overdue cases are also inside “Accepted, open” — the single de-duplicated count is "+all.length+"; never sum the counters."))+"</p>"
+  +qwHowHTML(ar,"<p class='qw-defs sub'>"+esc(ar?("كل عدّاد يفتح قائمته بنقرة واحدة وبنفس تعريفه وشاراته. قد تنتمي الحالة الواحدة لأكثر من عدّاد (مثال: جسيمة غير محسومة ومتأخرة ومقبولة مفتوحة معًا) فلا تُجمع العدّادات. مواعيد المراحل منفصلة: قرار الفرز دون موعد محدد حتى اعتماد مهلة، وحسم التصعيد بمهلة مسودة ٢٤ ساعة، والتحقيق وCAPA والفعالية كلٌّ بموعدها المعلن. «مقبولة مفتوحة» منها "+waitingN+" بانتظار بدء التنفيذ. الحالات المفتوحة الفريدة "+all.length+" حالة؛ مجموع العدّادات "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+" أكبر منها لأن الجسيمة غير المحسومة والمتأخرة داخل «مقبولة مفتوحة» أيضًا — عدّاد فريد واحد بلا تكرار هو "+all.length+"، ولا تُجمع العدّادات.")
+      :("Each counter opens its list in one click with the same definition and badges. One case may belong to several counters (e.g. unresolved sentinel, overdue, and accepted-open at once), so counters are never summed. Stage deadlines are separate: triage has no due date set until a deadline is approved, escalation uses the draft 24h deadline, and investigation/CAPA/effectiveness each use their declared due date. Of “Accepted, open”, "+waitingN+" await execution start. Unique open cases: "+all.length+"; the counters sum to "+(cnt.sentinel+cnt.overdue+cnt.fresh+cnt.open+cnt.capaOver)+", more than that, because unresolved sentinel and overdue cases are also inside “Accepted, open” — the single de-duplicated count is "+all.length+"; never sum the counters."))+"</p>")
   +"<div class='today-list'>";
  if(!all.length)h+="<div class='qw-empty' role='status'><p>"+esc(ar?"لا مهام مفتوحة اليوم.":"No open tasks today.")+"</p></div>";
    all.slice(0,12).forEach(function(r,idx){
@@ -6185,12 +6200,13 @@ function capaFollowHTML(){
  recs.sort(function(a,b){
    if(capaFilter.nearest){var da=(a.capa&&a.capa.due)||"9999",db=(b.capa&&b.capa.due)||"9999";return da<db?-1:da>db?1:0;}
    return (capaIsOverdue(b)-capaIsOverdue(a))||(a.daysAgo-b.daysAgo);});
- var h="<p class='desc'>"+esc(ar?"متابعة CAPA بمراحل منفصلة من نفس سجلات البلاغات. النطاق: آخر ١٨٠ يومًا كالمؤشرات. التأخير منفصل: «تأخير تنفيذ CAPA» = إجراء بدأ ولم يكتمل توثيقه وتجاوز موعد تنفيذه؛ «تأخير فحص فعالية» = إجراء موثق تجاوز موعد التحقق من فعاليته دون نتيجة. المنتظر للتحقيق لا يُحسب في أيٍّ منهما. مراحل CAPA متبادلة الاستبعاد، لكن «متأخرة فقط» متداخلة معها — لا تُجمع العدّادات. اضغط أي عدّاد للفلترة (بيانات وهمية).":"CAPA follow-up in separate stages from the same report records. Scope: last 180 days, same as indicators. Lateness is split: “CAPA implementation overdue” = started, not yet documented, past its implementation due date; “effectiveness check overdue” = documented action past its effectiveness due date with no result. Awaiting-investigation cases count in neither. CAPA stages are mutually exclusive, but “Overdue only” overlaps them — never sum the counters. Tap any counter to filter (dummy data).")+"</p>";
+ var h="<p class='desc'>"+esc(ar?"إجراءات CAPA المفتوحة ومرحلة كل إجراء وموعدها. اضغط أي عدّاد للفلترة.":"Open CAPA actions with each stage and due date. Tap any counter to filter.")+"</p>"
+ +qwHowHTML(ar,"<p class='qw-defs sub'>"+esc(ar?"متابعة CAPA بمراحل منفصلة من نفس سجلات البلاغات. النطاق: آخر ١٨٠ يومًا كالمؤشرات. التأخير منفصل: «تأخير تنفيذ CAPA» = إجراء بدأ ولم يكتمل توثيقه وتجاوز موعد تنفيذه؛ «تأخير فحص فعالية» = إجراء موثق تجاوز موعد التحقق من فعاليته دون نتيجة. المنتظر للتحقيق لا يُحسب في أيٍّ منهما. مراحل CAPA متبادلة الاستبعاد، لكن «متأخرة فقط» متداخلة معها — لا تُجمع العدّادات. اضغط أي عدّاد للفلترة (بيانات وهمية).":"CAPA follow-up in separate stages from the same report records. Scope: last 180 days, same as indicators. Lateness is split: “CAPA implementation overdue” = started, not yet documented, past its implementation due date; “effectiveness check overdue” = documented action past its effectiveness due date with no result. Awaiting-investigation cases count in neither. CAPA stages are mutually exclusive, but “Overdue only” overlaps them — never sum the counters. Tap any counter to filter (dummy data).")+"</p>");
  h+="<div class='qw-kpis' role='group' aria-label='"+esc(ar?"عدّادات CAPA — اضغط للفلترة":"CAPA counters — tap to filter")+"'>"
    +"<button type='button' class='qw-kpi open' data-capa-bucket='all' aria-pressed='"+(capaFilter.bucket==="all")+"'><b>"+counts.all+"</b><span>"+esc(ar?"الكل":"All")+"</span></button>"
    +buckets.map(function(b){return "<button type='button' class='qw-kpi "+(b==="ineffective"?"urgent":b==="verify"?"open":"new")+"' data-capa-bucket='"+b+"' aria-pressed='"+(capaFilter.bucket===b)+"'><b>"+counts[b]+"</b><span>"+esc(bLabel[b])+"</span></button>";}).join("")
    +"<button type='button' class='qw-kpi overdue' data-capa-overdue='1' aria-pressed='"+capaFilter.overdueOnly+"'><b>"+counts.overdue+"</b><span>"+esc(ar?"متأخرة فقط":"Overdue only")+"</span></button></div>";
- h+="<div class='qw-searchrow'><div class='field'><input id='capaSearch' type='search' aria-label='"+esc(ar?"ابحث في إجراءات CAPA":"Search CAPA actions")+"' value='"+esc(capaFilter.q)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو المسؤول…":"Search by reference, department, or owner…")+"'></div>"
+ h+="<div class='qw-searchrow'><div class='field'><label for='capaSearch'>"+esc(ar?"ابحث في إجراءات CAPA":"Search CAPA actions")+"</label><input id='capaSearch' type='search' aria-label='"+esc(ar?"ابحث في إجراءات CAPA":"Search CAPA actions")+"' value='"+esc(capaFilter.q)+"' placeholder='"+esc(ar?"ابحث برقم البلاغ أو القسم أو المسؤول…":"Search by reference, department, or owner…")+"'></div>"
    +"<p class='sub' role='status'>"+esc(ar?("عرض "+recs.length+" من "+all.length):("Showing "+recs.length+" of "+all.length))+"</p></div>"
    +"<div class='scheme-filters' role='group' aria-label='"+esc(ar?"فلاتر CAPA":"CAPA filters")+"'>"
    +"<button type='button' data-capa-mine='1' class='"+(capaFilter.mineOnly?"on":"")+"' aria-pressed='"+capaFilter.mineOnly+"'>"+esc(ar?"مهامي":"My actions")+"</button>"
@@ -7036,7 +7052,8 @@ function rcaQueueHTML(){
  var searched=all.filter(function(r){return !q||qwSearchMatch(q,[r.ref,deptLabel(T.ar,r),deptLabel(T.en,r),qwClsLabel(r.cls,true),qwClsLabel(r.cls,false),qwInvestigatorName(r,true),qwInvestigatorName(r,false)]);});
  var list=searched.filter(function(r){return match(r,rcaState.filter);});
  list.sort(function(a,b){return ((qwOverdueInfo(b)?1:0)-(qwOverdueInfo(a)?1:0))||((b.daysAgo||0)-(a.daysAgo||0));});
-  var h="<p class='desc'>"+esc(ar?"«متأخر» هنا = تأخير تحقيق فقط: تحقيق لم يكتمل وتجاوز موعد انتهاء التحقيق المعلن له. مهلة حسم التصعيد المسودة لا تُحسب تأخير تحقيق، ومن لا موعد تحقيق معلن له يظهر «دون موعد محدد» ولا يدخل العدّاد. الاستكمال يفتح ملف الحالة ومكتبة RCA. «يحتاج بدء/استكمال» = بانتظار البدء + قيد الاستكمال، و«متأخر» متداخل معهما — لا تُجمع العدّادات.":"“Overdue” here means investigation lateness only: an incomplete investigation past its declared investigation due date. The draft escalation deadline never counts as investigation lateness, and a case with no declared investigation due date reads “no due date set” and stays out of the counter. Continue opens the case file and RCA library. “Needs start/completion” = awaiting start + in completion, and “Overdue” overlaps both — never sum the counters.")+"</p>"
+  var h="<p class='desc'>"+esc(ar?"التحقيقات المقبولة في نطاقك، والمتأخر منها أولًا.":"Accepted investigations in your scope, overdue first.")+"</p>"
+  +qwHowHTML(ar,"<p class='qw-defs sub'>"+esc(ar?"«متأخر» هنا = تأخير تحقيق فقط: تحقيق لم يكتمل وتجاوز موعد انتهاء التحقيق المعلن له. مهلة حسم التصعيد المسودة لا تُحسب تأخير تحقيق، ومن لا موعد تحقيق معلن له يظهر «دون موعد محدد» ولا يدخل العدّاد. الاستكمال يفتح ملف الحالة ومكتبة RCA. «يحتاج بدء/استكمال» = بانتظار البدء + قيد الاستكمال، و«متأخر» متداخل معهما — لا تُجمع العدّادات.":"“Overdue” here means investigation lateness only: an incomplete investigation past its declared investigation due date. The draft escalation deadline never counts as investigation lateness, and a case with no declared investigation due date reads “no due date set” and stays out of the counter. Continue opens the case file and RCA library. “Needs start/completion” = awaiting start + in completion, and “Overdue” overlaps both — never sum the counters.")+"</p>")
   +"<div class='qw-kpis' role='group' aria-label='"+esc(ar?"عدّادات تحقيقات RCA":"RCA investigation counters")+"'>"
   +defs.map(function(d){var n=searched.filter(function(r){return match(r,d[0]);}).length;
     return "<button type='button' class='qw-kpi "+d[2]+"' data-rca-filter='"+d[0]+"' aria-pressed='"+(rcaState.filter===d[0])+"'><b>"+n+"</b><span>"+esc(d[1])+"</span></button>";}).join("")
@@ -8000,6 +8017,12 @@ function qSuggestFromDesc(){
  Q_PLAIN_TYPES.forEach(function(pt,i){if(pt.cat===14)return;var sc=0;
    pt.keys.split(" ").forEach(function(k){if(k&&window.OVRReporting?OVRReporting.matches(k,[text]):text.indexOf(k)>-1)sc++;});
    if(sc>bestScore){bestScore=sc;best=i;tied=false;}else if(sc&&sc===bestScore)tied=true;});
+ /* V131: water words without fall/injury words = unsafe place,
+    not fall risk («أرضية مبلولة» alone must not suggest سقوط). */
+ var water=/(مياه|مية|ماء|تسريب|ماسورة|مبلول|مبلولة|wet|water|leak)/.test(text);
+ var fallWord=/(وقع|سقوط|يسقط|يقع|انزلق|انزلاق|اصابة|إصابة|fall|fell|slip|injury)/.test(text);
+ if(water&&!fallWord){var placeIdx=Q_PLAIN_TYPES.findIndex(function(pt){return pt.ar.indexOf("مكان فيه خطر")===0;});
+  if(placeIdx>-1)return placeIdx;}
  /* V126: a tie is honest no-suggestion, never first-listed wins. */
  return bestScore>=2&&!tied?best:null; /* one stray word never suggests a type */
 }
@@ -8143,7 +8166,7 @@ function renderLiveSummary(){
  el.innerHTML='<div class="q-fixed-summary" id="qFixedSummary">'
   +(lines.length?lines.map(function(l){return '<p class="qdone"><span><b>'+esc(l.label)+'</b> '+esc(l.val)+'</span>'
     +'<button type="button" data-q-goto-step="'+l.step+'" aria-label="'+esc((ar?"تعديل: ":"Edit: ")+l.label)+'">'+esc(ar?"تعديل":"Edit")+'</button></p>';}).join("")
-   :'<p class="sub">'+esc(ar?"لسه ما جاوبتش. ابدأ بأول سؤال، وكل إجابة هتظهر هنا.":"Nothing answered yet. Start with the first question; each answer appears here.")+'</p>')
+   :'<p class="sub">'+esc(ar?"إجاباتك هتظهر هنا.":"Your answers will appear here.")+'</p>')
   /* V130: no per-step «لسه» nagging. Answered lines only, plus at
      most one calm hint on the final screen naming the exact
      sub-answer still to choose; updates instantly per sub-answer. */
