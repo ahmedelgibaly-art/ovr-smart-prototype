@@ -2095,7 +2095,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .q-spec-list{max-height:252px;overflow:auto;padding-inline-end:2px}
 #quickSteps .q-spec-list button{min-height:48px}
 .q-calm-note{background:var(--mint);border:1.5px solid var(--line);border-radius:14px;padding:.55rem .8rem;margin:.45rem 0;font-weight:700;color:var(--deep);font-size:.92rem;line-height:1.55}
-</style></head>
+</style><style id="v130-neutral-arrival">
+/* V130: urgent styling confined to the danger banner only. Every
+   question arrival is neutral whatever the danger answer was. */
+#quickSteps .qstep-label{color:#3d545e!important}
+#quickSteps h2{color:#073b49!important}
+#quickSteps .sub{color:#3d545e!important}
+#quickSteps .conf-note:not(.q-urgent-banner){background:var(--mint,#e8f4ef)!important;border-color:var(--line,#cfe0d7)!important;color:var(--deep,#07303d)!important}
+#quickSteps .conf-note:not(.q-urgent-banner) b{color:var(--deep,#07303d)!important}
+#quickSteps .q-urgent-banner{border-color:var(--red,#b42318)!important;background:#fdf0ef!important;color:#7a1d15!important}
+#quickSteps .q-urgent-banner b{color:var(--red,#b42318)!important}
+#quickSteps .q-ready-line{background:#e8f4ef!important;border-color:#0b6b45!important;color:#07303d!important}
+.q-fixed-summary .q-next-item{color:#3d545e}
+.q-fixed-summary .q-ready-item{color:#0b6b45}
+/* V130: fixed summary/send never covered by nav menus/popovers. */
+#quickView .live-summary{z-index:90!important}
+header nav.links.open,header nav.links.mobile-open{z-index:70}
+header .acct-menu{z-index:70!important}
+</style>
+</head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 
@@ -2411,10 +2429,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=129"></script>
-<script src="lib/incidents/moh-dictionary.js?v=129"></script>
-<script src="lib/incidents/reporting-engine.js?v=129"></script>
-<script src="lib/incidents/demo-records.js?v=129"></script>
+<script src="lib/central-mode.js?v=130"></script>
+<script src="lib/incidents/moh-dictionary.js?v=130"></script>
+<script src="lib/incidents/reporting-engine.js?v=130"></script>
+<script src="lib/incidents/demo-records.js?v=130"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -8126,9 +8144,22 @@ function renderLiveSummary(){
   +(lines.length?lines.map(function(l){return '<p class="qdone"><span><b>'+esc(l.label)+'</b> '+esc(l.val)+'</span>'
     +'<button type="button" data-q-goto-step="'+l.step+'" aria-label="'+esc((ar?"تعديل: ":"Edit: ")+l.label)+'">'+esc(ar?"تعديل":"Edit")+'</button></p>';}).join("")
    :'<p class="sub">'+esc(ar?"لسه ما جاوبتش. ابدأ بأول سؤال، وكل إجابة هتظهر هنا.":"Nothing answered yet. Start with the first question; each answer appears here.")+'</p>')
-  +(next?'<p class="q-next-item"><b>'+esc(ar?"لسه: ":"Next: ")+'</b>'+esc((ar?["لسه فيه خطر؟","اكتب اللي حصل","حصل فين؟","نوع المشكلة","حد اتأثر؟","حصلت إمتى؟","عملت إيه؟","قسمك وتخصصك"]:["Danger now?","Write what happened","Where?","Problem type","Anyone affected?","When?","What did you do?","Your department and specialty"])[next.step]||"")+'</p>'
-    :'<p class="q-next-item"><b>'+esc(ar?"جاهز للإرسال":"Ready to send")+'</b></p>'
-     +'<button type="button" class="btn w-full" id="qSummarySend">'+esc(ar?"ابعت البلاغ":"Send report")+'</button>')
+  /* V130: no per-step «لسه» nagging. Answered lines only, plus at
+     most one calm hint on the final screen naming the exact
+     sub-answer still to choose; updates instantly per sub-answer. */
+  +(function(){
+     if(!next)return '<p class="q-next-item q-ready-item"><b>'+esc(ar?"جاهز للإرسال":"Ready to send")+'</b></p>'
+       +'<button type="button" class="btn w-full" id="qSummarySend">'+esc(ar?"ابعت البلاغ":"Send report")+'</button>';
+     var total=(typeof qTotalSteps==="function")?qTotalSteps():8;
+     if(typeof qStep==="undefined"||qStep!==total-1)return "";
+     var deptDone=qState.reporterDept!==null&&qState.reporterDept!==undefined;
+     var specDone=!!qState.reporterSpecialty;
+     var hint=total>7
+       ?(!deptDone&&!specDone?(ar?"اختر قسمك وتخصصك فوق":"Choose your department and specialty above")
+         :!deptDone?(ar?"اختر قسمك فوق":"Choose your department above")
+         :(ar?"اختر تخصصك فوق":"Choose your specialty above"))
+       :(ar?"راجع إجاباتك فوق":"Check your answers above");
+     return '<p class="q-next-item">'+esc(hint)+'</p>';})()
   +'<button type="button" class="btn ghost small w-full" id="qSummaryExpand" aria-expanded="false">'+esc(ar?"عرض الملخص كامل":"Show full summary")+'</button></div>';
  el.querySelectorAll("[data-q-goto-step]").forEach(function(b){b.addEventListener("click",function(){
    qStep=+b.getAttribute("data-q-goto-step");qAttemptedStep=-1;saveDraft();renderStep();window.scrollTo(0,0);});});
@@ -8165,8 +8196,8 @@ function renderStep(){
  document.title=ar?("بلاغ — سؤال "+(qStep+1)+" من "+total+" · OVR Smart"):("Report — question "+(qStep+1)+" of "+total+" · OVR Smart");
  var html=(qStep===0?'<p class="conf-note" role="note">'+esc(ar?"البلاغ لتحسين السلامة. في البلاغ السريع مش بنطلب اسمك. اكتب اللي شفته بس، و«مش متأكد» اختيار صحيح دايمًا.":"Reporting improves safety. The quick report does not ask your name. Write only what you saw; “Not sure” is always a valid choice.")+'</p>':"");
  if(qState.danger===0&&qStep>0)
-   html+='<div class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef"><b style="color:var(--red)">'
-   +esc(ar?"سلامة المريض أولًا: ":"Patient safety first: ")
+   html+='<div class="conf-note q-urgent-banner" role="alert"><b>'
+   +esc(ar?"سلامة المريض أولًا: ":"Patient safety first: ")+'</b>'
    +esc(ar?"اتبع إجراءات الاستجابة العاجلة المعتمدة بالمستشفى وتواصل فورًا مع الفريق المسؤول. ما تستناش إرسال البلاغ.":"Follow approved hospital emergency procedures and contact the responsible team immediately. Do not wait to submit.")+'</div>';
  var nav='<p class="sub" id="qDraftStatus" aria-live="polite">'+esc(draftStatusText())+'</p>'
   +(qDraftHasContent()?'<button class="btn ghost small" id="qDiscard" type="button">'+esc(ar?"حذف المسودة":"Delete draft")+'</button>':"")
@@ -8184,7 +8215,7 @@ function renderStep(){
    html+=qQuestionHead(ar,0,ar?"لسه فيه خطر دلوقتي؟":"Is there still a danger right now?",
      ar?"مثال: أرضية مبلولة الناس بتعدي عليها، أو دواء في مكان غلط، أو مخرج مسدود.":"Example: a wet floor people are walking on, a blocked exit, or a faulty device still in use.")
     +qChoices(ar?["نعم، لسه فيه خطر","لا، الخطر خلص","مش متأكد"]:["Yes, danger is still there","No, it is over","Not sure"],qState.danger,"danger")
-    +(qState.danger===0?'<div class="conf-note" role="alert" style="border-color:var(--red);background:#fdf0ef"><b style="color:var(--red)">'
+     +(qState.danger===0?'<div class="conf-note q-urgent-banner" role="alert"><b>'
       +esc(ar?"سلامة المريض أولًا":"Patient safety first")+'</b><p>'
       +esc(ar?"اتبع إجراءات الاستجابة العاجلة المعتمدة بالمستشفى وتواصل فورًا مع الفريق المسؤول. ما تستناش إرسال البلاغ الإلكتروني. بيانات الاتصال المؤسسية بانتظار الاعتماد.":"Follow approved hospital emergency procedures and contact the responsible team immediately. Do not wait for electronic submission. Institutional contact details are pending approval.")+'</p></div>':"");
  }else if(qStep===1){
@@ -8339,11 +8370,13 @@ function renderStep(){
    /* V124: the fixed summary is the single recap and holds the
       single send button; this screen only says what happens next. */
    var _ready=qAllErrors(ar).length===0;
-   html+='<p class="conf-note">'+esc(_ready
+   html+='<p class="conf-note'+(_ready?' q-ready-line':'')+'">'+esc(_ready
      ?(ar?"جاهز. راجع إجاباتك في «بلاغك حتى الآن» واضغط «ابعت البلاغ» هناك. بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية؛ الجودة هتراجع وتكمل التصنيف الرسمي."
           :"Ready. Check your answers in “Your report so far” and press “Send report” there. After sending you get a tracking number and nothing else is required; Quality will review and complete the official classification.")
-     :(ar?"كمّل الناقص فوق، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن». بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية."
-          :"Complete what is missing above and the “Send report” button will appear in “Your report so far”. After sending you get a tracking number and nothing else is required."))+'</p>';
+     :(ar?((qState.reporterDept===null&&!qState.reporterSpecialty)?"اختر قسمك وتخصصك فوق، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن»."
+            :qState.reporterDept===null?"اختر قسمك فوق، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن»."
+            :"اختر تخصصك فوق، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن».")
+          :"Choose above and the “Send report” button will appear in “Your report so far”.")+(ar?" بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية.":" After sending you get a tracking number and nothing else is required."))+'</p>';
  }
  html+=nav;
  box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");
@@ -8502,24 +8535,24 @@ function renderStep(){
  if($("quickCam"))bindAttach("quick",box);
 }
 function qStepError(step,ar){
- /* Plain «لسه ناقص» wording, exact visible control, never blame. */
- if(step===0&&qState.danger===null)return{msg:ar?"لسه ناقص: لسه فيه خطر دلوقتي؟":"Still needed: is there still a danger?","[data-danger]":1,miss:"[data-danger]"};
- if(step===1&&!qDescMeaningful(qState.desc))return{msg:ar?"لسه ناقص: اكتب اللي حصل في جملة واحدة.":"Still needed: write what happened in one sentence.",miss:"#qDesc"};
- if(step===2&&qState.dept===null)return{msg:ar?"لسه ناقص: حصل فين؟ اختر القسم أو «مش عارف القسم».":"Still needed: where did it happen? Choose a department or “I do not know”.",miss:"#qDeptSearch"};
- if(step===3&&(qState.plainType===null||qState.plainType===undefined))return{msg:ar?"لسه ناقص: نوع المشكلة إيه؟ أو اختر «مش متأكد».":"Still needed: what kind of problem? Or choose “Not sure”.",miss:"#qTypeSearch"};
- if(step===4&&!qState.affectedChoice)return{msg:ar?"لسه ناقص: حد اتأثر؟":"Still needed: was anyone affected?",miss:"[data-affected-choice]"};
- if(step===4&&qState.affectedChoice==="affected"&&qState.degree===null)return{msg:ar?"لسه ناقص: الضرر شكله إيه؟ أو اختر «مش عارف».":"Still needed: how bad is the harm? Or choose “Do not know”.",miss:"[data-degree]"};
- if(step===5&&!qState.whenChoice&&!qState.exactTime)return{msg:ar?"لسه ناقص: حصلت إمتى؟ أو اختر «مش فاكر».":"Still needed: when did it happen? Or choose “I do not remember”.",miss:"[data-when-choice]"};
+ /* Plain calm wording, exact visible control, never blame. */
+ if(step===0&&qState.danger===null)return{msg:ar?"اختر: لسه فيه خطر دلوقتي؟":"Choose: is there still a danger?","[data-danger]":1,miss:"[data-danger]"};
+ if(step===1&&!qDescMeaningful(qState.desc))return{msg:ar?"اكتب اللي حصل في جملة واحدة.":"Write what happened in one sentence.",miss:"#qDesc"};
+ if(step===2&&qState.dept===null)return{msg:ar?"اختر: حصل فين؟ اختر القسم أو «مش عارف القسم».":"Choose: where did it happen? Choose a department or “I do not know”.",miss:"#qDeptSearch"};
+ if(step===3&&(qState.plainType===null||qState.plainType===undefined))return{msg:ar?"اختر: نوع المشكلة إيه؟ أو اختر «مش متأكد».":"Choose: what kind of problem? Or choose “Not sure”.",miss:"#qTypeSearch"};
+ if(step===4&&!qState.affectedChoice)return{msg:ar?"اختر: حد اتأثر؟":"Choose: was anyone affected?",miss:"[data-affected-choice]"};
+ if(step===4&&qState.affectedChoice==="affected"&&qState.degree===null)return{msg:ar?"اختر: الضرر شكله إيه؟ أو اختر «مش عارف».":"Choose: how bad is the harm? Or choose “Do not know”.",miss:"[data-degree]"};
+ if(step===5&&!qState.whenChoice&&!qState.exactTime)return{msg:ar?"اختر: حصلت إمتى؟ أو اختر «مش فاكر».":"Choose: when did it happen? Or choose “I do not remember”.",miss:"[data-when-choice]"};
  if(step===5&&qState.exactTime&&new Date(qState.exactTime)>new Date())return{msg:ar?"الوقت ده في المستقبل — صحّحه أو امسحه.":"That time is in the future — fix or clear it.",miss:"#qExactTime"};
- if(step===6&&!(qState.actionChips||[]).length)return{msg:ar?"لسه ناقص: عملت إيه؟ «لسه ما عملتش حاجة» إجابة صحيحة.":"Still needed: what did you do? “Nothing yet” is valid.",miss:"[data-action-chip]"};
+ if(step===6&&!(qState.actionChips||[]).length)return{msg:ar?"اختر: عملت إيه؟ «لسه ما عملتش حاجة» إجابة صحيحة.":"Choose: what did you do? “Nothing yet” is valid.",miss:"[data-action-chip]"};
  return null;
 }
 function qAllErrors(ar){
  var errs=[],seen={};
  for(var s=0;s<7;s++){var e=qStepError(s,ar);if(e&&!seen[e.msg]){seen[e.msg]=1;e.step=s;errs.push(e);}}
  if(qIsVisitor()){
-   if(qState.reporterDept===null)errs.push({msg:ar?"لسه ناقص: بتشتغل فين؟":"Still needed: where do you work?",miss:"#qReporterDept",step:7});
-   if(!qState.reporterSpecialty)errs.push({msg:ar?"لسه ناقص: تخصصك إيه؟":"Still needed: what is your specialty?",miss:"#qReporterSpecialty",step:7});
+   if(qState.reporterDept===null)errs.push({msg:ar?"اختر: بتشتغل فين؟":"Choose: where do you work?",miss:"#qReporterDept",step:7});
+   if(!qState.reporterSpecialty)errs.push({msg:ar?"اختر: تخصصك إيه؟":"Choose: what is your specialty?",miss:"#qReporterSpecialty",step:7});
  }
  return errs;
 }
@@ -8797,6 +8830,11 @@ if(document.documentElement.classList.contains("ovr-boot")){
   b.addEventListener('click',function(){var open=links.classList.toggle('open');b.setAttribute('aria-expanded',open?'true':'false');});
   links.addEventListener('click',function(e){if(e.target.closest('a')){links.classList.remove('open');b.setAttribute('aria-expanded','false');}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){links.classList.remove('open');b.setAttribute('aria-expanded','false');}});
+  /* V130: nav menu never lingers over the form/summary — close on
+     scroll or any pointer press outside the header. */
+  var closeNav=function(){if(links.classList.contains('open')){links.classList.remove('open');b.setAttribute('aria-expanded','false');}};
+  window.addEventListener('scroll',closeNav,{passive:true});
+  document.addEventListener('pointerdown',function(e){if(!e.target.closest('header'))closeNav();},true);
  }
  // active nav state
  function setActiveNav(){
@@ -8837,6 +8875,7 @@ if(document.documentElement.classList.contains("ovr-boot")){
   out.addEventListener('click',function(){try{sessionStorage.removeItem('ovrSession');}catch(e){}location.reload();});
   btn.addEventListener('click',function(){var open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');});
   document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('.acct-wrap')){menu.hidden=true;btn.setAttribute('aria-expanded','false');}});
+  window.addEventListener('scroll',function(){if(!menu.hidden){menu.hidden=true;btn.setAttribute('aria-expanded','false');}},{passive:true});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();menu.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus();}});
   chip.replaceWith(wrap);
  }
@@ -8904,6 +8943,7 @@ if(document.documentElement.classList.contains("ovr-boot")){
    if(window.innerWidth<=1180||!wrap.classList.contains('open')){e.preventDefault();wrap.classList.contains('open')?close():open();}
  });
  document.addEventListener('click',function(e){if(!wrap.contains(e.target))close();});
+ window.addEventListener('scroll',function(){if(wrap.classList.contains('open'))close();},{passive:true});
  var escSuppress=false;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&wrap.classList.contains('open')){e.preventDefault();e.stopPropagation();close();escSuppress=true;link.focus();setTimeout(function(){escSuppress=false;},0);}});
 

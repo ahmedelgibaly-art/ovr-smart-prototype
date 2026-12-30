@@ -34,7 +34,7 @@ const J = {
   noReporterOfficial: !login.includes('id="qMohCategory"') && !login.includes('data-mohprevent') && !login.includes('data-mohseverity') && !login.includes('id="qCategoryReason"') && !login.includes('id="qSuggestions"') && !login.includes('id="qAdrRef"') && !login.includes('id="qSentinel"'),
   derive: login.includes('function qDerive()') && login.includes('applyMohMapping()'),
   completion: login.includes('يحتاج استكمال الجودة') && login.includes('qwCompletionOf'),
-  plainErrors: login.includes('لسه ناقص') && !login.includes('_official.join'),
+  plainErrors: login.includes('اختر: ')&&!login.includes('لسه ناقص')&&!login.includes('كمّل الناقص') && !login.includes('_official.join'),
   suggest: login.includes('qSuggestFromDesc') && login.includes('اقتراح من كلامك'),
   summarySend: login.includes('بلاغك حتى الآن') && !login.includes('هتبعت ده:'),
   receipt: login.includes('رقم بلاغك') && login.includes('لسه ما وصلش قسم الجودة'),
@@ -130,7 +130,7 @@ const again = e2eStore.submit('e2e-1', () => ({code:'OVR-DEMO-0000'}));
   T('V122-no-resurrect','submitted marker + storage listener + state reset prevent duplicate',
     login.includes('ovrQuickSubmitted:')&&login.includes('addEventListener("storage"')&&
     login.includes('never resurrect a submitted draft')&&login.includes('made.duplicate'));
-  T('V122-progress','empty form 0%: needsQuality gated on category, referred excluded, counter live'+' [v123]', J.fixedSummary && J.noPercent && login.includes('لسه: '));
+  T('V122-progress','empty form 0%: needsQuality gated on category, referred excluded, counter live'+' [v123]', J.fixedSummary && J.noPercent && login.includes('بلاغك حتى الآن')&&!login.includes('لسه: '));
   T('V122-tracking-photo','guide tracking -> #track, photo beside description + #quick-photo route'+' [v123]', index.includes('login.html#track') && login.includes('qPhotoSection') && login.includes('#quick-photo'));
   T('V122-search','homepage synonyms inspection/training/camera/tracking',
     ['تفتيش','معاينة','التدريب الإلزامي','كاميرا','تصوير','تتبع'].every(w=>indexH.includes(w))&&
@@ -2563,7 +2563,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     J.suggest&&login.includes('data-q-suggest-type')&&login.includes('qSuggestNo')&&login.includes('suggestDismissed'));
   T('V123-no-useless-input','no preventability/severity/official/reason/suggestions/ADR/sentinel asked of reporter',
     J.noReporterOfficial&&J.completion);
-  T('V123-plain-errors','errors plain لسه ناقص, exact control, no English codes, no blame',
+  T('V123-plain-errors','errors plain calm اختر, exact control, no English codes, no blame',
     J.plainErrors&&!login.includes('أنت أخطأت')&&login.includes('qShowErrors'));
   T('V123-summary-before-send','plain-words summary before send + what happens next',
     J.summarySend&&login.includes('مش مطلوب منك حاجة تانية'));
@@ -2737,7 +2737,28 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('qAdvanceAfter(5)')&&login.includes('qAdvanceAfter(4)'));
   T('V129-edit-jump','edit re-answer jumps to first unanswered or final, no re-answering all',
     login.includes('function qAdvanceAfter(step)')&&login.includes('if(s2===total-1||qStepError(s2,ar))'));
-  T('V129-cache','cache/libs v129',CUR_VER===129&&sw.includes('ovr-shell-v129')&&login.includes('?v=129')&&proto.includes('?v=129'));
+  T('V129-cache','cache/libs v129 superseded by v130',CUR_VER>=129&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V130 final live defects: urgent theme confined to banner,
+     no sidebar nagging, nav menu never covers form/summary. */
+  T('V130-urgent-confined','urgent red only in q-urgent-banner; question text neutral forced',
+    login.includes('v130-neutral-arrival')
+    &&login.includes('#quickSteps .conf-note:not(.q-urgent-banner)')
+    &&login.includes('#quickSteps h2{color:#073b49!important}')
+    &&!login.includes('role="alert" style="border-color:var(--red)'));
+  T('V130-banner-closed','danger banner bold closed (no formatting leak to later questions)',
+    login.includes('q-urgent-banner" role="alert"><b>')
+    &&login.includes('Patient safety first: ")+\'</b>\''));
+  T('V130-no-nagging','no لسه:/ناقص reporter wording; final hint names exact sub-answer only',
+    !login.includes('لسه: ')&&!login.includes('لسه ناقص')&&!login.includes('كمّل الناقص')
+    &&login.includes('اختر تخصصك فوق')&&login.includes('اختر قسمك فوق')
+    &&login.includes('qStep!==total-1'));
+  T('V130-ready-neutral','ready line green/neutral class, summary ready item green',
+    login.includes('q-ready-line')&&login.includes('q-ready-item'));
+  T('V130-menu-close','nav menu closes on scroll/outside pointer; summary z above menus',
+    login.includes('closeNav')&&login.includes("window.addEventListener('scroll',closeNav")
+    &&login.includes('#quickView .live-summary{z-index:90!important}'));
+  T('V130-cache','cache/libs v130',CUR_VER===130&&sw.includes('ovr-shell-v130')&&login.includes('?v=130')&&proto.includes('?v=130'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
