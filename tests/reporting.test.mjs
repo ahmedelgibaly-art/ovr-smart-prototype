@@ -2567,7 +2567,22 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     schema116.includes('CREATE TABLE IF NOT EXISTS department_requests')
     &&schema116.includes('request_forwarded')&&mig119.includes('notifications_v119')
     &&mig119.includes('ovr-smart-test-db'));
-  T('V119-cache','cache/libs v119',CUR_VER===119&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V119-cache','cache/libs v119+',CUR_VER>=119&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V120 real-phone header + fixed-bar footer fixes. */
+  const hdrPages=['index.html','login.html','modules.html','support.html','account.html']
+    .map(p=>readFileSync(new URL(p,root),'utf8'));
+  T('V120-header-lang-menu','<=430 signed-out language moves to labelled menu row on all 5 header pages',
+    hdrPages.every(c=>c.includes('v120-phone-header')&&c.includes("matchMedia('(max-width:430px)')")
+      &&c.includes('nav.insertBefore(lang')&&c.includes('header nav.links .lang::before')));
+  T('V120-header-signed-in-lang','signed-in keeps language in header (placement guard + brand yields)',
+    hdrPages.every(c=>c.includes('signedIn()')&&c.includes('.acct-wrap')&&c.includes('data-user')));
+  T('V120-header-no-clip-grid','signed-out phone grid drops lang column so brand is not squeezed',
+    hdrPages.every(c=>c.includes('grid-template-areas:"brand login report menu"!important')));
+  T('V120-qnav-footer','fixed next bar full phone width + footer reserve, never covers footer text',
+    login.includes('v120-qnav-footer')&&login.includes('#quickSteps .qnav{left:0;width:100%')
+      &&login.includes('padding-bottom:calc(104px + env(safe-area-inset-bottom))'));
+  T('V120-cache','cache/libs v120',CUR_VER===120&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

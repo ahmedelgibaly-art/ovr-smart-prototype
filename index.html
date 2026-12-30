@@ -927,7 +927,47 @@ header .nav>.lang{display:inline-flex!important;align-items:center;justify-conte
 .user-card .role-tag{max-width:100%;flex-wrap:wrap;white-space:normal}
 .user-card [data-user-edit]{justify-self:start;width:auto;max-width:100%;margin-top:auto}
 #logoutVisibleBtn{min-height:44px;white-space:nowrap}
-</style></head>
+</style><style id="v120-phone-header">
+/* V120 real-phone header: at <=430px signed-out, the language pill moves to
+   the top of the menu (labelled row) so brand text + logo are never clipped
+   or squeezed beside login/report/menu. Signed-in keeps language visible in
+   the header row (brand text yields instead, as before). */
+@media(max-width:430px){
+ header .nav:not(:has(.acct-wrap)):not(:has(.hdr-login[data-user="1"])){
+  grid-template-columns:minmax(0,1fr) auto auto 44px!important;
+  grid-template-areas:"brand login report menu"!important;column-gap:5px;padding-inline:8px}
+ header .brand{gap:6px;overflow:visible}
+ header .brand img{height:36px;max-width:42px}
+ header .brand .t2{font-size:13px;white-space:nowrap;overflow:visible}
+ header .hdr-login{padding-inline:8px;font-size:13.5px}
+ header .hdr-report{padding-inline:8px}
+ header nav.links .lang{display:flex!important;width:100%;min-height:52px;align-items:center;
+  justify-content:flex-start;gap:.5rem;padding:10px 4px;border:0;border-top:1px solid #eef4f0;
+  border-radius:0;background:none;font-size:16px;font-weight:700;color:var(--deep,#07303d);cursor:pointer;text-align:start}
+ header nav.links .lang::before{content:"\0627\0644\0644\063A\0629:";font-weight:600;color:var(--mut,#3d545e)}
+ [dir="ltr"] header nav.links .lang::before{content:"Language:"}
+}
+
+@media(max-width:430px){
+ header .nav:has(.acct-wrap) .brand,header .nav:has(.hdr-login[data-user="1"]) .brand{min-width:42px;overflow:visible}
+ header .user-chip .who b{max-width:64px}
+}
+@media(max-width:380px){
+ header .brand img{height:32px;max-width:37px}
+ header .brand .t2{font-size:12.5px}
+ header .hdr-login{padding-inline:6px;gap:3px;font-size:13px}
+ header .hdr-report{padding-inline:6px;gap:3px}
+ header .nav{column-gap:4px}
+}
+
+@media(max-width:380px){
+ header .user-chip{gap:3px;padding:3px 4px}
+ header .user-chip .avatar{width:30px;height:30px;font-size:12px}
+ header .user-chip .who b{max-width:52px;font-size:12.5px}
+ header .nav>.lang{font-size:12px;padding-inline:4px}
+}
+</style>
+</head>
 <body class="ux-compact" id="top">
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
 <header><div class="nav">
@@ -1345,7 +1385,7 @@ texts();
 </script>
 <script id="mobile-header-fix-js">
 /* One menu only (menu-btn above); language toggle lives inside the mobile menu so the header row never crowds/clips. */
-(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:760px)');function place(){if(lang.parentNode!==bar){bar.insertBefore(lang,report);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
+(function(){var nav=document.querySelector('header nav.links'),bar=document.querySelector('header .nav'),lang=document.getElementById('langBtn'),report=bar?bar.querySelector('.hdr-report'):null;if(!nav||!bar||!lang||!report)return;var mq=window.matchMedia('(max-width:430px)');function signedIn(){return !!(bar.querySelector('.acct-wrap')||bar.querySelector('.hdr-login[data-user="1"]'));}function place(){if(mq.matches&&!signedIn()){var close=nav.querySelector('.menu-close');if(lang.parentNode!==nav)nav.insertBefore(lang,close?close.nextSibling:nav.firstChild);}else if(lang.parentNode!==bar){bar.insertBefore(lang,report);}}place();window.addEventListener('load',place);if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);})();
 </script><script>
 /* V3.1 role-customized homepage: known session role gets its workspace first */
 (function(){try{var sess=JSON.parse(sessionStorage.getItem("ovrSession")||"null");if(!sess||!sess.role)return;
