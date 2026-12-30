@@ -1956,6 +1956,21 @@ body.q-kb-open #quickSteps .qnav{position:static}
 body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:auto;box-shadow:none}
 #quickSteps input,#quickSteps select,#quickSteps textarea{scroll-margin-bottom:140px}
 @media print{#quickView:not([hidden]) #quickSteps .qnav{position:static;width:auto;box-shadow:none}}
+<style id="v118-phone-fixes">
+/* V118 real-phone screenshots: compact missing summary, safe fixed bar,
+   compact department chips, LTR datetime, approx checkbox alignment. */
+.q-missing-details{margin:.4rem 0}.q-missing-details>summary{min-height:44px;display:flex;align-items:center;gap:.4rem;cursor:pointer;font-weight:800;font-size:.95rem;color:var(--deep)}
+.q-missing-details .q-missing-steps{font-size:.85rem;margin:.2rem 0}
+.q-missing-btn{min-height:36px!important;font-size:.82rem!important;padding:.2rem .55rem!important;margin:2px!important;line-height:1.35}
+#quickSteps .chip-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.45rem}
+#quickSteps .chip-grid button{min-height:48px;height:56px;padding:.3rem .45rem;font-size:.86rem;line-height:1.3;border-radius:16px;display:flex;align-items:center;justify-content:center}
+#quickView:not([hidden]) #quickSteps .qnav{background:var(--bg,#eef6f2);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(7,48,61,.08);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#quickSteps{padding-bottom:calc(150px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#quickSteps input,#quickSteps select,#quickSteps textarea,#quickSteps label,#quickSteps h2,#quickSteps h3,#quickSteps summary{scroll-margin-bottom:calc(170px + env(safe-area-inset-bottom))}
+#quickSteps input[type=datetime-local],#quickSteps input[type=date],#quickSteps input[type=time]{direction:ltr;text-align:left;unicode-bidi:isolate}
+.approx-row{justify-content:flex-start;gap:.6rem!important;padding-inline-start:.2rem}
+.approx-row input[type=checkbox]{flex:0 0 22px}
+@media(min-width:700px){#quickSteps .chip-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style></head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -2233,10 +2248,10 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=117"></script>
-<script src="lib/incidents/moh-dictionary.js?v=117"></script>
-<script src="lib/incidents/reporting-engine.js?v=117"></script>
-<script src="lib/incidents/demo-records.js?v=117"></script>
+<script src="lib/central-mode.js?v=118"></script>
+<script src="lib/incidents/moh-dictionary.js?v=118"></script>
+<script src="lib/incidents/reporting-engine.js?v=118"></script>
+<script src="lib/incidents/demo-records.js?v=118"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -7725,7 +7740,7 @@ function renderLiveSummary(){
   if(contra.length)h+='<p class="conf-note" role="alert" style="border-color:var(--red);color:var(--red)"><b>'+esc(ar?"تناقض يجب تصحيحه: ":"Contradiction to fix: ")+'</b>'+esc(contra.indexOf("notifiedContradiction")>-1?(ar?"ذكرت أنك أبلغت المشرف، بينما اخترت عدم إعلام أي جهة — صحّح إحدى الإجابتين قبل الإرسال.":"You said the supervisor was notified but chose that nobody was notified — correct one answer before submitting."):(ar?"النتيجة لا تتفق مع تصنيف الحدث أو الضرر الناتج.":"Outcome does not agree with event classification or resulting harm."))+'</p>';
   if(qState.qualityReviewRequired)h+='<p class="conf-note">'+esc(ar?"غير متأكد — تُحال للجودة لتأكيد التصنيف والضرر.":"Uncertain — referred to Quality to confirm classification and harm.")+'</p>';
   if(done.length)h+='<h3>'+esc(ar?"المكتمل":"Completed")+'</h3><ul>'+done.map(function(r){return "<li><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></li>";}).join("")+"</ul>";
-  if(missing.length)h+='<h3>'+esc(ar?("المتبقي: "+missing.length+" حقل"):("Remaining: "+missing.length+" fields"))+'</h3><p>'+[1,2,3].filter(function(st){return missingByStep[st-1];}).map(function(st){return esc(ar?("الخطوة "+st+": "+missingByStep[st-1]):("Step "+st+": "+missingByStep[st-1]));}).join(" · ")+'</p><p>'+missing.map(function(r){return '<button type="button" class="q-missing-btn" data-q-goto="'+r[2]+'|'+esc(r[3])+'" aria-label="'+esc((ar?"الانتقال إلى حقل: ":"Go to field: ")+r[0])+'">'+esc(r[0])+'</button>';}).join("")+'</p>';
+  if(missing.length)h+='<details class="q-missing-details"'+(window.matchMedia&&window.matchMedia("(min-width:761px)").matches?" open":"")+'><summary>'+esc(ar?("المتبقي: "+missing.length+" حقل — عرض"):("Remaining: "+missing.length+" fields — show"))+'</summary><p class="q-missing-steps">'+[1,2,3].filter(function(st){return missingByStep[st-1];}).map(function(st){return esc(ar?("الخطوة "+st+": "+missingByStep[st-1]):("Step "+st+": "+missingByStep[st-1]));}).join(" · ")+'</p><p>'+missing.map(function(r){return '<button type="button" class="q-missing-btn" data-q-goto="'+r[2]+'|'+esc(r[3])+'" aria-label="'+esc((ar?"الانتقال إلى حقل: ":"Go to field: ")+r[0])+'">'+esc(r[0])+'</button>';}).join("")+'</p></details>';
   el.innerHTML=h;
   el.querySelectorAll("[data-q-goto]").forEach(function(b){b.addEventListener("click",function(){
     var parts=b.getAttribute("data-q-goto").split("|"),st=+parts[0],sel=parts.slice(1).join("|");
@@ -7771,7 +7786,7 @@ function renderStep(){
       +'<button type="button" class="btn" id="qEscNow" style="min-height:48px">'+esc(ar?"تصعيد فوري الآن — أبلغ المسؤول أولًا ثم أكمل البلاغ":"Escalate now — notify the responsible person first, then finish the report")+'</button>'
       +'<p class="sub">'+esc(ar?"خطر وشيك: احتوِ الخطر وأبلغ فورًا، ولا تنتظر خطوات النموذج؛ يُسجَّل التصعيد هنا بلا خطوات زائدة.":"Imminent danger: contain it and notify immediately; do not wait for form steps — the escalation is recorded here with no extra steps.")+'</p>'
       +'<div class="field"><label for="qEscWho">'+esc(ar?"من تم إبلاغه؟":"Who was notified?")+'</label><input id="qEscWho" value="'+esc(qState.escWho)+'" autocomplete="off"></div>'
-      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
+      +'<div class="field"><label for="qEscTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr lang="en-GB" id="qEscTime" type="datetime-local" value="'+esc(qState.escTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'<div class="field"><label for="qEscAction">'+esc(ar?"الإجراء الفوري المتخذ":"Immediate action taken")+'</label><input id="qEscAction" value="'+esc(qState.action||qState.escAction)+'" autocomplete="off"></div>'
       +'<div class="field"><label for="qEscStatus">'+esc(ar?"حالة الإبلاغ":"Notification status")+'</label><select id="qEscStatus">'
       +[["NOT_NOTIFIED",ar?"لم يتم الإبلاغ بعد":"Not notified yet"],["NOTIFICATION_ATTEMPTED",ar?"حاولت الإبلاغ":"Notification attempted"],["NOTIFIED",ar?"تم الإبلاغ":"Notified"],["ACKNOWLEDGED",ar?"تم الاستلام والتأكيد":"Acknowledged"],["UNKNOWN",ar?"غير معروف":"Unknown"]].map(function(o){return '<option value="'+o[0]+'"'+(qState.escStatus===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")
@@ -7826,7 +7841,7 @@ function renderStep(){
     /* Official ministry fields: facility/date+shift/reporter dept+specialty/category reason */
     html+='<h2>'+esc(ar?"بيانات الوزارة":"Ministry data")+'</h2>'
      +'<div class="field"><label for="qOccurredAt">'+esc(ar?"تاريخ ووقت حدوث الواقعة *":"Event date and time *")+'</label>'
-     +'<input dir=ltr id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
+     +'<input dir=ltr lang="en-GB" id="qOccurredAt" type="datetime-local" value="'+esc(qState.occurredAt)+'">'
      +'<button type="button" class="btn ghost small" id="qNowBtn" style="min-height:44px">'+esc(ar?"حدث الآن — املأ الوقت الحالي":"Happening now — fill current time")+'</button>'
      +'<span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span>'
      +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
@@ -7889,7 +7904,7 @@ function renderStep(){
       +'<details data-qgroup="time"'+(qOpenGroups.time?' open':'')+'><summary><b>'+esc(ar?"وقت الواقعة والاكتشاف (اختياري)":"Event/discovery time (optional)")+'</b></summary><h2 style="margin-top:1.2rem">'+esc(ar?"متى حدثت الواقعة؟":"When did it occur?")+'</h2>'
       +qChoices(ar?["الآن","خلال الساعة الماضية","خلال المناوبة الحالية","وقت سابق","غير معروف"]:["Now","Within the past hour","Current shift","Earlier time","Unknown"],qState.eventChoice,"eventchoice")
       +(qState.eventChoice===3?'<p class="sub">'+esc(ar?"تاريخ/وقت الحدوث الرسمي في الخطوة الأولى: ":"Official event date/time is in step one: ")+esc(qState.occurredAt?fmtDateTime(qState.occurredAt,true):"—")+'</p>':"")
-      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input dir=ltr id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
+      +'<div class="field"><label for="qDiscoveredAt">'+esc(ar?"وقت الاكتشاف (اختياري)":"Discovery time (optional)")+'</label><input dir=ltr lang="en-GB" id="qDiscoveredAt" type="datetime-local" value="'+esc(qState.discoveredAt)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'</details>'+(qState.cat===0?medDetailsHTML(ar):"")
       +'<h2>'+esc(ar?"هل تم إعلام أي جهة؟ *":"Was anyone notified? *")+'</h2>'+mohChoiceHTML(MOH_NOTIFIED,qState.notifiedYN,"mohnotified",ar)
       +'<div class="field"><label for="qSuggestions">'+esc(ar?"المقترحات (اختيارية)":"Suggestions (optional)")+'</label>'
@@ -7899,7 +7914,7 @@ function renderStep(){
       +(qState.notifySuggest!==null&&qState.notified.indexOf(qState.notifySuggest)<0?'<p class="conf-note">'+esc(ar?"اقتراح من إجراءك: تأكيد إبلاغ المشرف المناوب؟ لن يُسجَّل إخطار لم تؤكده.":"Suggested from your action: confirm the duty supervisor was notified? Nothing is recorded until you confirm.")+' <button type="button" class="btn ghost small" id="qNotifyConfirm">'+esc(ar?"تأكيد":"Confirm")+'</button></p>':"")
       +'<div class="qbig">' 
       +(ar?["الطبيب المعالج","الصيدلي المسؤول","التمريض المسؤول","المشرف المناوب","مسؤول سلامة المرضى","إدارة الجودة","جهة أخرى","لم يتم الإبلاغ بعد","غير معروف"]:["Treating physician","Responsible pharmacist","Responsible nursing","Duty supervisor","Patient safety officer","Quality management","Other party","Not notified yet","Unknown"]).map(function(l,i){var sel=qState.notified.indexOf(i)>-1;return '<button type="button" data-notified="'+i+'" class="'+(sel?"sel":"")+'" aria-pressed="'+sel+'">'+esc(l)+'</button>';}).join("")
-      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
+      +'</div><div class="field"><label for="qNotifyTime">'+esc(ar?"وقت الإبلاغ":"Notification time")+'</label><input dir=ltr lang="en-GB" id="qNotifyTime" type="datetime-local" value="'+esc(qState.notifyTime)+'"><span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span></div>'
       +'<div class="field"><label for="qNotifyMethod">'+esc(ar?"طريقة الإبلاغ":"Notification method")+'</label><input id="qNotifyMethod" value="'+esc(qState.notifyMethod)+'" autocomplete="off"></div>'
       +'</details><details data-qgroup="attach"'+(qOpenGroups.attach?' open':'')+'><summary><b>'+esc(ar?"صور الواقعة — قسم داخلي (مرفقات اختيارية)":"Incident photos — internal section (optional attachments)")+'</b></summary>'+attachHTML("quick")+'</details>'
       +nav;

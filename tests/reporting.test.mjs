@@ -2541,7 +2541,15 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V117-notifications-decision-stage','triage/stage notifications + migration 0007 kinds',
     worker116.includes("'triage_decision'")&&worker116.includes("'stage_changed'")
     &&schema116.includes('triage_decision')&&mig117.includes('notifications_v117'));
-  T('V117-cache','cache/libs at v117 current version',CUR_VER===117&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V117-cache','cache/libs at v117 current version',CUR_VER>=117&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V118 real-phone screenshot fixes. */
+  T('V118-missing-compact-folded','missing summary compact chips folded on phone, clickable',login.includes('q-missing-details')&&login.includes('min-width:761px')&&login.includes('.q-missing-btn{min-height:36px!important;font-size:.82rem!important')&&login.includes('data-q-goto'));
+  T('V118-qnav-safe','fixed bar safe-area, bg not white box, large scroll-margin',login.includes('v118-phone-fixes')&&login.includes('background:var(--bg,#eef6f2)')&&login.includes('scroll-margin-bottom:calc(170px + env(safe-area-inset-bottom))'));
+  T('V118-chips-compact','department chips 2-col uniform compact',login.includes('#quickSteps .chip-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important')&&login.includes('height:56px'));
+  T('V118-datetime-ltr','quick datetime dir ltr lang en-GB',login.includes('dir=ltr lang="en-GB" id="qOccurredAt"')&&login.includes('dir=ltr lang="en-GB" id="qNotifyTime"'));
+  T('V118-approx-row','approx checkbox aligned with gap',login.includes('.approx-row{justify-content:flex-start;gap:.6rem!important'));
+  T('V118-cache','cache/libs v118',CUR_VER===118&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
