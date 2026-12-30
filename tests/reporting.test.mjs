@@ -2533,7 +2533,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&centralMode.includes('تعارض إصدار')&&centralMode.includes('r.data.missing'));
   T('V117-indicators-scope','indicators from server list in role scope, director aggregates, inspection/requests declared local',
     centralMode.includes('function loadIndicators')&&centralMode.includes('"/metrics"')
-    &&login.includes('التفتيش والطلبات ما زالت محلية تجريبية'));
+    &&login.includes('التفتيش والطلبات في تبويبها المركزي التجريبي'));
   T('V117-server-workflow','server transitions + triage payload + closure requires investigation/CAPA/effectiveness',
     worker116.includes('const TRANSITIONS')&&worker116.includes('invalid status transition')
     &&worker116.includes('payload.triage=')&&worker116.includes("missing.push('documented CAPA')")
@@ -2549,7 +2549,25 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V118-chips-compact','department chips 2-col uniform compact',login.includes('#quickSteps .chip-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important')&&login.includes('height:56px'));
   T('V118-datetime-ltr','quick datetime dir ltr lang en-GB',login.includes('dir=ltr lang="en-GB" id="qOccurredAt"')&&login.includes('dir=ltr lang="en-GB" id="qNotifyTime"'));
   T('V118-approx-row','approx checkbox aligned with gap',login.includes('.approx-row{justify-content:flex-start;gap:.6rem!important'));
-  T('V118-cache','cache/libs v118',CUR_VER===118&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V118-cache','cache/libs v118+',CUR_VER>=118&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V119 central inspection + department requests (fictitious only). */
+  const mig119=readFileSync(new URL('../cloudflare/migrations/0008-inspection-requests.sql',import.meta.url),'utf8');
+  T('V119-central-tab','inspection & requests central tab + panel',
+    login.includes('data-ctab="inspect"')&&login.includes('data-cpanel="inspect"')
+    &&login.includes('id="cInspBtn"')&&login.includes('id="cReqBtn"'));
+  T('V119-central-ui-api','central UI calls inspections + department-requests endpoints',
+    centralMode.includes('"/inspections"')&&centralMode.includes('"/department-requests"')
+    &&centralMode.includes('loadInspections')&&centralMode.includes('loadRequests'));
+  T('V119-worker-scope','worker inspection/request role scope + notifications',
+    worker116.includes("'inspection_done'")&&worker116.includes("'request_created'")
+    &&worker116.includes("'request_forwarded'")&&worker116.includes('canReadRequest')
+    &&worker116.includes('only quality forwards department requests'));
+  T('V119-schema-migration','department_requests table + migration 0008 kinds',
+    schema116.includes('CREATE TABLE IF NOT EXISTS department_requests')
+    &&schema116.includes('request_forwarded')&&mig119.includes('notifications_v119')
+    &&mig119.includes('ovr-smart-test-db'));
+  T('V119-cache','cache/libs v119',CUR_VER===119&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -115,6 +115,13 @@ async function qualityUserIds(env){
     return results.map(r=>r.id);
   }catch{ return []; }
 }
+async function departmentSupervisorIds(env,department){
+  try{
+    const {results}=await env.DB.prepare(
+      "SELECT id FROM users WHERE role='supervisor' AND department=? AND active=1").bind(department).all();
+    return results.map(r=>r.id);
+  }catch{ return []; }
+}
 async function currentUser(req, env){
   const cookie = req.headers.get('Cookie')||'';
   const m = cookie.match(/(?:^|;\s*)ovr_session=([^;]+)/); if (!m) return null;
@@ -549,7 +556,7 @@ export default {
           return F(403,'department not assigned to this assistant');
         const criteria = Array.isArray(b.criteria)?b.criteria.slice(0,40):[];
         if (!str(b.department,120)||!criteria.length||
-            criteria.some(c=>!(Number(c.rating)>=1&&Number(c.rating)<=10)))
+            criteria.some(c=>!str(c&&c.key,120)||!(Number(c.rating)>=1&&Number(c.rating)<=10)))
           return F(400,'department and criteria rated 1-10 required');
         const pct = Math.round(criteria.reduce((s,c)=>s+Number(c.rating),0)/(criteria.length*10)*100);
         const ref = `INSP-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
@@ -562,17 +569,24 @@ export default {
             VALUES(?,?,?,?,?,?,?)`).bind(uid(),id,str(b.department,120),str(crit.key,120),
             Number(crit.rating),user.id,now()).run();
         await audit(env.DB,user.id,'inspections.create',ref,String(pct));
-        return json(req,env,{ok:true,ref,id,compliancePct:pct},201);
+        await notify(env,[...(await qualityUserIds(env)),
+          ...(await departmentSupervisorIds(env,str(b.department,120)))],
+          'inspection_done',{ref},`تفتيش مركزي ${ref} لقسم ${str(b.department,120)} بنسبة مطابقة ${pct}%`,user.id);
+        return json(req,env,{ok:true,ref,id,department:str(b.department,120),compliancePct:pct},201);
       }
       if (route==='inspections' && method==='GET'){
-        if (!['quality','assistant'].includes(user.role)) return F(403,'forbidden; director sees aggregates only');
-        let sql='SELECT ref,department,compliance_pct,submitted_at FROM inspections', binds=[];
+        if (!['quality','assistant','supervisor'].includes(user.role))
+          return F(403,'forbidden; director sees aggregates only, admin no content');
+        let sql='SELECT id,ref,department,compliance_pct,criteria_json,submitted_at FROM inspections', binds=[];
         if (user.role==='assistant'){
           sql+=' WHERE department IN (SELECT department FROM assistant_departments WHERE user_id=?)';
           binds.push(user.id);
         }
+        if (user.role==='supervisor'){ sql+=' WHERE department=?'; binds.push(user.department); }
         const {results} = await env.DB.prepare(sql+' ORDER BY submitted_at DESC LIMIT 200').bind(...binds).all();
-        return json(req,env,{ok:true,inspections:results});
+        return json(req,env,{ok:true,inspections:results.map(x=>({id:x.id,ref:x.ref,
+          department:x.department,compliancePct:x.compliance_pct,
+          criteria:jsonField(x.criteria_json),submittedAt:x.submitted_at}))});
       }
       if (route==='defects' && method==='GET'){
         if (!['quality','assistant','supervisor'].includes(user.role)) return F(403,'forbidden');
@@ -599,6 +613,109 @@ export default {
                 ['verified','closed'].includes(status)?user.id:d.verified_by,d.id).run();
         await audit(env.DB,user.id,'defects.update',d.id,status);
         return json(req,env,{ok:true});
+      }
+
+      /* Department requests (v119): head/employee -> Quality -> responsible
+         department/person. Scope: quality all, assistant assigned departments
+         (from or to), supervisor own department (from or to), employee own;
+         director aggregates only, admin no content. */
+      const presentRequest = x => ({id:x.id,ref:x.ref,type:x.type,
+        fromDepartment:x.from_department,toDepartment:x.to_department,
+        description:x.description,priority:x.priority,status:x.status,
+        assignedTo:x.assigned_to,dueAt:x.due_at,createdAt:x.created_at,updatedAt:x.updated_at});
+      const canReadRequest = x => user.role==='quality'
+        || (user.role==='assistant'&&(user.departments.includes(x.from_department)||user.departments.includes(x.to_department)))
+        || (user.role==='supervisor'&&(x.from_department===user.department||x.to_department===user.department))
+        || ((user.role==='employee'||user.role==='reporter')&&x.created_by===user.id);
+      if (route==='department-requests' && method==='POST'){
+        if (!['supervisor','employee','reporter','quality'].includes(user.role))
+          return F(403,'forbidden for this role');
+        const b = await body(req);
+        const type=oneOf(b.type,['maintenance','equipment','supply','other']);
+        const toDept=str(b.toDepartment,120), desc=str(b.description,2000);
+        if (!type||!toDept||!desc) return F(400,'type, toDepartment and description required');
+        const fromDept = user.role==='quality' ? (str(b.fromDepartment,120)||user.department) : user.department;
+        if (!fromDept) return F(400,'fromDepartment required');
+        const ref=`REQ-${new Date().getFullYear()}-${uid().replaceAll('-','').slice(0,6).toUpperCase()}`;
+        const id=uid();
+        try{
+          await env.DB.prepare(`INSERT INTO department_requests(id,ref,type,from_department,to_department,
+            description,priority,created_by,due_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+            .bind(id,ref,type,fromDept,toDept,desc,
+              oneOf(b.priority,['normal','high','urgent'])||'normal',user.id,
+              str(b.dueAt,40)||null,now(),now()).run();
+        }catch{ return F(503,'department requests are not migrated yet (migration 0008)'); }
+        await audit(env.DB,user.id,'department_requests.create',ref,type);
+        await notify(env,await qualityUserIds(env),'request_created',{ref},
+          `طلب قسم مركزي جديد ${ref} من ${fromDept} إلى ${toDept}`,user.id);
+        const row=await env.DB.prepare('SELECT * FROM department_requests WHERE id=?').bind(id).first();
+        return json(req,env,{ok:true,request:presentRequest(row)},201);
+      }
+      if (route==='department-requests' && method==='GET'){
+        if (['admin','director'].includes(user.role)) return F(403,'aggregates only for this role');
+        let sql='SELECT * FROM department_requests', binds=[];
+        if (user.role==='assistant'){
+          sql+=' WHERE from_department IN (SELECT department FROM assistant_departments WHERE user_id=?)'
+              +' OR to_department IN (SELECT department FROM assistant_departments WHERE user_id=?)';
+          binds.push(user.id,user.id);
+        } else if (user.role==='supervisor'){
+          sql+=' WHERE from_department=? OR to_department=?'; binds.push(user.department,user.department);
+        } else if (user.role!=='quality'){
+          sql+=' WHERE created_by=?'; binds.push(user.id);
+        }
+        let results;
+        try{ results=(await env.DB.prepare(sql+' ORDER BY created_at DESC LIMIT 200').bind(...binds).all()).results; }
+        catch{ return F(503,'department requests are not migrated yet (migration 0008)'); }
+        return json(req,env,{ok:true,requests:results.map(presentRequest)});
+      }
+      const reqMatch = route.match(/^department-requests\/([0-9a-f-]{36})$/);
+      if (reqMatch && method==='PATCH'){
+        let x;
+        try{ x=await env.DB.prepare('SELECT * FROM department_requests WHERE id=?').bind(reqMatch[1]).first(); }
+        catch{ return F(503,'department requests are not migrated yet (migration 0008)'); }
+        if (!x) return F(404,'request not found');
+        if (!canReadRequest(x)) return F(403,'forbidden for this role or scope');
+        if (x.status==='closed') return F(409,'closed request is read-only');
+        const b=await body(req);
+        const status=oneOf(b.status,['forwarded','in_progress','done','closed']);
+        if (!status) return F(400,'invalid status');
+        const ORDER=['received','forwarded','in_progress','done','closed'];
+        if (ORDER.indexOf(status)<ORDER.indexOf(x.status))
+          return F(409,'request status cannot move backwards');
+        let assignedTo=x.assigned_to, toDept=x.to_department;
+        if (status==='forwarded'){
+          if (user.role!=='quality') return F(403,'only quality forwards department requests');
+          if (b.toDepartment!==undefined) toDept=str(b.toDepartment,120)||toDept;
+          if (b.assignedTo!==undefined){
+            assignedTo=str(b.assignedTo,60)||null;
+            if (assignedTo){
+              const a=await env.DB.prepare('SELECT id FROM users WHERE id=? AND active=1').bind(assignedTo).first();
+              if (!a) return F(400,'assignee is not an active user');
+            }
+          }
+        } else if (['in_progress','done'].includes(status)){
+          const executor = user.role==='quality'||x.assigned_to===user.id
+            ||(user.role==='supervisor'&&x.to_department===user.department)
+            ||(user.role==='assistant'&&user.departments.includes(x.to_department));
+          if (!executor) return F(403,'only the responsible department/person executes');
+        } else if (status==='closed'){
+          if (!(user.role==='quality'||x.created_by===user.id
+              ||(user.role==='supervisor'&&x.from_department===user.department)))
+            return F(403,'only quality or the requesting department closes');
+          if (x.status!=='done'&&user.role!=='quality')
+            return F(409,'request must be done before the requesting department closes it');
+        }
+        await env.DB.prepare('UPDATE department_requests SET status=?,to_department=?,assigned_to=?,updated_at=? WHERE id=?')
+          .bind(status,toDept,assignedTo,now(),x.id).run();
+        await audit(env.DB,user.id,'department_requests.update',x.ref,status);
+        if (status==='forwarded')
+          await notify(env,[assignedTo,...(await departmentSupervisorIds(env,toDept))],
+            'request_forwarded',{ref:x.ref},`حُوّل إليكم طلب القسم المركزي ${x.ref}`,user.id);
+        else
+          await notify(env,[...(await qualityUserIds(env)),x.created_by],
+            'request_status',{ref:x.ref},`تغيرت حالة طلب القسم المركزي ${x.ref} إلى ${status}`,user.id);
+        const fresh=await env.DB.prepare('SELECT * FROM department_requests WHERE id=?').bind(x.id).first();
+        return json(req,env,{ok:true,request:presentRequest(fresh)});
       }
 
       if (route==='tasks' && method==='POST'){
@@ -742,7 +859,11 @@ export default {
         const r = await env.DB.prepare('SELECT status,COUNT(*) AS n FROM reports GROUP BY status').all();
         const i = await env.DB.prepare('SELECT department,AVG(compliance_pct) AS avg_pct,COUNT(*) AS n FROM inspections GROUP BY department').all();
         const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM defects WHERE status='open'").first();
-        return json(req,env,{ok:true,reportsByStatus:r.results,inspectionsByDepartment:i.results,openDefects:d.n});
+        let requestsByStatus=[];
+        try{ requestsByStatus=(await env.DB.prepare(
+          'SELECT status,COUNT(*) AS n FROM department_requests GROUP BY status').all()).results; }catch{}
+        return json(req,env,{ok:true,reportsByStatus:r.results,inspectionsByDepartment:i.results,
+          openDefects:d.n,requestsByStatus});
       }
       if (route==='audit' && method==='GET'){
         if (!['admin','quality'].includes(user.role)) return F(403,'forbidden');

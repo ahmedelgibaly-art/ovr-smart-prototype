@@ -320,6 +320,54 @@ r=await call(jars.test_quality,'GET','/api/reports');
 T('v117 server list carries indicator fields in role scope',
   r.data.reports.some(x=>x.ref===wfRef&&x.status==='closed'&&'version' in x&&'assignee_id' in x));
 
+/* V119 central inspection + department requests (fictitious only) */
+r=await call(jars.test_assistant,'POST','/api/inspections',
+  {department:'Pharmacy',criteria:[{key:'fridge_temp',rating:8},{key:'shelf_fefo',rating:3},{key:'documentation',rating:9}]});
+T('v119 assistant creates central inspection with compliance pct', r.status===201&&r.data.compliancePct===67&&/^INSP-/.test(r.data.ref));
+const inspRef=r.data.ref;
+r=await call(jars.test_assistant,'POST','/api/inspections',
+  {department:'Laboratory',criteria:[{key:'x',rating:8}]});
+T('v119 assistant cannot inspect unassigned department', r.status===403);
+r=await call(jars.test_supervisor,'GET','/api/inspections');
+T('v119 supervisor sees own-department inspection', r.status===200&&r.data.inspections.some(x=>x.ref===inspRef&&x.compliancePct===67));
+r=await call(jars.test_other_supervisor,'GET','/api/inspections');
+T('v119 other supervisor sees no Pharmacy inspection', r.status===200&&!r.data.inspections.some(x=>x.ref===inspRef));
+for(const u of ['test_admin','test_director','test_employee']){
+  r=await call(jars[u],'GET','/api/inspections');
+  T(`v119 inspection list ${u} -> 403`, r.status===403);
+}
+r=await call(jars.test_supervisor,'GET','/api/notifications');
+T('v119 supervisor notified inspection_done', r.data.notifications.some(n=>n.kind==='inspection_done'&&n.report_ref===inspRef));
+r=await call(jars.test_supervisor,'POST','/api/department-requests',
+  {type:'maintenance',toDepartment:'Laboratory',description:'Fictitious request',priority:'high'});
+T('v119 supervisor creates central department request', r.status===201&&/^REQ-/.test(r.data.request.ref)&&r.data.request.status==='received'&&r.data.request.fromDepartment==='Pharmacy');
+const reqId=r.data.request.id, reqRef=r.data.request.ref;
+r=await call(jars.test_quality,'GET','/api/notifications');
+T('v119 quality notified request_created', r.data.notifications.some(n=>n.kind==='request_created'&&n.report_ref===reqRef));
+r=await call(jars.test_supervisor,'PATCH',`/api/department-requests/${reqId}`,{status:'forwarded'});
+T('v119 supervisor cannot forward (quality only)', r.status===403);
+r=await call(jars.test_quality,'PATCH',`/api/department-requests/${reqId}`,{status:'forwarded'});
+T('v119 quality forwards request centrally', r.status===200&&r.data.request.status==='forwarded');
+r=await call(jars.test_other_supervisor,'GET','/api/notifications');
+T('v119 receiving supervisor notified request_forwarded', r.data.notifications.some(n=>n.kind==='request_forwarded'&&n.report_ref===reqRef));
+r=await call(jars.test_other_supervisor,'PATCH',`/api/department-requests/${reqId}`,{status:'in_progress'});
+T('v119 receiving department starts execution', r.status===200&&r.data.request.status==='in_progress');
+r=await call(jars.test_other_supervisor,'PATCH',`/api/department-requests/${reqId}`,{status:'done'});
+T('v119 receiving department marks done', r.status===200&&r.data.request.status==='done');
+r=await call(jars.test_supervisor,'PATCH',`/api/department-requests/${reqId}`,{status:'closed'});
+T('v119 requesting department closes done request', r.status===200&&r.data.request.status==='closed');
+r=await call(jars.test_supervisor,'PATCH',`/api/department-requests/${reqId}`,{status:'done'});
+T('v119 closed request read-only', r.status===409);
+for(const u of ['test_admin','test_director']){
+  r=await call(jars[u],'GET','/api/department-requests');
+  T(`v119 request list ${u} -> 403 aggregates only`, r.status===403);
+}
+r=await call(jars.test_director,'GET','/api/metrics');
+T('v119 director aggregates include requests/inspections', r.status===200&&Array.isArray(r.data.requestsByStatus)&&r.data.inspectionsByDepartment.some(x=>x.department==='Pharmacy'));
+r=await call(jars.test_employee,'GET','/api/department-requests');
+T('v119 employee sees only own requests', r.status===200&&!r.data.requests.some(x=>x.ref===reqRef));
+
+
 /* CSRF / origin */
 r=await call(jars.test_quality,'PATCH',`/api/reports/${reportId}`,{status:'triage'},{'X-OVR-Client':''});
 T('mutation without client header blocked (CSRF)', r.status===403);

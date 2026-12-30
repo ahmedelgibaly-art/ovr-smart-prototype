@@ -2084,6 +2084,7 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <nav class="central-tabs" role="tablist" aria-label="central">
 <button type="button" role="tab" data-ctab="report" aria-selected="true" data-car="بلاغ ومتابعة" data-cen="Report & tracking">بلاغ ومتابعة</button>
 <button type="button" role="tab" data-ctab="work" aria-selected="false" data-car="الفرز والحالة" data-cen="Triage & case">الفرز والحالة</button>
+<button type="button" role="tab" data-ctab="inspect" aria-selected="false" data-car="التفتيش والطلبات" data-cen="Inspection & requests">التفتيش والطلبات</button>
 <button type="button" role="tab" data-ctab="indicators" aria-selected="false" data-car="المؤشرات" data-cen="Indicators">المؤشرات</button>
 <button type="button" role="tab" data-ctab="notif" aria-selected="false" data-car="الإشعارات" data-cen="Notifications">الإشعارات</button>
 </nav>
@@ -2192,9 +2193,47 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 </div>
 </div>
 
+<div class="central-card" data-cpanel="inspect" hidden>
+<h2 data-car="تفتيش مركزي (وهمي)" data-cen="Central inspection (fictitious)">تفتيش مركزي (وهمي)</h2>
+<p data-car="الجودة أو المساعد في أقسامه المسندة يسجل نتيجة تفتيش بنسبة مطابقة من الخادم، ومسؤول القسم يرى تفتيش قسمه. المدير مجمعات فقط." data-cen="Quality or an assistant in assigned departments records an inspection with a server compliance percentage; the department supervisor sees own-department inspections. Director aggregates only.">الجودة أو المساعد في أقسامه المسندة يسجل نتيجة تفتيش بنسبة مطابقة من الخادم، ومسؤول القسم يرى تفتيش قسمه. المدير مجمعات فقط.</p>
+<div class="central-grid">
+<div><label for="cInspDept" data-car="قسم التفتيش" data-cen="Inspection department">قسم التفتيش</label><select id="cInspDept"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option></select></div>
+<div><label for="cInspFridge" data-car="حرارة الثلاجة (1-10)" data-cen="Refrigerator temperature (1-10)">حرارة الثلاجة (1-10)</label><input id="cInspFridge" type="number" min="1" max="10" value="8" dir="ltr"></div>
+<div><label for="cInspShelf" data-car="تنظيم الأرفف وFEFO (1-10)" data-cen="Shelf organization & FEFO (1-10)">تنظيم الأرفف وFEFO (1-10)</label><input id="cInspShelf" type="number" min="1" max="10" value="7" dir="ltr"></div>
+<div><label for="cInspDoc" data-car="التوثيق (1-10)" data-cen="Documentation (1-10)">التوثيق (1-10)</label><input id="cInspDoc" type="number" min="1" max="10" value="9" dir="ltr"></div>
+</div>
+<div class="central-actions">
+<button class="btn" id="cInspBtn" type="button" data-car="حفظ التفتيش مركزيًا" data-cen="Save inspection centrally">حفظ التفتيش مركزيًا</button>
+<button class="btn ghost" id="cInspListBtn" type="button" data-car="عرض التفتيش من الخادم" data-cen="List inspections from server">عرض التفتيش من الخادم</button>
+</div>
+<div class="central-msg" id="cInspMsg" role="status" aria-live="polite"></div>
+<div id="cInspList"></div>
+<h2 data-car="طلبات الأقسام المركزية (وهمي)" data-cen="Central department requests (fictitious)">طلبات الأقسام المركزية (وهمي)</h2>
+<p data-car="مسؤول القسم يرسل طلبًا للجودة، والجودة تحوّله للقسم أو الشخص المسؤول، والحالة تتابع حتى الإغلاق. الإشعارات داخل البرنامج عند الإنشاء والتحويل وتغير الحالة." data-cen="The department supervisor sends a request to Quality, Quality forwards it to the responsible department or person, and status is followed to closure. In-app notifications on create, forward and status change.">مسؤول القسم يرسل طلبًا للجودة، والجودة تحوّله للقسم أو الشخص المسؤول، والحالة تتابع حتى الإغلاق.</p>
+<div class="central-grid">
+<div><label for="cReqType" data-car="نوع الطلب" data-cen="Request type">نوع الطلب</label><select id="cReqType">
+<option value="maintenance" data-car="صيانة" data-cen="Maintenance">صيانة</option>
+<option value="equipment" data-car="جهاز" data-cen="Equipment">جهاز</option>
+<option value="supply" data-car="مستلزمات" data-cen="Supply">مستلزمات</option>
+<option value="other" data-car="أخرى" data-cen="Other">أخرى</option></select></div>
+<div><label for="cReqTo" data-car="إلى قسم" data-cen="To department">إلى قسم</label><select id="cReqTo"><option>Pharmacy</option><option>Nursing</option><option>Laboratory</option><option>Radiology</option><option>Maintenance</option></select></div>
+<div><label for="cReqPriority" data-car="الأولوية" data-cen="Priority">الأولوية</label><select id="cReqPriority">
+<option value="normal" data-car="عادية" data-cen="Normal">عادية</option>
+<option value="high" data-car="عالية" data-cen="High">عالية</option>
+<option value="urgent" data-car="عاجلة" data-cen="Urgent">عاجلة</option></select></div>
+</div>
+<label for="cReqDesc" data-car="وصف الطلب الوهمي" data-cen="Fictitious request description">وصف الطلب الوهمي</label>
+<textarea id="cReqDesc" rows="2">طلب قسم اختبار مركزي وهمي</textarea>
+<div class="central-actions">
+<button class="btn" id="cReqBtn" type="button" data-car="إرسال الطلب مركزيًا" data-cen="Send request centrally">إرسال الطلب مركزيًا</button>
+<button class="btn ghost" id="cReqListBtn" type="button" data-car="عرض الطلبات من الخادم" data-cen="List requests from server">عرض الطلبات من الخادم</button>
+</div>
+<div class="central-msg" id="cReqMsg" role="status" aria-live="polite"></div>
+<div id="cReqList"></div>
+</div>
 <div class="central-card" data-cpanel="indicators" hidden>
 <h2 data-car="مؤشرات مركزية حسب نطاق الدور" data-cen="Central indicators by role scope">مؤشرات مركزية حسب نطاق الدور</h2>
-<p data-car="تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات ما زالت محلية تجريبية ولم تُربط مركزيًا بعد." data-cen="Computed from the server report list in your role scope only, with no department ranking. The director sees aggregates only. Inspection and requests remain local demo and are not centrally connected yet.">تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات ما زالت محلية تجريبية ولم تُربط مركزيًا بعد.</p>
+<p data-car="تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات في تبويبها المركزي التجريبي." data-cen="Computed from the server report list in your role scope only, with no department ranking. The director sees aggregates only. Inspection and requests are in their central test tab.">تُحسب من قائمة بلاغات الخادم في نطاق دورك فقط، بلا ترتيب أقسام. المدير يرى مجمعات فقط. التفتيش والطلبات في تبويبها المركزي التجريبي.</p>
 <div class="central-actions"><button class="btn ghost" id="cIndBtn" type="button" data-car="حساب المؤشرات من الخادم" data-cen="Compute indicators from server">حساب المؤشرات من الخادم</button></div>
 <div class="central-msg" id="cIndMsg" role="status" aria-live="polite"></div>
 <div id="cIndList"></div>
@@ -2248,10 +2287,10 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=118"></script>
-<script src="lib/incidents/moh-dictionary.js?v=118"></script>
-<script src="lib/incidents/reporting-engine.js?v=118"></script>
-<script src="lib/incidents/demo-records.js?v=118"></script>
+<script src="lib/central-mode.js?v=119"></script>
+<script src="lib/incidents/moh-dictionary.js?v=119"></script>
+<script src="lib/incidents/reporting-engine.js?v=119"></script>
+<script src="lib/incidents/demo-records.js?v=119"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */

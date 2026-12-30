@@ -124,7 +124,7 @@ CREATE INDEX IF NOT EXISTS idx_attachments_owner ON attachments(owner_kind,owner
 CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('report_created','report_assigned','attachment_added','attachment_deleted','task_assigned','triage_decision','stage_changed')),
+  kind TEXT NOT NULL CHECK (kind IN ('report_created','report_assigned','attachment_added','attachment_deleted','task_assigned','triage_decision','stage_changed','inspection_done','request_created','request_forwarded','request_status')),
   report_id TEXT REFERENCES reports(id) ON DELETE CASCADE,
   report_ref TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL,
@@ -132,6 +132,25 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id,read_at,created_at);
+
+CREATE TABLE IF NOT EXISTS department_requests (
+  id TEXT PRIMARY KEY,
+  ref TEXT NOT NULL UNIQUE,
+  type TEXT NOT NULL CHECK (type IN ('maintenance','equipment','supply','other')),
+  from_department TEXT NOT NULL,
+  to_department TEXT NOT NULL,
+  description TEXT NOT NULL,
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('normal','high','urgent')),
+  status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','forwarded','in_progress','done','closed')),
+  created_by TEXT REFERENCES users(id),
+  assigned_to TEXT REFERENCES users(id),
+  due_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_dept_requests_status ON department_requests(status);
+CREATE INDEX IF NOT EXISTS idx_dept_requests_from ON department_requests(from_department);
+CREATE INDEX IF NOT EXISTS idx_dept_requests_to ON department_requests(to_department);
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
