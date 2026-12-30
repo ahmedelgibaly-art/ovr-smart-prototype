@@ -2582,7 +2582,26 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V120-qnav-footer','fixed next bar full phone width + footer reserve, never covers footer text',
     login.includes('v120-qnav-footer')&&login.includes('#quickSteps .qnav{left:0;width:100%')
       &&login.includes('padding-bottom:calc(104px + env(safe-area-inset-bottom))'));
-  T('V120-cache','cache/libs v120',CUR_VER===120&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+  T('V120-cache','cache/libs v120+',CUR_VER>=120&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V121 real-phone forms: custom datetime display, checkbox gap, compact
+     chips, next-bar clearance, isolated shift ranges. */
+  T('V121-datetime-overlay','custom date display hides native placeholder everywhere',
+    login.includes('v121-datetime-display')&&login.includes('ovr-dt-wrap')
+    &&login.includes('::-webkit-datetime-edit')&&login.includes('يوم/شهر/سنة — ساعة:دقيقة')
+    &&login.includes('dd/mm/yyyy HH:mm')&&login.includes('MutationObserver'));
+  T('V121-checkbox-gap','approx + all checkbox rows flex with gap, 22px box, 44px row',
+    login.includes('.field label.approx-row{display:flex!important')
+    &&login.includes('gap:12px!important')&&login.includes('label:has(>input[type="checkbox"])'));
+  T('V121-compact-chips','department chips compact min-50px, radius 14, no clipped long names',
+    login.includes('#quickSteps .chip-grid button,.chip-grid button{height:auto;min-height:50px;border-radius:14px'));
+  T('V121-next-clearance','scroll padding + quick padding clear fixed next bar',
+    login.includes('html{scroll-padding-bottom:calc(150px')
+    &&login.includes('#quickView:not([hidden]) #quickSteps{padding-bottom:calc(150px'));
+  T('V121-shift-ranges','shift ranges isolated LTR HH:mm both languages',
+    login.includes('صباحية ")+\'<bdi dir="ltr">07:00–15:00</bdi>\'')
+    &&login.includes('night 23:00–07:00')&&!login.includes('صباحية ٧–١٥'));
+  T('V121-cache','cache/libs v121',CUR_VER===121&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

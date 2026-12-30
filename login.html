@@ -2021,6 +2021,32 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
  header .nav>.lang{font-size:12px;padding-inline:4px}
 }
 </style>
+<style id="v121-phone-forms">
+/* V121 real-phone screenshot (Arabic Chrome): native datetime placeholder
+   rendered reversed gibberish despite dir=ltr/lang=en-GB, approx-time
+   checkbox touched its label (.field label display:block outranked
+   .approx-row flex), department chips tall ovals, fixed next bar covered
+   shift options, shift ranges read reversed. Fixes below + v121 script:
+   custom date display overlay so native placeholder text is never shown. */
+html{scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.ovr-dt-wrap{position:relative;display:block;width:100%}
+.ovr-dt-wrap>input{width:100%;box-sizing:border-box;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent}
+.ovr-dt-wrap>input::-webkit-datetime-edit,.ovr-dt-wrap>input::-webkit-datetime-edit-fields-wrapper,.ovr-dt-wrap>input::-webkit-datetime-edit-text,.ovr-dt-wrap>input::-webkit-datetime-edit-month-field,.ovr-dt-wrap>input::-webkit-datetime-edit-day-field,.ovr-dt-wrap>input::-webkit-datetime-edit-year-field,.ovr-dt-wrap>input::-webkit-datetime-edit-hour-field,.ovr-dt-wrap>input::-webkit-datetime-edit-minute-field,.ovr-dt-wrap>input::-webkit-datetime-edit-ampm-field{color:transparent!important;background:transparent}
+.ovr-dt-wrap>input::-webkit-calendar-picker-indicator{opacity:.85;cursor:pointer}
+.ovr-dt-display{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 48px;pointer-events:none;white-space:nowrap;overflow:hidden;font-weight:800;color:var(--deep,#07303d);font-variant-numeric:tabular-nums}
+.ovr-dt-display.empty{font-weight:600;color:var(--mut,#5a7180)}
+.ovr-dt-wrap:focus-within{outline:3px solid #176B87;outline-offset:2px;border-radius:12px}
+label.approx-row,.field label.approx-row{display:flex!important;align-items:center;justify-content:flex-start;gap:12px!important;min-height:44px;padding:6px 4px;margin:0;cursor:pointer}
+label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){display:flex;align-items:center;gap:10px;min-height:44px}
+label>input[type="checkbox"],label>input[type="radio"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0;accent-color:var(--green,#087F72)}
+#quickSteps .chip-grid button,.chip-grid button{height:auto;min-height:50px;border-radius:14px;padding:4px 8px;font-size:.88rem;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}
+#quickSteps .qbig button{min-height:48px;border-radius:14px;padding-block:8px}
+@media(max-width:760px){
+ #quickView:not([hidden]) #quickSteps{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ #quickSteps button,#quickSteps label,#quickSteps .field,#quickSteps h2,#quickSteps h3{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}
+ #quickView:not([hidden]) #quickSteps .qnav{left:0;width:100%}
+}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -2337,10 +2363,10 @@ body.q-kb-open #quickView:not([hidden]) #quickSteps .qnav{position:static;width:
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=120"></script>
-<script src="lib/incidents/moh-dictionary.js?v=120"></script>
-<script src="lib/incidents/reporting-engine.js?v=120"></script>
-<script src="lib/incidents/demo-records.js?v=120"></script>
+<script src="lib/central-mode.js?v=121"></script>
+<script src="lib/incidents/moh-dictionary.js?v=121"></script>
+<script src="lib/incidents/reporting-engine.js?v=121"></script>
+<script src="lib/incidents/demo-records.js?v=121"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -7934,7 +7960,7 @@ function renderStep(){
      +'<button type="button" class="btn ghost small" id="qNowBtn" style="min-height:44px">'+esc(ar?"حدث الآن — املأ الوقت الحالي":"Happening now — fill current time")+'</button>'
      +'<span class="date-hint">'+esc(ar?"الصيغة: يوم/شهر/سنة وساعة":"Format: day/month/year and time")+' <bdi dir="ltr">dd/mm/yyyy HH:mm</bdi></span>'
      +'<label class="approx-row"><input type="checkbox" id="qApprox" '+(qState.approx?"checked":"")+'>'+esc(ar?"الوقت تقريبي":"Approximate time")+'</label></div>'
-     +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2><p class="sub">'+esc(ar?"تُستنتج من وقت الواقعة وفق جدول مسودة معلن (صباحية ٧–١٥، مسائية ١٥–٢٣، ليلية ٢٣–٧) بانتظار اعتماد الجودة — قابلة للتعديل.":"Inferred from event time by a declared draft schedule (morning 07–15, evening 15–23, night 23–07) pending Quality approval — editable.")+'</p>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
+     +'<h2>'+esc(ar?"النوبتجية *":"Shift *")+'</h2><p class="sub">'+(ar?esc("تُستنتج من وقت الواقعة وفق جدول مسودة معلن: صباحية ")+'<bdi dir="ltr">07:00–15:00</bdi>'+esc("، مسائية ")+'<bdi dir="ltr">15:00–23:00</bdi>'+esc("، ليلية ")+'<bdi dir="ltr">23:00–07:00</bdi>'+esc(" — بانتظار اعتماد الجودة، قابلة للتعديل."):esc("Inferred from event time by a declared draft schedule: morning 07:00–15:00, evening 15:00–23:00, night 23:00–07:00 — pending Quality approval, editable."))+'</p>'+mohChoiceHTML(MOH_SHIFTS,qState.shift,"mohshift",ar)
      /* V114: official extra data folded by default (opens on need/error/click); validation unchanged */
      +(function(){var _offMiss=[qState.reporterDept===null,!qState.reporterSpecialty,qState.mohCategory===null,qState.mohSubcategory===null,!qState.categoryReason].filter(Boolean).length;
        return '<details data-qgroup="official" id="qOfficialGroup"'+((qOpenGroups.official||qMohConflict())?' open':'')+'><summary><b>'+esc(ar?"بيانات رسمية إضافية":"Additional official data")+'</b> <span>'+esc(_offMiss?(ar?("— متبقي "+_offMiss+" حقل رسمي إلزامي"):("— "+_offMiss+" mandatory official field(s) remaining")):(ar?"— مكتملة، راجعها عند الحاجة":"— complete, review if needed"))+'</span></summary>';})()
@@ -8636,6 +8662,67 @@ if(document.documentElement.classList.contains("ovr-boot")){
   }
   var panel=document.querySelector("#panel");
   if(panel&&window.MutationObserver)new window.MutationObserver(schedule).observe(panel,{childList:true});
+})();
+</script>
+<script id="v121-datetime-display">
+/* V121: custom display over every native date/time/datetime-local input.
+   Native placeholder text (reversed gibberish on Arabic-locale Chrome) is
+   never visible: input text is transparent, overlay shows our own
+   placeholder when empty and dd/mm/yyyy HH:mm when filled. Native input
+   stays the source of truth (picker, value, validation, draft, events). */
+(function(){
+"use strict";
+var SEL='input[type="date"],input[type="time"],input[type="datetime-local"]';
+function ar(){var l=(document.documentElement.lang||"").toLowerCase();
+  return l.indexOf("ar")===0||document.documentElement.dir==="rtl"||document.body&&document.body.dir==="rtl";}
+function ph(t){return ar()?(t==="date"?"يوم/شهر/سنة":t==="time"?"ساعة:دقيقة":"يوم/شهر/سنة — ساعة:دقيقة")
+  :(t==="date"?"dd/mm/yyyy":t==="time"?"HH:mm":"dd/mm/yyyy HH:mm");}
+function fmt(v,t){if(!v)return "";
+  var m;
+  if(t==="date"&&(m=v.match(/^(\d{4})-(\d{2})-(\d{2})/)))return m[3]+"/"+m[2]+"/"+m[1];
+  if(t==="time"&&(m=v.match(/^(\d{2}):(\d{2})/)))return m[1]+":"+m[2];
+  if((m=v.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/)))
+    return m[3]+"/"+m[2]+"/"+m[1]+" "+m[4]+":"+m[5];
+  return v;}
+function sync(inp){
+  var d=inp.parentNode&&inp.parentNode.querySelector(".ovr-dt-display");
+  if(!d)return;
+  var v=inp.value||"",txt=v?fmt(v,inp.type):ph(inp.type);
+  if(d.textContent!==txt)d.textContent=txt;
+  d.classList.toggle("empty",!v);
+  d.dir=v?"ltr":"auto";
+}
+function wrap(inp){
+  if(inp.closest(".ovr-dt-wrap")){sync(inp);return;}
+  var w=document.createElement("span");w.className="ovr-dt-wrap";
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  var d=document.createElement("span");d.className="ovr-dt-display";
+  d.setAttribute("aria-hidden","true");w.appendChild(d);
+  if(!inp.getAttribute("aria-label"))
+    inp.setAttribute("aria-label",ph(inp.type));
+  ["input","change","focus","blur"].forEach(function(ev){
+    inp.addEventListener(ev,function(){sync(inp);});});
+  inp.addEventListener("click",function(){
+    if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&inp.showPicker){
+      try{inp.showPicker();}catch(e){}}});
+  sync(inp);
+}
+function scan(root){
+  (root||document).querySelectorAll(SEL).forEach(wrap);}
+function all(){document.querySelectorAll(SEL).forEach(sync);}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){scan();});
+else scan();
+new MutationObserver(function(muts){
+  var need=false;
+  muts.forEach(function(m){m.addedNodes.forEach(function(n){
+    if(n.nodeType===1&&(n.matches&&n.matches(SEL)||n.querySelector&&n.querySelector(SEL)))need=true;});});
+  if(need)scan();
+}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(all).observe(document.documentElement,
+  {attributes:true,attributeFilter:["lang","dir"]});
+setInterval(function(){if(!document.hidden)all();},700);
+window.__ovrDtSync=all;
 })();
 </script>
 </body>
