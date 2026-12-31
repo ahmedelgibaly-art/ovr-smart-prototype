@@ -2826,7 +2826,29 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('var PHOTO_MAX=5')&&login.includes('var CAPA_PHOTO_MAX=4'));
   T('V133-permissions-policy','local server allows camera for self, not camera=() block',
     serverSrc133.includes('camera=(self)')&&!serverSrc133.includes('camera=()'));
-  T('V133-cache','cache/libs v133',CUR_VER===133&&sw.includes('ovr-shell-v133')&&login.includes('?v=133')&&proto.includes('?v=133'));
+  T('V133-cache','cache/libs v133 superseded by v134',CUR_VER>=133&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V134 unified motion: native tokens, counters only, smooth
+     disclosures, triage decision box, reduced-motion instant. */
+  T('V134-motion-tokens','one motion token set + consistent card/button/chip transitions, hover lift pointer-fine only',
+    login.includes('id="v134-motion"')&&login.includes('--motion:200ms')&&login.includes('--motion-ease:cubic-bezier(.2,.7,.2,1)')
+    &&login.includes('@media(hover:hover) and (pointer:fine)')&&login.includes('.qw-case:hover,.qw-kpi:hover'));
+  T('V134-counters','counters animate via ovrMotion, workspace counters only, tabular digits, exact final',
+    login.includes('window.__ovrMotion')&&login.includes('#appView .qw-kpi b,#appView .stat b,#appView .smart-count b,.kpi .val')
+    &&login.includes('font-variant-numeric:tabular-nums')&&login.includes('el.textContent=String(target)'));
+  T('V134-reduced-motion','prefers-reduced-motion: counters instant + transitions/animations off',
+    login.includes('matchMedia("(prefers-reduced-motion: reduce)")')&&login.includes('if(reduced()||document.hidden')
+    &&login.includes('#panel.ovr-screen-enter>*{animation:none}'));
+  T('V134-disclosures','smooth disclosure open/close with rotating chevron, native fallback, summary focus ring',
+    login.includes('details.qw-how::details-content')&&login.includes('details.qw-eff[open]::details-content')&&login.includes('{block-size:auto}')
+    &&login.includes('details.qw-how[open]>summary::after')&&login.includes('summary:focus-visible{outline:3px solid #12805a'));
+  T('V134-triage-box','triage decision panel hierarchy: accent edge, step focus-within, note band',
+    login.includes('.qw-triage-actions{border:2px solid #0b6b45;border-inline-start:6px solid #0b6b45')
+    &&login.includes('.qw-triage-actions .qw-step:focus-within')&&login.includes('.qw-triage-actions .qw-step-note{background:#e8f4ef'));
+  T('V134-no-block','motion never blocks input: screen-enter only on heading change, no pointer gating in v134 block',
+    login.includes('head===lastHeading')&&login.includes('ovr-screen-enter')
+    &&!login.slice(login.indexOf('id="v134-motion"'),login.indexOf('</style>',login.indexOf('id="v134-motion"'))).includes('pointer-events:none'));
+  T('V134-cache','cache/libs v134',CUR_VER===134&&sw.includes('ovr-shell-v134')&&login.includes('?v=134')&&proto.includes('?v=134'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

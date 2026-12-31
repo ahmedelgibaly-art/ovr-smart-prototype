@@ -2151,6 +2151,52 @@ button.qw-case .qw-case-head{position:static;background:transparent;margin:0;pad
 #appView .qw-case.sel .qw-meta,#appView .qw-case.sel .qw-case-desc{color:#e8f4ef!important}
 #appView .qw-case.sel:hover{background:linear-gradient(135deg,#07303d,#0b4653)!important}
 </style>
+<style id="v134-motion">
+/* V134 unified motion (native CSS/JS only, no external library):
+   one token set, short calm transitions, counters count up once per
+   value, disclosures open smoothly, triage decision box hierarchy.
+   Motion never blocks input: no pointer-events/visibility gating,
+   transforms are paint-only, fixed bars/keyboard rules untouched. */
+:root{--motion-fast:140ms;--motion:200ms;--motion-slow:280ms;--motion-ease:cubic-bezier(.2,.7,.2,1);interpolate-size:allow-keywords}
+button,.btn,.chip,.qw-case,.qw-kpi,.stat,.smart-count,.side button,.qcat-cards button,.qw-step{transition:background-color var(--motion-fast) var(--motion-ease),border-color var(--motion-fast) var(--motion-ease),box-shadow var(--motion) var(--motion-ease),transform var(--motion-fast) var(--motion-ease),color var(--motion-fast) var(--motion-ease)}
+@media(hover:hover) and (pointer:fine){
+ .qw-case:hover,.qw-kpi:hover,.stat:hover,.smart-count:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(7,48,61,.14)}
+ #appView .qw-case.sel:hover{transform:none}
+}
+button:active,.btn:active{transform:translateY(1px)}
+/* screen change: brief fade/rise on panel children, replayed only
+   when the screen heading actually changes (see ovrMotion JS) */
+@keyframes ovrScreenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#panel.ovr-screen-enter>*{animation:ovrScreenIn var(--motion) var(--motion-ease)}
+/* counters: tabular digits so counting never shifts layout */
+.qw-kpi b,.stat b,.smart-count b,.kpi .val{font-variant-numeric:tabular-nums}
+/* smooth disclosures (progressive: unsupported browsers keep the
+   native instant details behaviour, content always reachable) */
+details.qw-how::details-content,details.qw-eff::details-content,details.ux-shortcuts::details-content,details.demo-note::details-content{block-size:0;overflow:clip;transition:block-size var(--motion-slow) var(--motion-ease),content-visibility var(--motion-slow) allow-discrete}
+details.qw-how[open]::details-content,details.qw-eff[open]::details-content,details.ux-shortcuts[open]::details-content,details.demo-note[open]::details-content{block-size:auto}
+details.qw-how>summary,details.ux-shortcuts>summary,details.demo-note>summary{list-style:none}
+details.qw-how>summary::-webkit-details-marker,details.ux-shortcuts>summary::-webkit-details-marker,details.demo-note>summary::-webkit-details-marker{display:none}
+details.qw-how>summary::after,details.ux-shortcuts>summary::after,details.demo-note>summary::after{content:"▾";margin-inline-start:auto;padding-inline-start:10px;color:var(--act,#087f72);font-weight:900;transition:transform var(--motion) var(--motion-ease)}
+details.qw-how[open]>summary::after,details.ux-shortcuts[open]>summary::after,details.demo-note[open]>summary::after{transform:rotate(180deg)}
+details.ux-shortcuts>summary,details.demo-note>summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+summary:focus-visible{outline:3px solid #12805a;outline-offset:2px}
+/* triage decision box: clear decision panel hierarchy */
+.qw-triage-actions{border:2px solid #0b6b45;border-inline-start:6px solid #0b6b45;border-radius:16px;background:linear-gradient(180deg,#f2f8f5,#fff);box-shadow:0 10px 26px rgba(7,48,61,.10);padding:16px}
+.qw-triage-actions>h4{font-size:1.15rem;display:flex;align-items:center;gap:9px}
+.qw-triage-actions>h4::before{content:"◆";color:#0b6b45;font-size:.85em}
+.qw-triage-actions .qw-step{background:#fff;border-color:#cfe0d7}
+.qw-triage-actions .qw-step:focus-within{border-color:#087f72;box-shadow:0 0 0 2px rgba(8,127,114,.25)}
+.qw-triage-actions .qw-step-no{background:#0b6b45}
+.qw-triage-actions .qw-step-note{background:#e8f4ef;border-radius:10px;padding:8px 10px;color:#07303d}
+@media(prefers-reduced-motion:reduce){
+ #panel.ovr-screen-enter>*{animation:none}
+ button,.btn,.chip,.qw-case,.qw-kpi,.stat,.smart-count,.side button,.qcat-cards button,.qw-step{transition:none}
+ .qw-case:hover,.qw-kpi:hover,.stat:hover,.smart-count:hover,button:active,.btn:active{transform:none}
+ details.qw-how::details-content,details.qw-eff::details-content,details.ux-shortcuts::details-content,details.demo-note::details-content{transition:none}
+ details.qw-how>summary::after,details.ux-shortcuts>summary::after,details.demo-note>summary::after{transition:none}
+}
+@media print{#panel.ovr-screen-enter>*{animation:none}.qw-triage-actions{box-shadow:none}}
+</style>
 </head>
 <body>
 <div class="topbar" role="alert"><span data-ar="تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية" data-en="Warning: demo with dummy data — do not enter real patient data">تنبيه: نموذج تجريبي ببيانات وهمية — لا تُدخل بيانات مرضى حقيقية</span></div>
@@ -2472,10 +2518,10 @@ button.qw-case .qw-case-head{position:static;background:transparent;margin:0;pad
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=133"></script>
-<script src="lib/incidents/moh-dictionary.js?v=133"></script>
-<script src="lib/incidents/reporting-engine.js?v=133"></script>
-<script src="lib/incidents/demo-records.js?v=133"></script>
+<script src="lib/central-mode.js?v=134"></script>
+<script src="lib/incidents/moh-dictionary.js?v=134"></script>
+<script src="lib/incidents/reporting-engine.js?v=134"></script>
+<script src="lib/incidents/demo-records.js?v=134"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -9251,6 +9297,67 @@ new MutationObserver(all).observe(document.documentElement,
   {attributes:true,attributeFilter:["lang","dir"]});
 setInterval(function(){if(!document.hidden)all();},700);
 window.__ovrDtSync=all;
+})();
+</script>
+<script>
+/* V134 ovrMotion: animated counters (workspace counters ONLY, never a
+   dose/result), screen-enter replay on real screen change. Reduced
+   motion or hidden tab = final value instantly. Counting is paint
+   only: input is never delayed or blocked, final value exact. */
+(function(){
+"use strict";
+var lastVals={},scanTimer=null,lastHeading=null;
+function reduced(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}
+function animateOne(el,target,from){
+  el.setAttribute("data-ovr-counting","1");
+  var t0=null,dur=500;
+  function frame(ts){
+    if(!el.isConnected){return;}
+    if(t0===null)t0=ts;
+    var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=String(Math.round(from+(target-from)*e));
+    if(p<1){requestAnimationFrame(frame);}
+    else{el.textContent=String(target);el.removeAttribute("data-ovr-counting");el.setAttribute("data-ovr-done",String(target));}
+  }
+  requestAnimationFrame(frame);
+}
+function animateCounters(root){
+  var scope=root&&root.querySelectorAll?root:document;
+  var els=scope.querySelectorAll("#appView .qw-kpi b,#appView .stat b,#appView .smart-count b,.kpi .val");
+  els.forEach(function(el){
+    if(el.hasAttribute("data-ovr-counting"))return;
+    var txt=(el.textContent||"").trim();
+    if(!/^\d+$/.test(txt))return;
+    var target=parseInt(txt,10);
+    if(el.getAttribute("data-ovr-done")===txt)return;
+    var card=el.closest(".qw-kpi,.stat,.smart-count,.kpi");
+    var lbl=card?((card.querySelector("span")||{}).textContent||"").trim():"";
+    var h2=document.querySelector("#panel>h2");
+    var key=(h2?h2.textContent.trim():"")+"|"+lbl;
+    var from=Object.prototype.hasOwnProperty.call(lastVals,key)?lastVals[key]:0;
+    lastVals[key]=target;
+    el.setAttribute("data-ovr-done",txt);
+    if(reduced()||document.hidden||target===0||from===target||!window.requestAnimationFrame)return;
+    animateOne(el,target,from);
+  });
+}
+function screenEnter(){
+  var panel=document.getElementById("panel");if(!panel)return;
+  var h2=panel.querySelector(":scope>h2");
+  var head=h2?h2.textContent.trim():"";
+  if(!head||head===lastHeading)return;
+  lastHeading=head;
+  if(reduced())return;
+  panel.classList.remove("ovr-screen-enter");
+  void panel.offsetWidth;
+  panel.classList.add("ovr-screen-enter");
+  setTimeout(function(){panel.classList.remove("ovr-screen-enter");},320);
+}
+function scan(){animateCounters(document);screenEnter();}
+function queue(){if(scanTimer)return;scanTimer=setTimeout(function(){scanTimer=null;scan();},60);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();
+new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+window.__ovrMotion={animateCounters:animateCounters,reduced:reduced};
 })();
 </script>
 </body>
