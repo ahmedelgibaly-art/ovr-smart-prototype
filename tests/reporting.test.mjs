@@ -2794,7 +2794,39 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('v132-selected-contrast')
     &&login.includes('button.qw-case .qw-case-head{position:static;background:transparent')
     &&login.includes('#appView .qw-case.sel .qw-case-ref,#appView .qw-case.sel .qw-case-title{color:#fff!important}'));
-  T('V132-cache','cache/libs v132',CUR_VER===132&&sw.includes('ovr-shell-v132')&&login.includes('?v=132')&&proto.includes('?v=132'));
+  T('V132-cache','cache/libs v132 superseded by v133',CUR_VER>=132&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V133 camera: in-page getUserMedia preview everywhere, native
+     capture fallback retained, plain denied/unavailable guidance. */
+  const centralTest133 = readFileSync(new URL('central-test.html', root), 'utf8');
+  const centralMode133 = readFileSync(new URL('lib/central-mode.js', root), 'utf8');
+  const serverSrc133 = readFileSync(new URL('server/server.mjs', root), 'utf8');
+  T('V133-camera-preview','shared camera dialog: getUserMedia environment preview, capture to JPEG file, tracks stopped',
+    login.includes('id="cameraDlg"')&&login.includes('id="cameraVideo" autoplay playsinline muted')
+    &&login.includes('navigator.mediaDevices.getUserMedia')
+    &&login.includes('facingMode:{ideal:"environment"}')
+    &&login.includes('new File([blob],"camera-"')
+    &&login.includes('getTracks().forEach')&&login.includes('media-src \'self\' blob:'));
+  T('V133-camera-entries','every camera entry wired: reporter/inspect/paper/round/req/account, CAPA before/after, defect, central',
+    login.includes('data-camera-kind')&&login.includes('data-capa-camera')
+    &&login.includes('data-defect-camera')&&login.includes('id="cAttCamBtn"')
+    &&centralMode133.includes('window.openCameraCapture')
+    &&centralTest133.includes('id="attCamBtn"')&&centralTest133.includes('getUserMedia'));
+  T('V133-camera-fallback','native capture fallback retained + اختر صورة من الجهاز everywhere',
+    (login.match(/capture=.environment./g)||[]).length>=4
+    &&login.includes('attGal:"اختر صورة من الجهاز"')
+    &&login.includes('cameraFallback')&&centralTest133.includes('capture="environment"'));
+  T('V133-camera-errors','denied/unavailable/insecure plain Arabic with next step, no silent failure',
+    login.includes('الكاميرا مقفولة بالإذن')&&login.includes('الكاميرا غير متاحة على هذا الجهاز')
+    &&login.includes('تحتاج اتصالًا آمنًا (HTTPS)')&&login.includes('NotAllowedError'));
+  T('V133-camera-privacy-limits','face-cover + original-never-saved + limits preserved on captured photos',
+    login.includes('onFile:function(f){addPhotos(kind,[f]);}')
+    &&login.includes('handleCapaFiles(side,[f])')
+    &&login.includes('لا تصوّر وجه مريض ولا بيانات تعريفية')
+    &&login.includes('var PHOTO_MAX=5')&&login.includes('var CAPA_PHOTO_MAX=4'));
+  T('V133-permissions-policy','local server allows camera for self, not camera=() block',
+    serverSrc133.includes('camera=(self)')&&!serverSrc133.includes('camera=()'));
+  T('V133-cache','cache/libs v133',CUR_VER===133&&sw.includes('ovr-shell-v133')&&login.includes('?v=133')&&proto.includes('?v=133'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

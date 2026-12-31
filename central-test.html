@@ -359,7 +359,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="card"><h2 data-ar="مرفقات البلاغ المفتوح — صور قبل / بعد (مركزي، وهمي)" data-en="Opened report attachments — before / after photos (central, fictitious)">مرفقات البلاغ المفتوح — صور قبل / بعد (مركزي، وهمي)</h2>
 <p data-ar="افتح تفاصيل بلاغ من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية، ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB (JPG/PNG/WebP). الحفظ مركزي في بيئة الاختبار عند توفر مخزن المرفقات." data-en="Open a report from the list first. Upload a face-covered copy only — no patient face or identifying data, no real data. Up to 4 photos per side, each up to 5MB (JPG/PNG/WebP). Stored centrally in the test environment when attachment storage is configured.">افتح تفاصيل بلاغ من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية، ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB (JPG/PNG/WebP). الحفظ مركزي في بيئة الاختبار عند توفر مخزن المرفقات.</p>
 <div class="row"><div><label for="attKind" data-ar="الجانب" data-en="Side">الجانب</label><select id="attKind"><option value="before" data-ar="قبل الإجراء — صورة الحدث" data-en="Before — event photo">قبل الإجراء — صورة الحدث</option><option value="after" data-ar="بعد التنفيذ — صورة الإصلاح" data-en="After — fix photo">بعد التنفيذ — صورة الإصلاح</option></select></div>
-<div><label for="attFile" data-ar="اختيار صورة" data-en="Choose photo">اختيار صورة</label><input id="attFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+<div><label for="attFile" data-ar="اختر صورة من الجهاز" data-en="Choose photo from device">اختر صورة من الجهاز</label><input id="attFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="ghost" id="attCamBtn" type="button" data-ar="تصوير بالكاميرا" data-en="Take photo">تصوير بالكاميرا</button><input id="attCamInput" type="file" accept="image/*" capture="environment" hidden></div></div>
 <button id="attUploadBtn" data-ar="رفع مركزيًا" data-en="Upload centrally">رفع مركزيًا</button><button class="ghost" id="attListBtn" data-ar="عرض المرفقات" data-en="List attachments">عرض المرفقات</button>
 <div id="attList"></div><div class="msg" id="attMsg"></div></section>
 
@@ -369,6 +369,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div><label for="trackCode" data-ar="رمز المتابعة" data-en="Tracking code">رمز المتابعة</label><input id="trackCode"></div></div>
 <button id="trackBtn" data-ar="متابعة" data-en="Track">متابعة</button><div class="msg" id="trackMsg"></div></section>
 <small>الصلاحيات تُفرض من الخادم: Admin ومدير المركز لا يقرآن محتوى البلاغات، والمساعد لأقسامه المسندة فقط. الحسابات داخل كل قسم أيضًا للإبلاغ عن واقعة أو شكوى؛ رؤية هوية المُبلِّغ حسب سياسة مؤسسية موقعة لم تُعتمد بعد.</small>
+<dialog id="cameraDlg" aria-labelledby="cameraTitle" style="border:0;border-radius:16px;max-width:min(640px,94vw);width:640px"><div style="padding:1rem">
+<h3 id="cameraTitle">تصوير بالكاميرا</h3><p style="color:#b3261e;font-weight:800">لا تصوّر وجه مريض ولا بيانات تعريفية.</p>
+<p id="cameraStatus" role="status" aria-live="polite"></p>
+<video id="cameraVideo" autoplay playsinline muted style="display:none;width:100%;max-height:58vh;background:#07181f;border-radius:12px;object-fit:contain"></video>
+<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem"><button id="cameraShoot" type="button">التقط الصورة</button><button class="ghost" id="cameraFallback" type="button">اختر صورة من الجهاز</button><button class="ghost" id="cameraCancel" type="button">إلغاء</button></div>
+</div></dialog>
 </main>
 <script>
 var API="https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev/api"; /* بيئة اختبار فقط: Worker الاختبار ovr-smart-api-test — لا تستخدم ovr-smart-api القديم */
@@ -476,6 +482,44 @@ async function attRender(){var r=await api("/reports/"+lastDetail.id+"/attachmen
     if(q.status===200){show("attMsg",lang==="en"?"Deleted centrally.":"حُذفت مركزيًا.");await attRender()}else show("attMsg",q.data,true)})};
   row.appendChild(label);row.appendChild(dl);row.appendChild(del);box.appendChild(row)});}
 $("attListBtn").onclick=function(){if(!attNeedReport())return;run("attListBtn","attMsg",async function(){await attRender()})};
+/* V133 camera preview (getUserMedia) + native capture fallback. */
+var cameraStream=null;
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});cameraStream=null}
+ var v=$("cameraVideo");if(v){try{v.pause()}catch(e){}v.srcObject=null}}
+function closeCamera(){stopCamera();var d=$("cameraDlg");if(d&&d.open)d.close()}
+function setAttPhoto(file){try{var dt=new DataTransfer();dt.items.add(file);$("attFile").files=dt.files;
+ show("attMsg",lang==="en"?"Photo ready — review and cover any patient face before uploading.":"الصورة جاهزة — راجعها وغطِّ أي وجه مريض قبل الرفع.")}
+ catch(e){show("attMsg",lang==="en"?"Could not prepare photo — choose from device.":"تعذّر تجهيز الصورة — اختر صورة من الجهاز.",true)}}
+$("attCamInput").addEventListener("change",function(){if(this.files&&this.files[0])setAttPhoto(this.files[0]);this.value=""});
+$("cameraCancel").onclick=function(){closeCamera()};
+$("cameraDlg").addEventListener("close",stopCamera);
+$("cameraFallback").onclick=function(){closeCamera();$("attCamInput").click()};
+$("cameraShoot").onclick=function(){var v=$("cameraVideo");if(!v.videoWidth)return;
+ var sc=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+ c.width=Math.max(1,Math.round(v.videoWidth*sc));c.height=Math.max(1,Math.round(v.videoHeight*sc));
+ c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+ c.toBlob(function(b){closeCamera();if(b)setAttPhoto(new File([b],"camera-"+Date.now()+".jpg",{type:"image/jpeg"}))},"image/jpeg",.86)};
+$("attCamBtn").onclick=function(){var en=lang==="en",d=$("cameraDlg"),v=$("cameraVideo"),st=$("cameraStatus");
+ $("cameraTitle").textContent=en?"Take photo":"تصوير بالكاميرا";
+ $("cameraShoot").textContent=en?"Capture photo":"التقط الصورة";
+ $("cameraFallback").textContent=en?"Choose photo from device":"اختر صورة من الجهاز";
+ $("cameraCancel").textContent=en?"Cancel":"إلغاء";
+ st.textContent=en?"Opening camera… allow access if asked.":"جارٍ فتح الكاميرا… اسمح بالكاميرا لو ظهر طلب إذن.";
+ $("cameraShoot").disabled=true;v.style.display="none";
+ if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}
+ function fail(m){st.textContent=m;show("attMsg",m,true)}
+ if(!(window.isSecureContext===true||(window.isSecureContext===undefined&&/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)))){fail(en?"In-page camera needs HTTPS — choose a photo from the device.":"الكاميرا داخل الصفحة تحتاج اتصالًا آمنًا (HTTPS) — اختر صورة من الجهاز.");return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail(en?"Camera unavailable — choose a photo from the device.":"الكاميرا غير متاحة على هذا الجهاز أو المتصفح — اختر صورة من الجهاز.");return}
+ var tries=[{video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false},{video:true,audio:false}];
+ (function attempt(i){navigator.mediaDevices.getUserMedia(tries[i]).then(function(stream){
+   cameraStream=stream;v.srcObject=stream;v.style.display="block";var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+   st.textContent=en?"Camera is on — point it at the place/device/label, then Capture.":"الكاميرا شغالة — وجّهها لمكان المشكلة أو الجهاز أو الملصق، ثم اضغط «التقط الصورة».";
+   $("cameraShoot").disabled=false;
+  }).catch(function(e){
+   if(i+1<tries.length&&(e.name==="OverconstrainedError"||e.name==="NotFoundError")){attempt(i+1);return}
+   fail(e.name==="NotAllowedError"||e.name==="SecurityError"
+     ?(en?"Camera permission blocked — allow it in site settings, or choose a photo from the device.":"الكاميرا مقفولة بالإذن — اسمح بها من إعدادات الموقع، أو اختر صورة من الجهاز.")
+     :(en?"Could not open camera — retry, or choose a photo from the device.":"تعذّر فتح الكاميرا — جرّب تاني، أو اختر صورة من الجهاز."));});})(0)};
 $("attUploadBtn").onclick=function(){if(!attNeedReport())return;var file=$("attFile").files[0];
  if(!file){show("attMsg",lang==="en"?"Choose a photo first.":"اختر صورة أولًا.",true);$("attFile").focus();return}
  if(file.size>5*1024*1024){show("attMsg",lang==="en"?"Photo larger than 5MB.":"الصورة أكبر من 5MB.",true);return}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https://ovr-smart-api-test.ahmedelgibaly2024.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="OVR Smart — صفحة دخول تجريبية بشجرة أدوار OVR Smart، مركز أورام طنطا، قسم الجودة">
 <title>تسجيل الدخول التجريبي — OVR Smart | مركز أورام طنطا</title>
@@ -1725,6 +1725,22 @@ body.qw-frame .qw-more,body.qw-frame .today-list{overflow:visible;max-height:non
 .ba-actions svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ba-actions input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 @media(max-width:700px){.ba-grid{grid-template-columns:1fr}.ba-actions label{flex:1}}
+/* V133 in-page camera preview (getUserMedia) + native fallback */
+.attach-actions button,.ba-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:52px;padding:.6rem 1.2rem;border-radius:999px;font-weight:800;cursor:pointer;border:2px solid var(--deep,#07303d);font:inherit}
+.ba-actions button{min-height:48px;padding:.55rem 1rem}
+.attach-actions button.cam,.ba-actions button.cam{background:var(--deep,#07303d);color:#fff}
+.attach-actions button:disabled,.ba-actions button:disabled{opacity:.45;cursor:not-allowed}
+dialog.camera{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:640px;color:var(--ink,#07303d);box-shadow:0 24px 60px rgba(7,48,61,.35);z-index:120}
+dialog.camera::backdrop{background:rgba(7,48,61,.62)}
+dialog.camera .box{padding:1.1rem}
+dialog.camera h3{margin:.1rem 0 .4rem;color:#07303d}
+dialog.camera .cam-warn{color:var(--red,#b3261e);font-weight:800;margin:.2rem 0}
+dialog.camera .cam-status{color:#33545f;line-height:1.7;margin:.4rem 0}
+dialog.camera video{display:block;width:100%;max-height:58vh;background:#07181f;border-radius:14px;object-fit:contain}
+dialog.camera .cam-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+dialog.camera .cam-actions .btn{flex:1;min-height:52px}
+@media(max-width:520px){.attach-actions button{flex:1}.ba-actions button{flex:1}}
+
 </style>
 <style id="v86-dark-faq">/* V86 (Sally screenshot 21:16): dark-card titles unreadable, blue focus frame on section heading, tall empty FAQ cards. */
 .band h2,.band h3,.band .cell h3,footer h3,.foot h3,.demo-banner h2,.demo-banner h3,.toast h3,#appView .app-head h1,#appView .app-head h2,#appView .app-head h3,.insp-score h3{color:#fff!important}
@@ -2407,7 +2423,7 @@ button.qw-case .qw-case-head{position:static;background:transparent;margin:0;pad
 <p data-car="افتح بلاغًا من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB." data-cen="Open a report first. Upload a face-covered copy only — no patient face, identifying data, or real data. Up to 4 photos per side, each up to 5MB.">افتح بلاغًا من القائمة أولًا. ارفع نسخة مغطاة الوجه فقط — لا وجه مريض ولا بيانات تعريفية ولا بيانات حقيقية. حتى 4 صور لكل جانب، كل صورة حتى 5MB.</p>
 <div class="central-grid">
 <div><label for="cAttKind" data-car="الجانب" data-cen="Side">الجانب</label><select id="cAttKind"><option value="before" data-car="قبل الإجراء — صورة الحدث" data-cen="Before — event photo">قبل الإجراء — صورة الحدث</option><option value="after" data-car="بعد التنفيذ — صورة الإصلاح" data-cen="After — fix photo">بعد التنفيذ — صورة الإصلاح</option></select></div>
-<div><label for="cAttFile" data-car="اختيار صورة" data-cen="Choose photo">اختيار صورة</label><input id="cAttFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div><label for="cAttFile" data-car="اختر صورة من الجهاز" data-cen="Choose photo from device">اختر صورة من الجهاز</label><input id="cAttFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn ghost" id="cAttCamBtn" type="button" data-car="تصوير بالكاميرا" data-cen="Take photo">تصوير بالكاميرا</button><input id="cAttCamInput" type="file" accept="image/*" capture="environment" hidden></div>
 </div>
 <div class="central-actions">
 <button class="btn" id="cAttUploadBtn" type="button" data-car="رفع مركزيًا" data-cen="Upload centrally">رفع مركزيًا</button>
@@ -2448,13 +2464,18 @@ button.qw-case .qw-case-head{position:static;background:transparent;margin:0;pad
 <button class="btn ghost" type="button" id="faceUndo"></button>
 <button class="btn ghost" type="button" id="faceCancel"></button>
 </div></div></dialog>
+<dialog class="camera" id="cameraDlg" aria-labelledby="cameraTitle"><div class="box">
+<h3 id="cameraTitle"></h3><p class="cam-warn" id="cameraWarn"></p><p class="cam-status" id="cameraStatus" role="status" aria-live="polite"></p>
+<video id="cameraVideo" autoplay playsinline muted></video>
+<div class="cam-actions"><button class="btn" type="button" id="cameraShoot"></button><button class="btn ghost" type="button" id="cameraFallback"></button><button class="btn ghost" type="button" id="cameraCancel"></button></div>
+</div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<script src="lib/central-mode.js?v=132"></script>
-<script src="lib/incidents/moh-dictionary.js?v=132"></script>
-<script src="lib/incidents/reporting-engine.js?v=132"></script>
-<script src="lib/incidents/demo-records.js?v=132"></script>
+<script src="lib/central-mode.js?v=133"></script>
+<script src="lib/incidents/moh-dictionary.js?v=133"></script>
+<script src="lib/incidents/reporting-engine.js?v=133"></script>
+<script src="lib/incidents/demo-records.js?v=133"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2883,7 +2904,7 @@ var T={
    stReceived:"استُلم البلاغ",stTriage:"الفرز عند قسم الجودة",stReview:"المراجعة والتحقيق",stAction:"إجراء تحسيني CAPA",stClosed:"الإغلاق بعد فحص الفعالية",
    stNow:"الحالة الحالية (تجريبي): ",trackCat:"الفئة: ",trackDept:"القسم: ",
    faceTitle:"تغطية الوجه قبل الإرفاق",faceHint:"راجع الصورة بعينك: أي وجه أو بيانات تعريفية غطّها بالسحب عليها. المراجعة البصرية إلزامية قبل الإرسال.",faceAuto:"كشف تلقائي: غطّينا الوجوه المكتشفة — راجعها وغطِّ أي وجه فاته الكشف.",faceNone:"الكشف التلقائي غير متاح أو لم يجد وجهًا في هذا المتصفح — غطِّ أي وجه يدويًا بالسحب عليه.",faceConfirm:"اعتماد الصورة المغطاة",faceCancel:"إلغاء الصورة",faceUndo:"تراجع عن آخر تغطية",faceDrag:"اسحب على أي وجه أو بيانات لتعتيمها",
-   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختيار صور",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
+   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختر صورة من الجهاز",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
    cats:["أخطاء الأدوية","تعريف المريض","السقوط والإصابات","الإجراءات والجراحة","الدم ومشتقاته","العينات والتحاليل","مكافحة العدوى","الأجهزة والمعدات","القساطر والأنابيب","الأكسجين والغازات","التواصل وتسليم الحالات","الطوارئ والإنعاش","الأمن وسلامة البيئة","شكاوى وحقوق المرضى","غير متأكد — يحتاج فرز الجودة"],subs:[["دواء خاطئ","مريض خاطئ","جرعة خاطئة","توقيت غير صحيح","طريق إعطاء خاطئ","تركيز غير صحيح","خطأ التحضير أو التخفيف","خطأ معدل التسريب","خطأ الوصفة","خطأ الصرف","جرعة مفقودة","تكرار الجرعة","خطأ الملصق الدوائي","خطأ التخزين","دواء منتهي الصلاحية","اشتباه تفاعل دوائي ضار","أخرى"],["مريض خاطئ","ملصق/سوار تعريف","مستند مريض آخر","أخرى"],["سقوط من السرير","سقوط أثناء المشي","إصابة أخرى","أخرى"],["موضع/إجراء خاطئ","تأخير إجراء","مضاعفة إجراء","أخرى"],["وحدة دم خاطئة","تفاعل نقل دم","تخزين/مناولة","أخرى"],["عينة خاطئة/مفقودة","نتيجة خاطئة/متأخرة","طلب خاطئ","أخرى"],["عدوى موضع جراحة","عدوى قسطرة","تعقيم/نظافة يدين","أخرى"],["عطل جهاز","إنذار جهاز","صيانة/معايرة","أخرى"],["انسداد/تسرب قسطرة","خروج أنبوب","عدوى موضع القسطرة","أخرى"],["نقص أكسجين","أسطوانة/توصيلة","غاز خاطئ","أخرى"],["تسليم ناقص","توثيق ناقص","أمر غير واضح","أخرى"],["تأخر استجابة","معدات إنعاش","نداء طارئ","أخرى"],["خطر بيئي","حريق/كهرباء","أمن/عنف","أخرى"],["شكوى خدمة","خصوصية/كرامة","موافقة مستنيرة","أخرى"],["يحتاج فرز الجودة"]]},
  en:{note:"<summary>Demo presentation accounts (dummy data only)</summary><p>Presentation account admin / admin, quality test account quality_demo / admin. Do not enter real patient data.</p>",
   title:"Sign in",sub:"Sign in to reach your interface and your role functions.",
@@ -2915,7 +2936,7 @@ var T={
    stReceived:"Report received",stTriage:"Triage at the Quality Department",stReview:"Review and investigation",stAction:"Improvement action (CAPA)",stClosed:"Closure after effectiveness check",
    stNow:"Current status (demo): ",trackCat:"Category: ",trackDept:"Department: ",
    faceTitle:"Cover faces before attaching",faceHint:"Review the photo yourself: drag over any face or identifying data to cover it. Visual review is mandatory before sending.",faceAuto:"Automatic detection covered the faces it found — review and cover any face it missed.",faceNone:"Automatic detection is unavailable or found no face in this browser — cover any face manually by dragging over it.",faceConfirm:"Use covered photo",faceCancel:"Discard photo",faceUndo:"Undo last cover",faceDrag:"Drag over any face or data to blur it",
-   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photos",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
+   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photo from device",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
    cats:["Medication errors","Patient identification","Falls & injuries","Procedures & surgery","Blood & components","Samples & laboratory","Infection control","Devices & equipment","Catheters & tubes","Oxygen & gases","Communication & handover","Emergency & resuscitation","Safety & environment","Complaints & patient rights","Not sure — needs Quality triage"],subs:[["Wrong drug","Wrong patient","Wrong dose","Wrong timing","Wrong route","Wrong concentration","Preparation/dilution error","Infusion-rate error","Prescribing error","Dispensing error","Omitted dose","Duplicate dose","Drug-label error","Storage error","Expired drug","Suspected adverse drug reaction","Other"],["Wrong patient","ID label/wristband","Another patient document","Other"],["Fall from bed","Fall while walking","Other injury","Other"],["Wrong site/procedure","Delayed procedure","Procedure complication","Other"],["Wrong blood unit","Transfusion reaction","Storage/handling","Other"],["Wrong/lost sample","Wrong/delayed result","Wrong order","Other"],["Surgical site infection","Catheter infection","Sterilisation/hand hygiene","Other"],["Device failure","Device alarm","Maintenance/calibration","Other"],["Catheter blockage/leak","Tube dislodgement","Catheter-site infection","Other"],["Oxygen shortage","Cylinder/connection","Wrong gas","Other"],["Incomplete handover","Incomplete documentation","Unclear order","Other"],["Delayed response","Resuscitation equipment","Emergency call","Other"],["Environmental hazard","Fire/electrical","Security/violence","Other"],["Service complaint","Privacy/dignity","Informed consent","Other"],["Needs Quality triage"]]}
 };
 function $(id){return document.getElementById(id);}
@@ -4232,8 +4253,8 @@ function capaPhotoSideHTML(r,side,ar,editable){
  if(editable){
   var full=photos.length>=CAPA_PHOTO_MAX;
   h+="<div class='ba-actions'>"
-   +"<label class='cam'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>"+esc(t.attCam)
-   +"<input type='file' data-capa-photo-input='"+side+"' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' capture='environment'"+(full?" disabled":"")+"></label>"
+   +"<button type='button' class='cam' data-capa-camera='"+side+"'"+(full?" disabled":"")+"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>"+esc(t.attCam)+"</button>"
+   +"<input type='file' data-capa-camera-input='"+side+"' accept='image/*' capture='environment' hidden"+(full?" disabled":"")+">"
    +"<label class='gal'><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='m5 18 5-5 3 3 3-3 3 3'/></svg>"+esc(t.attGal)
    +"<input type='file' data-capa-photo-input='"+side+"' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' multiple"+(full?" disabled":"")+"></label></div>"
    +(full?"<p class='ba-empty'>"+esc(ar?"بلغت الحد الأقصى ٤ صور لهذا الجانب — احذف صورة لإضافة أخرى.":"Maximum 4 photos on this side — delete one to add another.")+"</p>":"");
@@ -5494,9 +5515,8 @@ function renderPanel(){
     var b=new Uint8Array(buf);
     return (b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)||(b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45)||(b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70);
   }).catch(function(){return false;});}
-  $("panel").querySelectorAll("[data-capa-photo-input]").forEach(function(input){
-   input.addEventListener("change",function(){
-    var side=input.getAttribute("data-capa-photo-input"),files=Array.prototype.slice.call(input.files||[]);input.value="";
+  function handleCapaFiles(side,files){
+    files=Array.prototype.slice.call(files||[]);
     var id=qwCurrentRef;if(!id||!qwVerify(id)||!files.length)return;
     var rec=qwRecord(id),cur=capaPhotosOf(rec);
     if(cur[side].length+files.length>CAPA_PHOTO_MAX){toast(lang==="ar"?"الحد الأقصى ٤ صور لهذا الجانب.":"Maximum 4 photos on this side.");return;}
@@ -5521,7 +5541,16 @@ function renderPanel(){
         toast(lang==="ar"?"حُفظت الصورة المغطاة على سجل الحالة (على الجهاز/الجلسة في التجريبي، بلا رفع مركزي).":"Covered photo saved on the case record (device/session in demo, no central upload).");}
       renderPanel();capaReopen();
     }).catch(function(){toast(T[lang].attErrDecode);renderPanel();capaReopen();});
-   });});
+  }
+  $("panel").querySelectorAll("[data-capa-photo-input],[data-capa-camera-input]").forEach(function(input){
+   input.addEventListener("change",function(){
+    var side=input.getAttribute("data-capa-photo-input")||input.getAttribute("data-capa-camera-input");
+    handleCapaFiles(side,input.files);input.value="";});});
+  $("panel").querySelectorAll("[data-capa-camera]").forEach(function(btn){
+   btn.addEventListener("click",function(){
+    var side=btn.getAttribute("data-capa-camera");
+    openCameraCapture({fallbackInput:document.querySelector("[data-capa-camera-input='"+side+"']"),
+      onFile:function(f){handleCapaFiles(side,[f]);}});});});
   $("panel").querySelectorAll("[data-capa-photo-del]").forEach(function(b){
    b.addEventListener("click",function(){
     var id=qwCurrentRef;if(!id||!qwVerify(id))return;
@@ -5589,6 +5618,88 @@ function renderPanel(){
   });
 }
 
+
+/* V133 camera: real in-page preview via getUserMedia. Root cause of
+   «تصوير بالكاميرا لا تظهر الكاميرا»: every entry relied only on
+   <input capture=environment>, which desktop browsers ignore (file
+   picker, no camera) and some mobile browsers treat as a hint only.
+   Now: secure-context getUserMedia preview first (environment camera
+   preferred, plain video retry), native capture input retained as
+   fallback, plain Arabic error + «اختر صورة من الجهاز» when denied/
+   unavailable. Captured frame goes through the same face-cover flow;
+   original never saved. */
+var cameraStream=null,cameraOpts=null;
+function cameraTexts(){
+ var ar=lang==="ar";
+ return {title:ar?"تصوير بالكاميرا":"Take photo",
+  warn:ar?"لا تصوّر وجه مريض ولا بيانات تعريفية.":"Do not photograph a patient face or identifying data.",
+  starting:ar?"جارٍ فتح الكاميرا… اسمح بالكاميرا لو ظهر طلب إذن.":"Opening camera… allow camera access if asked.",
+  ready:ar?"الكاميرا شغالة. وجّهها لمكان المشكلة أو الجهاز أو الملصق، ثم اضغط «التقط الصورة».":"Camera is on. Point it at the problem place, device, or label, then tap Capture.",
+  shoot:ar?"التقط الصورة":"Capture photo",
+  fallback:ar?"اختر صورة من الجهاز":"Choose photo from device",
+  cancel:ar?"إلغاء":"Cancel",
+  denied:ar?"الكاميرا مقفولة بالإذن. افتح إعدادات الموقع في المتصفح واسمح بالكاميرا، أو اختر صورة من الجهاز.":"Camera permission is blocked. Allow camera in this site's browser settings, or choose a photo from the device.",
+  unavailable:ar?"الكاميرا غير متاحة على هذا الجهاز أو المتصفح. اختر صورة من الجهاز.":"Camera is unavailable on this device or browser. Choose a photo from the device.",
+  insecure:ar?"الكاميرا داخل الصفحة تحتاج اتصالًا آمنًا (HTTPS). اختر صورة من الجهاز أو افتح الموقع برابطه الآمن.":"In-page camera needs a secure connection (HTTPS). Choose a photo from the device or open the secure site link.",
+  busy:ar?"الكاميرا مستخدمة في تطبيق آخر أو لم تستجب. أغلق التطبيق الآخر وجرّب تاني، أو اختر صورة من الجهاز.":"Camera is busy in another app or did not respond. Close the other app and retry, or choose a photo from the device.",
+  failed:ar?"تعذّر فتح الكاميرا. جرّب تاني، أو اختر صورة من الجهاز.":"Could not open the camera. Retry, or choose a photo from the device."};}
+function stopCameraStream(){
+ if(cameraStream){cameraStream.getTracks().forEach(function(tr){try{tr.stop();}catch(e){}});cameraStream=null;}
+ var v=$("cameraVideo");if(v){try{v.pause();}catch(e){}v.srcObject=null;}}
+function closeCameraDlg(){stopCameraStream();var d=$("cameraDlg");if(d&&d.open)d.close();}
+function cameraErrorText(e,t){
+ var n=e&&e.name||"";
+ if(n==="NotAllowedError"||n==="SecurityError")return t.denied;
+ if(n==="NotFoundError"||n==="OverconstrainedError"||n==="DevicesNotFoundError")return t.unavailable;
+ if(n==="NotReadableError"||n==="TrackStartError"||n==="AbortError")return t.busy;
+ return t.failed;}
+function openCameraCapture(opts){
+ opts=opts||{};cameraOpts=opts;
+ var t=cameraTexts(),dlg=$("cameraDlg"),video=$("cameraVideo"),status=$("cameraStatus"),shoot=$("cameraShoot");
+ $("cameraTitle").textContent=t.title;$("cameraWarn").textContent=t.warn;
+ shoot.textContent=t.shoot;$("cameraFallback").textContent=t.fallback;$("cameraCancel").textContent=t.cancel;
+ status.textContent=t.starting;shoot.disabled=true;video.style.display="none";
+ if(dlg&&!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");}
+ function fail(msg){status.textContent=msg;shoot.disabled=true;video.style.display="none";
+   if(opts.onError)opts.onError(msg);}
+ if(!(window.isSecureContext===true||(window.isSecureContext===undefined&&/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)))){fail(t.insecure);return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail(t.unavailable);return;}
+ var tries=[{video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false},{video:true,audio:false}];
+ function attempt(i){
+  navigator.mediaDevices.getUserMedia(tries[i]).then(function(stream){
+   if(cameraOpts!==opts){stream.getTracks().forEach(function(tr){tr.stop();});return;}
+   cameraStream=stream;video.srcObject=stream;video.style.display="block";
+   var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});
+   status.textContent=t.ready;shoot.disabled=false;
+  }).catch(function(e){
+   if(i+1<tries.length&&(e.name==="OverconstrainedError"||e.name==="NotFoundError")){attempt(i+1);return;}
+   fail(cameraErrorText(e,t));});}
+ attempt(0);}
+document.addEventListener("DOMContentLoaded",function(){});
+(function bindCameraDlg(){
+ function bind(){
+  var dlg=$("cameraDlg");if(!dlg||dlg.dataset.bound)return;dlg.dataset.bound="1";
+  $("cameraCancel").addEventListener("click",function(){cameraOpts=null;closeCameraDlg();});
+  dlg.addEventListener("cancel",function(){cameraOpts=null;stopCameraStream();});
+  dlg.addEventListener("close",function(){stopCameraStream();});
+  $("cameraFallback").addEventListener("click",function(){
+   var opts=cameraOpts;cameraOpts=null;closeCameraDlg();
+   if(opts&&opts.fallbackInput)opts.fallbackInput.click();
+   else if(opts&&opts.onError)opts.onError(cameraTexts().unavailable);});
+  $("cameraShoot").addEventListener("click",function(){
+   var video=$("cameraVideo"),opts=cameraOpts;
+   if(!video||!video.videoWidth){$("cameraStatus").textContent=cameraTexts().failed;return;}
+   var scale=Math.min(1,1600/Math.max(video.videoWidth,video.videoHeight));
+   var c=document.createElement("canvas");
+   c.width=Math.max(1,Math.round(video.videoWidth*scale));c.height=Math.max(1,Math.round(video.videoHeight*scale));
+   c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+   c.toBlob(function(blob){
+    cameraOpts=null;closeCameraDlg();
+    if(blob&&opts&&opts.onFile)opts.onFile(new File([blob],"camera-"+Date.now()+".jpg",{type:"image/jpeg"}));
+    else if(opts&&opts.onError)opts.onError(cameraTexts().failed);
+   },"image/jpeg",0.86);});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();})();
+
 /* ===== Incident photo attachments: on-device only in this demo ===== */
 var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
 var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[],roundPhotos=[],reqPhotos=[];
@@ -5606,8 +5717,8 @@ function attachHTML(kind,title){
   return '<section class="attach" aria-label="'+esc(title||t.attTitle)+'"><h3>'+esc(title||t.attTitle)+'</h3>'
     +'<p class="warn">'+esc(t.attWarn)+'</p><p class="hint">'+esc(t.attHint)+'</p>'
     +'<div class="attach-actions">'
-    +'<label class="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'+esc(t.attCam)
-    +'<input type="file" id="'+kind+'Cam" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment"></label>'
+    +'<button type="button" class="cam" data-camera-kind="'+kind+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'+esc(t.attCam)+'</button>'
+    +'<input type="file" id="'+kind+'Cam" accept="image/*" capture="environment" hidden>'
     +'<label class="gal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-3 3 3"/></svg>'+esc(t.attGal)
     +'<input type="file" id="'+kind+'Gal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label></div>'
     +'<p class="attach-err" id="'+kind+'AttErr" role="alert"></p>'
@@ -5623,6 +5734,11 @@ function rerenderAttach(kind){
   Object.keys(keep).forEach(function(id){if($(id))$(id).value=keep[id];});
 }
 function bindAttach(kind,root){
+  var camBtn=document.querySelector('[data-camera-kind="'+kind+'"]');
+  if(camBtn)camBtn.addEventListener("click",function(){
+    openCameraCapture({fallbackInput:$(kind+"Cam"),
+      onFile:function(f){addPhotos(kind,[f]);},
+      onError:function(m){attachError(kind,m);}});});
   ["Cam","Gal"].forEach(function(suffix){
     var input=$(kind+suffix);if(!input)return;
     input.addEventListener("change",function(){addPhotos(kind,Array.prototype.slice.call(input.files||[]));input.value="";});
@@ -6768,13 +6884,17 @@ function defectTasksHTML(who){
       var st=d.status==="closed"?(ar?"مغلق بعد تأكيد":"Closed after confirmation"):d.after?(ar?"بانتظار تأكيد الإغلاق":"Awaiting closure confirmation"):(ar?"مفتوح — إصلاح وإعادة تصوير":"Open — fix & re-photograph");
       return "<div class='row'><b>"+esc(d.id)+" — "+esc(ar?d.deptAr:d.deptEn)+"</b><span class='chip "+(d.status==="closed"?"":"danger")+"'>"+esc(st)+"</span>"
       +"<p>"+esc(ar?d.critAr:d.critEn)+" · "+(ar?"التقدير ":"Rating ")+d.rating+"/10 · "+esc(fmtDate(d.when))+" · "+(ar?"صورة العيب: ":"Defect photo: ")+d.before+" · "+(ar?"صورة بعد الإصلاح: ":"After-repair photo: ")+d.after+"</p>"
-      +(d.status!=="closed"?"<label class='btn ghost small act'>"+(ar?"تصوير بعد الإصلاح":"Photograph after repair")+"<input type='file' accept='image/*' capture='environment' data-defect-photo='"+i+"' style='display:none'></label>"
+      +(d.status!=="closed"?"<button class='btn ghost small act' type='button' data-defect-camera='"+i+"'>"+(ar?"تصوير بعد الإصلاح":"Photograph after repair")+"</button><input type='file' accept='image/*' capture='environment' data-defect-photo='"+i+"' hidden><label class='btn ghost small act'>"+(ar?"اختر صورة من الجهاز":"Choose photo from device")+"<input type='file' accept='image/jpeg,image/png,image/webp,image/heic,image/heif' data-defect-photo='"+i+"' hidden></label>"
         +((currentRole==="quality"||currentRole==="assistant")
           ?"<button class='btn small act' type='button' data-defect-close='"+i+"' "+(d.after?"":"disabled")+">"+(ar?"تأكيد الإغلاق":"Confirm closure")+"</button>"
           :"<span class='sub'>"+(ar?"تأكيد الإغلاق عند مساعد/مديرة الجودة بعد إعادة التصوير.":"Closure confirmation sits with the Quality assistant/manager after re-photography.")+"</span>"):"")
       +"</div>";}).join("")+"</div>";
 }
 function bindDefects(){
+  document.querySelectorAll("[data-defect-camera]").forEach(function(btn){btn.addEventListener("click",function(){
+    var i=+btn.getAttribute("data-defect-camera");
+    openCameraCapture({fallbackInput:document.querySelector("[data-defect-photo='"+i+"']"),
+      onFile:function(f){coverFaces(f).then(function(p){if(p){defectTasks[i].after++;renderPanel();}}).catch(function(){toast(T[lang].attErrDecode);});}});});});
   document.querySelectorAll("[data-defect-photo]").forEach(function(inp){inp.addEventListener("change",function(){
     var i=+inp.getAttribute("data-defect-photo"),f=inp.files&&inp.files[0];if(!f)return;
     if(PHOTO_TYPES.indexOf(f.type)<0||f.size>PHOTO_MAX_BYTES){toast(lang==="ar"?"صورة غير مقبولة: نوع أو حجم.":"Photo rejected: type or size.");return;}
