@@ -125,3 +125,52 @@ Pharmacy sub-units (local, ten exact): صيدلية صرف داخلي، صرف �
   «مش متأكد»/nearest official + Quality completion, declared above.
 - Institutional decisions 0/13 signed; fictitious data only; no real
   patient data before signed approval.
+
+## v135 reporter redesign + full team scenario catalog (2027-01-02)
+User handwritten order adopted (choice 2): danger question FIRST
+(نعم/خلص/مش متأكد, urgent banner confined), then ONE scrolling
+form with fixed summary: 1 مكان الحدث (46 official searchable),
+2 الاسم اختياري + التخصص والقسم الذي يعمل به (mandatory,
+signed-in derived), 3 إيه اللي حصل (description + smart type
+ordering + affected confirm inside the section), 4 التاريخ
+(دلوقتي/وقت محدد), 5 عملت إيه (الإجراء التصحيحي), then
+prominent optional «وثّق الحدث بصورة» (v133 camera + device
+fallback, face warning, limits).
+Smart scenarios: plain types ordered by reporter specialty +
+work department + occurrence place + description words
+(nurse→fall/catheter/dose, pharmacist→storage/expired/dose,
+radiology→device/delay/contrast-unsure, lab→sample/blood,
+employee→hazard/maintenance/security, worker→cleanliness/
+exit/fire, doctor→wrong-med/handover/delay). Ordering only:
+all 20 types remain via «عرض الكل» + search, «مش متأكد» always
+visible, type suggestion still 2-evidence labelled guess.
+Full catalog «كل سيناريوهات فريق العمل بالمركز»: 39 scenarios
+in 8 folded groups (طبيب 5، صيدلي 5، تمريض 6، فني أشعة 5،
+فني معمل 5، موظف 5، عامل 5، أخرى 3), own team first and open,
+rest folded but present, one search across all (matching groups
+open). No chip wall. Choosing any scenario fills plain type +
+editable suggested description; existing text is kept and the
+suggestion appended. Every scenario reachable/selectable by
+every persona (jsdom: 8 groups/39 items in DOM for all 7
+personas; cross-team selection via search).
+Design conditions checklist (user: «الواجهة مرتبة وتخضع للشروط
+المتفق عليها»): one tidy screen ✓; fixed summary, form scrolls
+✓; no useless/unjustified input (name optional, photo optional,
+official fields derived/Quality) ✓; error reduction + comfortable
+smart guidance (suggestions labelled, one-tap, rejectable) ✓;
+neutral arrival, no red/«ناقص» ✓; one calm error, clears on
+answer ✓; one send button ✓; no duplication/truncation/empty
+headings/internal jargon in reporter form ✓; one-sentence
+helpers, details folded (46 places, exact time, catalog groups)
+✓; readable contrast + clear selected states (existing v132
+rules untouched) ✓; keyboard/menus never cover data/buttons
+(v130 rules untouched, scroll preserved on re-render) ✓; full
+phone size, ≥52px touch targets ✓; unified calm motion,
+counters only, reduced-motion off (v134 untouched) ✓; original
+hero preserved (index untouched), logout/language visible when
+signed in (untouched) ✓; Arabic default, English labels for all
+new strings ✓ (full English UI run still unverified).
+jsdom personas (fictitious): nurse danger=yes 10 taps, pharmacist/
+doctor/radiology/lab/employee/worker 9 taps each to honest
+receipt; danger-first alone, all 5 sections + photo present,
+own catalog group first+open, 7 groups folded.

@@ -143,7 +143,7 @@ const again = e2eStore.submit('e2e-1', () => ({code:'OVR-DEMO-0000'}));
     proto.includes('data-triage-open=')&&proto.includes('if(c.status==="triage")go("case")')&&
     proto.includes('لا يظهر خيار الإغلاق بلا إجراء')&&proto.includes('data-case="\'+esc(a.ref)'));
   T('V122-central','staff tabs locked pre-login, raw values translated, destination declared'+' [v123]', centralModeV123.includes('affectedChoice') && centralModeV123.includes('qualityCompletion') && login.includes('حد اتأثر؟'));
-  T('V122-a11y-title','44px targets + focus ring + per-step title'+' [v123]', login.includes('min-height:48px') && login.includes('سؤال ') && login.includes('document.title=ar?'));
+  T('V122-a11y-title','44px targets + focus ring + per-step title'+' [v123]', login.includes('min-height:48px') && login.includes('5 أقسام') && login.includes('document.title=qStep===0?'));
   T('V122-cache','cache/libs v122'+' [v123]', CUR_VER>=123 && sw.includes(CACHE_CUR) && login.includes(LIB_CUR));
 
 console.log('E2E classification', payload.classification, '| severity', payload.actualHarmSeverity,
@@ -2669,8 +2669,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('hits.length!==1')&&login.includes('ar:"القسم الداخلي"')
     &&login.includes('qWhereLabel')&&!login.includes('t.depts[sugDept]'));
   T('V127-error-after-attempt','error only after attempted advance/send, calm style, clears on answer',
-    login.includes('qAttemptedStep!==qStep')&&login.includes('never red on arrival')
-    &&login.includes('#fff8e6')&&login.includes('qAttemptedStep=qStep'));
+    login.includes('qAttemptedStep<0')&&login.includes('never red on arrival')
+    &&login.includes('#fff8e6')&&login.includes('qAttemptedStep=_serrs[0].step'));
   T('V127-spec-summary-plain','summary shows reporter plain label موظف / إداري, official كاتب behind scenes',
     login.includes('qSpecSummaryLabel')&&login.includes('never the official behind-scenes value')
     &&login.includes('esc(qSpecSummaryLabel(ar))'));
@@ -2684,7 +2684,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V127-no-pharmacy-bias','balanced frequent places pharmacy last, neutral placeholder, type order, contextual Q5 example',
     login.includes('pharmacy not first')&&login.includes('ابحث: قسم داخلي، إدارة، صيانة، أشعة…')
     &&!login.includes('ابحث: صيدلية، تمريض، معمل…')
-    &&login.includes('rank=[4,12,6,0,14,18,11,19]')
+    &&login.includes('qSmartTypeOrder')&&login.includes('base=[4,12,6,0,14,18,11,19]')
     &&login.includes('الأرضية كانت مبلولة ومحدش وقع'));
   T('V127-clicks','suggestion accept + dept tap auto-advance, same-dept plain one tap',
     login.includes('data-q-suggest-dept2')&&login.includes('qState.reporterDeptPlain=qState.dept===1')
@@ -2723,20 +2723,20 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('#quickSteps .qstep-label,#quickSteps .sub{color:var(--mut,#3d545e)}')
     &&login.includes('#quickSteps h2:focus,#quickSteps h2:focus-visible{outline:none!important'));
   T('V129-attempted-scoped','error only when attempted step equals current step',
-    login.includes('if(qAttemptedStep!==qStep)return;')
+    login.includes('if(qAttemptedStep<0)return;')
     &&login.includes('function qAnswered(){qAttemptedStep=-1;qClearError(null);}'));
   T('V129-clear-all-invalid','answering strips every q-missing/aria-invalid, not only passed element',
     login.includes("document.querySelectorAll('.q-missing,[aria-invalid=\"true\"]')"));
   T('V129-nav-resets','summary-edit/draft/language navigation resets attempted',
-    login.includes('qStep=+b.getAttribute("data-q-goto-step");qAttemptedStep=-1;')
+    login.includes('var st=+b.getAttribute("data-q-goto-step");qAttemptedStep=-1;')
     &&login.includes('qDraftChoice=false;qAttemptedStep=-1;renderStep();')
     &&login.includes('qAttemptedStep=-1; /* V129 language switch arrives neutral */'));
   T('V129-no-next-auto','no Next on single-choice auto-advance questions; manual Next never disabled',
-    login.includes('(qStep===1||(qStep===6&&total>7)||(qStep===0&&qState.danger===0))')
+    login.includes('((qStep===0&&qState.danger===0)?')
     &&!login.includes('id="qNextBtn" type="button" disabled')
     &&login.includes('qAdvanceAfter(5)')&&login.includes('qAdvanceAfter(4)'));
   T('V129-edit-jump','edit re-answer jumps to first unanswered or final, no re-answering all',
-    login.includes('function qAdvanceAfter(step)')&&login.includes('if(s2===total-1||qStepError(s2,ar))'));
+    login.includes('function qAdvanceAfter(step)')&&login.includes('one scrolling form: stay, preserve scroll'));
   T('V129-cache','cache/libs v129 superseded by v130',CUR_VER>=129&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
 
   /* V130 final live defects: urgent theme confined to banner,
@@ -2751,8 +2751,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     &&login.includes('Patient safety first: ")+\'</b>\''));
   T('V130-no-nagging','no لسه:/ناقص reporter wording; final hint names exact sub-answer only',
     !login.includes('لسه: ')&&!login.includes('لسه ناقص')&&!login.includes('كمّل الناقص')
-    &&login.includes('اختر تخصصك فوق')&&login.includes('اختر قسمك فوق')
-    &&login.includes('qStep!==total-1'));
+    &&login.includes('اختر تخصصك في قسم الاسم')&&login.includes('اختر قسمك في قسم الاسم')
+    &&login.includes('qStep===0)return'));
   T('V130-ready-neutral','ready line green/neutral class, summary ready item green',
     login.includes('q-ready-line')&&login.includes('q-ready-item'));
   T('V130-menu-close','nav menu closes on scroll/outside pointer; summary z above menus',
@@ -2848,7 +2848,46 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V134-no-block','motion never blocks input: screen-enter only on heading change, no pointer gating in v134 block',
     login.includes('head===lastHeading')&&login.includes('ovr-screen-enter')
     &&!login.slice(login.indexOf('id="v134-motion"'),login.indexOf('</style>',login.indexOf('id="v134-motion"'))).includes('pointer-events:none'));
-  T('V134-cache','cache/libs v134',CUR_VER===134&&sw.includes('ovr-shell-v134')&&login.includes('?v=134')&&proto.includes('?v=134'));
+  T('V134-cache','cache/libs v134 superseded by v135',CUR_VER>=134&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V135 reporter redesign: danger first, 5 sections one form,
+     photo documentation, smart scenarios + full team catalog. */
+  T('V135-danger-first','danger question first alone, urgent banner confined, then form',
+    login.includes('أول سؤال — السلامة')&&login.includes('if(qStep===0){html+=SEC[0]();}')
+    &&login.includes('q-urgent-banner'));
+  T('V135-five-sections','5 sections one scrolling form in handwritten order + fixed summary',
+    login.includes('id="qSecPlace"')&&login.includes('id="qSecWho"')&&login.includes('id="qSecWhat"')
+    &&login.includes('id="qSecWhen"')&&login.includes('id="qSecAction"')
+    &&login.indexOf('id="qSecPlace"')<login.indexOf('id="qSecWho"')
+    &&login.indexOf('id="qSecWho"')<login.indexOf('id="qSecWhat"')
+    &&login.indexOf('id="qSecWhat"')<login.indexOf('id="qSecWhen"')
+    &&login.indexOf('id="qSecWhen"')<login.indexOf('id="qSecAction"')
+    &&login.includes('مكان الحدث')&&login.includes('الإجراء التصحيحي')&&login.includes('q-fixed-summary'));
+  T('V135-name-optional','name optional, specialty+department mandatory, signed-in derived note',
+    login.includes('id="qReporterName"')&&login.includes('الاسم (اختياري)')
+    &&login.includes('reporterName:""')&&login.includes('قسمك وتخصصك جايين من حسابك')
+    &&login.includes('qState.reporterDept===null')&&login.includes('!qState.reporterSpecialty'));
+  T('V135-photo-doc','prominent optional photo documentation, camera+fallback, face warning, limits',
+    login.includes('وثّق الحدث بصورة')&&login.includes('attachHTML("quick"')
+    &&login.includes('غطِّ أي وجه مريض')&&login.includes('var PHOTO_MAX=5'));
+  T('V135-smart-types','types ordered by specialty/dept/place/desc, all via show-all+search, unsure always visible',
+    login.includes('Q_ROLE_TYPES')&&login.includes('function qSmartTypeOrder()')
+    &&login.includes('order.splice(Math.min(7,order.length),0,19)')
+    &&login.includes('عرض كل الأنواع')&&login.includes('id="qTypeSearch"')
+    &&login.includes('المناسب لك الأول'));
+  T('V135-catalog-all-team','full scenario catalog all team groups visible grouped searchable, own team first never hiding rest',
+    login.includes('كل سيناريوهات فريق العمل بالمركز')&&login.includes('Q_SCENARIO_GROUPS')
+    &&['doctor','pharmacist','nurse','radiology','lab','employee','worker','other'].every(r=>login.includes('role:"'+r+'"'))
+    &&login.includes('id="qScenarioSearch"')&&login.includes('data-cat-role')
+    &&login.includes('فريقك')&&login.includes('الباقي موجود دايمًا'));
+  T('V135-scenario-fill','choosing scenario fills type + editable suggested description',
+    login.includes('data-scenario-desc')&&login.includes('qState.plainType=+parts[1]')
+    &&login.includes('اتملأ النوع ووصف مقترح — عدّله بكلماتك'));
+  T('V135-affected-inside','affected confirm inside section 3, not separate step; one send honest receipt',
+    login.includes('SEC[1]()+SEC[3]()+SEC[4]()')&&login.includes('data-affected-choice')
+    &&(login.match(/id="qSummarySend"/g)||[]).length===1
+    &&login.includes('لسه ما وصلش قسم الجودة'));
+  T('V135-cache','cache/libs v135',CUR_VER===135&&sw.includes('ovr-shell-v135')&&login.includes('?v=135')&&proto.includes('?v=135'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
