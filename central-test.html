@@ -350,6 +350,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="row"><div><label for="cat" data-ar="التصنيف" data-en="Category">التصنيف</label><select id="cat"><option value="medication" data-ar="دواء" data-en="Medication">دواء</option><option value="patient_safety" data-ar="سلامة مريض" data-en="Patient safety">سلامة مريض</option><option value="infection" data-ar="عدوى" data-en="Infection">عدوى</option></select></div>
 <div><label for="dept" data-ar="القسم" data-en="Department">القسم</label><select id="dept"><option value="Pharmacy" data-ar="الصيدلية" data-en="Pharmacy">الصيدلية</option><option value="Nursing" data-ar="التمريض" data-en="Nursing">التمريض</option><option value="Laboratory" data-ar="المعمل" data-en="Laboratory">المعمل</option></select></div></div>
 <label for="desc" data-ar="الوصف الوهمي" data-en="Fictitious description">الوصف الوهمي</label><textarea id="desc" rows="3">بلاغ اختبار مركزي وهمي</textarea>
+<label><input type="checkbox" id="patientLink"> <span data-ar="في مريض/ملف مرتبط؟" data-en="Related patient/file?">في مريض/ملف مرتبط؟</span></label>
+<div id="patientBlock" hidden><div class="row"><div><label for="patientName" data-ar="اسم المريض (اختياري، وهمي)" data-en="Patient name (optional, fictitious)">اسم المريض (اختياري، وهمي)</label><input id="patientName" autocomplete="off" maxlength="80"></div>
+<div><label for="patientFile" data-ar="رقم الملف (اختياري)" data-en="File number / MRN (optional)">رقم الملف (اختياري)</label><input id="patientFile" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="32"></div></div>
+<p data-ar="بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها." data-en="Patient data is for Quality only — fictitious in this demo. Sending never waits on it.">بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها.</p></div>
 <button id="createBtn" data-ar="حفظ مركزيًا" data-en="Save centrally">حفظ مركزيًا</button><div class="msg" id="createMsg"></div></section>
 
 <section class="card"><h2 data-ar="بلاغاتي / نطاق صلاحيتي (من الخادم)" data-en="My reports / my scope (from server)">بلاغاتي / نطاق صلاحيتي (من الخادم)</h2>
@@ -440,10 +444,18 @@ $("loginBtn").onclick=function(){if(!requireFields(["u","p"],"meMsg"))return;run
 $("logoutBtn").onclick=function(){run("logoutBtn","meMsg",async function(){
   var r=await api("/auth/logout","POST",{});clearAccountView();show("meMsg",r.status===200?"تم الخروج":r.data,r.status!==200);
 })};
-function reportBody(){return{category:$("cat").value.trim(),department:$("dept").value.trim(),
-  description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:"unknown",
-  severity:"near_miss",harm:"none"}}
-["cat","dept","desc"].forEach(function(id){$(id).addEventListener("input",function(){delete idem.create;delete idem.quick})});
+function normFile(v){return String(v||"").replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x660);})
+ .replace(/[\u06f0-\u06f9]/g,function(c){return String(c.charCodeAt(0)-0x6f0);}).replace(/\s+/g,"").trim();}
+$("patientLink").addEventListener("change",function(){$("patientBlock").hidden=!this.checked;
+ if(!this.checked){$("patientName").value="";$("patientFile").value="";}delete idem.create;delete idem.quick});
+function reportBody(){var linked=$("patientLink").checked;
+ return{category:$("cat").value.trim(),department:$("dept").value.trim(),
+  description:$("desc").value.trim(),immediateDanger:"no",eventOccurred:"no",patientRelated:linked?"yes":"unknown",
+  severity:"near_miss",harm:"none",
+  payload:{centralTestMode:true,fictitious:true,
+   patientName:linked?($("patientName").value.trim()||null):null,
+   patientFile:linked?(normFile($("patientFile").value)||null):null}}}
+["cat","dept","desc","patientName","patientFile"].forEach(function(id){$(id).addEventListener("input",function(){delete idem.create;delete idem.quick})});
 $("createBtn").onclick=function(){if(!requireFields(["cat","dept","desc"],"createMsg"))return;run("createBtn","createMsg",async function(){
   var r=await api("/reports","POST",reportBody(),{idempotencyKey:keyFor("create")});
   if(r.status===201||r.status===200){/* keep idem.create until fields change: repeat submit returns duplicate, never a second report */

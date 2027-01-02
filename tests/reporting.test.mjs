@@ -19,6 +19,7 @@ const CACHE_CUR = 'ovr-shell-v'+CUR_VER;
 const LIB_CUR = '?v='+CUR_VER;
 /* V123 journey markers: minimal justified reporter journey */
 const centralModeV123 = readFileSync(new URL('lib/central-mode.js', root), 'utf8');
+const centralTest = readFileSync(new URL('central-test.html', root), 'utf8');
 const J = {
   danger: login.includes('لسه فيه خطر دلوقتي؟'),
   desc: login.includes('إيه اللي حصل؟'),
@@ -2332,8 +2333,8 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
 
   /* V109 live idempotency fix: repeat submit of same form must return duplicate. */
   T('V109-idem-key-kept','idem.create/idem.quick deleted only on field input, never after success/duplicate',
-    (central.match(/delete idem\.create/g)||[]).length===1&&
-    (central.match(/delete idem\.quick/g)||[]).length===1&&
+    (central.match(/delete idem\.create/g)||[]).length===2&& /* input + v137 patient toggle */
+    (central.match(/delete idem\.quick/g)||[]).length===2&&
     central.includes('addEventListener("input",function(){delete idem.create;delete idem.quick})')&&
     central.includes('keep idem.create until fields change')&&central.includes('keep idem.quick until fields change'));
   T('V109-clear-account-view','logout and successful login clear previous account list/detail/conflict state',
@@ -2922,7 +2923,37 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V136-back-normal','back button normal size/place, not giant floating bar',
     login.includes('.qnav{position:static;height:auto')
     &&login.includes('.qnav #qBackBtn{flex:none;min-height:48px'));
-  T('V136-cache','cache/libs v136',CUR_VER===136&&sw.includes('ovr-shell-v136')&&login.includes('?v=136')&&proto.includes('?v=136'));
+  T('V136-cache','cache/libs v136 superseded by v137',CUR_VER>=136&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V137 optional patient name/file (user: «لو في مريض او ملف نكتب
+     اسمه ورقم الملف»): visible only when patient affected or via
+     toggle, never mandatory/blocking, summary+record+Quality carry. */
+  T('V137-patient-visibility','patient fields only when affected or toggle; hidden+cleared when nobody affected',
+    login.includes('function qPatientHTML(ar)')
+    &&login.includes('if(qState.affectedChoice==="none"||!qState.affectedChoice)return "";')
+    &&login.includes('في مريض/ملف مرتبط؟')&&login.includes('id="qPatientToggle"')
+    &&login.includes('qState.patientName="";qState.patientFile="";qState.patientLink=false;')
+    &&(login.match(/id="qPatientName"/g)||[]).length===1
+    &&(login.match(/id="qPatientFile"/g)||[]).length===1);
+  T('V137-patient-optional','optional, never blocks send, calm light format check, digits normalized',
+    login.includes('اسم المريض (اختياري)')&&login.includes('رقم الملف (اختياري)')
+    &&login.includes('الإرسال مش هيقف عليه')&&login.includes('بيانات المريض للجودة فقط')
+    &&login.includes('function qNormFile(v)')&&login.includes('function qPatientFileOk(v)')
+    &&!login.includes('patientFile')===false
+    &&!/qStepError[\s\S]{0,2000}patient/.test(login.slice(login.indexOf('function qStepError'),login.indexOf('function qAllErrors'))));
+  T('V137-patient-record','summary only if entered; payload+ministryForm+record+Quality view carry name/file; clear works',
+    login.includes('line(4,ar?"المريض":"Patient"')
+    &&login.includes('patient:{name:')&&login.includes('fileNumber:qNormFile')
+    &&login.includes('id="qPatientClear"')
+    &&login.includes('row(ar?"اسم المريض":"Patient name"')
+    &&login.includes('row(ar?"رقم الملف":"File number / MRN"'));
+  T('V137-patient-central','guest/account central + central-test paths carry optional patient fields',
+    login.includes('id="cQuickPatientName"')&&login.includes('id="cAcctPatientFile"')
+    &&centralModeV123.includes('function syncPatient(prefix)')
+    &&centralModeV123.includes('patientFile:normFile')
+    &&centralTest.includes('id="patientLink"')&&centralTest.includes('id="patientName"')
+    &&centralTest.includes('patientFile:linked?(normFile'));
+  T('V137-cache','cache/libs v137',CUR_VER===137&&sw.includes('ovr-shell-v137')&&login.includes('?v=137')&&proto.includes('?v=137'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

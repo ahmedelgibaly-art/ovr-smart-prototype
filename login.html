@@ -2321,6 +2321,8 @@ summary:focus-visible{outline:3px solid #12805a;outline-offset:2px}
 <div><label for="cQuickDept" data-car="حصل فين؟" data-cen="Where did it happen?">حصل فين؟</label><select id="cQuickDept"><option value="Pharmacy" data-car="الصيدلية" data-cen="Pharmacy">الصيدلية</option><option value="Nursing" data-car="التمريض" data-cen="Nursing">التمريض</option><option value="Laboratory" data-car="المختبر" data-cen="Laboratory">المختبر</option><option value="Radiology" data-car="الأشعة" data-cen="Radiology">الأشعة</option></select></div>
 <div><label for="cQuickDanger" data-car="لسه فيه خطر دلوقتي؟" data-cen="Still a danger right now?">لسه فيه خطر دلوقتي؟</label><select id="cQuickDanger"><option value="no" data-car="لا" data-cen="No">لا</option><option value="yes" data-car="نعم" data-cen="Yes">نعم</option><option value="unsure" data-car="غير متأكد" data-cen="Unsure">غير متأكد</option></select></div>
 <div><label for="cQuickSeverity" data-car="حد اتأثر؟" data-cen="Was anyone affected?">حد اتأثر؟</label><select id="cQuickSeverity"><option value="none" data-car="لا حد اتأثر" data-cen="Nobody was affected">لا حد اتأثر</option><option value="caught" data-car="كانت هتحصل واتلحقت" data-cen="Nearly happened, was caught">كانت هتحصل واتلحقت</option><option value="mild" data-car="حد اتأثر — ضرر خفيف" data-cen="Someone affected — mild harm">حد اتأثر — ضرر خفيف</option><option value="moderate" data-car="حد اتأثر — ضرر متوسط" data-cen="Someone affected — moderate harm">حد اتأثر — ضرر متوسط</option><option value="severe" data-car="حد اتأثر — ضرر جسيم" data-cen="Someone affected — severe harm">حد اتأثر — ضرر جسيم</option><option value="unsure" data-car="مش متأكد" data-cen="Not sure">مش متأكد</option></select></div>
+<div id="cAcctPatient" hidden><div><label for="cAcctPatientName" data-car="اسم المريض (اختياري، وهمي)" data-cen="Patient name (optional, fictitious)">اسم المريض (اختياري، وهمي)</label><input id="cAcctPatientName" autocomplete="off" maxlength="80"></div><div><label for="cAcctPatientFile" data-car="رقم الملف (اختياري)" data-cen="File number / MRN (optional)">رقم الملف (اختياري)</label><input id="cAcctPatientFile" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="32"></div><p class="sub" data-car="بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها." data-cen="Patient data is for Quality only — fictitious in this demo. Sending never waits on it.">بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها.</p></div>
+<div id="cQuickPatient" hidden><div><label for="cQuickPatientName" data-car="اسم المريض (اختياري، وهمي)" data-cen="Patient name (optional, fictitious)">اسم المريض (اختياري، وهمي)</label><input id="cQuickPatientName" autocomplete="off" maxlength="80"></div><div><label for="cQuickPatientFile" data-car="رقم الملف (اختياري)" data-cen="File number / MRN (optional)">رقم الملف (اختياري)</label><input id="cQuickPatientFile" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="32"></div><p class="sub" data-car="بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها." data-cen="Patient data is for Quality only — fictitious in this demo. Sending never waits on it.">بيانات المريض للجودة فقط — وفي النسخة التجريبية بيانات وهمية. الإرسال مش هيقف عليها.</p></div>
 </div>
 <label for="cQuickDesc" data-car="إيه اللي حصل؟ (وهمي)" data-cen="What happened? (fictitious)">إيه اللي حصل؟ (وهمي)</label>
 <textarea id="cQuickDesc" rows="3">بلاغ اختبار مركزي وهمي من الواجهة الرئيسية</textarea>
@@ -2542,11 +2544,15 @@ summary:focus-visible{outline:3px solid #12805a;outline-offset:2px}
 @media(max-width:760px){.qnav{height:auto}.qnav #qBackBtn{flex:none}}
 .q-subhead{margin:1.1rem 0 .2rem;font-size:1.05rem;color:#073b49;border-top:1px solid #e3efe9;padding-top:.9rem}
 #qSecWhat .q-subhead:first-of-type{margin-top:.6rem}
+/* V137 optional patient name/file: quiet block inside section 3 */
+.q-patient{border:1px dashed #9fc9b8;border-radius:14px;padding:.2rem 1rem 1rem;margin:.8rem 0;background:#f7fcfa}
+.q-patient .field{margin:.6rem 0}.q-patient input{min-height:52px;width:100%}
+#cQuickPatient,#cAcctPatient{grid-column:1/-1}
 </style>
-<script src="lib/central-mode.js?v=136"></script>
-<script src="lib/incidents/moh-dictionary.js?v=136"></script>
-<script src="lib/incidents/reporting-engine.js?v=136"></script>
-<script src="lib/incidents/demo-records.js?v=136"></script>
+<script src="lib/central-mode.js?v=137"></script>
+<script src="lib/incidents/moh-dictionary.js?v=137"></script>
+<script src="lib/incidents/reporting-engine.js?v=137"></script>
+<script src="lib/incidents/demo-records.js?v=137"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2845,7 +2851,7 @@ function quickToRecord(code,r){
   reason:r.reason||p.categoryReason||(p.ministryForm?p.ministryForm.categoryReason:"")||"",reasonEn:r.reasonEn||"",
   action:r.action||p.immediateAction||"",actionEn:r.actionEn||"",
   shift:r.shift||p.shift||(p.ministryForm?p.ministryForm.shift:null),
-  affectedWho:r.affectedWho||p.affectedWho||(p.ministryForm?p.ministryForm.affectedWho:null),
+  affectedWho:r.affectedWho||p.affectedWho||(p.ministryForm?p.ministryForm.affectedWho:null),patientName:r.patientName||p.patientName||(p.ministryForm?p.ministryForm.patientName:null)||null,patientFile:r.patientFile||p.patientFile||(p.ministryForm?p.ministryForm.patientFile:null)||null,
   notifiedYN:(r.notifiedYN!==undefined&&r.notifiedYN!==null)?r.notifiedYN:(p.notifiedYN!==undefined?p.notifiedYN:(p.ministryForm?p.ministryForm.notifiedYN:null)),
   notifiedWho:r.notifiedWho||(p.escalation?p.escalation.who:null)||null,
   harmResult:r.harmResult||(p.ministryForm?p.ministryForm.harmResult:null),
@@ -2861,7 +2867,7 @@ function persistShape(r){ /* one session-store shape for every interface;
  immediateRisk:r.immediateRisk||p.immediateRisk||null,effectivenessChecked:!!r.effectivenessChecked,
  effectivenessCheckedAt:r.effectivenessCheckedAt||null,effectivenessCheckedBy:r.effectivenessCheckedBy||null,effectivenessResult:r.effectivenessResult||null,effectivenessEvidence:r.effectivenessEvidence||null,investigationStarted:!!r.investigationStarted,capaDone:!!r.capaDone,
  responded:!!r.responded,external:!!r.external,overdue:!!r.overdue,investigation:r.investigation||null,capa:r.capa||null,capaPhotos:r.capaPhotos||null,eventLog:r.eventLog||[],escalationResolved:r.escalationResolved||null,
- payload:r.payload||null,sub:(r.sub===undefined?null:r.sub),
+ payload:r.payload||null,patientName:r.patientName||p.patientName||null,patientFile:r.patientFile||p.patientFile||null,sub:(r.sub===undefined?null:r.sub),
  reporterDept:(r.reporterDept!==undefined&&r.reporterDept!==null)?r.reporterDept:(p.ministryForm?p.ministryForm.reporterDepartment:null),
  reporterSpecialty:r.reporterSpecialty||(p.ministryForm?p.ministryForm.reporterSpecialty:null),
  officialSeverity:r.officialSeverity||(p.ministryForm?p.ministryForm.severity:null),
@@ -4402,6 +4408,8 @@ function qwProblemHTML(c,ar){
   +row(ar?"تاريخ ووقت الحدوث":"Date & time of occurrence",when)
   +row(ar?"الوردية":"Shift",shift)
   +row(ar?"الطرف المتأثر":"Affected party",affected)
+  +(pick(r.patientName,p.patientName,mf.patientName)?row(ar?"اسم المريض":"Patient name",pick(r.patientName,p.patientName,mf.patientName)):"")
+  +(pick(r.patientFile,p.patientFile,mf.patientFile)?row(ar?"رقم الملف":"File number / MRN",pick(r.patientFile,p.patientFile,mf.patientFile)):"")
   +row(ar?"الضرر":"Harm",harmLbl||(c.severity?qwSevLabel(c.severity,ar):null))
   +row(ar?"الخطورة":"Severity / risk",sevLbl)
   +row(ar?"الإجراء الفوري المتخذ":"Immediate action taken",action)
@@ -7837,7 +7845,7 @@ if(!quickReports["OVR-DEMO-1009"]){var seedAt=new Date(Date.now()-48*3600000).to
  quickReports["OVR-DEMO-1009"]={cat:0,sub:2,dept:0,subDept:4,classification:"NEAR_MISS",outcome:"حدث كاد يقع — لم يصل إلى المريض",stage:2,status:"review",owner:"quality",submittedBy:"reporter",severity:null,sentinel:false,immediateRisk:"NO",submittedAt:seedAt,time:seedAt,desc:"جرعة دواء كادت تصل لمريض واكتُشفت قبل الإعطاء (بيانات وهمية).",investigationStarted:true,investigation:{timeline:"اكتُشف اختلاف الجرعة أثناء المراجعة قبل الإعطاء.",factors:"",rootCause:""},notes:[],eventLog:[{at:seedAt,event:"بدأ التحقيق",eventEn:"Investigation started",by:"quality"}]};
  try{var allQ=JSON.parse(sessionStorage.getItem("ovrQuickDemo")||"{}");allQ["OVR-DEMO-1009"]=quickReports["OVR-DEMO-1009"];sessionStorage.setItem("ovrQuickDemo",JSON.stringify(allQ));}catch(e){}}
 
-var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",reporterName:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null,affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null,mohMapStatus:null,plainType:null,affectedChoice:null,whenChoice:null,actionChips:[],actionNote:"",contact:"",exactTime:"",suggestDismissed:false,specSuggestDismissed:false,specEditing:false,specOtherOpen:false,specPlainConfirm:false,occMohDept:null,reporterDeptPlain:"",qualityApproved:false};
+var QDEF={danger:null,cat:null,sub:null,dept:null,subDept:null,shift:null,reporterDept:null,reporterSpecialty:"",reporterName:"",mohCategory:null,mohSubcategory:null,mohClassification:null,mohHarm:null,affectedWho:null,preventability:null,officialSeverity:null,notifiedYN:null,categoryReason:"",suggestions:"",occurred:null,related:null,reached:null,harm:null,degree:null,desc:"",action:"",sentinel:false,escWho:"",escTime:"",escAction:"",escStatus:"NOT_NOTIFIED",escHistory:[],affected:null,intercept:null,notified:[],notifyTime:"",notifyMethod:"",eventChoice:null,occurredAt:"",discoveredAt:"",approx:false,med:{},adrRef:"",submissionId:null,submissionState:"DRAFT",outcome:null,guided:false,notifySuggest:null,mohMapStatus:null,plainType:null,affectedChoice:null,whenChoice:null,actionChips:[],actionNote:"",contact:"",exactTime:"",suggestDismissed:false,specSuggestDismissed:false,specEditing:false,specOtherOpen:false,specPlainConfirm:false,occMohDept:null,reporterDeptPlain:"",qualityApproved:false,patientName:"",patientFile:"",patientLink:false};
 var qDeptPrefilled=false;
 var qOpenGroups={},qState=JSON.parse(JSON.stringify(QDEF)),qStep=0,qDraftChoice=false,qDeptQuery="",qDeptShowAll=false,qTypeShowAll=false,qCatShowAll=false,qSubShowAll=false,qSubQuery="",qReopen={},qSubmitting=false,qSuccess=null,qAttemptedStep=-1;
 function draftKey(){var sess=readValidDemoSession();return "ovrQuickDraft:"+(sess?sess.user:"anon");}
@@ -7984,11 +7992,11 @@ function qEngineState(){
    notifiedYN:qState.notifiedYN,categoryReason:qState.categoryReason,suggestions:qState.suggestions,
    ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
    ministryStatus:"NOT_SENT",ministrySentAt:null,ministryEdits:[],
-   plainType:qState.plainType,occurrenceMohDept:(qState.occMohDept===undefined?null:qState.occMohDept),affectedChoice:qState.affectedChoice,whenChoice:qState.whenChoice,actionChips:qState.actionChips||[],contact:qState.contact||"",approximateTime:!!qState.approx,derivedProvisional:true,qualityApproved:false,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm,reporterDeptConfirm:!!qState.reporterDeptPlain}):[]),
+   patientName:(qState.patientName||"").trim()||null,patientFile:qNormFile(qState.patientFile)||null,patient:{name:(qState.patientName||"").trim()||null,fileNumber:qNormFile(qState.patientFile)||null},plainType:qState.plainType,occurrenceMohDept:(qState.occMohDept===undefined?null:qState.occMohDept),affectedChoice:qState.affectedChoice,whenChoice:qState.whenChoice,actionChips:qState.actionChips||[],contact:qState.contact||"",approximateTime:!!qState.approx,derivedProvisional:true,qualityApproved:false,qualityCompletion:(window.OVRReporting?OVRReporting.qualityCompletion({preventability:qState.preventability,officialSeverity:qState.officialSeverity,qualityApproved:false,ministryCategory:qState.mohCategory,ministrySubcategory:qState.mohSubcategory,subcategory:qState.sub,subDepartment:qState.subDept,category:qState.cat,medication:qState.med,reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty,approximateTime:!!qState.approx,whenChoice:qState.whenChoice,affectedChoice:qState.affectedChoice,specialtyConfirm:!!qState.specPlainConfirm,reporterDeptConfirm:!!qState.reporterDeptPlain}):[]),
    ministryForm:{facility:{code:"TCC",ar:"مركز أورام طنطا",en:"Tanta Cancer Center",auto:true,facilityGroup:null,facilityType:null,governorate:null,administration:null,sector:null,metadataStatus:"غير موثق من حساب المركز الرسمي"},
     occurredAt:qState.occurredAt||null,shift:qState.shift,
     reporterDepartment:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,
-    affectedWho:qState.affectedWho,description:qState.desc,
+    affectedWho:qState.affectedWho,patientName:(qState.patientName||"").trim()||null,patientFile:qNormFile(qState.patientFile)||null,description:qState.desc,
     category:qState.mohCategory,subcategory:qState.mohSubcategory,categoryLabel:mohCategoryLabel(qState.mohCategory,true),subcategoryLabel:mohSubcategoryLabel(qState.mohCategory,qState.mohSubcategory,true),categoryReason:qState.categoryReason,
 eventClassification:qState.mohClassification,harmResult:qState.mohHarm,
     preventability:qState.preventability,
@@ -8266,6 +8274,34 @@ function qIsVisitor(){return !readValidDemoSession();}
 function qTotalSteps(){return qIsVisitor()?8:7;}
 function qPlainTypeLabel(ar){var x=Q_PLAIN_TYPES[qState.plainType];return x?(ar?x.ar:x.en):"";}
 function qAffectedLabel(ar){return {none:ar?"لا حد اتأثر":"Nobody was affected",caught:ar?"كانت هتحصل واتلحقت":"It nearly happened and was caught",affected:ar?"حد اتأثر":"Someone was affected",unsure:ar?"مش متأكد حد اتأثر ولا لا":"Not sure if anyone was affected"}[qState.affectedChoice]||"";}
+/* V137 optional patient name/file (user: «لو في مريض او ملف نكتب
+   اسمه ورقم الملف»): shown only when a patient was affected, or via
+   «في مريض/ملف مرتبط؟» toggle for caught/unsure. Never mandatory,
+   never blocks sending; demo = fictitious data only. */
+function qNormFile(v){return String(v||"").replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x660);})
+ .replace(/[\u06f0-\u06f9]/g,function(c){return String(c.charCodeAt(0)-0x6f0);}).replace(/\s+/g,"").trim();}
+function qPatientFileOk(v){var x=qNormFile(v);return !x||/^[A-Za-z0-9][A-Za-z0-9\-_\/]{1,30}$/.test(x);}
+function qPatientVisible(){return qState.affectedChoice==="affected"||!!qState.patientLink;}
+function qPatientHTML(ar){
+ if(qState.affectedChoice==="none"||!qState.affectedChoice)return "";
+ if(!qPatientVisible())
+  return '<div class="qbig"><button type="button" id="qPatientToggle" aria-expanded="false">'
+   +esc(ar?"في مريض/ملف مرتبط؟":"Is there a related patient/file?")+'</button></div>';
+ var bad=qState.patientFile&&!qPatientFileOk(qState.patientFile);
+ return '<div class="q-patient" id="qPatientBlock"><h3 class="q-subhead">'
+  +esc(ar?"المريض المرتبط (اختياري)":"Related patient (optional)")+'</h3>'
+  +'<p class="sub">'+esc(ar?"لو تعرف اسم المريض أو رقم ملفه اكتبه عشان الجودة توصل للملف بسرعة. سيبه فاضي عادي — الإرسال مش هيقف عليه. بيانات المريض للجودة فقط، وفي النسخة التجريبية اكتب بيانات وهمية."
+    :"If you know the patient name or file number, add it so Quality can reach the file quickly. Leave it empty if you prefer — sending never waits on it. Patient data is for Quality only; in this demo use fictitious data.")+'</p>'
+  +'<div class="field"><label for="qPatientName">'+esc(ar?"اسم المريض (اختياري)":"Patient name (optional)")+'</label>'
+  +'<input id="qPatientName" value="'+esc(qState.patientName||"")+'" autocomplete="off" maxlength="80" placeholder="'+esc(ar?"مثال وهمي: مريض تجريبي":"Fictitious example: demo patient")+'"></div>'
+  +'<div class="field"><label for="qPatientFile">'+esc(ar?"رقم الملف (اختياري)":"File number / MRN (optional)")+'</label>'
+  +'<input id="qPatientFile" dir="ltr" inputmode="numeric" value="'+esc(qState.patientFile||"")+'" autocomplete="off" maxlength="32" placeholder="123456">'
+  +(bad?'<p class="q-calm-note" role="note">'+esc(ar?"راجع رقم الملف: أرقام وحروف وشرطة بس. تقدر تبعت كده برضه أو تصححه."
+    :"Check the file number: digits, letters and dashes only. You can still send, or fix it.")+'</p>':"")
+  +'</div>'
+  +(((qState.patientName||"").trim()||(qState.patientFile||"").trim())
+    ?'<button type="button" class="btn ghost small" id="qPatientClear">'+esc(ar?"مسح اسم المريض ورقم الملف":"Clear patient name and file number")+'</button>':"")
+  +'</div>';}
 function qWhenLabel(ar){return {now:ar?"دلوقتي":"Just now",earlierToday:ar?"النهاردة بدري":"Earlier today",yesterday:ar?"امبارح":"Yesterday",unknown:ar?"مش فاكر":"I do not remember"}[qState.whenChoice]||(qState.occurredAt?fmtDateTime(qState.occurredAt,ar):"");}
 function qActionLabel(ar){var ids=qState.actionChips||[];return Q_ACTION_CHIPS.filter(function(c){return ids.indexOf(c.id)>-1;}).map(function(c){return ar?c.ar:c.en;}).join(ar?"، ":", ");}
 function qDerive(){
@@ -8403,6 +8439,9 @@ function qAnsweredLines(ar){
  if(qState.dept!==null)line(2,ar?"حصل فين؟":"Where?",qWhereLabel(ar));
  if(qState.plainType!==null&&qState.plainType!==undefined)line(3,ar?"نوع المشكلة":"Problem type",qPlainTypeShort(ar));
  if(qState.affectedChoice)line(4,ar?"حد اتأثر؟":"Anyone affected?",qAffectedLabel(ar)+(qState.affectedChoice==="affected"&&qState.degree!==null?" — "+t.degrees[qState.degree]:""));
+ if((qState.patientName||"").trim()||qNormFile(qState.patientFile))
+   line(4,ar?"المريض":"Patient",[(qState.patientName||"").trim(),
+     qNormFile(qState.patientFile)?((ar?"ملف ":"File ")+qNormFile(qState.patientFile)):""].filter(Boolean).join(" — "));
  if(qState.whenChoice)line(5,ar?"حصلت إمتى؟":"When?",qWhenLabel(ar));
  if((qState.actionChips||[]).length)line(6,ar?"عملت إيه؟ (الإجراء التصحيحي)":"What did you do? (corrective action)",qActionLabel(ar));
  if(qState.reporterDept!==null&&qState.reporterDept!==undefined)line(7,ar?"بتشتغل فين؟":"Where do you work?",qState.reporterDeptPlain||mohDeptLabel(qState.reporterDept,ar));
@@ -8612,6 +8651,7 @@ function renderStep(){
     +[["none",ar?"لا حد اتأثر":"Nobody was affected"],["caught",ar?"كانت هتحصل واتلحقت":"It nearly happened and was caught"],
       ["affected",ar?"مريض أو حد اتأثر":"A patient or someone was affected"],["unsure",ar?"مش متأكد":"Not sure"]]
       .map(function(o){return '<button type="button" role="radio" aria-checked="'+(qState.affectedChoice===o[0])+'" data-affected-choice="'+o[0]+'" class="'+(qState.affectedChoice===o[0]?"sel":"")+'">'+esc(o[1])+'</button>';}).join("")+'</div>'
+    +qPatientHTML(ar)
     +(qState.affectedChoice==="affected"?'<h2>'+esc(ar?"الضرر شكله إيه؟":"How bad is the harm?")+'</h2><p class="sub">'
       +esc(ar?"اللي شايفه بس؛ الجودة هتأكد الدرجة.":"Only what you can see; Quality will confirm the grade.")+'</p>'
       +qChoices(t.degrees,qState.degree,"degree"):"")
@@ -8817,6 +8857,8 @@ function renderStep(){
  box.querySelectorAll("[data-affected-choice]").forEach(function(b){b.addEventListener("click",function(){
    qState.affectedChoice=b.getAttribute("data-affected-choice");
    if(qState.affectedChoice!=="affected")qState.degree=null;
+   if(qState.affectedChoice==="none"){qState.patientName="";qState.patientFile="";qState.patientLink=false;}
+   if(qState.affectedChoice==="affected")qState.patientLink=true;
    qDerive();saveDraft();
    qAnswered();qAdvanceAfter(4);});});
  box.querySelectorAll("[data-degree]").forEach(function(b){b.addEventListener("click",function(){
@@ -8888,6 +8930,16 @@ function renderStep(){
  });inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();
    var sel=$(inp.getAttribute("data-q-select-search"));if(sel)sel.focus();}});});
  var rn=$("qReporterName");if(rn)rn.addEventListener("input",function(){qState.reporterName=rn.value;saveDraft();renderLiveSummary();});
+ var pt=$("qPatientToggle");if(pt)pt.addEventListener("click",function(){qState.patientLink=true;saveDraft();
+   var y=window.scrollY;renderStep();window.scrollTo(0,y);
+   var pn=$("qPatientName");if(pn)pn.focus({preventScroll:true});});
+ var pn2=$("qPatientName");if(pn2)pn2.addEventListener("input",function(){qState.patientName=pn2.value;saveDraft();renderLiveSummary();});
+ var pf=$("qPatientFile");if(pf){pf.addEventListener("input",function(){qState.patientFile=pf.value;saveDraft();renderLiveSummary();});
+  pf.addEventListener("change",function(){qState.patientFile=qNormFile(pf.value);saveDraft();
+   var y=window.scrollY;renderStep();window.scrollTo(0,y);});}
+ var pc=$("qPatientClear");if(pc)pc.addEventListener("click",function(){qState.patientName="";qState.patientFile="";
+   if(qState.affectedChoice!=="affected")qState.patientLink=false;saveDraft();
+   var y=window.scrollY;renderStep();window.scrollTo(0,y);});
  box.querySelectorAll("[data-scenario]").forEach(function(b){b.addEventListener("click",function(){
    var parts=b.getAttribute("data-scenario").split(":");
    qState.plainType=+parts[1];
@@ -8998,7 +9050,7 @@ function submitQuick(){
       escalation:payload.escalation,occurredAt:payload.occurredAt||null,
       owner:(function(){var ss=readValidDemoSession();return ss?ss.user:"reporter";})(),submittedBy:(function(){var ss=readValidDemoSession();return ss?ss.user:null;})(),
       time:new Date().toISOString(),submittedAt:new Date().toISOString(),
-      reporterDept:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,reporterName:(qState.reporterName||"").trim()||null,
+      patientName:(qState.patientName||"").trim()||null,patientFile:qNormFile(qState.patientFile)||null,reporterDept:qState.reporterDept,reporterSpecialty:qState.reporterSpecialty||null,reporterName:(qState.reporterName||"").trim()||null,
       officialSeverity:qState.officialSeverity,ministryStatus:"NOT_SENT",ministrySentAt:null,
       ministryEdits:[],suggestions:"",receiptState:"local",qualityCompletion:payload.qualityCompletion||[],derivedProvisional:true,qualityApproved:false,plainType:qState.plainType,affectedChoice:qState.affectedChoice,whenChoice:qState.whenChoice,contact:qState.contact||"",
       photoCount:quickPhotos.length,photos:quickPhotos.slice(),payload:payload,eventLog:[{at:new Date().toISOString(),event:"حُفظ البلاغ محليًا على الجهاز (تجريبي) — لم يصل الجودة بعد",eventEn:"Report saved locally on this device (demo) — has not reached Quality yet",by:"reporter"}]};
