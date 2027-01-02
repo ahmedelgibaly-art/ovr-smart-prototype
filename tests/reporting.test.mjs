@@ -2560,7 +2560,7 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
   T('V123-fixed-summary','summary fixed sticky, plain lines tap-to-edit, next item, send state',
     J.fixedSummary&&login.includes('qSummarySend')&&login.includes('data-q-goto-step')&&login.includes('@media(max-width:860px)'));
   T('V123-smart-suggest','description suggestion labelled, one-tap accept, rejectable, never silent',
-    J.suggest&&login.includes('data-q-suggest-type')&&login.includes('qSuggestNo')&&login.includes('suggestDismissed'));
+    J.suggest&&login.includes('data-q-suggest-type')&&login.includes('data-q-suggest-no')&&login.includes('suggestDismissed'));
   T('V123-no-useless-input','no preventability/severity/official/reason/suggestions/ADR/sentinel asked of reporter',
     J.noReporterOfficial&&J.completion);
   T('V123-plain-errors','errors plain calm اختر, exact control, no English codes, no blame',
@@ -2884,10 +2884,45 @@ T('SCROLL-counters','counters sticky below header+app-head, never hidden under h
     login.includes('data-scenario-desc')&&login.includes('qState.plainType=+parts[1]')
     &&login.includes('اتملأ النوع ووصف مقترح — عدّله بكلماتك'));
   T('V135-affected-inside','affected confirm inside section 3, not separate step; one send honest receipt',
-    login.includes('SEC[1]()+SEC[3]()+SEC[4]()')&&login.includes('data-affected-choice')
+    login.includes('SEC[1]()+SEC[3]()+SEC[4]()+qScenarioCatalogHTML(ar)')&&login.includes('data-affected-choice')
     &&(login.match(/id="qSummarySend"/g)||[]).length===1
     &&login.includes('لسه ما وصلش قسم الجودة'));
-  T('V135-cache','cache/libs v135',CUR_VER===135&&sw.includes('ovr-shell-v135')&&login.includes('?v=135')&&proto.includes('?v=135'));
+  T('V135-cache','cache/libs v135 superseded by v136',CUR_VER>=135&&sw.includes(CACHE_CUR)&&login.includes(LIB_CUR)&&proto.includes(LIB_CUR));
+
+  /* V136 section-3 duplication fix (user: «قسم ٣ يظهر مكرر»):
+     one section header, type/affected quiet sub-headings, catalog
+     folded at section end, no duplicate ids in the form. */
+  T('V136-section3-once','section 3 header once; type/affected are sub-headings without repeated section label',
+    (login.match(/قسم 3 من 5/g)||[]).length===2 /* comment + label */
+    &&login.includes('if(step===3||step===4)')
+    &&login.includes('<h3 class="q-subhead">')
+    &&!login.includes('قسم 3 من 5 — نوع المشكلة')&&!login.includes('قسم 3 من 5 — مين اتأثر')
+    &&login.includes('id="v136-sections"')&&login.includes('.q-subhead{'));
+  T('V136-section3-order','tidy hierarchy: description, smart type, affected, catalog folded last in section 3',
+    login.includes("SEC[1]()+SEC[3]()+SEC[4]()+qScenarioCatalogHTML(ar)")
+    &&(login.match(/qScenarioCatalogHTML\(ar\)/g)||[]).length===2 /* definition + one call */
+    &&login.includes('نوع المشكلة')&&login.includes('حد اتأثر؟'));
+  T('V136-no-dup-ids','no duplicate suggest-dismiss id; class handler binds both place+type suggestions',
+    !login.includes('id="qSuggestNo"')
+    &&(login.match(/data-q-suggest-no/g)||[]).length===3
+    &&login.includes('box.querySelectorAll("[data-q-suggest-no]")'));
+  T('V136-mobile-summary','mobile summary sticky in-flow reserved space, never fixed covering content',
+    login.includes('#quickView .live-summary{position:sticky;top:64px')
+    &&login.includes('#quickView .quick-grid{padding-top:0}'));
+  T('V136-photo-buttons','photo buttons rectangular one-line, not giant pill/circle word-wrap',
+    login.includes('.attach-actions .cam,.attach-actions .gal,.ba-actions .cam,.ba-actions .gal{flex:1 1 150px;min-height:52px;border-radius:14px;white-space:nowrap'));
+  T('V136-photo-types','common mobile photo types accepted/converted, empty MIME by signature, calm error with next step',
+    login.includes('accept="image/*"')&&login.includes('"image/gif","image/bmp","image/avif"')
+    &&login.includes('gif=b[0]===0x47')&&login.includes('ما قدرناش نقرأ الصورة دي')
+    &&login.includes('.attach-err{color:#7a4b00;background:#fff7e6')
+    &&!login.includes('نوع غير مقبول'));
+  T('V136-hint-once','choose-specialty hint once (summary), form bottom speaks only when ready',
+    (login.match(/اختر تخصصك/g)||[]).length===1
+    &&login.includes('if(_ready)html+='));
+  T('V136-back-normal','back button normal size/place, not giant floating bar',
+    login.includes('.qnav{position:static;height:auto')
+    &&login.includes('.qnav #qBackBtn{flex:none;min-height:48px'));
+  T('V136-cache','cache/libs v136',CUR_VER===136&&sw.includes('ovr-shell-v136')&&login.includes('?v=136')&&proto.includes('?v=136'));
 
 console.log(`\nV3 total ${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

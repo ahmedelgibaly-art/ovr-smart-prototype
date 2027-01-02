@@ -2518,16 +2518,35 @@ summary:focus-visible{outline:3px solid #12805a;outline-offset:2px}
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 <div class="idle-warn" id="idleWarn" role="alertdialog" aria-live="assertive"><span id="idleWarnText"></span><br><button class="btn small" id="idleStay" type="button"></button></div>
-<style id="v135-sections">
+<style id="v136-sections">
 .q-section{border:1px solid #cfe3dc;border-radius:16px;padding:1rem;margin:0 0 1rem;background:#fff;scroll-margin-top:90px}
 .q-section>h2{margin-top:.2rem}.q-photo-sec{border-color:#12805a;background:#f2faf6}
 .q-catalog{margin-top:1rem;border-top:2px dashed #cfe3dc;padding-top:.8rem}
 .q-cat-group h4{margin:.9rem 0 .4rem;color:#073b49}
+
+/* V136 mobile screenshot fixes: summary never covers content
+   (sticky in-flow, reserved space), photo buttons rectangular
+   one-line, calm photo error, normal back button. */
+@media(max-width:860px){
+ #quickView .live-summary{position:sticky;top:64px;inset-inline:auto;z-index:9;max-height:132px;overflow:auto}
+ #quickView .quick-grid{padding-top:0}
+ #quickView .live-summary.expanded{max-height:55vh}
+ html{scroll-padding-top:150px}
+}
+.attach-actions,.ba-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.attach-actions .cam,.attach-actions .gal,.ba-actions .cam,.ba-actions .gal{flex:1 1 150px;min-height:52px;border-radius:14px;white-space:nowrap;padding:.6rem .8rem}
+.attach-actions svg,.ba-actions svg{flex:none}
+.attach-err{color:#7a4b00;background:#fff7e6;border:1px solid #e8c87a;border-radius:10px;padding:.5rem .7rem;font-weight:700}
+.qnav{position:static;height:auto;min-height:0;max-height:none}
+.qnav #qBackBtn{flex:none;min-height:48px;padding:.5rem 1.2rem}
+@media(max-width:760px){.qnav{height:auto}.qnav #qBackBtn{flex:none}}
+.q-subhead{margin:1.1rem 0 .2rem;font-size:1.05rem;color:#073b49;border-top:1px solid #e3efe9;padding-top:.9rem}
+#qSecWhat .q-subhead:first-of-type{margin-top:.6rem}
 </style>
-<script src="lib/central-mode.js?v=135"></script>
-<script src="lib/incidents/moh-dictionary.js?v=135"></script>
-<script src="lib/incidents/reporting-engine.js?v=135"></script>
-<script src="lib/incidents/demo-records.js?v=135"></script>
+<script src="lib/central-mode.js?v=136"></script>
+<script src="lib/incidents/moh-dictionary.js?v=136"></script>
+<script src="lib/incidents/reporting-engine.js?v=136"></script>
+<script src="lib/incidents/demo-records.js?v=136"></script>
 <script>
 "use strict";
 /* ===== Demo data only — dummy accounts, no real sign-in, no patient data ===== */
@@ -2956,7 +2975,7 @@ var T={
    stReceived:"استُلم البلاغ",stTriage:"الفرز عند قسم الجودة",stReview:"المراجعة والتحقيق",stAction:"إجراء تحسيني CAPA",stClosed:"الإغلاق بعد فحص الفعالية",
    stNow:"الحالة الحالية (تجريبي): ",trackCat:"الفئة: ",trackDept:"القسم: ",
    faceTitle:"تغطية الوجه قبل الإرفاق",faceHint:"راجع الصورة بعينك: أي وجه أو بيانات تعريفية غطّها بالسحب عليها. المراجعة البصرية إلزامية قبل الإرسال.",faceAuto:"كشف تلقائي: غطّينا الوجوه المكتشفة — راجعها وغطِّ أي وجه فاته الكشف.",faceNone:"الكشف التلقائي غير متاح أو لم يجد وجهًا في هذا المتصفح — غطِّ أي وجه يدويًا بالسحب عليه.",faceConfirm:"اعتماد الصورة المغطاة",faceCancel:"إلغاء الصورة",faceUndo:"تراجع عن آخر تغطية",faceDrag:"اسحب على أي وجه أو بيانات لتعتيمها",
-   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختر صورة من الجهاز",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"نوع غير مقبول — صور JPG أو PNG أو WebP أو HEIC فقط.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
+   attTitle:"صور الواقعة (اختياري — كإثبات)",attWarn:"لا تصوّر وجه مريض ولا بيانات تعريفية.",attHint:"صوّر مكان الواقعة أو الجهاز أو الملصق فقط. حتى 5 صور، كل صورة حتى 5MB، صور فقط. في هذا النموذج التجريبي تبقى الصور على جهازك ولا تُرفع لأي جهة، وتفتح أداة تغطية وجه قبل الحفظ، وتُعاد كتابتها على الجهاز لحذف بيانات الموقع الوصفية.",attCam:"تصوير بالكاميرا",attGal:"اختر صورة من الجهاز",attRemove:"حذف الصورة",attCount:"صور مرفقة: ",attNone:"لا صور مرفقة",attErrType:"ما قدرناش نقرأ الصورة دي — جرّب صورة تانية من الجهاز أو صوّر بالكاميرا.",attErrSize:"صورة أكبر من 5MB — اختر صورة أصغر.",attErrMax:"الحد الأقصى 5 صور.",attErrDecode:"تعذّرت قراءة الصورة على هذا الجهاز — جرّب JPG أو PNG.",attPhoto:"صورة واقعة",attOnDevice:"الصور على هذا الجهاز فقط في النموذج التجريبي ولم تُرفع شبكيًا.",
    cats:["أخطاء الأدوية","تعريف المريض","السقوط والإصابات","الإجراءات والجراحة","الدم ومشتقاته","العينات والتحاليل","مكافحة العدوى","الأجهزة والمعدات","القساطر والأنابيب","الأكسجين والغازات","التواصل وتسليم الحالات","الطوارئ والإنعاش","الأمن وسلامة البيئة","شكاوى وحقوق المرضى","غير متأكد — يحتاج فرز الجودة"],subs:[["دواء خاطئ","مريض خاطئ","جرعة خاطئة","توقيت غير صحيح","طريق إعطاء خاطئ","تركيز غير صحيح","خطأ التحضير أو التخفيف","خطأ معدل التسريب","خطأ الوصفة","خطأ الصرف","جرعة مفقودة","تكرار الجرعة","خطأ الملصق الدوائي","خطأ التخزين","دواء منتهي الصلاحية","اشتباه تفاعل دوائي ضار","أخرى"],["مريض خاطئ","ملصق/سوار تعريف","مستند مريض آخر","أخرى"],["سقوط من السرير","سقوط أثناء المشي","إصابة أخرى","أخرى"],["موضع/إجراء خاطئ","تأخير إجراء","مضاعفة إجراء","أخرى"],["وحدة دم خاطئة","تفاعل نقل دم","تخزين/مناولة","أخرى"],["عينة خاطئة/مفقودة","نتيجة خاطئة/متأخرة","طلب خاطئ","أخرى"],["عدوى موضع جراحة","عدوى قسطرة","تعقيم/نظافة يدين","أخرى"],["عطل جهاز","إنذار جهاز","صيانة/معايرة","أخرى"],["انسداد/تسرب قسطرة","خروج أنبوب","عدوى موضع القسطرة","أخرى"],["نقص أكسجين","أسطوانة/توصيلة","غاز خاطئ","أخرى"],["تسليم ناقص","توثيق ناقص","أمر غير واضح","أخرى"],["تأخر استجابة","معدات إنعاش","نداء طارئ","أخرى"],["خطر بيئي","حريق/كهرباء","أمن/عنف","أخرى"],["شكوى خدمة","خصوصية/كرامة","موافقة مستنيرة","أخرى"],["يحتاج فرز الجودة"]]},
  en:{note:"<summary>Demo presentation accounts (dummy data only)</summary><p>Presentation account admin / admin, quality test account quality_demo / admin. Do not enter real patient data.</p>",
   title:"Sign in",sub:"Sign in to reach your interface and your role functions.",
@@ -2988,7 +3007,7 @@ var T={
    stReceived:"Report received",stTriage:"Triage at the Quality Department",stReview:"Review and investigation",stAction:"Improvement action (CAPA)",stClosed:"Closure after effectiveness check",
    stNow:"Current status (demo): ",trackCat:"Category: ",trackDept:"Department: ",
    faceTitle:"Cover faces before attaching",faceHint:"Review the photo yourself: drag over any face or identifying data to cover it. Visual review is mandatory before sending.",faceAuto:"Automatic detection covered the faces it found — review and cover any face it missed.",faceNone:"Automatic detection is unavailable or found no face in this browser — cover any face manually by dragging over it.",faceConfirm:"Use covered photo",faceCancel:"Discard photo",faceUndo:"Undo last cover",faceDrag:"Drag over any face or data to blur it",
-   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photo from device",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"Unsupported type — JPG, PNG, WebP, or HEIC images only.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
+   attTitle:"Incident photos (optional — as evidence)",attWarn:"Do not photograph a patient face or identifying data.",attHint:"Photograph only the incident place, device, or label. Up to 5 photos, each up to 5MB, images only. In this demo photos stay on your device, are uploaded nowhere, open in a face-cover editor before saving, and are re-encoded on-device to remove location metadata.",attCam:"Take photo",attGal:"Choose photo from device",attRemove:"Remove photo",attCount:"Attached photos: ",attNone:"No photos attached",attErrType:"We could not read that photo — try another photo from the device or take one with the camera.",attErrSize:"A photo is larger than 5MB — choose a smaller one.",attErrMax:"Maximum 5 photos.",attErrDecode:"This device could not read the photo — try JPG or PNG.",attPhoto:"Incident photo",attOnDevice:"Photos are on this device only in the demo and were not uploaded.",
    cats:["Medication errors","Patient identification","Falls & injuries","Procedures & surgery","Blood & components","Samples & laboratory","Infection control","Devices & equipment","Catheters & tubes","Oxygen & gases","Communication & handover","Emergency & resuscitation","Safety & environment","Complaints & patient rights","Not sure — needs Quality triage"],subs:[["Wrong drug","Wrong patient","Wrong dose","Wrong timing","Wrong route","Wrong concentration","Preparation/dilution error","Infusion-rate error","Prescribing error","Dispensing error","Omitted dose","Duplicate dose","Drug-label error","Storage error","Expired drug","Suspected adverse drug reaction","Other"],["Wrong patient","ID label/wristband","Another patient document","Other"],["Fall from bed","Fall while walking","Other injury","Other"],["Wrong site/procedure","Delayed procedure","Procedure complication","Other"],["Wrong blood unit","Transfusion reaction","Storage/handling","Other"],["Wrong/lost sample","Wrong/delayed result","Wrong order","Other"],["Surgical site infection","Catheter infection","Sterilisation/hand hygiene","Other"],["Device failure","Device alarm","Maintenance/calibration","Other"],["Catheter blockage/leak","Tube dislodgement","Catheter-site infection","Other"],["Oxygen shortage","Cylinder/connection","Wrong gas","Other"],["Incomplete handover","Incomplete documentation","Unclear order","Other"],["Delayed response","Resuscitation equipment","Emergency call","Other"],["Environmental hazard","Fire/electrical","Security/violence","Other"],["Service complaint","Privacy/dignity","Informed consent","Other"],["Needs Quality triage"]]}
 };
 function $(id){return document.getElementById(id);}
@@ -5753,7 +5772,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();})();
 
 /* ===== Incident photo attachments: on-device only in this demo ===== */
-var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
+var PHOTO_MAX=5,PHOTO_MAX_BYTES=5*1024*1024,PHOTO_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif","image/gif","image/bmp","image/avif","image/tiff",""];
 var quickPhotos=[],accountPhotos=[],inspectPhotos=[],paperPhotos=[],roundPhotos=[],reqPhotos=[];
 function photoStore(kind){return kind==="quick"?quickPhotos:kind==="inspect"?inspectPhotos:kind==="paper"?paperPhotos:kind==="round"?roundPhotos:kind==="req"?reqPhotos:accountPhotos;}
 function thumbsHTML(photos,removable){
@@ -5772,7 +5791,7 @@ function attachHTML(kind,title){
     +'<button type="button" class="cam" data-camera-kind="'+kind+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'+esc(t.attCam)+'</button>'
     +'<input type="file" id="'+kind+'Cam" accept="image/*" capture="environment" hidden>'
     +'<label class="gal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-3 3 3"/></svg>'+esc(t.attGal)
-    +'<input type="file" id="'+kind+'Gal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label></div>'
+    +'<input type="file" id="'+kind+'Gal" accept="image/*" multiple></label></div>'
     +'<p class="attach-err" id="'+kind+'AttErr" role="alert"></p>'
     +'<div id="'+kind+'Thumbs">'+thumbsHTML(photos,true)+'</div>'
     +'<p class="attach-count">'+(photos.length?esc(t.attCount)+photos.length:esc(t.attNone))+'</p></section>';
@@ -5924,8 +5943,9 @@ function addPhotos(kind,files){
     var b=new Uint8Array(buf);
     var jpg=b[0]===0xFF&&b[1]===0xD8, png=b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47,
         webp=b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45,
-        heic=b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70;
-    return jpg||png||webp||heic;}).catch(function(){return false;});};
+        heic=b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70,
+        gif=b[0]===0x47&&b[1]===0x49&&b[2]===0x46,bmp=b[0]===0x42&&b[1]===0x4D;
+    return jpg||png||webp||heic||gif||bmp;}).catch(function(){return false;});};
   /* one editor at a time; cancelled photos are discarded, never stored */
   var chain=Promise.resolve(),added=0;
   files.forEach(function(file){
@@ -8435,10 +8455,16 @@ function qSuggestSpecialty(){
 }
 function qQuestionHead(ar,step,title,example){
  /* V135 danger first, then 5 sections in one scrolling form. */
+ /* V136: section 3 appears ONCE. Description carries the single
+    «قسم 3 من 5» header; type/affected are quiet sub-headings inside
+    it — repeating the section label + full h2 three times read as
+    a duplicated section (user report on live v135). */
+ if(step===3||step===4)
+  return '<h3 class="q-subhead">'+esc(title)+'</h3>'
+   +(example?'<p class="sub">'+esc(example)+'</p>':"");
  var sec={0:ar?"أول سؤال — السلامة":"First question — safety",
   2:ar?"قسم 1 من 5":"Section 1 of 5",7:ar?"قسم 2 من 5":"Section 2 of 5",
-  1:ar?"قسم 3 من 5":"Section 3 of 5",3:ar?"قسم 3 من 5 — نوع المشكلة":"Section 3 of 5 — problem type",
-  4:ar?"قسم 3 من 5 — مين اتأثر":"Section 3 of 5 — who was affected",
+  1:ar?"قسم 3 من 5":"Section 3 of 5",
   5:ar?"قسم 4 من 5":"Section 4 of 5",6:ar?"قسم 5 من 5":"Section 5 of 5"}[step]||"";
  return '<p class="qstep-label">'+esc(sec)+'</p>'
   +'<h2>'+esc(title)+'</h2>'+(example?'<p class="sub">'+esc(example)+'</p>':"");
@@ -8554,7 +8580,7 @@ function renderStep(){
      ar?"مثال: قسم داخلي، أو الصيدلية، أو الممر، أو الأشعة. لو مش عارف اختر «مش عارف القسم».":"Example: an inpatient ward, the corridor, radiology, or the pharmacy.")
     +(sugDept!==null&&qState.dept===null&&!qState.suggestDismissed?'<p class="conf-note">'+esc(ar?"اقتراح من كلامك: ":"Suggested from your words: ")+'<b>'+esc(ar?sugDept.ar:sugDept.en)+'</b> '
       +'<button type="button" class="btn ghost small" data-q-suggest-dept2="'+sugDept.dept+':'+(sugDept.sub===null?"":sugDept.sub)+'">'+esc(ar?"أيوه، هو ده":"Yes, that is it")+'</button> '
-      +'<button type="button" class="btn ghost small" id="qSuggestNo">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
+      +'<button type="button" class="btn ghost small" data-q-suggest-no="1">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
     +deptPickerHTML(t)
     +'<details data-qgroup="mohplaces"><summary><b>'+esc(ar?"كل أماكن الوزارة الرسمية (46)":"All official Ministry places (46)")+'</b></summary>'
     +'<input class="qsearch" id="qMohPlaceSearch" type="search" placeholder="'+esc(ar?"ابحث: داخلي أورام، حروق، غسيل كلوي…":"Search official places…")+'" aria-label="'+esc(ar?"ابحث في أماكن الوزارة الرسمية":"Search official Ministry places")+'">'
@@ -8564,19 +8590,18 @@ function renderStep(){
  return html;};SEC[3]=function(){var html="";
    html
    var sug=qSuggestFromDesc();
-   html+=qQuestionHead(ar,3,ar?"نوع المشكلة — المناسب لك الأول":"Problem type — suited to you first",
+   html+=qQuestionHead(ar,3,ar?"نوع المشكلة":"Problem type",
      ar?"مرتبة حسب تخصصك وقسمك وكلامك، وكل الأنواع في «عرض الكل» والبحث. لو مش عارف اختر «مش متأكد» والجودة هتصنفها.":"Choose the closest to what you saw. If unsure, choose “Not sure” and Quality will classify it.")
     +(sug!==null&&qState.plainType===null&&!qState.suggestDismissed?'<p class="conf-note">'+esc(ar?"اقتراح من كلامك: ":"Suggested from your words: ")+'<b>'+esc(ar?Q_PLAIN_TYPES[sug].ar:Q_PLAIN_TYPES[sug].en)+'</b> '
       +'<button type="button" class="btn ghost small" data-q-suggest-type="'+sug+'">'+esc(ar?"أيوه، هو ده":"Yes, that is it")+'</button> '
-      +'<button type="button" class="btn ghost small" id="qSuggestNo">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
+      +'<button type="button" class="btn ghost small" data-q-suggest-no="1">'+esc(ar?"لا، مش ده":"No, not that")+'</button></p>':"")
     +'<input class="qsearch" id="qTypeSearch" type="search" placeholder="'+esc(ar?"ابحث: سقوط، تسريب، سرير، دواء…":"Search: medicine, fall, device…")+'" aria-label="'+esc(ar?"ابحث في أنواع المشاكل":"Search problem types")+'">'
     +'<div class="qbig" id="qTypeList">'+qSmartTypeOrder()
       .map(function(i,pos){var pt=Q_PLAIN_TYPES[i];
       var freq=pos<8;
       return '<button type="button" data-plain-type="'+i+'" data-freq="'+(freq?1:0)+'" class="'+(qState.plainType===i?"sel":"")+'" aria-pressed="'+(qState.plainType===i)+'"'+(!freq&&!qTypeShowAll?' style="display:none"':"")+'>'+esc(ar?pt.ar:pt.en)+'</button>';}).join("")+'</div>'
     +(!qTypeShowAll?'<button type="button" class="btn ghost small" id="qTypeAll">'+esc(ar?"عرض كل الأنواع ▾":"Show all types ▾")+'</button>':"")
-    +(qState.cat===0?medDetailsHTML(ar):"")
-    +qScenarioCatalogHTML(ar);
+    +(qState.cat===0?medDetailsHTML(ar):"");
  return html;};SEC[4]=function(){var html="";
    html
    html+=qQuestionHead(ar,4,ar?"حد اتأثر؟":"Was anyone affected?",
@@ -8699,7 +8724,7 @@ function renderStep(){
  else{
    html+='<section class="q-section" id="qSecPlace">'+SEC[2]()+'</section>'
     +'<section class="q-section" id="qSecWho">'+SEC[7]()+'</section>'
-    +'<section class="q-section" id="qSecWhat">'+SEC[1]()+SEC[3]()+SEC[4]()+'</section>'
+    +'<section class="q-section" id="qSecWhat">'+SEC[1]()+SEC[3]()+SEC[4]()+qScenarioCatalogHTML(ar)+'</section>'
     +'<section class="q-section" id="qSecWhen">'+SEC[5]()+'</section>'
     +'<section class="q-section" id="qSecAction">'+SEC[6]()+'</section>'
     +'<section class="q-section q-photo-sec" id="qPhotoSection"><p class="qstep-label">'
@@ -8713,13 +8738,11 @@ function renderStep(){
    /* V124: the fixed summary is the single recap and holds the
       single send button; this screen only says what happens next. */
    var _ready=qAllErrors(ar).length===0;
-   html+='<p class="conf-note'+(_ready?' q-ready-line':'')+'">'+esc(_ready
-     ?(ar?"جاهز. راجع إجاباتك في «بلاغك حتى الآن» واضغط «ابعت البلاغ» هناك. بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية؛ الجودة هتراجع وتكمل التصنيف الرسمي."
-          :"Ready. Check your answers in “Your report so far” and press “Send report” there. After sending you get a tracking number and nothing else is required; Quality will review and complete the official classification.")
-     :(ar?((qState.reporterDept===null&&!qState.reporterSpecialty)?"اختر قسمك وتخصصك في قسم «الاسم والتخصص والقسم»، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن»."
-            :qState.reporterDept===null?"اختر قسمك في قسم «الاسم والتخصص والقسم»، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن»."
-            :"اختر تخصصك في قسم «الاسم والتخصص والقسم»، وزر «ابعت البلاغ» هيظهر في «بلاغك حتى الآن».")
-          :"Choose in the Name section and the “Send report” button will appear in “Your report so far”.")+(ar?" بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية.":" After sending you get a tracking number and nothing else is required."))+'</p>';
+   /* V136: the choose-specialty hint lives ONCE in the fixed
+      summary; the form bottom only speaks when ready. */
+   if(_ready)html+='<p class="conf-note q-ready-line">'+esc(ar
+     ?"جاهز. راجع إجاباتك في «بلاغك حتى الآن» واضغط «ابعت البلاغ» هناك. بعد الإرسال هتاخد رقم متابعة ومش مطلوب منك حاجة تانية؛ الجودة هتراجع وتكمل التصنيف الرسمي."
+     :"Ready. Check your answers in “Your report so far” and press “Send report” there. After sending you get a tracking number and nothing else is required; Quality will review and complete the official classification.")+'</p>';
  }
  html+=nav;
  box.innerHTML=html;box.classList.remove("ux-step");void box.offsetWidth;box.classList.add("ux-step");
@@ -8756,7 +8779,7 @@ function renderStep(){
    qState.dept=+p[0];qState.subDept=p[1]===""?null:+p[1];saveDraft();qAdvanceAfter(2);});});
  box.querySelectorAll("[data-q-suggest-type]").forEach(function(b){b.addEventListener("click",function(){
    qState.plainType=+b.getAttribute("data-q-suggest-type");qDerive();saveDraft();qAdvanceAfter(3);});});
- var sno=$("qSuggestNo");if(sno)sno.addEventListener("click",function(){qState.suggestDismissed=true;saveDraft();renderStep();});
+ box.querySelectorAll("[data-q-suggest-no]").forEach(function(b){b.addEventListener("click",function(){qState.suggestDismissed=true;saveDraft();renderStep();});});
  box.querySelectorAll("[data-deptpair]").forEach(function(b){b.addEventListener("click",function(){
    var p=b.getAttribute("data-deptpair").split(":");qState.dept=+p[0];qState.subDept=+p[1];
    qDeptPrefilled=false;qDeptQuery="";qDeptShowAll=false;saveDraft();qAdvanceAfter(2);});});
